@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- 编译引用三件套：本机 1.7.5005 rev1082 游戏程序集 + 工坊 Harmony 3.0 (2009463077/1.7) + .NET SDK 10。
+	     路径与哈希证据见 docs/development/project-overview.md，可用 MSBuild 属性覆盖。 -->
+	<PropertyGroup>
+		<GameDir Condition="'$(GameDir)' == ''">/Users/lzzd/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</GameDir>
+		<HarmonyDir Condition="'$(HarmonyDir)' == ''">/Users/lzzd/Library/Application Support/Steam/steamapps/workshop/content/294100/2009463077/1.7/Assemblies</HarmonyDir>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>DMS.ElectronicWarfare</AssemblyName>
+		<RootNamespace>DMS.ElectronicWarfare</RootNamespace>
+		<LangVersion>latest</LangVersion>
+		<Nullable>disable</Nullable>
+		<DebugType>none</DebugType>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<GenerateDependencyFile>false</GenerateDependencyFile>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<OutputPath>..\..\Assemblies</OutputPath>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Reference Include="Assembly-CSharp">
+			<HintPath>$(GameDir)/Assembly-CSharp.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="UnityStubs">
+			<HintPath>$(GameDir)/UnityStubs.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="0Harmony">
+			<HintPath>$(HarmonyDir)/0Harmony.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+	</ItemGroup>
+
+</Project>

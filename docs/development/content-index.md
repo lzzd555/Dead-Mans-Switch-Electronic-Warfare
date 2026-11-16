@@ -1,0 +1,58 @@
+# 内容与引用索引 — DMS: Electronic Warfare
+
+自有 Def / 类型 / 程序集身份与文件、上游引用与消费者。只登记本模组相关项。
+
+## 自有内容
+
+| 身份 | 类型 | 文件 | 关联/消费者 |
+| --- | --- | --- | --- |
+| `DMS_EW_BaseResearch`（Abstract） | ResearchProjectDef | `Defs/ResearchProjectDefs/EW_Research.xml` | 本模组 5 项研究共同父：HiTechResearchBench / Spacer / `DMS_Tab` |
+| `DMS_EW_Basis` | ResearchProjectDef | 同上 | 解锁 5 腰带 + 2 一次性配件（待做）；前置 `DMS_UAVBasis` + `MicroelectronicsBasics` |
+| `DMS_EW_CooperativeIFF` | ResearchProjectDef | 同上 | 信标敌我识别开关（C# 读取）；前置 + `DMS_DeadMansSwitch` |
+| `DMS_EW_BioSignal` | ResearchProjectDef | 同上 | 信标作用面扩展（C# 读取）；前置 + `DMS_Prosthetic` |
+| `DMS_EW_OpticalCamouflage` | ResearchProjectDef | 同上 | 解锁战术隐身斗篷；前置 + `DMS_Plasfiber` |
+| `DMS_EW_GhostProject` | ResearchProjectDef | 同上 | 解锁 Ghost 培育配方；前置 + `DMS_Hypothesis` |
+| `DMS.ElectronicWarfare.dll` | 程序集（net10.0） | `Source/DMS.ElectronicWarfare/`（输出至 `Assemblies/`） | 入口 `ElectronicWarfareMod`，Harmony id `LZZD.DMS.ElectronicWarfare` |
+| `DMS_EW_Belt_*`（FireControl/Jamming/OpticLock/PhotonicBlind/ServoLock，+抽象 `DMS_EW_BeltBase` ParentName=原版 ApparelBase） | ThingDef（腰带） | `Defs/ThingDefs_Apparel/EW_DroneBelts.xml` | 3 充能 `ammoCountPerCharge 1`（原版 CompProperties_ApparelReloadable）；45 格 Verb_LaunchEWBeacon；配方 FabricationBench/手工8/25000 ticks/研究 DMS_EW_Basis |
+| `DMS_EW_Beacon_*`（5 型 + 抽象 `DMS_EW_BeaconBase`） | ThingDef（信标实体） | `Defs/ThingDefs_Misc/EW_DroneBeacons.xml` | thingClass ThingWithComps；selectable/haulable false；2700 ticks 自毁；光环 7 格由 CompEWDroneBeacon 驱动 |
+| `DMS_EW_H_*`（5 型光环 Hediff） | HediffDef | `Defs/HediffDefs/EW_AuraEffects.xml` | 数值=设计文档 §3.1；HediffComp_EWAuraTracker 负责离场自清理 |
+| C#：`CompEWDroneBelt` / `Verb_LaunchEWBeacon` / `CompEWDroneBeacon`（静态登记表）/ `HediffComp_EWAuraTracker` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,HediffComps}/` | 目标筛选：机械体→IFF(增益限同阵营/减益限 HostileTo)→BioSignal 扩有机体；同类光环不叠加（GetFirstHediffOfDef 判重） |
+
+### 已核实的 1.7 接口事实（编译器/原版 XML 双重验证，2026-11-16）
+
+- `Thing.GetComp<T>` 不存在，在 `ThingWithComps` 上；`Thing.Faction` 1.7 只读（阵营存 comp 字段 + Scribe_References）
+- `ThingWithComps` 无 `AgeTicks`（信标自计龄 + Scribe）
+- `CompProperties_ApparelReloadable` 字段：maxCharges/ammoDef/**ammoCountPerCharge**/baseReloadTicks/soundReload/chargeNoun（原版 XML 在用）
+- StatDef 均在原版 `Stats_Pawns_Combat.xml`：AimingDelayFactor / RangedCooldownFactor / ShootingAccuracyPawn / MeleeCooldownFactor
+- `HediffComp.CompPostTick(ref float)`；`ThingComp.PostDeSpawn(Map, DestroyMode)`
+- 精密台配方样板（Apparel_Various.xml）：unfinishedThingDef UnfinishedTechArmor + recipeUsers FabricationBench，effectWorking 省略走默认
+- 虚拟游戏根：`.local/game-root/`（Version.txt+Data 符号链接 + Assembly-CSharp.dll），lookup.py 用它免 macOS 布局问题
+
+### CLI 决定数值（腰带块）
+
+- 腰带 MarketValue 1100 / Mass 2.5 / MaxHitPoints 100 / EquipDelay 1（设计未指定，参照原版腰带量级）
+- Verb：warmupTime 0、未设 hotKey（避免与原版烟幕腰带 Misc4 冲突）、nonInterruptingSelfCast、仅手动施放、仅目标格
+- 信标 drawSize 1.3、腰带图标 1.1；信标沿用 Item 类别默认高度层
+
+### 待游戏加载验证的风险点（静态检查无法证明）
+
+- `haulable` 字段若 1.7 改名，加载时报 XML 错误（低风险）
+- 信标 Item 类别 + selectable/haulable false 是否完全免点击/免搬运，需实机确认
+- 光环对 DMS 合成人（HumanlikeMech，预期 IsMechanoid=true）的作用面需实机确认
+
+## 数值取舍记录（CLI 决定，参照上游）
+
+- 研究 baseCost：1500 / 2000 / 2500 / 1500 / 5000。参照 DMS 同级：`DMS_Material` 1000、`DMS_Hypothesis` 3000、`DMS_Synthroid` 6000。
+- techLevel 全部 Spacer：内容用到高级零部件与 DMS 后期科技（`DMS_Hypothesis` 同为 Spacer）。
+- researchView 坐标带 Y6.5~8.1 / X4~6：避开 DMS 本体占用行（Y1.2 / 3.2 / 4.5 / 5.7，见 Core `1.7/Defs/Research/ResearchProject.xml`）。
+
+## 上游引用（已验证存在，2026-11-16）
+
+| 引用 | 提供方 | 位置（工坊 294100/） |
+| --- | --- | --- |
+| `DMS_Tab`、`DMS_UAVBasis`、`DMS_DeadMansSwitch`、`DMS_Prosthetic`、`DMS_Plasfiber`、`DMS_Hypothesis` | DMS 本体 v2.0.5（3819799478，`Aoba.DeadManSwitch.Core`） | `1.7/Defs/Research/`（ResearchProject.xml / DMS_OccultechResearchTab.xml） |
+| `Tungsteel`、`Plasfiber`、`Polyester`、`ComponentStamped`、`Artifuscle`、`Neurocomputer` | DMS 本体 | `1.7/Biotech/Defs/DMS_Recipes_MechGestator*.xml`、`DMS_Mechlink.xml` 等（后续块引用时逐个核对为准） |
+| `DMS_MechGestatorSynthetic` | DMS: Synthetic（3374615241，`Aoba.DeadManSwitch.Synthetic`） | `1.6/Defs/DMS_Production.xml` |
+| `BaseAutomatroidHumanRace`、`Fortified.HumanlikeMech`、`DMS_Mech_Lady`、`DMS_LongJump`、`DMS_WeaponInprint` | DMS 本体 / Synthetic | `1.7/Defs/Things_Race/`、`1.7/Defs/Abilities/Common.xml` 等 |
+
+注意：上表「已验证存在」= grep 到 defName 字符串于对应 mod 文件；各 Def 的完整字段契约（techLevel、cost、comps 结构）在对应功能块制作时用 lookup.py / 局部读取复核。

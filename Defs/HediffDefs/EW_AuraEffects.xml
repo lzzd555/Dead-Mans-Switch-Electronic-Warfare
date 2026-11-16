@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 无人机光环效果 Hediff：由信标 CompEWDroneBeacon 施加，离开覆盖范围后由
+	     HediffComp_EWAuraTracker 自动移除。同类光环（同 Def）不叠加，异类可并存。
+	     数值来源：docs/design/design-doc.md §3.1。 -->
+
+	<HediffDef>
+		<defName>DMS_EW_H_FireControl</defName>
+		<label>火控协同链路（无人机光环）</label>
+		<description>战术无人机的火控数据链已接入该单位的武器系统：瞄准时间 ×0.7，远程武器冷却 ×0.75。离开信标覆盖范围后立即失效。</description>
+		<hediffClass>Hediff</hediffClass>
+		<initialSeverity>1</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<isBad>false</isBad>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
+				<beaconDef>DMS_EW_Beacon_FireControl</beaconDef>
+				<radius>7</radius>
+				<checkIntervalTicks>60</checkIntervalTicks>
+			</li>
+		</comps>
+		<stages>
+			<li>
+				<statFactors>
+					<AimingDelayFactor>0.7</AimingDelayFactor>
+					<RangedCooldownFactor>0.75</RangedCooldownFactor>
+				</statFactors>
+			</li>
+		</stages>
+	</HediffDef>
+
+	<HediffDef>
+		<defName>DMS_EW_H_Jamming</defName>
+		<label>频谱阻塞场（无人机光环）</label>
+		<description>频谱阻塞无人机的广域干扰使该单位的火控雷达充满噪声：瞄准时间 ×1.5，远程武器冷却 ×1.5。离开信标覆盖范围后立即失效。</description>
+		<hediffClass>Hediff</hediffClass>
+		<initialSeverity>1</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<isBad>true</isBad>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
+				<beaconDef>DMS_EW_Beacon_Jamming</beaconDef>
+				<radius>7</radius>
+				<checkIntervalTicks>60</checkIntervalTicks>
+			</li>
+		</comps>
+		<stages>
+			<li>
+				<statFactors>
+					<AimingDelayFactor>1.5</AimingDelayFactor>
+					<RangedCooldownFactor>1.5</RangedCooldownFactor>
+				</statFactors>
+			</li>
+		</stages>
+	</HediffDef>
+
+	<HediffDef>
+		<defName>DMS_EW_H_OpticLock</defName>
+		<label>光学标定场（无人机光环）</label>
+		<description>光学标定无人机持续为该单位提供弹道修正数据：射击精度 +3。离开信标覆盖范围后立即失效。</description>
+		<hediffClass>Hediff</hediffClass>
+		<initialSeverity>1</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<isBad>false</isBad>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
+				<beaconDef>DMS_EW_Beacon_OpticLock</beaconDef>
+				<radius>7</radius>
+				<checkIntervalTicks>60</checkIntervalTicks>
+			</li>
+		</comps>
+		<stages>
+			<li>
+				<statOffsets>
+					<ShootingAccuracyPawn>3</ShootingAccuracyPawn>
+				</statOffsets>
+			</li>
+		</stages>
+	</HediffDef>
+
+	<HediffDef>
+		<defName>DMS_EW_H_PhotonicBlind</defName>
+		<label>光电致盲场（无人机光环）</label>
+		<description>光电致盲无人机的定向辐射糊住了该单位的观瞄系统：射击精度 -5。离开信标覆盖范围后立即失效。</description>
+		<hediffClass>Hediff</hediffClass>
+		<initialSeverity>1</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<isBad>true</isBad>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
+				<beaconDef>DMS_EW_Beacon_PhotonicBlind</beaconDef>
+				<radius>7</radius>
+				<checkIntervalTicks>60</checkIntervalTicks>
+			</li>
+		</comps>
+		<stages>
+			<li>
+				<statOffsets>
+					<ShootingAccuracyPawn>-5</ShootingAccuracyPawn>
+				</statOffsets>
+			</li>
+		</stages>
+	</HediffDef>
+
+	<HediffDef>
+		<defName>DMS_EW_H_ServoLock</defName>
+		<label>伺服锁死场（无人机光环）</label>
+		<description>伺服锁死无人机的谐波干扰使该单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。离开信标覆盖范围后立即失效。</description>
+		<hediffClass>Hediff</hediffClass>
+		<initialSeverity>1</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<isBad>true</isBad>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
+				<beaconDef>DMS_EW_Beacon_ServoLock</beaconDef>
+				<radius>7</radius>
+				<checkIntervalTicks>60</checkIntervalTicks>
+			</li>
+		</comps>
+		<stages>
+			<li>
+				<statFactors>
+					<MeleeCooldownFactor>2.0</MeleeCooldownFactor>
+				</statFactors>
+				<capMods>
+					<li>
+						<capacity>Consciousness</capacity>
+						<setMax>0.4</setMax>
+					</li>
+					<li>
+						<capacity>Moving</capacity>
+						<setMax>0.4</setMax>
+					</li>
+				</capMods>
+			</li>
+		</stages>
+	</HediffDef>
+
+</Defs>

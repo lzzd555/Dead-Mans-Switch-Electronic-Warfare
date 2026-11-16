@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+	<name>The Dead Man's Switch - Electronic Warfare</name>
+	<packageId>LZZD.DMS.ElectronicWarfare</packageId>
+	<authors>
+		<li>LZZD</li>
+	</authors>
+	<supportedVersions>
+		<li>1.7</li>
+	</supportedVersions>
+	<description>Colonial Fleet electronic warfare extension for The Dead Man's Switch: tactical drone belts, one-shot servo-fusion and protocol-override lances, the MG-KM "Ghost" special-ops synthroid and the tactical stealth cloak.</description>
+	<modDependenciesByVersion>
+		<v1.7>
+			<li>
+				<packageId>brrainz.harmony</packageId>
+				<displayName>Harmony</displayName>
+				<downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+				<steamWorkshopUrl>https://steamcommunity.com/workshop/filedetails/?id=2009463077</steamWorkshopUrl>
+			</li>
+			<li>
+				<packageId>ludeon.rimworld.biotech</packageId>
+				<displayName>Biotech</displayName>
+			</li>
+			<li>
+				<packageId>Aoba.DeadManSwitch.Core</packageId>
+				<displayName>The Dead Man's Switch</displayName>
+				<steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478</steamWorkshopUrl>
+			</li>
+			<li>
+				<packageId>Aoba.DeadManSwitch.Synthetic</packageId>
+				<displayName>The Dead Man's Switch - Synthetic</displayName>
+				<steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3374615241</steamWorkshopUrl>
+			</li>
+		</v1.7>
+	</modDependenciesByVersion>
+	<loadAfter>
+		<li>brrainz.harmony</li>
+		<li>AOBA.Framework</li>
+		<li>Aoba.DeadManSwitch.Core</li>
+		<li>Aoba.DeadManSwitch.Synthetic</li>
+	</loadAfter>
+</ModMetaData>

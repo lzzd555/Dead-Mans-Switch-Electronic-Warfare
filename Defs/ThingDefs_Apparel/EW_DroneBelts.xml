@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 战术无人机发射腰带 ×5：腰带槽位，3 充能（1 高级零部件/充能），向 45 格内目标格
+	     投射悬浮信标（不可选中、45 秒存续、7 格光环）。
+	     释放动作基于原版 CompApparelReloadable（样板：Apparel_SmokepopBelt）+ 自定义 Verb。
+	     数值与配方来源：docs/design/design-doc.md §3.1 / §4.1。 -->
+
+	<ThingDef Name="DMS_EW_BeltBase" ParentName="ApparelBase" Abstract="True">
+		<techLevel>Spacer</techLevel>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<statBases>
+			<Mass>2.5</Mass>
+			<MarketValue>1100</MarketValue>
+			<MaxHitPoints>100</MaxHitPoints>
+			<WorkToMake>25000</WorkToMake>
+			<EquipDelay>1</EquipDelay>
+		</statBases>
+		<costList>
+			<Tungsteel>40</Tungsteel>
+			<Plasfiber>20</Plasfiber>
+			<ComponentStamped>2</ComponentStamped>
+			<ComponentSpacer>3</ComponentSpacer>
+		</costList>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef>
+			<researchPrerequisite>DMS_EW_Basis</researchPrerequisite>
+			<skillRequirements>
+				<Crafting>8</Crafting>
+			</skillRequirements>
+			<recipeUsers Inherit="False">
+				<li>FabricationBench</li>
+			</recipeUsers>
+		</recipeMaker>
+		<apparel>
+			<countsAsClothingForNudity>false</countsAsClothingForNudity>
+			<careIfDamaged>false</careIfDamaged>
+			<careIfWornByCorpse>false</careIfWornByCorpse>
+			<ignoredByNonViolent>true</ignoredByNonViolent>
+			<wearPerDay>0</wearPerDay>
+			<bodyPartGroups>
+				<li>Waist</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Belt</li>
+			</layers>
+		</apparel>
+		<verbs>
+			<li>
+				<verbClass>DMS.ElectronicWarfare.Verbs.Verb_LaunchEWBeacon</verbClass>
+				<label>部署无人机信标</label>
+				<hasStandardCommand>true</hasStandardCommand>
+				<onlyManualCast>true</onlyManualCast>
+				<nonInterruptingSelfCast>true</nonInterruptingSelfCast>
+				<violent>false</violent>
+				<targetable>false</targetable>
+				<range>45</range>
+				<warmupTime>0</warmupTime>
+				<targetParams>
+					<canTargetLocations>true</canTargetLocations>
+					<canTargetSelf>false</canTargetSelf>
+					<canTargetPawns>false</canTargetPawns>
+					<canTargetBuildings>false</canTargetBuildings>
+					<canTargetItems>false</canTargetItems>
+				</targetParams>
+			</li>
+		</verbs>
+		<comps>
+			<li Class="RimWorld.CompProperties_ApparelReloadable">
+				<maxCharges>3</maxCharges>
+				<ammoDef>ComponentSpacer</ammoDef>
+				<ammoCountPerCharge>1</ammoCountPerCharge>
+				<baseReloadTicks>60</baseReloadTicks>
+				<soundReload>Standard_Reload</soundReload>
+				<chargeNoun>充能</chargeNoun>
+				<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeltBase">
+		<defName>DMS_EW_Belt_FireControl</defName>
+		<label>火控协同无人机腰带</label>
+		<description>向目标位置发射一架火控协同无人机信标，在其 7 格半径光环内为受影响单位提供火控数据链：瞄准时间 ×0.7，远程武器冷却 ×0.75。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效——切勿投放在敌方远程机械体附近。</description>
+		<graphicData>
+			<texPath>Things/Apparel/DroneBelt_EW/Belt_FireControl</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
+				<beaconDef>DMS_EW_Beacon_FireControl</beaconDef>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeltBase">
+		<defName>DMS_EW_Belt_Jamming</defName>
+		<label>频谱阻塞无人机腰带</label>
+		<description>向目标位置发射一架频谱阻塞无人机信标，在其 7 格半径光环内压制受影响单位的射控系统：瞄准时间 ×1.5，远程武器冷却 ×1.5。适合投掷至敌方重火力集群（如蜈蚣、狙击机兵）压制其射速。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，己方机械体进入同样会受阻。</description>
+		<graphicData>
+			<texPath>Things/Apparel/DroneBelt_EW/Belt_Jammer</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
+				<beaconDef>DMS_EW_Beacon_Jamming</beaconDef>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeltBase">
+		<defName>DMS_EW_Belt_OpticLock</defName>
+		<label>光学标定无人机腰带</label>
+		<description>向目标位置发射一架光学标定无人机信标，在其 7 格半径光环内为受影响单位提供弹道修正：射击精度 +3，强化中远距离精确打击能力。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</description>
+		<graphicData>
+			<texPath>Things/Apparel/DroneBelt_EW/Belt_OpticTarget</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
+				<beaconDef>DMS_EW_Beacon_OpticLock</beaconDef>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeltBase">
+		<defName>DMS_EW_Belt_PhotonicBlind</defName>
+		<label>光电致盲无人机腰带</label>
+		<description>向目标位置发射一架光电致盲无人机信标，在其 7 格半径光环内干扰受影响单位的观瞄系统：射击精度 -5。适合掩护步兵突进。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</description>
+		<graphicData>
+			<texPath>Things/Apparel/DroneBelt_EW/Belt_PhotoBlind</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
+				<beaconDef>DMS_EW_Beacon_PhotonicBlind</beaconDef>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeltBase">
+		<defName>DMS_EW_Belt_ServoLock</defName>
+		<label>伺服锁死无人机腰带</label>
+		<description>向目标位置发射一架伺服锁死无人机信标，在其 7 格半径光环内让受影响单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。强力的反冲锋控场领域。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我——严禁在己方近战机械体交战区释放，否则己方单位同样会被锁死。</description>
+		<graphicData>
+			<texPath>Things/Apparel/DroneBelt_EW/Belt_ServoLock</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
+				<beaconDef>DMS_EW_Beacon_ServoLock</beaconDef>
+			</li>
+		</comps>
+	</ThingDef>
+
+</Defs>

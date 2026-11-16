@@ -1,0 +1,188 @@
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace DMS.ElectronicWarfare.Comps;
+
+/// <summary>
+/// 悬浮无人机信标配置：光环半径、存续时间、作用 Hediff 与增益/减益倾向。
+/// </summary>
+public class CompProperties_EWDroneBeacon : CompProperties
+{
+    public float radius = 7f;
+    public int lifespanTicks = 2700;
+    public int scanIntervalTicks = 60;
+    public HediffDef effectDef;
+    public bool isBuff;
+
+    public CompProperties_EWDroneBeacon()
+    {
+        compClass = typeof(CompEWDroneBeacon);
+    }
+}
+
+/// <summary>
+/// 悬浮无人机信标：存续期满自动报废；周期性扫描光环范围内的单位并施加/撤除光环 Hediff。
+/// 作用对象随研究演进：
+///   初始——无差别作用于所有机械体；
+///   DMS_EW_CooperativeIFF——增益信标仅限友方阵营，减益信标仅限敌对目标；
+///   DMS_EW_BioSignal——扩展至非机械体（人类与有机生物）。
+/// 同类光环不叠加（同 Def 的 Hediff 仅持有一份），异类光环可并存（不同 Def）。
+/// </summary>
+public class CompEWDroneBeacon : ThingComp
+{
+    // 当前存活的信标登记表（跨地图），供 Hediff 侧判断"是否仍在任一同类信标覆盖内"。
+    private static readonly Dictionary<ThingDef, List<CompEWDroneBeacon>> ActiveByDef = new();
+
+    public CompProperties_EWDroneBeacon Props => (CompProperties_EWDroneBeacon)props;
+
+    private Faction casterFaction;
+    private int ageTicks;
+
+    /// <summary>由释放动词写入投放者阵营（Thing.Faction 1.7 只读，故存于本 comp）。</summary>
+    public void SetCasterFaction(Faction faction) => casterFaction = faction;
+
+    public override void PostExposeData()
+    {
+        base.PostExposeData();
+        Scribe_References.Look(ref casterFaction, "casterFaction");
+        Scribe_Values.Look(ref ageTicks, "ageTicks");
+    }
+
+    public override void PostSpawnSetup(bool respawningAfterLoad)
+    {
+        base.PostSpawnSetup(respawningAfterLoad);
+        Register();
+    }
+
+    public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
+    {
+        base.PostDeSpawn(map, mode);
+        Unregister();
+    }
+
+    public override void PostDestroy(DestroyMode mode, Map previousMap)
+    {
+        base.PostDestroy(mode, previousMap);
+        Unregister();
+    }
+
+    private void Register()
+    {
+        if (!ActiveByDef.TryGetValue(parent.def, out var list))
+        {
+            list = new List<CompEWDroneBeacon>();
+            ActiveByDef[parent.def] = list;
+        }
+        if (!list.Contains(this))
+        {
+            list.Add(this);
+        }
+    }
+
+    private void Unregister()
+    {
+        if (ActiveByDef.TryGetValue(parent.def, out var list))
+        {
+            list.Remove(this);
+        }
+    }
+
+    /// <summary>某单位当前是否被任意存活的同类信标覆盖（用于光环 Hediff 的自清理）。</summary>
+    public static bool IsCoveredBy(ThingDef beaconDef, Pawn pawn)
+    {
+        return ActiveByDef.TryGetValue(beaconDef, out var list)
+            && list.Any(c => c.parent.Map == pawn.Map
+                          && c.parent.Map != null
+                          && c.parent.Position.InHorDistOf(pawn.Position, c.Props.radius));
+    }
+
+    private static bool ResearchDone(string defName)
+    {
+        return (DefDatabase<ResearchProjectDef>.GetNamedSilentFail(defName)?.IsFinished).GetValueOrDefault();
+    }
+
+    public override void CompTick()
+    {
+        base.CompTick();
+
+        ageTicks++;
+        if (ageTicks >= Props.lifespanTicks)
+        {
+            parent.Destroy(DestroyMode.Vanish);
+            return;
+        }
+
+        if (parent.IsHashIntervalTick(Props.scanIntervalTicks))
+        {
+            ScanAndApply();
+        }
+    }
+
+    private void ScanAndApply()
+    {
+        var map = parent.Map;
+        if (map == null || Props.effectDef == null)
+        {
+            return;
+        }
+
+        foreach (var pawn in map.mapPawns.AllPawnsSpawned)
+        {
+            if (pawn.health == null || !pawn.Position.InHorDistOf(parent.Position, Props.radius))
+            {
+                continue;
+            }
+
+            var hediff = pawn.health.hediffSet.GetFirstHediffOfDef(Props.effectDef);
+            if (IsEligible(pawn))
+            {
+                if (hediff == null)
+                {
+                    pawn.health.AddHediff(Props.effectDef);
+                }
+            }
+            else if (hediff != null)
+            {
+                // 资格变化（如 IFF 研究完成后阵营不符）时即时撤除。
+                pawn.health.RemoveHediff(hediff);
+            }
+        }
+    }
+
+    private bool IsEligible(Pawn pawn)
+    {
+        if (pawn.Dead)
+        {
+            return false;
+        }
+
+        var isMech = pawn.RaceProps.IsMechanoid;
+        if (!isMech && !ResearchDone("DMS_EW_BioSignal"))
+        {
+            return false;
+        }
+
+        if (!ResearchDone("DMS_EW_CooperativeIFF"))
+        {
+            // 未研发 IFF：无差别影响（机械体 / BioSignal 后的一切单位）。
+            return true;
+        }
+
+        return IffCheck(pawn);
+    }
+
+    private bool IffCheck(Pawn pawn)
+    {
+        var faction = casterFaction ?? parent.Faction;
+        if (faction == null)
+        {
+            return true;
+        }
+
+        return Props.isBuff
+            ? pawn.Faction == faction
+            : pawn.HostileTo(faction);
+    }
+}

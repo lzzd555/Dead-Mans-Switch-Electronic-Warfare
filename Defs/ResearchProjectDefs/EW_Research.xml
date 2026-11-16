@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 电子战专项分支：挂靠 DMS_Tab，前置见 docs/design/design-doc.md 第 2 节。
+	     坐标带 Y6.5~8.1 为本模组专用，避开 DMS 本体已占用行（Y1.2/3.2/4.5/5.7）。 -->
+
+	<ResearchProjectDef Name="DMS_EW_BaseResearch" Abstract="True">
+		<requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+		<techLevel>Spacer</techLevel>
+		<tab>DMS_Tab</tab>
+	</ResearchProjectDef>
+
+	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
+		<defName>DMS_EW_Basis</defName>
+		<label>战术电子战基础</label>
+		<description>基于无人机基础与微电子技术，建立战术电子战体系：解锁 5 种战术无人机发射腰带与 2 种一次性电子战配件。\n\n注意：此阶段的无人机信标不区分敌我，且仅对机械体生效。</description>
+		<baseCost>1500</baseCost>
+		<prerequisites>
+			<li>DMS_UAVBasis</li>
+			<li>MicroelectronicsBasics</li>
+		</prerequisites>
+		<researchViewX>4.00</researchViewX>
+		<researchViewY>6.50</researchViewY>
+	</ResearchProjectDef>
+
+	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
+		<defName>DMS_EW_CooperativeIFF</defName>
+		<label>协同式识别（IFF）</label>
+		<description>为所有战术无人机信标搭载协同式识别应答机：增益型无人机仅对友方单位生效，减益型无人机仅对敌对目标生效。</description>
+		<baseCost>2000</baseCost>
+		<prerequisites>
+			<li>DMS_EW_Basis</li>
+			<li>DMS_DeadMansSwitch</li>
+		</prerequisites>
+		<researchViewX>5.00</researchViewX>
+		<researchViewY>6.50</researchViewY>
+	</ResearchProjectDef>
+
+	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
+		<defName>DMS_EW_BioSignal</defName>
+		<label>生物信号识别</label>
+		<description>通过神经电信号频段调制，使战术无人机光环对人类、动物与仿生体等有机生物同样生效。</description>
+		<baseCost>2500</baseCost>
+		<prerequisites>
+			<li>DMS_EW_Basis</li>
+			<li>DMS_Prosthetic</li>
+		</prerequisites>
+		<researchViewX>5.00</researchViewX>
+		<researchViewY>7.30</researchViewY>
+	</ResearchProjectDef>
+
+	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
+		<defName>DMS_EW_OpticalCamouflage</defName>
+		<label>自适应光学迷彩</label>
+		<description>以塑钢纤维为基底的自适应光学迷彩涂层与红外抑制织物：解锁战术隐身斗篷的制造。</description>
+		<baseCost>1500</baseCost>
+		<prerequisites>
+			<li>DMS_EW_Basis</li>
+			<li>DMS_Plasfiber</li>
+		</prerequisites>
+		<researchViewX>5.00</researchViewX>
+		<researchViewY>8.10</researchViewY>
+	</ResearchProjectDef>
+
+	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
+		<defName>DMS_EW_GhostProject</defName>
+		<label>「幽灵」特勤计划</label>
+		<description>融合自适应光学迷彩与湿件神经计算机技术，投产 MG-KM "Ghost" 幽灵特种合成人：搭载高阶神经计算机，可完全脱离御械师指挥链独立遂行渗透斩首任务。</description>
+		<baseCost>5000</baseCost>
+		<prerequisites>
+			<li>DMS_EW_OpticalCamouflage</li>
+			<li>DMS_Hypothesis</li>
+		</prerequisites>
+		<researchViewX>6.00</researchViewX>
+		<researchViewY>8.10</researchViewY>
+	</ResearchProjectDef>
+
+</Defs>

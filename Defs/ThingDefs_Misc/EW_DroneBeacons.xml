@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 悬浮无人机信标实体：不可选中、不可搬运、不可通行阻挡，存续 45 秒（2700 ticks）后自动报废。
+	     光环半径 7 格，实时生效；目标筛选随研究演进（机械体 → IFF 分敌我 → 生物信号覆盖有机体）。
+	     数值来源：docs/design/design-doc.md §3.1。 -->
+
+	<ThingDef Name="DMS_EW_BeaconBase" Abstract="True">
+		<thingClass>ThingWithComps</thingClass>
+		<category>Item</category>
+		<selectable>false</selectable>
+		<haulable>false</haulable>
+		<passability>Standable</passability>
+		<stackLimit>1</stackLimit>
+		<rotatable>false</rotatable>
+		<tickerType>Normal</tickerType>
+		<graphicData>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.3, 1.3)</drawSize>
+		</graphicData>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeaconBase">
+		<defName>DMS_EW_Beacon_FireControl</defName>
+		<label>悬浮信标（火控协同）</label>
+		<description>一架悬停的火控协同无人机，正为下方区域的友军单位提供火控数据链。</description>
+		<graphicData>
+			<texPath>Things/Building/DroneBeacon/Beacon_FireControl</texPath>
+		</graphicData>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
+				<radius>7</radius>
+				<lifespanTicks>2700</lifespanTicks>
+				<scanIntervalTicks>60</scanIntervalTicks>
+				<effectDef>DMS_EW_H_FireControl</effectDef>
+				<isBuff>true</isBuff>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeaconBase">
+		<defName>DMS_EW_Beacon_Jamming</defName>
+		<label>悬浮信标（频谱阻塞）</label>
+		<description>一架悬停的频谱阻塞无人机，正在对下方区域实施广域电磁压制。</description>
+		<graphicData>
+			<texPath>Things/Building/DroneBeacon/Beacon_Jammer</texPath>
+		</graphicData>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
+				<radius>7</radius>
+				<lifespanTicks>2700</lifespanTicks>
+				<scanIntervalTicks>60</scanIntervalTicks>
+				<effectDef>DMS_EW_H_Jamming</effectDef>
+				<isBuff>false</isBuff>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeaconBase">
+		<defName>DMS_EW_Beacon_OpticLock</defName>
+		<label>悬浮信标（光学标定）</label>
+		<description>一架悬停的光学标定无人机，正在为下方区域的友军单位提供弹道修正。</description>
+		<graphicData>
+			<texPath>Things/Building/DroneBeacon/Beacon_OpticTarget</texPath>
+		</graphicData>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
+				<radius>7</radius>
+				<lifespanTicks>2700</lifespanTicks>
+				<scanIntervalTicks>60</scanIntervalTicks>
+				<effectDef>DMS_EW_H_OpticLock</effectDef>
+				<isBuff>true</isBuff>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeaconBase">
+		<defName>DMS_EW_Beacon_PhotonicBlind</defName>
+		<label>悬浮信标（光电致盲）</label>
+		<description>一架悬停的光电致盲无人机，正在用定向辐射干扰下方区域单位的观瞄系统。</description>
+		<graphicData>
+			<texPath>Things/Building/DroneBeacon/Beacon_PhotoBlind</texPath>
+		</graphicData>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
+				<radius>7</radius>
+				<lifespanTicks>2700</lifespanTicks>
+				<scanIntervalTicks>60</scanIntervalTicks>
+				<effectDef>DMS_EW_H_PhotonicBlind</effectDef>
+				<isBuff>false</isBuff>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeaconBase">
+		<defName>DMS_EW_Beacon_ServoLock</defName>
+		<label>悬浮信标（伺服锁死）</label>
+		<description>一架悬停的伺服锁死无人机，其谐波干扰场正在让下方区域单位的关节伺服持续卡滞。</description>
+		<graphicData>
+			<texPath>Things/Building/DroneBeacon/Beacon_ServoLock</texPath>
+		</graphicData>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
+				<radius>7</radius>
+				<lifespanTicks>2700</lifespanTicks>
+				<scanIntervalTicks>60</scanIntervalTicks>
+				<effectDef>DMS_EW_H_ServoLock</effectDef>
+				<isBuff>false</isBuff>
+			</li>
+		</comps>
+	</ThingDef>
+
+</Defs>

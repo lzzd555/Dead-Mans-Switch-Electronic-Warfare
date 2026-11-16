@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# 本地工具工作区（lookup 索引、虚拟游戏根符号链接）
+.local/
+
+# C# 构建中间产物（Assemblies/ 下的 DLL 为发布产物，保留入库）
+Source/**/obj/
+Source/**/bin/
