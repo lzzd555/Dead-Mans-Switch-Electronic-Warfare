@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- MG-KM "Ghost" 特种合成人：模板 DMS_Mech_Lady（Core Races_Synthroid.xml）。
+	     种族架构 BaseAutomatroidHumanRace / Fortified.HumanlikeMech；带宽 2；固定技能 20；
+	     可穿人类服装（MechApparel）+ Medieval/Industrial/Spacer 武器；武器印记同 Lady。
+	     数值来源：docs/design/design-doc.md §3.3。 -->
+
+	<ThingDef ParentName="BaseAutomatroidHumanRace">
+		<defName>DMS_Mech_Ghost</defName>
+		<label>MG-KM "Ghost"</label>
+		<description>奈良重工 MG 序列的电子战与渗透特化合成人。搭载双核高阶湿件神经计算机，可完全脱离御械师指挥链独立遂行渗透斩首任务；低热信号与自适应光学同步率使其穿戴战术隐身斗篷时的暴露半径更小，并通过穿戴积累「电子战术协同」持续成长。</description>
+		<thingClass>Fortified.HumanlikeMech</thingClass>
+		<uiIconPath>Things/Synthroid/Ghost/icon</uiIconPath>
+		<statBases>
+			<MarketValue>2600</MarketValue>
+			<MoveSpeed>6.5</MoveSpeed>
+			<ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+			<ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+			<EMPResistance MayRequire="Ludeon.Rimworld.Biotech">3</EMPResistance>
+			<BandwidthCost MayRequire="Ludeon.Rimworld.Biotech">2</BandwidthCost>
+			<ControlTakingTime MayRequire="Ludeon.Rimworld.Biotech">30</ControlTakingTime>
+			<ArmorRating_Heat>1.0</ArmorRating_Heat>
+		</statBases>
+		<inspectorTabs Inherit="False">
+			<li>ITab_Pawn_Health</li>
+			<li>ITab_Pawn_Needs</li>
+			<li>ITab_Pawn_FormingCaravan</li>
+			<li>ITab_Pawn_Gear</li>
+			<li>ITab_Pawn_Log</li>
+		</inspectorTabs>
+		<tools>
+			<li>
+				<label>left fist</label>
+				<capacities>
+					<li>Blunt</li>
+				</capacities>
+				<power>8.2</power>
+				<cooldownTime>2</cooldownTime>
+				<linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+				<surpriseAttack>
+					<extraMeleeDamages>
+						<li>
+							<def>Stun</def>
+							<amount>14</amount>
+						</li>
+					</extraMeleeDamages>
+				</surpriseAttack>
+			</li>
+			<li>
+				<label>right fist</label>
+				<capacities>
+					<li>Blunt</li>
+				</capacities>
+				<power>8.2</power>
+				<cooldownTime>2</cooldownTime>
+				<linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+				<surpriseAttack>
+					<extraMeleeDamages>
+						<li>
+							<def>Stun</def>
+							<amount>14</amount>
+						</li>
+					</extraMeleeDamages>
+				</surpriseAttack>
+			</li>
+		</tools>
+		<race>
+			<mechWeightClass>Light</mechWeightClass>
+			<baseHealthScale>1.1</baseHealthScale>
+			<renderTree>HumanlikeMech</renderTree>
+			<thinkTreeMain>DMS_HumanlikeMech</thinkTreeMain>
+			<makesFootprints>true</makesFootprints>
+			<body>DMS_Synthroid</body>
+			<mechFixedSkillLevel>20</mechFixedSkillLevel>
+			<mechEnabledWorkTypes>
+				<li>Hauling</li>
+				<li>Hunting</li>
+				<li>Firefighter</li>
+				<li>Doctor</li>
+				<li>Research</li>
+				<li>Crafting</li>
+			</mechEnabledWorkTypes>
+			<lifeStageAges Inherit="False">
+				<li>
+					<def>MechanoidFullyFormed</def>
+					<minAge>0</minAge>
+					<soundWounded>Pawn_Mech_Legionary_Wounded</soundWounded>
+					<soundDeath>Pawn_Mech_Legionary_Death</soundDeath>
+					<soundCall>Pawn_Mech_Legionary_Call</soundCall>
+				</li>
+				<li>
+					<def>MechanoidFullyFormed</def>
+					<minAge>100</minAge>
+					<soundWounded>Pawn_Mech_Legionary_Wounded</soundWounded>
+					<soundDeath>Pawn_Mech_Legionary_Death</soundDeath>
+					<soundCall>Pawn_Mech_Legionary_Call</soundCall>
+				</li>
+			</lifeStageAges>
+		</race>
+		<comps>
+			<li Class="Fortified.CompProperties_MechApparel" />
+			<li Class="Fortified.CompProperties_WeaponImprint">
+				<imprintDef>DMS_WeaponInprint</imprintDef>
+				<bodyPart>Brain</bodyPart>
+				<pointRequire>3600</pointRequire>
+			</li>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWTacticalSynergy">
+				<synergyHediff>DMS_EW_H_TacticalSynergy</synergyHediff>
+				<cloakDef>DMS_EW_Apparel_StealthCloak</cloakDef>
+				<ticksPerStage>300000</ticksPerStage>
+			</li>
+		</comps>
+		<modExtensions>
+			<li Class="Fortified.TurretMannableExtension" />
+			<li Class="Fortified.HumanlikeMechExtension">
+				<canChangeHairStyle>false</canChangeHairStyle>
+				<bodyTypeOverride>Female</bodyTypeOverride>
+				<headTypeOverride>Female_AveragePointy</headTypeOverride>
+				<headGraphic>
+					<texPath>Things/Synthroid/Ghost/head</texPath>
+					<graphicClass>Graphic_Multi</graphicClass>
+					<drawSize>1.4</drawSize>
+				</headGraphic>
+				<headGraphicHaired>
+					<texPath>Things/Synthroid/Ghost/head</texPath>
+					<graphicClass>Graphic_Multi</graphicClass>
+					<drawSize>1.4</drawSize>
+				</headGraphicHaired>
+				<headOffset>(0,0,-0.05)</headOffset>
+			</li>
+			<li Class="Fortified.MechWeaponExtension">
+				<EnableWeaponFilter>false</EnableWeaponFilter>
+				<EnableTechLevelFilter>true</EnableTechLevelFilter>
+				<UsableTechLevels>
+					<li>Spacer</li>
+					<li>Industrial</li>
+					<li>Medieval</li>
+				</UsableTechLevels>
+			</li>
+		</modExtensions>
+	</ThingDef>
+
+	<PawnKindDef ParentName="BaseAutomatroidKind">
+		<defName>DMS_Mech_Ghost</defName>
+		<label>ghost</label>
+		<race>DMS_Mech_Ghost</race>
+		<combatPower>200</combatPower>
+		<canStrip>true</canStrip>
+		<lifeStages>
+			<li>
+				<bodyGraphicData>
+					<texPath>Things/Synthroid/Ghost/body</texPath>
+					<graphicClass>Graphic_Multi</graphicClass>
+					<drawSize>1.4</drawSize>
+					<shadowData>
+						<volume>(0.6, 0.8, 0.6)</volume>
+					</shadowData>
+				</bodyGraphicData>
+			</li>
+			<li>
+				<bodyGraphicData>
+					<texPath>Things/Synthroid/Ghost/body</texPath>
+					<graphicClass>Graphic_Multi</graphicClass>
+					<drawSize>1.4</drawSize>
+					<shadowData>
+						<volume>(0.6, 0.8, 0.6)</volume>
+					</shadowData>
+				</bodyGraphicData>
+			</li>
+		</lifeStages>
+		<weaponMoney>3000~9999</weaponMoney>
+		<weaponTags>
+			<li>A_SR_LongRifle</li>
+		</weaponTags>
+		<techHediffsChance>1</techHediffsChance>
+		<techHediffsMoney>9999~9999</techHediffsMoney>
+		<controlGroupPortraitZoom>1.2</controlGroupPortraitZoom>
+		<abilities>
+			<li>DMS_EW_Ability_Camouflage</li>
+			<li>DMS_EW_Ability_LongJump</li>
+		</abilities>
+	</PawnKindDef>
+
+</Defs>

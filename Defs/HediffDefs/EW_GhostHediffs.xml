@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- Ghost Hediff ×2。数值来源：docs/design/design-doc.md §3.3。 -->
+
+	<!-- 主动光学隐身：900 ticks 自动消退（Disappears），本体核心 HediffComp_Invisibility。 -->
+	<HediffDef>
+		<defName>DMS_EW_H_ActiveCamouflage</defName>
+		<label>active camouflage</label>
+		<description>自适应光学迷彩正在工作：该单位的可见光与热信号特征被实时拟态消除。</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<isBad>false</isBad>
+		<comps>
+			<li Class="HediffCompProperties_Invisibility">
+				<visibleToPlayer>true</visibleToPlayer>
+			</li>
+			<li Class="HediffCompProperties_Disappears">
+				<disappearsAfterTicks>900</disappearsAfterTicks>
+				<showRemainingTime>true</showRemainingTime>
+			</li>
+			<li Class="HediffCompProperties_DisappearsOnDeath"/>
+		</comps>
+	</HediffDef>
+
+	<!-- 电子战术协同：severity = 穿戴等效时长 / 1200000（4×300000）。
+	     阶段阈值 5/10/15 游戏日（300000/600000/900000 ticks）。
+	     HackingSpeed 为 Ideology 专属 StatDef，MayRequire 缺 DLC 时自动无效。 -->
+	<HediffDef>
+		<defName>DMS_EW_H_TacticalSynergy</defName>
+		<label>electronic tactical synergy</label>
+		<description>MG-KM "Ghost" 与战术隐身斗篷的电子战术协同：机体低热信号与斗篷光学阵列逐步完成同步校准，作战效能持续成长。</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<isBad>false</isBad>
+		<stages>
+			<li>
+				<label>initial（初识）</label>
+				<capMods>
+					<li><capacity>Moving</capacity><offset>0.10</offset></li>
+					<li><capacity>Manipulation</capacity><offset>0.01</offset></li>
+					<li><capacity>Consciousness</capacity><offset>0.01</offset></li>
+				</capMods>
+				<statOffsets>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.10</HackingSpeed>
+				</statOffsets>
+				<statFactors>
+					<AimingDelayFactor>0.95</AimingDelayFactor>
+					<RangedCooldownFactor>0.95</RangedCooldownFactor>
+				</statFactors>
+			</li>
+			<li>
+				<minSeverity>0.334</minSeverity>
+				<label>adapted（适应）</label>
+				<capMods>
+					<li><capacity>Moving</capacity><offset>0.20</offset></li>
+					<li><capacity>Manipulation</capacity><offset>0.05</offset></li>
+					<li><capacity>Consciousness</capacity><offset>0.05</offset></li>
+				</capMods>
+				<statOffsets>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.20</HackingSpeed>
+				</statOffsets>
+				<statFactors>
+					<AimingDelayFactor>0.90</AimingDelayFactor>
+					<RangedCooldownFactor>0.90</RangedCooldownFactor>
+				</statFactors>
+			</li>
+			<li>
+				<minSeverity>0.667</minSeverity>
+				<label>proficient（熟练）</label>
+				<capMods>
+					<li><capacity>Moving</capacity><offset>0.35</offset></li>
+					<li><capacity>Manipulation</capacity><offset>0.10</offset></li>
+					<li><capacity>Consciousness</capacity><offset>0.10</offset></li>
+				</capMods>
+				<statOffsets>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.35</HackingSpeed>
+					<ShootingAccuracyPawn>1</ShootingAccuracyPawn>
+				</statOffsets>
+				<statFactors>
+					<AimingDelayFactor>0.80</AimingDelayFactor>
+					<RangedCooldownFactor>0.80</RangedCooldownFactor>
+				</statFactors>
+			</li>
+			<li>
+				<minSeverity>1.0</minSeverity>
+				<label>perfected（极致）</label>
+				<capMods>
+					<li><capacity>Moving</capacity><offset>0.50</offset></li>
+					<li><capacity>Manipulation</capacity><offset>0.20</offset></li>
+					<li><capacity>Consciousness</capacity><offset>0.20</offset></li>
+				</capMods>
+				<statOffsets>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.50</HackingSpeed>
+					<ShootingAccuracyPawn>3</ShootingAccuracyPawn>
+					<BandwidthCost MayRequire="Ludeon.Rimworld.Biotech">-1</BandwidthCost>
+				</statOffsets>
+				<statFactors>
+					<AimingDelayFactor>0.65</AimingDelayFactor>
+					<RangedCooldownFactor>0.65</RangedCooldownFactor>
+				</statFactors>
+			</li>
+		</stages>
+	</HediffDef>
+
+</Defs>

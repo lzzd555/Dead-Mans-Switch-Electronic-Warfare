@@ -65,3 +65,9 @@
 | `BaseAutomatroidHumanRace`、`Fortified.HumanlikeMech`、`DMS_Mech_Lady`、`DMS_LongJump`、`DMS_WeaponInprint` | DMS 本体 / Synthetic | `1.7/Defs/Things_Race/`、`1.7/Defs/Abilities/Common.xml` 等 |
 
 注意：上表「已验证存在」= grep 到 defName 字符串于对应 mod 文件；各 Def 的完整字段契约（techLevel、cost、comps 结构）在对应功能块制作时用 lookup.py / 局部读取复核。
+| `DMS_Mech_Ghost`（ThingDef + PawnKindDef，模板 DMS_Mech_Lady） | 种族 | `Defs/ThingDefs_Race/EW_Ghost.xml` | ParentName=BaseAutomatroidHumanRace/BaseAutomatroidKind（DMS Core）；Fortified.HumanlikeMech；带宽 2/技能 20/工作 6 类 |
+| `DMS_EW_Ability_Camouflage` / `DMS_EW_Ability_LongJump` | AbilityDef | `Defs/AbilityDefs/EW_GhostAbilities.xml` | 前者 Verb_CastAbility 自体+自定义 Comp 施加 900t 隐形（CD 10000）；后者 Verb_CastAbilityJump range 22/charges 2/CD 900 |
+| `DMS_EW_H_ActiveCamouflage` / `DMS_EW_H_TacticalSynergy` | HediffDef | `Defs/HediffDefs/EW_GhostHediffs.xml` | 战术协同 4 阶段阈值 0.334/0.667/1.0（=5/10/15 游戏日）；HackingSpeed MayRequire Ideology；极致档 BandwidthCost -1 |
+| `DMS_Make_Ghost` | RecipeDef | `Defs/RecipeDefs/EW_GhostRecipes.xml` | ParentName=DMS_SyntheticRecipe（Synthetic），4 周期，§4.2 材料（Artifuscle 120 等） |
+| 复活兼容 patch | PatchOperationPathAdd | `Defs/Patches/EW_ResurrectCompat.xml` | Corpse_DMS_Mech_Ghost → DMS_ResurrectSynthetic.fixedIngredientFilter |
+| C#：`CompEWTacticalSynergy`（进度随 pawn 存档）/ `CompAbilityEffect_EWCamouflage` / Mod 接线（Ghost→斗篷 4 格） | 类 | `Source/DMS.ElectronicWarfare/{Comps,Abilities}/` + Mod.cs | ThingComp 存档钩子为 PostExposeData（CompExposeData 是 HediffComp 的） |

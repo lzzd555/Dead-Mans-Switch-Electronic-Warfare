@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- Ghost 主动技能 ×2。模板：DMS_LongJump（跳跃）与 DMS_Mothball（自体施放）。
+	     数值来源：docs/design/design-doc.md §3.3。 -->
+
+	<!-- 主动光学隐身：15 秒（900 ticks），冷却 4 小时（10000 ticks）。 -->
+	<AbilityDef>
+		<defName>DMS_EW_Ability_Camouflage</defName>
+		<label>active camouflage</label>
+		<description>激活机体表皮的自适应光学迷彩，持续 15 秒。用于强行贴身释放一次性电子战配件或脱险撤离。</description>
+		<iconPath>UI/Ability/Ghost_Camouflage</iconPath>
+		<cooldownTicksRange>10000</cooldownTicksRange>
+		<showPsycastEffects>false</showPsycastEffects>
+		<showGizmoOnWorldView>false</showGizmoOnWorldView>
+		<aiCanUse>false</aiCanUse>
+		<targetRequired>false</targetRequired>
+		<verbProperties>
+			<verbClass>Verb_CastAbility</verbClass>
+			<label>activate camouflage</label>
+			<drawAimPie>false</drawAimPie>
+			<warmupTime>0</warmupTime>
+			<violent>false</violent>
+			<targetable>false</targetable>
+			<requireLineOfSight>false</requireLineOfSight>
+			<targetParams>
+				<canTargetSelf>true</canTargetSelf>
+			</targetParams>
+		</verbProperties>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWCamouflage">
+				<hediffDef>DMS_EW_H_ActiveCamouflage</hediffDef>
+			</li>
+		</comps>
+	</AbilityDef>
+
+	<!-- 长距离战术位移：射程 22、前摇 0.5s、2 充能、单充能冷却 15s（900 ticks）。
+	     强化版 DMS_LongJump（原版 9.9 射程 / 600 冷却）。 -->
+	<AbilityDef>
+		<defName>DMS_EW_Ability_LongJump</defName>
+		<label>tactical longjump</label>
+		<description>以高功率人工肌群进行远距离战术跳跃，可跨越地形与掩体切入敌阵或快速脱离。</description>
+		<iconPath>UI/Ability/Ghost_LongJump</iconPath>
+		<cooldownTicksRange>900</cooldownTicksRange>
+		<charges>2</charges>
+		<cooldownPerCharge>true</cooldownPerCharge>
+		<hostile>false</hostile>
+		<casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
+		<verbProperties>
+			<verbClass>Verb_CastAbilityJump</verbClass>
+			<label>jump</label>
+			<violent>false</violent>
+			<forceNormalTimeSpeed>false</forceNormalTimeSpeed>
+			<warmupTime>0.5</warmupTime>
+			<minRange>5.9</minRange>
+			<range>22</range>
+			<requireLineOfSight>true</requireLineOfSight>
+			<soundCast>Longjump_Jump</soundCast>
+			<soundLanding>Longjump_Land</soundLanding>
+			<flyWithCarriedThing>true</flyWithCarriedThing>
+			<targetParams>
+				<canTargetLocations>true</canTargetLocations>
+				<canTargetPawns>false</canTargetPawns>
+				<canTargetBuildings>false</canTargetBuildings>
+			</targetParams>
+		</verbProperties>
+	</AbilityDef>
+
+</Defs>

@@ -9,7 +9,7 @@
 | 目标版本 | **仅 1.7**,画像 `rimworld-1.7.4977-rev1248`(1.7.4977 rev1248,net10.0 / WaylithCLR,程序集在游戏根目录) |
 | 制作模式 | XML + C# |
 | 默认上游依赖 | Harmony(brrainz.harmony 3.0.0.0,画像快照;项目可另行选择 provider) |
-| 开发阶段 | 制作中(骨架+研究树已落地,见 [checkpoint.md](checkpoint.md) 与 [content-index.md](content-index.md)) |
+| 开发阶段 | **内容全量落地**(6 块全部完成,2026-11-16;待运行时验证,见 [checkpoint.md](checkpoint.md) 与 [content-index.md](content-index.md)) |
 
 ## 环境事实(2026-11-12 验证)
 

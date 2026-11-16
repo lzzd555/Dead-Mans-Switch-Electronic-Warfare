@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- Ghost 培育配方：合成培育舱 4 周期（Lady 2 / Armiman 3 之上的高机型定位）。
+	     模板：DMS_Make_Lady（Synthetic DMS_Recipes_MechGestator.xml）。
+	     数值来源：docs/design/design-doc.md §4.2。 -->
+
+	<RecipeDef ParentName="DMS_SyntheticRecipe">
+		<defName>DMS_Make_Ghost</defName>
+		<label>Gestate MG-KM "Ghost"</label>
+		<description>Gestate a Ghost special-ops synthroid.</description>
+		<researchPrerequisite>DMS_EW_GhostProject</researchPrerequisite>
+		<products>
+			<DMS_Mech_Ghost>1</DMS_Mech_Ghost>
+		</products>
+		<gestationCycles>4</gestationCycles>
+		<descriptionHyperlinks>
+			<ThingDef>DMS_Mech_Ghost</ThingDef>
+		</descriptionHyperlinks>
+		<ingredients Inherit="False">
+			<li>
+				<filter>
+					<thingDefs>
+						<li>Artifuscle</li>
+					</thingDefs>
+				</filter>
+				<count>120</count>
+			</li>
+			<li>
+				<filter>
+					<thingDefs>
+						<li>Plasfiber</li>
+					</thingDefs>
+				</filter>
+				<count>60</count>
+			</li>
+			<li>
+				<filter>
+					<thingDefs>
+						<li>Tungsteel</li>
+					</thingDefs>
+				</filter>
+				<count>40</count>
+			</li>
+			<li>
+				<filter>
+					<thingDefs>
+						<li>ComponentStamped</li>
+					</thingDefs>
+				</filter>
+				<count>4</count>
+			</li>
+			<li>
+				<filter>
+					<thingDefs>
+						<li>ComponentSpacer</li>
+					</thingDefs>
+				</filter>
+				<count>4</count>
+			</li>
+			<li>
+				<filter>
+					<thingDefs>
+						<li>Neurocomputer</li>
+					</thingDefs>
+				</filter>
+				<count>2</count>
+			</li>
+		</ingredients>
+	</RecipeDef>
+
+</Defs>

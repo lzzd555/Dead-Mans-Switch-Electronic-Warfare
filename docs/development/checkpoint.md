@@ -1,6 +1,6 @@
 # 当前检查点
 
-更新:2026-11-16(第四块:战术隐身斗篷完成,静态全绿;4.5/6 块)
+更新:2026-11-16(第五块:MG-KM "Ghost" 完成,**全部 6 块落地**,静态全绿;待运行时验证)
 
 ## 已完成
 
@@ -30,8 +30,8 @@
 2. **腰带块完成**（2026-11-16）：5 腰带 / 5 信标 / 5 光环 Hediff，编译与交叉引用全绿
 3. **一次性配件块完成**（2026-11-16）：2 配件（Verb_UseEWLance 贴身 1.49 格 / warmup 0.5 / 用完即毁）+ 2 HediffComp（伺服熔断 severity 线性 3600/10800 ticks + 11 阶段 Moving setMax 0.91→0.10；协议覆写 SetFaction(null)+Berserk 强制维持，超重型 3600 ticks 到期恢复原阵营）。**超重型判定用原版 `pawn.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy`**（用户纠正两次后实证：字段在 RaceProperties 不在 PawnKindDef）。编译 0 警 0 错（Pawn.SetFaction/TryStartMentalState(forced:)/MentalStateHandler.Reset 全部编译实证），交叉引用+贴图全过
 4. **隐身斗篷块完成**（2026-11-16）：`DMS_EW_Apparel_StealthCloak`（Shell 层/Torso，配方 Plasfiber 60+Polyester 40+冲压 1+高级 2/手工 10/18000 ticks/DMS_EW_OpticalCamouflage）+ CompEWStealthCloak（征召 + 仅 Goto/Wait_Combat + 警戒圈无敌 三条件；破隐 600 ticks 重构冷却，中途断条件重新计时；静态 `AlertRadiusOverride` 钩子留给 Ghost 4 格）。隐形本体 `DMS_EW_H_StealthCloaked` 用核心 `HediffCompProperties_Invisibility`（样板=原版 PsychicInvisibility，去 Disappears 留 DisappearsOnDeath，无 DLC 依赖）。**渲染风险决策**：引擎对 `_{体型}_{方向}` 穿戴变体约定未证实（原版无先例、DMS 变体全是种族素体图），已用 Female 版生成通用三向回退图兜底。编译 0 警 0 错，交叉引用+贴图全过
-5. **下一个功能块**：MG-KM "Ghost"（种族 Def 基于 BaseAutomatroidHumanRace + 隐身/跳跃技能 + 电子战术协同 4 阶段成长 Buff + 培育配方，量最大，含斗篷 AlertRadiusOverride 接线）
-6. 素材审阅仍待用户（不阻塞）；运行时加载验证攒到里程碑
+5. **Ghost 块完成**（2026-11-16）：`DMS_Mech_Ghost` 种族（ParentName=BaseAutomatroidHumanRace，模板 DMS_Mech_Lady：thingClass Fortified.HumanlikeMech / 移速 6.5 / 健康 ×1.1 / 锐钝 0.2 / 带宽 2 / mechFixedSkillLevel 20 / 工作 Hauling·Hunting·Firefighter·Doctor·Research·Crafting / MechApparel + WeaponImprint + Medieval-Spacer 武器过滤 / 头部用 Ghost 三向图 headOffset 同 Lady）+ PawnKind（combatPower 200，abilities 挂 2 技能）+ `DMS_EW_Ability_Camouflage`（Verb_CastAbility 自体 + CompAbilityEffect_EWCamouflage 施加 900 ticks Disappears 隐形，CD 10000）+ `DMS_EW_Ability_LongJump`（Verb_CastAbilityJump，range 22/charges 2/CD 900）+ `DMS_EW_H_TacticalSynergy` 4 阶段（severity=穿戴等效/1200000，阈值 0.334/0.667/1.0；HackingSpeed 带 MayRequire Ideology）+ CompEWTacticalSynergy（进度存 comp 随 pawn 存档，脱下保留，征召 2×）+ 培育配方 `DMS_Make_Ghost`（ParentName=DMS_SyntheticRecipe，4 周期，§4.2 全量材料）+ 复活兼容 patch（Corpse_DMS_Mech_Ghost 加入 DMS_ResurrectSynthetic 原料）+ Mod 入口接线斗篷 4 格警戒圈。**全部 6 块（研究树/腰带/配件/斗篷/Ghost/配方）已落地**，编译 0 警 0 错，交叉引用 13852 Def 池全过
+6. **下一里程碑：运行时验证**（用户此前指示攒到里程碑一起做）——软链到 Mods 或开发模式加载，逐项过：About 解析、研究树出现、腰带释放/光环生效、配件注入/狂暴/超重型时长、斗篷三条件隐形/破隐冷却/Ghost 4 格、Ghost 培育/技能/协同成长、贴图锚点（Ghost 头身偏移、斗篷体型变体拾取、信标渲染）、haulable 字段合法性。素材审阅仍待用户
 
 ## 待选项 / 缺证据
 

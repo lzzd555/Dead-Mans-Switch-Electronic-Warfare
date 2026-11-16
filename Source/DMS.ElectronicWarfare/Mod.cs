@@ -1,3 +1,4 @@
+using DMS.ElectronicWarfare.Comps;
 using HarmonyLib;
 using Verse;
 
@@ -12,6 +13,14 @@ public class ElectronicWarfareMod : Mod
     {
         var harmony = new Harmony(PackageId);
         harmony.PatchAll();
+
+        // MG-KM "Ghost" 低热信号：隐身斗篷警戒圈 7→4 格。
+        var ghostRace = DefDatabase<ThingDef>.GetNamedSilentFail("DMS_Mech_Ghost");
+        if (ghostRace != null)
+        {
+            CompEWStealthCloak.AlertRadiusOverride = pawn => pawn.kindDef?.race == ghostRace ? 4f : 7f;
+        }
+
         Log($"loaded, Harmony {typeof(Harmony).Assembly.GetName().Version}");
     }
 
