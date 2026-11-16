@@ -3,7 +3,8 @@
 | 项 | 值 |
 | --- | --- |
 | 复核 | 2026-11-16 rimworld-setup 重跑:下列哈希/版本/工具链全部复验一致,无变化 |
-| 位置 | `/Users/lzzd/project/Dead-Mans-Switch-Electroic-Warfare/` |
+| 位置 | `/Users/lzzd/project/Dead-Mans-Switch-Electronic-Warfare/`（2026-11-16 由 `...Electroic-Warfare` 更名，修正笔误） |
+| 远端仓库 | https://github.com/lzzd555/Dead-Mans-Switch-Electronic-Warfare （私有,main,2026-11-16 初始提交 c1d1845） |
 | 身份 | RimWorld mod(新工程,2026-11-12 由 rimworld-setup 初始化记录) |
 | 目标版本 | **仅 1.7**,画像 `rimworld-1.7.4977-rev1248`(1.7.4977 rev1248,net10.0 / WaylithCLR,程序集在游戏根目录) |
 | 制作模式 | XML + C# |
