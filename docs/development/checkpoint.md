@@ -1,6 +1,6 @@
 # 当前检查点
 
-更新:2026-11-16(第二块:5 种无人机腰带 + 悬浮信标 + 光环 Hediff 完成,静态全绿)
+更新:2026-11-16(第三块:2 种一次性电子战配件完成,静态全绿;超重型判定经用户纠正改用原版 mechWeightClass)
 
 ## 已完成
 
@@ -27,9 +27,10 @@
 ## 下一动作
 
 1. **研究树块完成**（2026-11-16）：`Defs/ResearchProjectDefs/EW_Research.xml` 5 项，前置与 DMS 本体核对存在
-2. **腰带块完成**（2026-11-16）：5 腰带（原版 CompApparelReloadable + 自定义 Verb）/5 信标（ThingWithComps + CompEWDroneBeacon）/5 光环 Hediff（statFactors/statOffsets/capMods setMax）全部落地；C# 编译 0 警告 0 错误；交叉引用（含 DMS 材料 Tungsteel/Plasfiber/ComponentStamped）与贴图接线校验通过。接口事实与 CLI 数值见 [content-index.md](content-index.md)
-3. **下一个功能块**：2 种一次性电子战配件（伺服熔断/协议覆写，贴身射程 1、0.5s 前摇、超重型修正、阵营剥离狂暴）——C# 量较大（Hediff 线性压制 + ShouldBeDowned 联动、Faction 剥离需绕过 1.7 只读限制，可能需 Harmony）
-4. 素材审阅仍待用户（不阻塞）；运行时加载验证（含 haulable 字段、信标免点击/免搬运、光环对 DMS 合成人生效面）攒到下一个里程碑一起做
+2. **腰带块完成**（2026-11-16）：5 腰带 / 5 信标 / 5 光环 Hediff，编译与交叉引用全绿
+3. **一次性配件块完成**（2026-11-16）：2 配件（Verb_UseEWLance 贴身 1.49 格 / warmup 0.5 / 用完即毁）+ 2 HediffComp（伺服熔断 severity 线性 3600/10800 ticks + 11 阶段 Moving setMax 0.91→0.10；协议覆写 SetFaction(null)+Berserk 强制维持，超重型 3600 ticks 到期恢复原阵营）。**超重型判定用原版 `pawn.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy`**（用户纠正两次后实证：字段在 RaceProperties 不在 PawnKindDef）。编译 0 警 0 错（Pawn.SetFaction/TryStartMentalState(forced:)/MentalStateHandler.Reset 全部编译实证），交叉引用+贴图全过
+4. **下一个功能块**：战术隐身斗篷（潜行三条件 + 破隐 10s 重构 + Ghost 4 格判定），之后 MG-KM "Ghost"（种族 Def + 技能 + 成长 Buff，量最大）
+5. 素材审阅仍待用户（不阻塞）；运行时加载验证攒到里程碑
 
 ## 待选项 / 缺证据
 

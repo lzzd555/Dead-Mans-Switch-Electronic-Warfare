@@ -17,6 +17,9 @@
 | `DMS_EW_Beacon_*`（5 型 + 抽象 `DMS_EW_BeaconBase`） | ThingDef（信标实体） | `Defs/ThingDefs_Misc/EW_DroneBeacons.xml` | thingClass ThingWithComps；selectable/haulable false；2700 ticks 自毁；光环 7 格由 CompEWDroneBeacon 驱动 |
 | `DMS_EW_H_*`（5 型光环 Hediff） | HediffDef | `Defs/HediffDefs/EW_AuraEffects.xml` | 数值=设计文档 §3.1；HediffComp_EWAuraTracker 负责离场自清理 |
 | C#：`CompEWDroneBelt` / `Verb_LaunchEWBeacon` / `CompEWDroneBeacon`（静态登记表）/ `HediffComp_EWAuraTracker` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,HediffComps}/` | 目标筛选：机械体→IFF(增益限同阵营/减益限 HostileTo)→BioSignal 扩有机体；同类光环不叠加（GetFirstHediffOfDef 判重） |
+| `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider`（+抽象 `DMS_EW_LanceBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽/1 充能/射程 1.49/warmup 0.5/用完销毁；配方 FabricationBench/手工8/10000·12000 ticks/DMS_EW_Basis |
+| `DMS_EW_H_ServoFuse` / `DMS_EW_H_ProtocolOverride` | HediffDef | `Defs/HediffDefs/EW_LanceEffects.xml` | 前者 11 阶段 Moving setMax 0.91→0.10（severity 线性，常规 3600/超重型 10800 ticks）；后者 statFactors 0.8/0.8 + 阵营剥离狂暴（超重型 3600 ticks 到期恢复） |
+| C#：`CompEWLance` / `Verb_UseEWLance` / `HediffComp_EWServoFuse` / `HediffComp_EWProtocolOverride` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,HediffComps}/` | 超重型判定 `pawn.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy`（原版字段，DMS 机兵同样使用） |
 
 ### 已核实的 1.7 接口事实（编译器/原版 XML 双重验证，2026-11-16）
 
@@ -25,6 +28,8 @@
 - `CompProperties_ApparelReloadable` 字段：maxCharges/ammoDef/**ammoCountPerCharge**/baseReloadTicks/soundReload/chargeNoun（原版 XML 在用）
 - StatDef 均在原版 `Stats_Pawns_Combat.xml`：AimingDelayFactor / RangedCooldownFactor / ShootingAccuracyPawn / MeleeCooldownFactor
 - `HediffComp.CompPostTick(ref float)`；`ThingComp.PostDeSpawn(Map, DestroyMode)`
+- **机兵重量级是原版原生概念**：`Core/Defs/MechWeightClassDefs/MechWeightClassDefs.xml` 定义 Light/Medium/Heavy/**UltraHeavy** 四档；XML 节点在种族 ThingDef 的 race 段，C# 为 `Verse.RaceProperties.mechWeightClass`（**不在 PawnKindDef**），比较用 `Verse.MechWeightClassDefOf.UltraHeavy`；DMS 全系机兵沿用（超重型 ×6）
+- `Pawn.SetFaction(Faction)` 可写（与只读的 `Thing.Faction` 相对）；`MentalStateDefOf.Berserk` + `TryStartMentalState(def, forced: true)` + `MentalStateHandler.Reset()` 编译实证存在
 - 精密台配方样板（Apparel_Various.xml）：unfinishedThingDef UnfinishedTechArmor + recipeUsers FabricationBench，effectWorking 省略走默认
 - 虚拟游戏根：`.local/game-root/`（Version.txt+Data 符号链接 + Assembly-CSharp.dll），lookup.py 用它免 macOS 布局问题
 

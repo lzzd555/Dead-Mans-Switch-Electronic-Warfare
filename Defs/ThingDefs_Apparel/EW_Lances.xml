@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 一次性电子战战术配件 ×2：腰带槽位、仅 1 次使用（用完自动销毁）、0.5s 前摇、
+	     贴身释放（射程 1.49 格，覆盖相邻 8 格）、仅对单个机械体。
+	     超重型（RaceProperties.mechWeightClass == UltraHeavy）有专门时长修正。
+	     数值与配方来源：docs/design/design-doc.md §3.2 / §4.1。 -->
+
+	<ThingDef Name="DMS_EW_LanceBase" ParentName="ApparelBase" Abstract="True">
+		<techLevel>Spacer</techLevel>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<statBases>
+			<Mass>1.5</Mass>
+			<MaxHitPoints>50</MaxHitPoints>
+			<EquipDelay>1</EquipDelay>
+		</statBases>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef>
+			<researchPrerequisite>DMS_EW_Basis</researchPrerequisite>
+			<skillRequirements>
+				<Crafting>8</Crafting>
+			</skillRequirements>
+			<recipeUsers Inherit="False">
+				<li>FabricationBench</li>
+			</recipeUsers>
+		</recipeMaker>
+		<apparel>
+			<countsAsClothingForNudity>false</countsAsClothingForNudity>
+			<careIfDamaged>false</careIfDamaged>
+			<careIfWornByCorpse>false</careIfWornByCorpse>
+			<ignoredByNonViolent>true</ignoredByNonViolent>
+			<wearPerDay>0</wearPerDay>
+			<bodyPartGroups>
+				<li>Waist</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Belt</li>
+			</layers>
+		</apparel>
+		<comps>
+			<li Class="RimWorld.CompProperties_ApparelReloadable">
+				<maxCharges>1</maxCharges>
+				<ammoDef>ComponentSpacer</ammoDef>
+				<chargeNoun>充能</chargeNoun>
+				<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_LanceBase">
+		<defName>DMS_EW_Lance_ServoFuser</defName>
+		<label>渐进瘫痪信标（伺服熔断器）</label>
+		<description>贴身向单个机械体注入不可逆的伺服降频病毒，将其移动能力在 1 分钟内逐步压制至 10%，最终彻底瘫痪倒地。\n\n超重型机械体（超重型）的抵抗更强，需 3 分钟才能完成压制。仅可使用一次。</description>
+		<graphicData>
+			<texPath>Things/Apparel/EW_Lance/Lance_ServoFuser</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<wornGraphicPath>Things/Apparel/EW_Lance/apparel</wornGraphicPath>
+		<statBases>
+			<MarketValue>550</MarketValue>
+			<WorkToMake>10000</WorkToMake>
+		</statBases>
+		<costList>
+			<Tungsteel>15</Tungsteel>
+			<ComponentStamped>1</ComponentStamped>
+			<ComponentIndustrial>2</ComponentIndustrial>
+			<ComponentSpacer>1</ComponentSpacer>
+		</costList>
+		<verbs>
+			<li>
+				<verbClass>DMS.ElectronicWarfare.Verbs.Verb_UseEWLance</verbClass>
+				<label>注入伺服降频病毒</label>
+				<hasStandardCommand>true</hasStandardCommand>
+				<onlyManualCast>true</onlyManualCast>
+				<violent>true</violent>
+				<range>1.49</range>
+				<warmupTime>0.5</warmupTime>
+				<targetParams>
+					<canTargetPawns>true</canTargetPawns>
+					<canTargetSelf>false</canTargetSelf>
+					<canTargetBuildings>false</canTargetBuildings>
+					<canTargetItems>false</canTargetItems>
+					<canTargetLocations>false</canTargetLocations>
+				</targetParams>
+			</li>
+		</verbs>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWLance">
+				<effectDef>DMS_EW_H_ServoFuse</effectDef>
+				<normalDurationTicks>3600</normalDurationTicks>
+				<ultraheavyDurationTicks>10800</ultraheavyDurationTicks>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_LanceBase">
+		<defName>DMS_EW_Lance_ProtocolOverrider</defName>
+		<label>协议覆写脉冲器（逻辑狂暴器）</label>
+		<description>贴身向单个机械体发射协议覆写脉冲：剥离其原有阵营，使其立即无差别狂暴开火（优先攻击视野内最近的任何单位，包括其原本的友军），同时火控超频（瞄准时间 ×0.8、远程冷却 ×0.8）。\n\n对常规机械体永久生效；超重型机械体仅能维持 1 分钟，到期后恢复原阵营并解除狂暴。仅可使用一次。</description>
+		<graphicData>
+			<texPath>Things/Apparel/EW_Lance/Lance_ProtocolOverrider</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<wornGraphicPath>Things/Apparel/EW_Lance/apparel</wornGraphicPath>
+		<statBases>
+			<MarketValue>700</MarketValue>
+			<WorkToMake>12000</WorkToMake>
+		</statBases>
+		<costList>
+			<Tungsteel>15</Tungsteel>
+			<ComponentStamped>1</ComponentStamped>
+			<ComponentSpacer>2</ComponentSpacer>
+		</costList>
+		<verbs>
+			<li>
+				<verbClass>DMS.ElectronicWarfare.Verbs.Verb_UseEWLance</verbClass>
+				<label>覆写目标协议</label>
+				<hasStandardCommand>true</hasStandardCommand>
+				<onlyManualCast>true</onlyManualCast>
+				<violent>true</violent>
+				<range>1.49</range>
+				<warmupTime>0.5</warmupTime>
+				<targetParams>
+					<canTargetPawns>true</canTargetPawns>
+					<canTargetSelf>false</canTargetSelf>
+					<canTargetBuildings>false</canTargetBuildings>
+					<canTargetItems>false</canTargetItems>
+					<canTargetLocations>false</canTargetLocations>
+				</targetParams>
+			</li>
+		</verbs>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWLance">
+				<effectDef>DMS_EW_H_ProtocolOverride</effectDef>
+				<normalDurationTicks>0</normalDurationTicks>
+				<ultraheavyDurationTicks>3600</ultraheavyDurationTicks>
+			</li>
+		</comps>
+	</ThingDef>
+
+</Defs>
