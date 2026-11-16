@@ -1,6 +1,6 @@
 # 当前检查点
 
-更新:2026-11-16(第三块:2 种一次性电子战配件完成,静态全绿;超重型判定经用户纠正改用原版 mechWeightClass)
+更新:2026-11-16(第四块:战术隐身斗篷完成,静态全绿;4.5/6 块)
 
 ## 已完成
 
@@ -29,8 +29,9 @@
 1. **研究树块完成**（2026-11-16）：`Defs/ResearchProjectDefs/EW_Research.xml` 5 项，前置与 DMS 本体核对存在
 2. **腰带块完成**（2026-11-16）：5 腰带 / 5 信标 / 5 光环 Hediff，编译与交叉引用全绿
 3. **一次性配件块完成**（2026-11-16）：2 配件（Verb_UseEWLance 贴身 1.49 格 / warmup 0.5 / 用完即毁）+ 2 HediffComp（伺服熔断 severity 线性 3600/10800 ticks + 11 阶段 Moving setMax 0.91→0.10；协议覆写 SetFaction(null)+Berserk 强制维持，超重型 3600 ticks 到期恢复原阵营）。**超重型判定用原版 `pawn.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy`**（用户纠正两次后实证：字段在 RaceProperties 不在 PawnKindDef）。编译 0 警 0 错（Pawn.SetFaction/TryStartMentalState(forced:)/MentalStateHandler.Reset 全部编译实证），交叉引用+贴图全过
-4. **下一个功能块**：战术隐身斗篷（潜行三条件 + 破隐 10s 重构 + Ghost 4 格判定），之后 MG-KM "Ghost"（种族 Def + 技能 + 成长 Buff，量最大）
-5. 素材审阅仍待用户（不阻塞）；运行时加载验证攒到里程碑
+4. **隐身斗篷块完成**（2026-11-16）：`DMS_EW_Apparel_StealthCloak`（Shell 层/Torso，配方 Plasfiber 60+Polyester 40+冲压 1+高级 2/手工 10/18000 ticks/DMS_EW_OpticalCamouflage）+ CompEWStealthCloak（征召 + 仅 Goto/Wait_Combat + 警戒圈无敌 三条件；破隐 600 ticks 重构冷却，中途断条件重新计时；静态 `AlertRadiusOverride` 钩子留给 Ghost 4 格）。隐形本体 `DMS_EW_H_StealthCloaked` 用核心 `HediffCompProperties_Invisibility`（样板=原版 PsychicInvisibility，去 Disappears 留 DisappearsOnDeath，无 DLC 依赖）。**渲染风险决策**：引擎对 `_{体型}_{方向}` 穿戴变体约定未证实（原版无先例、DMS 变体全是种族素体图），已用 Female 版生成通用三向回退图兜底。编译 0 警 0 错，交叉引用+贴图全过
+5. **下一个功能块**：MG-KM "Ghost"（种族 Def 基于 BaseAutomatroidHumanRace + 隐身/跳跃技能 + 电子战术协同 4 阶段成长 Buff + 培育配方，量最大，含斗篷 AlertRadiusOverride 接线）
+6. 素材审阅仍待用户（不阻塞）；运行时加载验证攒到里程碑
 
 ## 待选项 / 缺证据
 

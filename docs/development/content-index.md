@@ -20,6 +20,10 @@
 | `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider`（+抽象 `DMS_EW_LanceBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽/1 充能/射程 1.49/warmup 0.5/用完销毁；配方 FabricationBench/手工8/10000·12000 ticks/DMS_EW_Basis |
 | `DMS_EW_H_ServoFuse` / `DMS_EW_H_ProtocolOverride` | HediffDef | `Defs/HediffDefs/EW_LanceEffects.xml` | 前者 11 阶段 Moving setMax 0.91→0.10（severity 线性，常规 3600/超重型 10800 ticks）；后者 statFactors 0.8/0.8 + 阵营剥离狂暴（超重型 3600 ticks 到期恢复） |
 | C#：`CompEWLance` / `Verb_UseEWLance` / `HediffComp_EWServoFuse` / `HediffComp_EWProtocolOverride` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,HediffComps}/` | 超重型判定 `pawn.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy`（原版字段，DMS 机兵同样使用） |
+| `DMS_EW_Apparel_StealthCloak` | ThingDef（Shell 层斗篷） | `Defs/ThingDefs_Apparel/EW_StealthCloak.xml` | 配方 Plasfiber 60/Polyester 40/冲压 1/高级 2，手工 10/18000 ticks/DMS_EW_OpticalCamouflage |
+| `DMS_EW_H_StealthCloaked` | HediffDef（隐形载体） | `Defs/HediffDefs/EW_StealthCloaked.xml` | 核心 HediffCompProperties_Invisibility（visibleToPlayer）+ DisappearsOnDeath；存续由斗篷 comp 管理 |
+| C#：`CompEWStealthCloak`（+静态 `AlertRadiusOverride` 钩子） | 类 | `Source/DMS.ElectronicWarfare/Comps/CompEWStealthCloak.cs` | 三条件：Drafted + CurJob∈{Goto,Wait_Combat} + 警戒圈内无敌（默认 7 格）；破隐 600 ticks 重构冷却；Ghost 块注册 4 格覆写 |
+| 渲染回退图 `apparel_{east,north,south}.png` | 贴图 | `Textures/Things/Apparel/StealthCloak/` | Female 版拷贝；引擎若支持 `_{体型}_{方向}` 变体则用 5 体型图，否则回退通用，两路不粉框 |
 
 ### 已核实的 1.7 接口事实（编译器/原版 XML 双重验证，2026-11-16）
 

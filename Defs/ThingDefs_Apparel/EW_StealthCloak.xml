@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 战术隐身斗篷：Shell 层、防护极低。常驻潜行三条件（征召 + 仅移动/待命 + 警戒圈内无敌），
+	     破隐后 600 ticks 光学重构冷却（需连续保持条件耗尽冷却才可重新隐形）。
+	     MG-KM "Ghost" 穿戴时警戒圈由 7 格缩至 4 格（C# AlertRadiusOverride，Ghost 块接线）。
+	     数值与配方来源：docs/design/design-doc.md §3.4 / §4.1。 -->
+
+	<ThingDef ParentName="ApparelBase">
+		<defName>DMS_EW_Apparel_StealthCloak</defName>
+		<label>战术隐身斗篷</label>
+		<description>以塑钢纤维为基底的自适应光学迷彩斗篷。穿戴者处于征召状态、仅执行移动或原地待命、且周围 7 格内没有敌对单位时，将保持常驻隐身；一旦开火、使用技能或配件、执行其他工作，或有敌人踏入警戒圈，立即破隐并进入 10 秒光学重构冷却。\n\nMG-KM "Ghost" 特种合成人凭借低热信号与光学同步率，警戒圈缩小至 4 格。</description>
+		<techLevel>Spacer</techLevel>
+		<graphicData>
+			<texPath>Things/Apparel/StealthCloak/icon</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.2, 1.2)</drawSize>
+		</graphicData>
+		<wornGraphicPath>Things/Apparel/StealthCloak/apparel</wornGraphicPath>
+		<statBases>
+			<Mass>1</Mass>
+			<MarketValue>950</MarketValue>
+			<MaxHitPoints>80</MaxHitPoints>
+			<WorkToMake>18000</WorkToMake>
+			<EquipDelay>3</EquipDelay>
+		</statBases>
+		<costList>
+			<Plasfiber>60</Plasfiber>
+			<Polyester>40</Polyester>
+			<ComponentStamped>1</ComponentStamped>
+			<ComponentSpacer>2</ComponentSpacer>
+		</costList>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef>
+			<researchPrerequisite>DMS_EW_OpticalCamouflage</researchPrerequisite>
+			<skillRequirements>
+				<Crafting>10</Crafting>
+			</skillRequirements>
+			<recipeUsers Inherit="False">
+				<li>FabricationBench</li>
+			</recipeUsers>
+		</recipeMaker>
+		<apparel>
+			<countsAsClothingForNudity>false</countsAsClothingForNudity>
+			<careIfDamaged>false</careIfDamaged>
+			<careIfWornByCorpse>false</careIfWornByCorpse>
+			<wearPerDay>0.5</wearPerDay>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Shell</li>
+			</layers>
+		</apparel>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWStealthCloak">
+				<alertRadius>7</alertRadius>
+				<reconstitutionTicks>600</reconstitutionTicks>
+				<scanIntervalTicks>30</scanIntervalTicks>
+				<cloakHediff>DMS_EW_H_StealthCloaked</cloakHediff>
+			</li>
+		</comps>
+	</ThingDef>
+
+</Defs>

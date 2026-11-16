@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 光学迷彩隐形 Hediff：由斗篷 CompEWStealthCloak 管理存续，
+	     隐形本体用核心 HediffComp_Invisibility（样板：原版 PsychicInvisibility，
+	     去掉 Disappears 自动过期，保留 DisappearsOnDeath）。 -->
+
+	<HediffDef>
+		<defName>DMS_EW_H_StealthCloaked</defName>
+		<label>光学迷彩（隐形）</label>
+		<description>自适应光学迷彩正在工作：穿戴者的可见光与热信号特征被实时拟态消除，敌方单位无法将其作为目标。</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<isBad>false</isBad>
+		<comps>
+			<li Class="HediffCompProperties_Invisibility">
+				<visibleToPlayer>true</visibleToPlayer>
+			</li>
+			<li Class="HediffCompProperties_DisappearsOnDeath"/>
+		</comps>
+	</HediffDef>
+
+</Defs>
