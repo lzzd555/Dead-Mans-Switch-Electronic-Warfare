@@ -9,7 +9,7 @@
 		<defName>DMS_EW_H_ServoFuse</defName>
 		<label>伺服降频病毒</label>
 		<description>不可逆的伺服降频病毒正在逐步锁死该机械体的关节伺服，其移动能力将随时间线性衰减直至彻底瘫痪倒地。</description>
-		<hediffClass>Hediff</hediffClass>
+		<hediffClass>HediffWithComps</hediffClass>
 		<isBad>true</isBad>
 		<tendable>false</tendable>
 		<comps>
@@ -100,7 +100,7 @@
 		<defName>DMS_EW_H_ProtocolOverride</defName>
 		<label>协议覆写（无差别狂暴）</label>
 		<description>该机械体的忠诚协议已被剥离并遭受超频覆写：它不再效忠任何势力，会无差别攻击视野内最近的单位；与此同时火控系统被超频至危险功率，瞄准时间与远程冷却均 ×0.8。</description>
-		<hediffClass>Hediff</hediffClass>
+		<hediffClass>HediffWithComps</hediffClass>
 		<isBad>true</isBad>
 		<tendable>false</tendable>
 		<comps>

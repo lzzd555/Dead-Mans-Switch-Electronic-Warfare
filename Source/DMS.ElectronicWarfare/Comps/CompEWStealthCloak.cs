@@ -28,12 +28,25 @@ public class CompProperties_EWStealthCloak : CompProperties
 /// </summary>
 public class CompEWStealthCloak : ThingComp
 {
-    /// <summary>Ghost 种族注册的警戒半径覆写（默认 7 格，Ghost 4 格）；MG-KM 块接线。</summary>
-    public static Func<Pawn, float> AlertRadiusOverride;
+    /// <summary>Ghost 种族注册的警戒半径覆写（普通种族使用 XML 配置）；MG-KM 块接线。</summary>
+    public static Func<Pawn, float?> AlertRadiusOverride;
 
     private int reconstitutionRemaining;
 
     public CompProperties_EWStealthCloak Props => (CompProperties_EWStealthCloak)props;
+
+    public override void PostExposeData()
+    {
+        base.PostExposeData();
+        Scribe_Values.Look(ref reconstitutionRemaining, "reconstitutionRemaining");
+    }
+
+    public override void Notify_Unequipped(Pawn pawn)
+    {
+        base.Notify_Unequipped(pawn);
+        RemoveCloakHediff(pawn);
+        reconstitutionRemaining = 0;
+    }
 
     public override void CompTick()
     {
@@ -101,7 +114,7 @@ public class CompEWStealthCloak : ThingComp
             return false;
         }
 
-        float radius = AlertRadiusFor(wearer);
+        float radius = AlertRadiusOverride?.Invoke(wearer) ?? Props.alertRadius;
         foreach (var pawn in map.mapPawns.AllPawnsSpawned)
         {
             if (pawn != wearer && !pawn.Dead && pawn.HostileTo(wearer)
@@ -113,8 +126,17 @@ public class CompEWStealthCloak : ThingComp
         return true;
     }
 
-    public static float AlertRadiusFor(Pawn pawn)
+    private void RemoveCloakHediff(Pawn pawn)
     {
-        return AlertRadiusOverride?.Invoke(pawn) ?? 7f;
+        if (pawn?.health == null || Props.cloakHediff == null)
+        {
+            return;
+        }
+
+        var hediff = pawn.health.hediffSet.GetFirstHediffOfDef(Props.cloakHediff);
+        if (hediff != null)
+        {
+            pawn.health.RemoveHediff(hediff);
+        }
     }
 }

@@ -18,7 +18,8 @@ public class ElectronicWarfareMod : Mod
         var ghostRace = DefDatabase<ThingDef>.GetNamedSilentFail("DMS_Mech_Ghost");
         if (ghostRace != null)
         {
-            CompEWStealthCloak.AlertRadiusOverride = pawn => pawn.kindDef?.race == ghostRace ? 4f : 7f;
+            CompEWStealthCloak.AlertRadiusOverride = pawn =>
+                pawn.kindDef?.race == ghostRace ? 4f : (float?)null;
         }
 
         Log($"loaded, Harmony {typeof(Harmony).Assembly.GetName().Version}");

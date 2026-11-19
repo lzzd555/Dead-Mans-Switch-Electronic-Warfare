@@ -1,12 +1,12 @@
 # 当前检查点
 
-更新:2026-11-16(第五块:MG-KM "Ghost" 完成,**全部 6 块落地**,静态全绿;待运行时验证)
+更新:2026-11-19(rimworld-setup 复核:游戏已更新至 1.7.5013 rev802;C# 编译与 XML 解析通过;旧查询索引需重建,待运行时验证)
 
 ## 已完成
 
 - 只读环境检查 + 目标确认(仅 1.7,XML + C#),见 [project-overview.md](project-overview.md)
 - .NET SDK 10.0.404 安装并验证(net10.0 编译冒烟通过)
-- 用户在 Steam 更新游戏;本机现为 **1.7.5005 rev1082**,1.7 布局、程序集/运行时配置/Harmony 引用全部手工核对完毕(哈希见概览)
+- 2026-11-12 用户在 Steam 更新游戏至 1.7.5005 rev1082；2026-11-19 已再次更新至 **1.7.5013 rev802**,当前布局、程序集/运行时配置/Harmony 引用已复核(哈希见概览)
 - 模组核心设定、科技树演进、全部细节数值、幽灵（带宽 2 / 20 级技能 / 电子战术协同 4 阶段成长 Buff：每阶 5 日、征召 2×；2026-11-16 改为移动能力/骇入速度 +10/20/35/50%、操作能力/意识 +1/5/10/20%，移除 MoveSpeed 加值）及精密制造台/合成培育舱全套配方已定稿并记录至 [../design/design-doc.md](../design/design-doc.md)（含 5 种无人机腰带 45 格射程/7 格光环/3 充能/45s 存续及光环叠加规则、2 种 0.5s 前摇一次性配件及超重型限制、MG-KM "Ghost" 面板/15s 隐身/22 格位移/Lady 级装备兼容、战术隐身斗篷 10s 重构冷却、第 4 节全套配方表）
 - 全套 **46 张 RGBA PNG 美术素材**已生成至 [../../Textures/](../../Textures/) 并在生成时完成尺寸 / RGBA / 非空边界框 / 四角透明校验：
   - `Things/Apparel/DroneBelt_EW/`（8 张：`Belt_*.png` 5 型 + 穿戴三向）
@@ -16,12 +16,16 @@
   - `Things/Apparel/StealthCloak/`（16 张：`icon.png` + `Female/Male/Thin/Hulk/Fat` 5 体型三向）
   - `UI/Ability/`（4 张：`Ghost_Camouflage.png`, `Ghost_LongJump.png`, `Deploy_EWDrone.png`, `Use_EWLance.png`）
 - 4 张高对比拼合预览图与交互式预览文档（`asset_preview.md`）已完成人工视觉核对（含原版 Lady 与紫色锐利版 Ghost 的三向对比图），待用户审阅确认
+- 2026-11-19 非 Ghost 贴图已删除后从零重建:参考工坊 Core 1.7(`3819799478`)的低饱和军工灰、粗深色描边与硬表面明暗；重新生成 40 张 PNG（腰带 8、配件 5、斗篷 19、信标/胶囊 6、UI 2）。`Things/Synthroid/Ghost/*` 与 Ghost 两张专属技能图标逐字节未改；生成稿不复用上一轮成品像素。
+- 2026-11-19 视觉反馈修正:穿戴图改为等比透明居中，不再拉伸或用底色强填原 mask；腰带比例恢复；斗篷东向去除额外帽兜，`icon.png` 直接与 Female `south` 前视同源。
 
 ## 已验证工具链
 
-- .NET SDK **10.0.404**(formula `dotnet@10`,keg-only):`/opt/homebrew/opt/dotnet@10/bin/dotnet`,`DOTNET_ROOT=/opt/homebrew/opt/dotnet@10/libexec`。net10.0 classlib 编译冒烟通过(0 警告 0 错误)。
+- .NET SDK **10.0.404**(formula `dotnet@10`,keg-only):`/opt/homebrew/opt/dotnet@10/bin/dotnet`,`DOTNET_ROOT=/opt/homebrew/opt/dotnet@10/libexec`。当前工程干净副本构建通过(0 错误；1 个 `Harmony.PatchAll()` 弃用警告)。
 - 备注:cask `dotnet-sdk`(11.0.100)因 pkg 需 sudo 密码在后台 shell 中失败,已改用 formula 方案,无需 sudo,版本与 1.7 的 net10.0 TFM 精确匹配。未改全局 PATH,按会话导出 DOTNET_ROOT 使用。
 - C# 编译引用三件套齐备:游戏程序集(`RimWorld.app/Contents/MacOS/`)、Harmony(工坊 2009463077 `1.7/Assemblies/0Harmony.dll`)、SDK 10。
+- 2026-11-19 Steam 游戏现为 **1.7.5013 rev802**；当前 `Assembly-CSharp.dll` sha256 `6dad9299955ff5196c59f02da05f8928dd3bb3266d4320e34f9d0a6f7fdc9715`，UnityStubs 哈希 `2058743a42678b8a5646ba7798561e89dbc1ff96b7fb231857062bb2526b6db1`，Harmony 哈希 `7252fbe77bc96fcfb5e6aa446a4957f4547de312d889046fe3ec7d15f7f0fcf5`。
+- 2026-11-19 XML 语法复核:14 个 `About/Defs` 文件全部通过；依赖 mod Core/Synthetic/Framework 均已安装且支持 1.7。
 - Python 3.14.7 + Pillow 12.2.0 + numpy 2.4.4：4× SSAA 素材生成管线运行通过（已保留在会话 scratch 脚本中，便于按反馈快速重绘）。
 
 ## 下一动作
@@ -35,7 +39,9 @@
 
 ## 待选项 / 缺证据
 
-- 画像 `rimworld-1.7.4977-rev1248` 与本机 1.7.5005 rev1082 存在 drift:契约查询可用,涉及签名/新 API 时以本机程序集为准核对
+- 画像 `rimworld-1.7.4977-rev1248` 与本机 1.7.5013 rev802 存在 drift:涉及签名/新 API 时必须以本机当前程序集为准。
+- `.local/lookup/decl-*.sqlite` 仍标记 1.7.5005 rev1082 / `82387f…`,与当前 `6dad92…` 不匹配，精确声明查询前需重建；Def 索引也仅含官方安装 Data。
 - RimSage 在线查证是否接入(可选,不阻塞)
 - RimSearcher/DecompilerServer 未安装(按需再说)
 - 运行时加载验证与游戏内贴图/锚点偏移（如 `Ghost` 头身偏移与 `StealthCloak` 层级遮挡）尚未在客户端内验证，将在 `Defs/` 与 `Assemblies/` 搭建完成后实机检查
+- 2026-11-19 贴图已做容器/像素/绑定静态验收：40 张重建资源均为 RGBA PNG、目标尺寸、四角 alpha=0、非空 alpha 边界；24 张穿戴图采用等比透明居中，腰带 south/north 宽高比大于 2.5，斗篷 icon 与 Female south 字节一致。尚未进入 RimWorld 验证实际 drawSize、服装层级与小尺寸可读性

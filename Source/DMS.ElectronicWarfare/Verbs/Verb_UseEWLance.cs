@@ -11,7 +11,7 @@ namespace DMS.ElectronicWarfare.Verbs;
 /// </summary>
 public class Verb_UseEWLance : Verb
 {
-    private CompEWLance LanceComp => (caster as ThingWithComps)?.GetComp<CompEWLance>();
+    private CompEWLance LanceComp => EquipmentSource?.GetComp<CompEWLance>();
 
     public override bool Available()
     {
@@ -36,7 +36,7 @@ public class Verb_UseEWLance : Verb
     protected override bool TryCastShot()
     {
         var comp = LanceComp;
-        var holder = caster as ThingWithComps;
+        var holder = EquipmentSource;
         var reloadable = holder?.GetComp<CompApparelReloadable>();
         if (comp == null || comp.Props.effectDef == null || reloadable == null || !reloadable.CanBeUsed(out _))
         {
@@ -61,7 +61,7 @@ public class Verb_UseEWLance : Verb
 
         reloadable.UsedOnce();
         // 一次性配件：用完即毁。
-        caster.Destroy(DestroyMode.Vanish);
+        holder.Destroy(DestroyMode.Vanish);
         return true;
     }
 }

@@ -55,7 +55,7 @@
 				<onlyManualCast>true</onlyManualCast>
 				<nonInterruptingSelfCast>true</nonInterruptingSelfCast>
 				<violent>false</violent>
-				<targetable>false</targetable>
+				<targetable>true</targetable>
 				<range>45</range>
 				<warmupTime>0</warmupTime>
 				<targetParams>
