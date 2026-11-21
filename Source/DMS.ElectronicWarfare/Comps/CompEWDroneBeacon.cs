@@ -54,6 +54,7 @@ public class CompEWDroneBeacon : ThingComp
     {
         base.PostSpawnSetup(respawningAfterLoad);
         Register();
+        ScanAndApply(logSummary: !respawningAfterLoad);
     }
 
     public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
@@ -66,6 +67,35 @@ public class CompEWDroneBeacon : ThingComp
     {
         base.PostDestroy(mode, previousMap);
         Unregister();
+    }
+
+    public override void PostDrawExtraSelectionOverlays()
+    {
+        GenDraw.DrawRadiusRing(parent.Position, Props.radius);
+    }
+
+    public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
+    {
+        // Melee metadata also covers a gun's melee strike without allowing its bullets.
+        var melee = dinfo.Category == DamageInfo.SourceCategory.ThingOrUnknown &&
+            (dinfo.Tool != null || dinfo.WeaponBodyPartGroup != null || dinfo.WeaponLinkedHediff != null ||
+             (!dinfo.Def.isRanged && dinfo.Instigator is Pawn && dinfo.Weapon?.IsMeleeWeapon == true));
+        absorbed = !dinfo.Def.isExplosive && !melee;
+    }
+
+    public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
+    {
+        // The standard drafted attack menu skips neutral items.
+        if (!selPawn.Drafted)
+        {
+            yield break;
+        }
+
+        var attack = FloatMenuUtility.GetMeleeAttackAction(selPawn, parent, out _);
+        if (attack != null)
+        {
+            yield return new FloatMenuOption("MeleeAttack".Translate(parent.Label, parent), attack);
+        }
     }
 
     private void Register()
@@ -120,7 +150,7 @@ public class CompEWDroneBeacon : ThingComp
         }
     }
 
-    private void ScanAndApply()
+    private void ScanAndApply(bool logSummary = false)
     {
         var map = parent.Map;
         if (map == null || Props.effectDef == null)
@@ -128,19 +158,25 @@ public class CompEWDroneBeacon : ThingComp
             return;
         }
 
+        int inRange = 0;
+        int eligible = 0;
+        int applied = 0;
         foreach (var pawn in map.mapPawns.AllPawnsSpawned)
         {
             if (pawn.health == null || !pawn.Position.InHorDistOf(parent.Position, Props.radius))
             {
                 continue;
             }
+            inRange++;
 
             var hediff = pawn.health.hediffSet.GetFirstHediffOfDef(Props.effectDef);
             if (IsEligible(pawn))
             {
+                eligible++;
                 if (hediff == null)
                 {
                     pawn.health.AddHediff(Props.effectDef);
+                    applied++;
                 }
             }
             else if (hediff != null)
@@ -148,6 +184,13 @@ public class CompEWDroneBeacon : ThingComp
                 // 资格变化（如 IFF 研究完成后阵营不符）时即时撤除。
                 pawn.health.RemoveHediff(hediff);
             }
+        }
+
+        if (logSummary)
+        {
+            ElectronicWarfareMod.Log(
+                $"aura scan {parent.def.defName}: inRange={inRange}, eligible={eligible}, applied={applied}, buff={Props.isBuff}"
+            );
         }
     }
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<JobDef>
+		<defName>DMS_EW_DeployDrone</defName>
+		<driverClass>DMS.ElectronicWarfare.Jobs.JobDriver_EWDeployDrone</driverClass>
+		<reportString>deploying electronic warfare drone.</reportString>
+		<allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+		<tryStartFlying>true</tryStartFlying>
+		<overrideFlyChance>1</overrideFlyChance>
+	</JobDef>
+</Defs>

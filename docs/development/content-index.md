@@ -13,11 +13,11 @@
 | `DMS_EW_OpticalCamouflage` | ResearchProjectDef | 同上 | 解锁战术隐身斗篷；前置 + `DMS_Plasfiber` |
 | `DMS_EW_GhostProject` | ResearchProjectDef | 同上 | 解锁 Ghost 培育配方；前置 + `DMS_Hypothesis` |
 | `DMS.ElectronicWarfare.dll` | 程序集（net10.0） | `Source/DMS.ElectronicWarfare/`（输出至 `Assemblies/`） | 入口 `ElectronicWarfareMod`，Harmony id `LZZD.DMS.ElectronicWarfare` |
-| `DMS_EW_Belt_*`（FireControl/Jamming/OpticLock/PhotonicBlind/ServoLock，+抽象 `DMS_EW_BeltBase` ParentName=原版 ApparelBase） | ThingDef（腰带） | `Defs/ThingDefs_Apparel/EW_DroneBelts.xml` | 3 充能 `ammoCountPerCharge 1`（原版 CompProperties_ApparelReloadable）；45 格 Verb_LaunchEWBeacon；配方 FabricationBench/手工8/25000 ticks/研究 DMS_EW_Basis |
+| `DMS_EW_Belt_*`（FireControl/Jamming/OpticLock/PhotonicBlind/ServoLock，+抽象 `DMS_EW_BeltBase` ParentName=原版 ApparelBase） | ThingDef（腰带） | `Defs/ThingDefs_Apparel/EW_DroneBelts.xml` | 3 充能 `ammoCountPerCharge 1`（原版 CompProperties_ApparelReloadable）；45 格双目标部署 `Verb_LaunchEWBeacon` + `DMS_EW_DeployDrone`；配方 FabricationBench/手工8/25000 ticks/研究 DMS_EW_Basis |
 | `DMS_EW_Beacon_*`（5 型 + 抽象 `DMS_EW_BeaconBase`） | ThingDef（信标实体） | `Defs/ThingDefs_Misc/EW_DroneBeacons.xml` | thingClass ThingWithComps；selectable/haulable false；2700 ticks 自毁；光环 7 格由 CompEWDroneBeacon 驱动 |
 | `DMS_EW_H_*`（5 型光环 Hediff） | HediffDef | `Defs/HediffDefs/EW_AuraEffects.xml` | 数值=设计文档 §3.1；HediffComp_EWAuraTracker 负责离场自清理 |
 | C#：`CompEWDroneBelt` / `Verb_LaunchEWBeacon` / `CompEWDroneBeacon`（静态登记表）/ `HediffComp_EWAuraTracker` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,HediffComps}/` | 目标筛选：机械体→IFF(增益限同阵营/减益限 HostileTo)→BioSignal 扩有机体；同类光环不叠加（GetFirstHediffOfDef 判重） |
-| `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider`（+抽象 `DMS_EW_LanceBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽/1 充能/射程 1.49/warmup 0.5/用完销毁；配方 FabricationBench/手工8/10000·12000 ticks/DMS_EW_Basis |
+| `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider`（+抽象 `DMS_EW_LanceBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽/1 充能/射程 1.49/warmup 0.5/用完销毁；共用 `EW_Lance/apparel_*` 三向枪套，Pack 查找、正常 Belt 绘制顺序；配方 FabricationBench/手工8/10000·12000 ticks/DMS_EW_Basis |
 | `DMS_EW_H_ServoFuse` / `DMS_EW_H_ProtocolOverride` | HediffDef | `Defs/HediffDefs/EW_LanceEffects.xml` | 前者 11 阶段 Moving setMax 0.91→0.10（severity 线性，常规 3600/超重型 10800 ticks）；后者 statFactors 0.8/0.8 + 阵营剥离狂暴（超重型 3600 ticks 到期恢复） |
 | C#：`CompEWLance` / `Verb_UseEWLance` / `HediffComp_EWServoFuse` / `HediffComp_EWProtocolOverride` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,HediffComps}/` | 超重型判定 `pawn.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy`（原版字段，DMS 机兵同样使用） |
 | `DMS_EW_Apparel_StealthCloak` | ThingDef（Shell 层斗篷） | `Defs/ThingDefs_Apparel/EW_StealthCloak.xml` | 配方 Plasfiber 60/Polyester 40/冲压 1/高级 2，手工 10/18000 ticks/DMS_EW_OpticalCamouflage |
@@ -40,8 +40,8 @@
 ### CLI 决定数值（腰带块）
 
 - 腰带 MarketValue 1100 / Mass 2.5 / MaxHitPoints 100 / EquipDelay 1（设计未指定，参照原版腰带量级）
-- Verb：warmupTime 0、未设 hotKey（避免与原版烟幕腰带 Misc4 冲突）、nonInterruptingSelfCast、仅手动施放、仅目标格
-- 信标 drawSize 1.3、腰带图标 1.1；信标沿用 Item 类别默认高度层
+- Verb：基础瞄准 0.5 秒、未设 hotKey（避免与原版烟幕腰带 Misc4 冲突）、仅手动施放；自定义 Job 以施法者为 TargetA、实际瞄准与部署位置为 TargetB。
+- 信标 drawSize 1.3、腰带图标 1.1；信标沿用 Item 高度，100 耐久、不挡路且不可搬运。选点预览和选中时都从信标组件读取半径；组件吸收非近战且非爆炸的伤害。
 
 ### 待游戏加载验证的风险点（静态检查无法证明）
 

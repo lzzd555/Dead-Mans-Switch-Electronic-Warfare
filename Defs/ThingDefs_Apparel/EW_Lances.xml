@@ -38,6 +38,42 @@
 			<layers>
 				<li>Belt</li>
 			</layers>
+			<wornGraphicPath>Things/Apparel/EW_Lance/apparel</wornGraphicPath>
+			<!-- Keep the normal Belt draw order instead of the default Pack layers. -->
+			<drawData>
+				<scale>1</scale>
+			</drawData>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<female><scale>(1.18,1.18)</scale></female>
+				<thin><scale>(0.72,0.72)</scale></thin>
+				<hulk><scale>(1.27,1.27)</scale></hulk>
+				<fat><scale>(1.55,1.55)</scale></fat>
+				<north>
+					<female><offset>(0,0.02)</offset></female>
+					<thin><offset>(0,-0.075)</offset></thin>
+					<hulk><offset>(-0.01,-0.035)</offset></hulk>
+					<fat><offset>(0,0.14)</offset></fat>
+				</north>
+				<south>
+					<female><offset>(0,0.02)</offset></female>
+					<thin><offset>(0,-0.075)</offset></thin>
+					<hulk><offset>(-0.01,-0.035)</offset></hulk>
+					<fat><offset>(0,0.14)</offset></fat>
+				</south>
+				<east>
+					<female><offset>(-0.04,0.02)</offset></female>
+					<thin><offset>(-0.06,-0.075)</offset></thin>
+					<hulk><offset>(-0.055,-0.035)</offset></hulk>
+					<fat><offset>(0.025,0.12)</offset></fat>
+				</east>
+				<west>
+					<female><offset>(0.04,0.02)</offset></female>
+					<thin><offset>(0.06,-0.075)</offset></thin>
+					<hulk><offset>(0.055,-0.035)</offset></hulk>
+					<fat><offset>(-0.025,0.12)</offset></fat>
+				</west>
+			</wornGraphicData>
 		</apparel>
 		<comps>
 			<li Class="RimWorld.CompProperties_ApparelReloadable">
@@ -58,7 +94,6 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
-		<wornGraphicPath>Things/Apparel/EW_Lance/apparel</wornGraphicPath>
 		<statBases>
 			<MarketValue>550</MarketValue>
 			<WorkToMake>10000</WorkToMake>
@@ -105,7 +140,6 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
-		<wornGraphicPath>Things/Apparel/EW_Lance/apparel</wornGraphicPath>
 		<statBases>
 			<MarketValue>700</MarketValue>
 			<WorkToMake>12000</WorkToMake>

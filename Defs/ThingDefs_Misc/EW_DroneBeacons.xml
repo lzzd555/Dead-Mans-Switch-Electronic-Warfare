@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 悬浮无人机信标实体：不可选中、不可搬运、不可通行阻挡，存续 45 秒（2700 ticks）后自动报废。
+	<!-- 悬浮无人机信标实体：可选中显示光环，不可搬运、不阻挡通行，存续 45 秒（2700 ticks）后自动报废。
 	     光环半径 7 格，实时生效；目标筛选随研究演进（机械体 → IFF 分敌我 → 生物信号覆盖有机体）。
 	     数值来源：docs/design/design-doc.md §3.1。 -->
 
 	<ThingDef Name="DMS_EW_BeaconBase" Abstract="True">
 		<thingClass>ThingWithComps</thingClass>
 		<category>Item</category>
-		<selectable>false</selectable>
-		<haulable>false</haulable>
+		<selectable>true</selectable>
+		<alwaysHaulable>false</alwaysHaulable>
 		<passability>Standable</passability>
+		<useHitPoints>true</useHitPoints>
+		<statBases>
+			<MaxHitPoints>100</MaxHitPoints>
+			<Flammability>0</Flammability>
+		</statBases>
 		<stackLimit>1</stackLimit>
 		<rotatable>false</rotatable>
 		<tickerType>Normal</tickerType>

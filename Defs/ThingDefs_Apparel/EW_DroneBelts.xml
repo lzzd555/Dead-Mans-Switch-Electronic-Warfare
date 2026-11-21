@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 战术无人机发射腰带 ×5：腰带槽位，3 充能（1 高级零部件/充能），向 45 格内目标格
-	     投射悬浮信标（不可选中、45 秒存续、7 格光环）。
+	<!-- 战术无人机发射腰带 ×5：腰带槽位，3 充能（1 高级零部件/充能），向 45 格内目标位置
+	     部署悬浮信标（基础瞄准 0.5 秒、45 秒存续、7 格光环）。
 	     释放动作基于原版 CompApparelReloadable（样板：Apparel_SmokepopBelt）+ 自定义 Verb。
 	     数值与配方来源：docs/design/design-doc.md §3.1 / §4.1。 -->
 
@@ -46,6 +46,43 @@
 			<layers>
 				<li>Belt</li>
 			</layers>
+			<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
+			<!-- Keep the normal Belt draw order instead of the automatic Pack layers (-3 south, 93 north). -->
+			<drawData>
+				<scale>1</scale>
+			</drawData>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<!-- The sprites share one waist anchor; these adjustments fit body types, not directions. -->
+				<female><scale>(1.18,1.18)</scale></female>
+				<thin><scale>(0.72,0.72)</scale></thin>
+				<hulk><scale>(1.27,1.27)</scale></hulk>
+				<fat><scale>(1.55,1.55)</scale></fat>
+				<north>
+					<female><offset>(0,0.02)</offset></female>
+					<thin><offset>(0,-0.075)</offset></thin>
+					<hulk><offset>(-0.01,-0.035)</offset></hulk>
+					<fat><offset>(0,0.14)</offset></fat>
+				</north>
+				<south>
+					<female><offset>(0,0.02)</offset></female>
+					<thin><offset>(0,-0.075)</offset></thin>
+					<hulk><offset>(-0.01,-0.035)</offset></hulk>
+					<fat><offset>(0,0.14)</offset></fat>
+				</south>
+				<east>
+					<female><offset>(-0.04,0.02)</offset></female>
+					<thin><offset>(-0.06,-0.075)</offset></thin>
+					<hulk><offset>(-0.055,-0.035)</offset></hulk>
+					<fat><offset>(0.025,0.12)</offset></fat>
+				</east>
+				<west>
+					<female><offset>(0.04,0.02)</offset></female>
+					<thin><offset>(0.06,-0.075)</offset></thin>
+					<hulk><offset>(0.055,-0.035)</offset></hulk>
+					<fat><offset>(-0.025,0.12)</offset></fat>
+				</west>
+			</wornGraphicData>
 		</apparel>
 		<verbs>
 			<li>
@@ -54,10 +91,12 @@
 				<hasStandardCommand>true</hasStandardCommand>
 				<onlyManualCast>true</onlyManualCast>
 				<nonInterruptingSelfCast>true</nonInterruptingSelfCast>
+				<commandIcon>UI/Ability/Deploy_EWDrone</commandIcon>
 				<violent>false</violent>
 				<targetable>true</targetable>
+				<requireLineOfSight>false</requireLineOfSight>
 				<range>45</range>
-				<warmupTime>0</warmupTime>
+				<warmupTime>0.5</warmupTime>
 				<targetParams>
 					<canTargetLocations>true</canTargetLocations>
 					<canTargetSelf>false</canTargetSelf>
@@ -83,13 +122,12 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_FireControl</defName>
 		<label>火控协同无人机腰带</label>
-		<description>向目标位置发射一架火控协同无人机信标，在其 7 格半径光环内为受影响单位提供火控数据链：瞄准时间 ×0.7，远程武器冷却 ×0.75。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效——切勿投放在敌方远程机械体附近。</description>
+		<description>向 45 格内指定位置部署一架火控协同无人机信标，在其 7 格半径光环内为受影响单位提供火控数据链：瞄准时间 ×0.7，远程武器冷却 ×0.75。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效——切勿在敌方远程机械体附近部署。</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_FireControl</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
-		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_FireControl</beaconDef>
@@ -100,13 +138,12 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_Jamming</defName>
 		<label>频谱阻塞无人机腰带</label>
-		<description>向目标位置发射一架频谱阻塞无人机信标，在其 7 格半径光环内压制受影响单位的射控系统：瞄准时间 ×1.5，远程武器冷却 ×1.5。适合投掷至敌方重火力集群（如蜈蚣、狙击机兵）压制其射速。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，己方机械体进入同样会受阻。</description>
+		<description>向 45 格内指定位置部署一架频谱阻塞无人机信标，在其 7 格半径光环内压制受影响单位的射控系统：瞄准时间 ×1.5，远程武器冷却 ×1.5。适合部署至敌方重火力集群附近（如蜈蚣、狙击机兵）压制其射速。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，己方机械体进入同样会受阻。</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_Jammer</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
-		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_Jamming</beaconDef>
@@ -117,13 +154,12 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_OpticLock</defName>
 		<label>光学标定无人机腰带</label>
-		<description>向目标位置发射一架光学标定无人机信标，在其 7 格半径光环内为受影响单位提供弹道修正：射击精度 +3，强化中远距离精确打击能力。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</description>
+		<description>向 45 格内指定位置部署一架光学标定无人机信标，在其 7 格半径光环内为受影响单位提供弹道修正：射击精度 +3，强化中远距离精确打击能力。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_OpticTarget</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
-		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_OpticLock</beaconDef>
@@ -134,13 +170,12 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_PhotonicBlind</defName>
 		<label>光电致盲无人机腰带</label>
-		<description>向目标位置发射一架光电致盲无人机信标，在其 7 格半径光环内干扰受影响单位的观瞄系统：射击精度 -5。适合掩护步兵突进。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</description>
+		<description>向 45 格内指定位置部署一架光电致盲无人机信标，在其 7 格半径光环内干扰受影响单位的观瞄系统：射击精度 -5。适合掩护步兵突进。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_PhotoBlind</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
-		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_PhotonicBlind</beaconDef>
@@ -151,13 +186,12 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_ServoLock</defName>
 		<label>伺服锁死无人机腰带</label>
-		<description>向目标位置发射一架伺服锁死无人机信标，在其 7 格半径光环内让受影响单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。强力的反冲锋控场领域。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我——严禁在己方近战机械体交战区释放，否则己方单位同样会被锁死。</description>
+		<description>向 45 格内指定位置部署一架伺服锁死无人机信标，在其 7 格半径光环内让受影响单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。强力的反冲锋控场领域。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我——严禁在己方近战机械体交战区部署，否则己方单位同样会被锁死。</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_ServoLock</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
-		<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_ServoLock</beaconDef>

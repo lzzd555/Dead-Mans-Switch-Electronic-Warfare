@@ -16,7 +16,6 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.2, 1.2)</drawSize>
 		</graphicData>
-		<wornGraphicPath>Things/Apparel/StealthCloak/apparel</wornGraphicPath>
 		<statBases>
 			<Mass>1</Mass>
 			<MarketValue>950</MarketValue>
@@ -51,6 +50,7 @@
 			<layers>
 				<li>Shell</li>
 			</layers>
+			<wornGraphicPath>Things/Apparel/StealthCloak/apparel</wornGraphicPath>
 		</apparel>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWStealthCloak">

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PatchOperations>
+<Patch>
 
 	<!-- 复活兼容：把 Ghost 尸体加入 DMS_ResurrectSynthetic 的可选原料
 	    （完整尸体 + 人工肌肉 ×25 的配方本体不变）。 -->
 
-	<PatchOperationPathAdd>
+	<Operation Class="PatchOperationAdd">
 		<xpath>/Defs/RecipeDef[defName="DMS_ResurrectSynthetic"]/fixedIngredientFilter/thingDefs</xpath>
 		<value>
 			<li>Corpse_DMS_Mech_Ghost</li>
 		</value>
-	</PatchOperationPathAdd>
+	</Operation>
 
-</PatchOperations>
+</Patch>
