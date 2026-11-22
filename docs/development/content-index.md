@@ -14,7 +14,7 @@
 | `DMS_EW_GhostProject` | ResearchProjectDef | 同上 | 解锁 Ghost 培育配方；前置 + `DMS_Hypothesis` |
 | `DMS.ElectronicWarfare.dll` | 程序集（net10.0） | `Source/DMS.ElectronicWarfare/`（输出至 `Assemblies/`） | 入口 `ElectronicWarfareMod`，Harmony id `LZZD.DMS.ElectronicWarfare` |
 | `DMS_EW_Belt_*`（FireControl/Jamming/OpticLock/PhotonicBlind/ServoLock，+抽象 `DMS_EW_BeltBase` ParentName=原版 ApparelBase） | ThingDef（腰带） | `Defs/ThingDefs_Apparel/EW_DroneBelts.xml` | 3 充能 `ammoCountPerCharge 1`（原版 CompProperties_ApparelReloadable）；45 格双目标部署 `Verb_LaunchEWBeacon` + `DMS_EW_DeployDrone`；配方 FabricationBench/手工8/25000 ticks/研究 DMS_EW_Basis |
-| `DMS_EW_Beacon_*`（5 型 + 抽象 `DMS_EW_BeaconBase`） | ThingDef（信标实体） | `Defs/ThingDefs_Misc/EW_DroneBeacons.xml` | thingClass ThingWithComps；selectable/haulable false；2700 ticks 自毁；光环 7 格由 CompEWDroneBeacon 驱动 |
+| `DMS_EW_Beacon_*`（5 型 + 抽象 `DMS_EW_BeaconBase`） | ThingDef（悬浮无人机） | `Defs/ThingDefs_Misc/EW_DroneBeacons.xml` | `ThingWithComps`，可选中、不可搬运；2700 ticks 自毁；光环 7 格由 `CompEWDroneBeacon` 驱动；`Beacon_*.png` 沿用技能图标 `Deploy_EWDrone.png` 的机身，各型号以灯色区分 |
 | `DMS_EW_H_*`（5 型光环 Hediff） | HediffDef | `Defs/HediffDefs/EW_AuraEffects.xml` | 数值=设计文档 §3.1；HediffComp_EWAuraTracker 负责离场自清理 |
 | C#：`CompEWDroneBelt` / `Verb_LaunchEWBeacon` / `CompEWDroneBeacon`（静态登记表）/ `HediffComp_EWAuraTracker` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,HediffComps}/` | 目标筛选：机械体→IFF(增益限同阵营/减益限 HostileTo)→BioSignal 扩有机体；同类光环不叠加（GetFirstHediffOfDef 判重） |
 | `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider`（+抽象 `DMS_EW_LanceBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽/1 充能/射程 1.49/warmup 0.5/用完销毁；共用 `EW_Lance/apparel_*` 三向枪套，Pack 查找、正常 Belt 绘制顺序；配方 FabricationBench/手工8/10000·12000 ticks/DMS_EW_Basis |
@@ -41,7 +41,7 @@
 
 - 腰带 MarketValue 1100 / Mass 2.5 / MaxHitPoints 100 / EquipDelay 1（设计未指定，参照原版腰带量级）
 - Verb：基础瞄准 0.5 秒、未设 hotKey（避免与原版烟幕腰带 Misc4 冲突）、仅手动施放；自定义 Job 以施法者为 TargetA、实际瞄准与部署位置为 TargetB。
-- 信标 drawSize 1.3、腰带图标 1.1；信标沿用 Item 高度，100 耐久、不挡路且不可搬运。选点预览和选中时都从信标组件读取半径；组件吸收非近战且非爆炸的伤害。
+- 无人机 `drawSize` 为 `(0.975, 0.975)`，地图绘制宽高均为原来的 75%；腰带图标仍为 1.1。无人机沿用 Item 高度，100 耐久、不挡路且不可搬运。选点预览和选中时都从无人机组件读取半径；组件吸收非近战且非爆炸的伤害。
 
 ### 待游戏加载验证的风险点（静态检查无法证明）
 

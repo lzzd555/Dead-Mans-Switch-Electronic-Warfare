@@ -10,13 +10,14 @@
 - 模组核心设定、科技树演进、全部细节数值、幽灵（带宽 2 / 20 级技能 / 电子战术协同 4 阶段成长 Buff：每阶 5 日、征召 2×；2026-11-16 改为移动能力/骇入速度 +10/20/35/50%、操作能力/意识 +1/5/10/20%，移除 MoveSpeed 加值）及精密制造台/合成培育舱全套配方已定稿并记录至 [../design/design-doc.md](../design/design-doc.md)（含 5 种无人机腰带 45 格指定位置双目标部署/7 格光环/3 充能/45s 存续及光环叠加规则、2 种 0.5s 前摇一次性配件及超重型限制、MG-KM "Ghost" 面板/15s 隐身/22 格位移/Lady 级装备兼容、战术隐身斗篷 10s 重构冷却、第 4 节全套配方表）
 - 全套 **46 张 RGBA PNG 美术素材**已生成至 [../../Textures/](../../Textures/) 并在生成时完成尺寸 / RGBA / 非空边界框 / 四角透明校验：
   - `Things/Apparel/DroneBelt_EW/`（8 张：`Belt_*.png` 5 型 + 穿戴三向）
-  - `Things/Building/DroneBeacon/`（6 张：`Beacon_*.png` 5 型悬浮信标 + `DroneCapsule.png` 发射胶囊）
+  - `Things/Building/DroneBeacon/`（6 张：`Beacon_*.png` 5 型悬浮无人机地图贴图 + 未引用的发射胶囊 `DroneCapsule.png`）
   - `Things/Apparel/EW_Lance/`（5 张：`Lance_ServoFuser.png` / `Lance_ProtocolOverrider.png` + 枪套三向）
   - `Things/Synthroid/Ghost/`（7 张：`icon.png` 256² + `head_{south,east,north}.png` 512² + `body_{south,east,north}.png` 256²；头部直接基于 DMS 原版 Lady 改绘，保留面部/发卡/机械耳机并将银发改为紫发锐利造型；身体沿用 *DMS: Synthetic* 的 `Maiden/body_{south,east,north}.png` 素体并重合成 `icon.png`）
   - `Things/Apparel/StealthCloak/`（16 张：`icon.png` + `Female/Male/Thin/Hulk/Fat` 5 体型三向）
   - `UI/Ability/`（4 张：`Ghost_Camouflage.png`, `Ghost_LongJump.png`, `Deploy_EWDrone.png`, `Use_EWLance.png`）
 - 4 张高对比拼合预览图与交互式预览文档（`asset_preview.md`）已完成人工视觉核对（含原版 Lady 与紫色锐利版 Ghost 的三向对比图），待用户审阅确认
 - 2026-11-19 非 Ghost 贴图已删除后从零重建:参考工坊 Core 1.7(`3819799478`)的低饱和军工灰、粗深色描边与硬表面明暗；重新生成 40 张 PNG（腰带 8、配件 5、斗篷 19、信标/胶囊 6、UI 2）。`Things/Synthroid/Ghost/*` 与 Ghost 两张专属技能图标逐字节未改；生成稿不复用上一轮成品像素。
+- 2026-11-22 以技能图标 `Deploy_EWDrone.png` 上半部的中央圆镜、双侧推进舱和装甲轮廓为参考生成统一机体，五款 `Beacon_*.png` 仅改变灯色（火控青、阻塞琥珀、标定绿、致盲紫、锁死红）。256×256 RGBA，不带落点标记或投影；现有 Def 名与贴图路径不变。
 - 2026-11-19 视觉反馈修正:穿戴图改为等比透明居中，不再拉伸或用底色强填原 mask；腰带比例恢复；斗篷东向去除额外帽兜，`icon.png` 直接与 Female `south` 前视同源。
 - 2026-11-21 实机反馈修复:无人机腰带补回 DMS Pack 渲染契约 `renderUtilityAsPack` 与 north/south/east/west scale-offset；三向图重新按 DMS DroneBelt Pack 比例生成。`Verb_LaunchEWBeacon` 改为直接从 `ReloadableCompSource` 取 Apparel owner/充能组件，避免主动动作入口静默短路。静态回归与 Release 构建通过；待重启游戏后实际释放一次核对。
 - 2026-11-21 用户方向修正:不再对新生图补边或重染；三向腰带改用已确认的回退版 EW 素材作为唯一像素来源。south 保持原横向腰带方向与比例（116,150–234,192），不旋转、不拉伸；north/east 仅等比 Nearest 适配到背部/侧面腰区布局；alpha 量化为 0/255，不做颜色重建、抠图或阴影添加。
