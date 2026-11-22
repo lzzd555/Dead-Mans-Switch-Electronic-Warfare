@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 战术隐身斗篷：Shell 层、防护极低。常驻潜行三条件（征召 + 仅移动/待命 + 警戒圈内无敌），
-	     破隐后 600 ticks 光学重构冷却（需连续保持条件耗尽冷却才可重新隐形）。
-	     MG-KM "Ghost" 穿戴时警戒圈由 7 格缩至 4 格（C# AlertRadiusOverride，Ghost 块接线）。
+	<!-- 战术隐身斗篷：Shell 层、防护极低。进度条模型——
+	     未征召无任何 Hediff；征召挂「光学重构」（Severity=进度，满 100% 施加光学隐形）；
+	     敌入警戒圈（7 格，Ghost 4 格）或攻击/工作动作清零重积累；选中穿戴者画警戒圈。
 	     数值与配方来源：docs/design/design-doc.md §3.4 / §4.1。 -->
 
 	<ThingDef ParentName="ApparelBase">
 		<defName>DMS_EW_Apparel_StealthCloak</defName>
-		<label>战术隐身斗篷</label>
-		<description>以塑钢纤维为基底的自适应光学迷彩斗篷。穿戴者处于征召状态、仅执行移动或原地待命、且周围 7 格内没有敌对单位时，将保持常驻隐身；一旦开火、使用技能或配件、执行其他工作，或有敌人踏入警戒圈，立即破隐并进入 10 秒光学重构冷却。\n\nMG-KM "Ghost" 特种合成人凭借低热信号与光学同步率，警戒圈缩小至 4 格。</description>
+		<label>Tactical stealth cloak</label>
+		<description>An adaptive optical camouflage cloak on a plasfiber weave. While drafted, the wearer enters a 10-second optical reconstitution cycle and stays permanently cloaked once it completes — as long as they only move or hold position, with no hostiles within 7 cells. Opening fire, using abilities or attachments, performing other work, or an enemy entering the alert ring breaks cloak instantly and restarts the cycle.\n\nMG-KM "Ghost"'s low heat signature and optical sync rate shrink the alert ring to 4 cells.</description>
 		<techLevel>Spacer</techLevel>
 		<graphicData>
 			<texPath>Things/Apparel/StealthCloak/icon</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.2, 1.2)</drawSize>
 		</graphicData>
+		<!-- CompEWStealthCloak 需要逐 tick 判定隐身条件；ApparelBase 默认 Never 会让 comp 永不 tick（样板：Apparel_ShieldBelt）。 -->
+		<tickerType>Normal</tickerType>
 		<statBases>
 			<Mass>1</Mass>
 			<MarketValue>950</MarketValue>
@@ -58,6 +60,7 @@
 				<reconstitutionTicks>600</reconstitutionTicks>
 				<scanIntervalTicks>30</scanIntervalTicks>
 				<cloakHediff>DMS_EW_H_StealthCloaked</cloakHediff>
+				<reconstitutionHediff>DMS_EW_H_StealthReconstitution</reconstitutionHediff>
 			</li>
 		</comps>
 	</ThingDef>
