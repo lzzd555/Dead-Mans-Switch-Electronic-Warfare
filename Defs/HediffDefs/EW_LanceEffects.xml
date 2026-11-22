@@ -3,103 +3,106 @@
 
 	<!-- 一次性电子战配件效果 Hediff。数值来源：docs/design/design-doc.md §3.2。 -->
 
-	<!-- 渐进瘫痪（伺服降频病毒）：severity 每 tick 线性 +1/durationTicks（常规 3600 / 超重型 10800），
-	     阶段阶梯把 Moving 从 100% 压至 10%；跌破 15% 后由原版健康系统强制倒地。 -->
+	<!-- 渐进瘫痪（伺服降频病毒）：单一累积型 Hediff——severity 线性增长（常规 3600 / 超重型 10800 ticks
+	     到顶，重复注入额外 +0.5），无阶段 label（健康页恒显名称与百分比）；
+	     阶梯阶段把 Moving 从 100% 压至 10%；跌破 15% 后由原版健康系统强制倒地。 -->
 	<HediffDef>
 		<defName>DMS_EW_H_ServoFuse</defName>
 		<label>Servo down-clock virus</label>
-		<description>An irreversible servo down-clocking virus is progressively locking this mechanoid's joint servos; its movement decays linearly over time until total collapse.</description>
+		<description>An irreversible servo down-clocking virus is progressively locking this mechanoid's joint servos and sensor arrays; its movement and sight decay linearly over time until total collapse. Repeated injections stack its severity.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<isBad>true</isBad>
+		<initialSeverity>0.3</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<alwaysShowSeverity>true</alwaysShowSeverity>
 		<tendable>false</tendable>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWServoFuse"/>
 		</comps>
 		<stages>
 			<li>
-				<label>Early infection</label>
 				<becomeVisible>false</becomeVisible>
 			</li>
 			<li>
 				<minSeverity>0.1</minSeverity>
-				<label>Servo down-clock I</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.91</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.91</setMax></li>
 				</capMods>
 			</li>
 			<li>
 				<minSeverity>0.2</minSeverity>
-				<label>Servo down-clock II</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.82</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.82</setMax></li>
 				</capMods>
 			</li>
 			<li>
 				<minSeverity>0.3</minSeverity>
-				<label>Servo down-clock III</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.73</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.73</setMax></li>
 				</capMods>
 			</li>
 			<li>
 				<minSeverity>0.4</minSeverity>
-				<label>Servo down-clock IV</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.64</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.64</setMax></li>
 				</capMods>
 			</li>
 			<li>
 				<minSeverity>0.5</minSeverity>
-				<label>Servo down-clock V</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.55</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.55</setMax></li>
 				</capMods>
 			</li>
 			<li>
 				<minSeverity>0.6</minSeverity>
-				<label>Servo down-clock VI</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.46</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.46</setMax></li>
 				</capMods>
 			</li>
 			<li>
 				<minSeverity>0.7</minSeverity>
-				<label>Servo down-clock VII</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.37</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.37</setMax></li>
 				</capMods>
 			</li>
 			<li>
 				<minSeverity>0.8</minSeverity>
-				<label>Servo down-clock VIII</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.28</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.28</setMax></li>
 				</capMods>
 			</li>
 			<li>
 				<minSeverity>0.9</minSeverity>
-				<label>Servo down-clock IX</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.19</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.19</setMax></li>
 				</capMods>
 			</li>
 			<li>
 				<minSeverity>1.0</minSeverity>
-				<label>Total paralysis</label>
 				<capMods>
 					<li><capacity>Moving</capacity><setMax>0.10</setMax></li>
+					<li><capacity>Sight</capacity><setMax>0.10</setMax></li>
 					<li><capacity>Consciousness</capacity><setMax>0.10</setMax></li>
 				</capMods>
 			</li>
 		</stages>
 	</HediffDef>
 
-	<!-- 协议覆写（超频狂暴）：阵营剥离 + 无差别 Berserk + 火控超频；
-	     常规机械体永久，超重型 3600 ticks 后由 Comp 恢复原阵营并移除。 -->
+	<!-- 协议覆写（仅狂暴，不剥离阵营）：强制无差别 Berserk + 火控超频；
+	     常规机械体永久，超重型 3600 ticks 后由 Comp 解除狂暴并移除。 -->
 	<HediffDef>
 		<defName>DMS_EW_H_ProtocolOverride</defName>
 		<label>Protocol override (indiscriminate berserk)</label>
-		<description>This mechanoid's loyalty protocol has been stripped and overridden: it serves no faction and attacks the nearest unit in sight indiscriminately, while its fire control is overclocked to dangerous levels — aiming time and ranged cooldown ×0.8.</description>
+		<description>This mechanoid's behavior protocol has been overridden: it keeps its colors but immediately goes indiscriminately berserk, attacking the nearest unit in sight — allies included — while its fire control overclocks to dangerous levels (aiming time and ranged cooldown ×0.8).</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<isBad>true</isBad>
 		<tendable>false</tendable>

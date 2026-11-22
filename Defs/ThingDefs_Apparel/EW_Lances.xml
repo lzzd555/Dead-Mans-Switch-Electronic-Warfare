@@ -6,7 +6,8 @@
 	     超重型（RaceProperties.mechWeightClass == UltraHeavy）有专门时长修正。
 	     数值与配方来源：docs/design/design-doc.md §3.2 / §4.1。 -->
 
-	<ThingDef Name="DMS_EW_LanceBase" ParentName="ApparelBase" Abstract="True">
+	<!-- ApparelNoQualityBase：一次性消耗品无品质（去除 ApparelBase 的 CompQuality/Styleable）。 -->
+	<ThingDef Name="DMS_EW_LanceBase" ParentName="ApparelNoQualityBase" Abstract="True">
 		<techLevel>Spacer</techLevel>
 		<thingCategories>
 			<li>ApparelUtility</li>
@@ -135,7 +136,7 @@
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_ProtocolOverrider</defName>
 		<label>Protocol override pulser (logic berserker)</label>
-		<description>Fires a protocol-override pulse into a single adjacent mechanoid: its faction is stripped and it immediately goes indiscriminately berserk (preferring the nearest unit in sight, former allies included) while its fire control overclocks (aiming ×0.8, ranged cooldown ×0.8).\n\nPermanent on regular mechanoids; ultraheavy mechs shake it off after one minute, returning to their original faction. Single use.</description>
+		<description>Fires a protocol-override pulse into a single adjacent mechanoid: it keeps its colors but immediately goes indiscriminately berserk (preferring the nearest unit in sight, allies included) while its fire control overclocks (aiming ×0.8, ranged cooldown ×0.8).\n\nPermanent on regular mechanoids; ultraheavy mechs shake it off after one minute. Single use.</description>
 		<graphicData>
 			<texPath>Things/Apparel/EW_Lance/Lance_ProtocolOverrider</texPath>
 			<graphicClass>Graphic_Single</graphicClass>

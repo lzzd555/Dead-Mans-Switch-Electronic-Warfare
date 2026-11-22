@@ -13,21 +13,10 @@
 	<DMS_EW_H_ServoLock.description>伺服锁死无人机的谐波干扰使该单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。离开信标覆盖范围后立即失效。</DMS_EW_H_ServoLock.description>
 
 	<DMS_EW_H_ServoFuse.label>伺服降频病毒</DMS_EW_H_ServoFuse.label>
-	<DMS_EW_H_ServoFuse.description>不可逆的伺服降频病毒正在逐步锁死该机械体的关节伺服，其移动能力将随时间线性衰减直至彻底瘫痪倒地。</DMS_EW_H_ServoFuse.description>
-	<DMS_EW_H_ServoFuse.stages.0.label>感染初期</DMS_EW_H_ServoFuse.stages.0.label>
-	<DMS_EW_H_ServoFuse.stages.1.label>伺服降频Ⅰ</DMS_EW_H_ServoFuse.stages.1.label>
-	<DMS_EW_H_ServoFuse.stages.2.label>伺服降频Ⅱ</DMS_EW_H_ServoFuse.stages.2.label>
-	<DMS_EW_H_ServoFuse.stages.3.label>伺服降频Ⅲ</DMS_EW_H_ServoFuse.stages.3.label>
-	<DMS_EW_H_ServoFuse.stages.4.label>伺服降频Ⅳ</DMS_EW_H_ServoFuse.stages.4.label>
-	<DMS_EW_H_ServoFuse.stages.5.label>伺服降频Ⅴ</DMS_EW_H_ServoFuse.stages.5.label>
-	<DMS_EW_H_ServoFuse.stages.6.label>伺服降频Ⅵ</DMS_EW_H_ServoFuse.stages.6.label>
-	<DMS_EW_H_ServoFuse.stages.7.label>伺服降频Ⅶ</DMS_EW_H_ServoFuse.stages.7.label>
-	<DMS_EW_H_ServoFuse.stages.8.label>伺服降频Ⅷ</DMS_EW_H_ServoFuse.stages.8.label>
-	<DMS_EW_H_ServoFuse.stages.9.label>伺服降频Ⅸ</DMS_EW_H_ServoFuse.stages.9.label>
-	<DMS_EW_H_ServoFuse.stages.10.label>彻底瘫痪</DMS_EW_H_ServoFuse.stages.10.label>
+	<DMS_EW_H_ServoFuse.description>不可逆的伺服降频病毒正在逐步锁死该机械体的关节伺服与传感阵列，其移动与视觉能力将随时间线性衰减直至彻底瘫痪倒地。重复注入会叠加严重度。</DMS_EW_H_ServoFuse.description>
 
 	<DMS_EW_H_ProtocolOverride.label>协议覆写（无差别狂暴）</DMS_EW_H_ProtocolOverride.label>
-	<DMS_EW_H_ProtocolOverride.description>该机械体的忠诚协议已被剥离并遭受超频覆写：它不再效忠任何势力，会无差别攻击视野内最近的单位；与此同时火控系统被超频至危险功率，瞄准时间与远程冷却均 ×0.8。</DMS_EW_H_ProtocolOverride.description>
+	<DMS_EW_H_ProtocolOverride.description>该机械体的行为协议已被覆写：阵营保持不变，但立即陷入无差别狂暴，攻击视野内最近的单位（包括其原本的友军）；与此同时火控系统被超频至危险功率，瞄准时间与远程冷却均 ×0.8。</DMS_EW_H_ProtocolOverride.description>
 
 	<DMS_EW_H_ActiveCamouflage.label>主动光学迷彩</DMS_EW_H_ActiveCamouflage.label>
 	<DMS_EW_H_ActiveCamouflage.description>自适应光学迷彩正在工作：该单位的可见光与热信号特征被实时拟态消除。</DMS_EW_H_ActiveCamouflage.description>

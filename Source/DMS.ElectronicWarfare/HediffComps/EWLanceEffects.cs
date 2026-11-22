@@ -6,10 +6,27 @@ namespace DMS.ElectronicWarfare.HediffComps;
 /// <summary>一次性电子战配件效果的公共基类：由释放动词在施加时写入目标与时长。</summary>
 public abstract class HediffComp_EWLanceEffect : HediffComp
 {
+    /// <summary>注入瞬间的电机锁死时长（60 ticks = 1 秒）：强制打断当前作业并清空队列。</summary>
+    public const int InitialHaltTicks = 60;
+
     public abstract void Configure(Pawn target, int durationTicks);
+
+    /// <summary>
+    /// 协议注入瞬间强制目标停机：眩晕打断当前动作，清空排队的作业
+    /// （眩晕姿态会令进行中的 JobDriver 以中断收尾）。
+    /// </summary>
+    protected static void Halt(Pawn target)
+    {
+        target.stances?.stunner?.StunFor(InitialHaltTicks, null, addBattleLog: false);
+        target.jobs?.jobQueue.Clear(target, canReturnToPool: true);
+    }
 }
 
-/// <summary>渐进瘫痪（伺服降频病毒）：severity 随 tick 线性增长，配合 XML 阶梯阶段把 Moving 逐步压至 10%。</summary>
+/// <summary>
+/// 渐进瘫痪（伺服降频病毒）：单一累积型 Hediff——severity 持续增长，
+/// 阶梯阶段（无独立 label）承载从 100% 到 10% 的移动压制，到顶后维持彻底瘫痪；
+/// 重复注入会继续叠加严重度。
+/// </summary>
 public class HediffCompProperties_EWServoFuse : HediffCompProperties
 {
     public HediffCompProperties_EWServoFuse()
@@ -24,10 +41,13 @@ public class HediffComp_EWServoFuse : HediffComp_EWLanceEffect
 
     public override void Configure(Pawn target, int durationTicks)
     {
+        Halt(target);
         if (durationTicks > 0)
         {
             this.durationTicks = durationTicks;
         }
+        ElectronicWarfareMod.Log(
+            $"servo fuse on {target.LabelShort}: severity {parent.Severity:F2}, ramp {durationTicks} ticks");
     }
 
     public override void CompExposeData()
@@ -48,8 +68,8 @@ public class HediffComp_EWServoFuse : HediffComp_EWLanceEffect
 }
 
 /// <summary>
-/// 协议覆写（阵营剥离 + 无差别狂暴）：目标 Faction 置空并强制 Berserk；
-/// durationTicks &gt; 0（超重型）到期后恢复原阵营、解除狂暴并移除本 Hediff；== 0 为永久。
+/// 协议覆写（仅狂暴，不剥离阵营）：目标保留原阵营，被强制进入无差别 Berserk；
+/// durationTicks &gt; 0（超重型）到期后解除狂暴并移除本 Hediff；== 0 为永久维持。
 /// </summary>
 public class HediffCompProperties_EWProtocolOverride : HediffCompProperties
 {
@@ -61,21 +81,19 @@ public class HediffCompProperties_EWProtocolOverride : HediffCompProperties
 
 public class HediffComp_EWProtocolOverride : HediffComp_EWLanceEffect
 {
-    private Faction originalFaction;
     private int remainingTicks;
     private bool expired;
 
     public override void Configure(Pawn target, int durationTicks)
     {
+        Halt(target);
         remainingTicks = durationTicks;
-        originalFaction = target.Faction;
         TakeOver(target);
     }
 
     public override void CompExposeData()
     {
         base.CompExposeData();
-        Scribe_References.Look(ref originalFaction, "originalFaction");
         Scribe_Values.Look(ref remainingTicks, "remainingTicks");
         Scribe_Values.Look(ref expired, "expired", false);
     }
@@ -89,7 +107,7 @@ public class HediffComp_EWProtocolOverride : HediffComp_EWLanceEffect
             return;
         }
 
-        // 狂暴状态可能自然恢复，周期性强制维持。
+        // 狂暴状态可能自然恢复（目标丢失等），周期性强制维持；阵营保持不变。
         if (pawn.IsHashIntervalTick(120) && pawn.MentalStateDef != MentalStateDefOf.Berserk)
         {
             TakeOver(pawn);
@@ -110,20 +128,12 @@ public class HediffComp_EWProtocolOverride : HediffComp_EWLanceEffect
 
     private void TakeOver(Pawn pawn)
     {
-        if (pawn.Faction != null)
-        {
-            pawn.SetFaction(null);
-        }
         pawn.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.Berserk, forced: true);
     }
 
     private void Recover(Pawn pawn)
     {
         pawn.mindState?.mentalStateHandler?.Reset();
-        if (originalFaction != null && !pawn.Dead)
-        {
-            pawn.SetFaction(originalFaction);
-        }
         pawn.health?.RemoveHediff(parent);
     }
 }
