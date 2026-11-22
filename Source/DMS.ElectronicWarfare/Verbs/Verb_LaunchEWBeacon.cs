@@ -1,4 +1,5 @@
 using DMS.ElectronicWarfare.Comps;
+using DMS.ElectronicWarfare.Flight;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -64,24 +65,22 @@ public class Verb_LaunchEWBeacon : Verb
 
         var map = caster.Map;
         var cell = CurrentDestination.Cell;
-        if (map == null || !cell.IsValid || !cell.InBounds(map))
+        if (map == null || !cell.IsValid || !cell.InBounds(map) || CasterPawn == null)
         {
             return false;
         }
 
-        var beacon = ThingMaker.MakeThing(comp.BeaconDef) as ThingWithComps;
-        if (beacon == null)
+        // 发射瞬态飞行实体：升空→巡航动画，到达后生成真无人机（阵营由飞行物携带传递）。
+        var flyer = ThingMaker.MakeThing(ThingDef.Named("DMS_EW_DroneInFlight")) as EWDroneFlyer;
+        if (flyer == null)
         {
             return false;
         }
-
-        // 信标记住投放者的阵营，供 IFF 敌我识别使用（Thing.Faction 在 1.7 为只读，存于 comp）。
-        var beaconComp = beacon.GetComp<CompEWDroneBeacon>();
-        beaconComp?.SetCasterFaction(CasterPawn?.Faction);
-        GenSpawn.Spawn(beacon, cell, map);
+        GenSpawn.Spawn(flyer, CasterPawn.Position, map);
+        flyer.Launch(comp.BeaconDef, CasterPawn.Faction, cell);
 
         reloadable.UsedOnce();
-        ElectronicWarfareMod.Log($"deployed {comp.BeaconDef.defName} at {cell}");
+        ElectronicWarfareMod.Log($"launched {comp.BeaconDef.defName} -> {cell}");
         return true;
     }
 }

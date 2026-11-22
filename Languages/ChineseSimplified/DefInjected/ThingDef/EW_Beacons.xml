@@ -11,4 +11,5 @@
 	<DMS_EW_Beacon_PhotonicBlind.description>一架悬停的光电致盲无人机，正在用定向辐射干扰下方区域单位的观瞄系统。</DMS_EW_Beacon_PhotonicBlind.description>
 	<DMS_EW_Beacon_ServoLock.label>伺服锁死无人机</DMS_EW_Beacon_ServoLock.label>
 	<DMS_EW_Beacon_ServoLock.description>一架悬停的伺服锁死无人机，其谐波干扰场正在让下方区域单位的关节伺服持续卡滞。</DMS_EW_Beacon_ServoLock.description>
+	<DMS_EW_DroneInFlight.label>无人机（飞行中）</DMS_EW_DroneInFlight.label>
 </LanguageData>

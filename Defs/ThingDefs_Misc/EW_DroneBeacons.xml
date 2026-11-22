@@ -11,7 +11,9 @@
 		<selectable>true</selectable>
 		<!-- RealtimeOnly（注意小写 t，1.7 枚举拼写如此）：信标走每帧动态绘制，PostDraw 的存续进度条才会执行。 -->
 		<drawerType>RealtimeOnly</drawerType>
+		<!-- 官方不可搬运双保险（样板：Anomaly LabyrinthMatter）——两个字段都必须显式声明。 -->
 		<alwaysHaulable>false</alwaysHaulable>
+		<designateHaulable>false</designateHaulable>
 		<passability>Standable</passability>
 		<useHitPoints>true</useHitPoints>
 		<statBases>
@@ -115,6 +117,26 @@
 				<isBuff>false</isBuff>
 			</li>
 		</comps>
+	</ThingDef>
+
+	<!-- 无人机飞行瞬态实体（发射动画）：不可选/不可搬运/不阻挡，绘制借用目标无人机贴图；
+	     升空 12 ticks → 巡航（2 ticks/格）→ 到达生成真无人机。贴图仅为 def 加载占位。 -->
+	<ThingDef>
+		<defName>DMS_EW_DroneInFlight</defName>
+		<label>drone (in flight)</label>
+		<thingClass>DMS.ElectronicWarfare.Flight.EWDroneFlyer</thingClass>
+		<category>Item</category>
+		<selectable>false</selectable>
+		<drawerType>RealtimeOnly</drawerType>
+		<alwaysHaulable>false</alwaysHaulable>
+		<designateHaulable>false</designateHaulable>
+		<passability>Standable</passability>
+		<tickerType>Normal</tickerType>
+		<graphicData>
+			<texPath>Things/Building/DroneBeacon/Beacon_FireControl</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(0.975, 0.975)</drawSize>
+		</graphicData>
 	</ThingDef>
 
 </Defs>
