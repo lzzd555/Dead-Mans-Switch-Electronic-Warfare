@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace DMS.ElectronicWarfare.Comps;
@@ -20,6 +21,19 @@ public class CompProperties_EWDroneBeacon : CompProperties
     {
         compClass = typeof(CompEWDroneBeacon);
     }
+}
+
+/// <summary>
+/// 存续倒计时进度条材质：增益绿 / 减益红 / 底槽深灰（样式同原版 FillableBar）。
+/// Material 必须在主线程创建，故用 StaticConstructorOnStartup（直接放 comp 静态字段会在
+/// 后台加载线程触发 "Tried to create a material from a different thread"）。
+/// </summary>
+[StaticConstructorOnStartup]
+public static class EWBeaconBarMaterials
+{
+    public static readonly Material FilledBuff = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.35f, 0.9f, 0.45f, 0.8f));
+    public static readonly Material FilledDebuff = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.95f, 0.35f, 0.3f, 0.8f));
+    public static readonly Material Unfilled = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.1f, 0.1f, 0.1f, 0.65f));
 }
 
 /// <summary>
@@ -72,6 +86,27 @@ public class CompEWDroneBeacon : ThingComp
     public override void PostDrawExtraSelectionOverlays()
     {
         GenDraw.DrawRadiusRing(parent.Position, Props.radius);
+    }
+
+    public override void PostDraw()
+    {
+        base.PostDraw();
+
+        // 悬浮信标头顶绘制剩余存续进度条（自满格递减至归零后报废）。
+        var request = default(GenDraw.FillableBarRequest);
+        request.center = parent.DrawPos + Vector3.up * 0.95f;
+        request.size = new Vector2(0.85f, 0.12f);
+        request.fillPercent = 1f - (float)ageTicks / Props.lifespanTicks;
+        request.filledMat = Props.isBuff ? EWBeaconBarMaterials.FilledBuff : EWBeaconBarMaterials.FilledDebuff;
+        request.unfilledMat = EWBeaconBarMaterials.Unfilled;
+        GenDraw.DrawFillableBar(request);
+    }
+
+    public override string CompInspectStringExtra()
+    {
+        // 选中信标时在检查面板显示精确剩余秒数（60 ticks = 1 秒，向上取整避免开局显示 44）。
+        int secondsLeft = Mathf.CeilToInt((Props.lifespanTicks - ageTicks) / 60f);
+        return "DMS.EW.BeaconTimeLeft".Translate(secondsLeft, Props.lifespanTicks / 60);
     }
 
     public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
