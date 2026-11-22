@@ -8,4 +8,13 @@
 		<tryStartFlying>true</tryStartFlying>
 		<overrideFlyChance>1</overrideFlyChance>
 	</JobDef>
+
+	<!-- 一次性电子战配件：专用 Job 而非 AttackStatic（1.7 的 JobDriver_AttackStatic
+	     会忽略 verbToUse 自选攻击 verb，onlyManualCast 的电矛会被过滤而回退徒手近战）。 -->
+	<JobDef>
+		<defName>DMS_EW_UseLance</defName>
+		<driverClass>DMS.ElectronicWarfare.Jobs.JobDriver_EWUseLance</driverClass>
+		<reportString>using EW lance on TargetA.</reportString>
+		<allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+	</JobDef>
 </Defs>

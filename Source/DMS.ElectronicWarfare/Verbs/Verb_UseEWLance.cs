@@ -2,6 +2,7 @@ using DMS.ElectronicWarfare.Comps;
 using DMS.ElectronicWarfare.HediffComps;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace DMS.ElectronicWarfare.Verbs;
 
@@ -28,6 +29,28 @@ public class Verb_UseEWLance : Verb
         return base.IsUsableOn(target) && IsValidMechTarget(target as Pawn);
     }
 
+    /// <summary>
+    /// 走专用 Job（DMS_EW_UseLance）而非默认 AttackStatic：1.7 的 JobDriver_AttackStatic
+    /// 忽略 verbToUse、以 TryGetAttackVerb 自选攻击动词，onlyManualCast 的本动词会被
+    /// 过滤掉而回退为徒手近战——这是"用配件却去平A"的根因。
+    /// </summary>
+    public override void OrderForceTarget(LocalTargetInfo target)
+    {
+        var pawn = CasterPawn;
+        if (pawn == null)
+        {
+            return;
+        }
+
+        var job = JobMaker.MakeJob(
+            DefDatabase<JobDef>.GetNamed("DMS_EW_UseLance"),
+            target.Thing
+        );
+        job.verbToUse = this;
+        job.playerForced = true;
+        pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+    }
+
     private static bool IsValidMechTarget(Pawn pawn)
     {
         return pawn != null && !pawn.Dead && pawn.RaceProps.IsMechanoid;
@@ -49,10 +72,19 @@ public class Verb_UseEWLance : Verb
             return false;
         }
 
-        var hediff = target.health.AddHediff(comp.Props.effectDef);
+        // 累积注入：已有同 Def 实例则叠加严重度（额外推进半程），否则新增；
+        // Configure 会同步执行注入瞬间的强制停机。
+        bool preExisting = target.health.hediffSet.GetFirstHediffOfDef(comp.Props.effectDef) != null;
+        var hediff = preExisting
+            ? target.health.hediffSet.GetFirstHediffOfDef(comp.Props.effectDef)
+            : target.health.AddHediff(comp.Props.effectDef);
         if (hediff == null)
         {
             return false;
+        }
+        if (preExisting)
+        {
+            hediff.Severity += 0.5f;
         }
 
         bool ultraheavy = target.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy;

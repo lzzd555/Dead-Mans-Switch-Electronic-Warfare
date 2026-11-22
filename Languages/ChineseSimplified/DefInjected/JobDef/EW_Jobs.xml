@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 作业中文化。 -->
+<LanguageData>
+	<DMS_EW_DeployDrone.reportString>正在部署电子战无人机。</DMS_EW_DeployDrone.reportString>
+	<DMS_EW_UseLance.reportString>正在对 TargetA 使用电子战配件。</DMS_EW_UseLance.reportString>
+</LanguageData>
