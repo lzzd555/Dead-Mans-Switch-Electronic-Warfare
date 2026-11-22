@@ -6,8 +6,8 @@
 	<!-- 主动光学隐身：900 ticks 自动消退（Disappears），本体核心 HediffComp_Invisibility。 -->
 	<HediffDef>
 		<defName>DMS_EW_H_ActiveCamouflage</defName>
-		<label>active camouflage</label>
-		<description>自适应光学迷彩正在工作：该单位的可见光与热信号特征被实时拟态消除。</description>
+		<label>Active camouflage</label>
+		<description>Adaptive optical camouflage engaged: this unit's visual and thermal signatures are mimicked away in real time.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<isBad>false</isBad>
 		<comps>
@@ -27,13 +27,14 @@
 	     HackingSpeed 为 Ideology 专属 StatDef，MayRequire 缺 DLC 时自动无效。 -->
 	<HediffDef>
 		<defName>DMS_EW_H_TacticalSynergy</defName>
-		<label>electronic tactical synergy</label>
-		<description>MG-KM "Ghost" 与战术隐身斗篷的电子战术协同：机体低热信号与斗篷光学阵列逐步完成同步校准，作战效能持续成长。</description>
+		<label>Electronic tactical synergy</label>
+		<description>Electronic tactical synergy between MG-KM "Ghost" and the tactical stealth cloak: the chassis's low heat signature and the cloak's optical array gradually finish synchronizing, and combat effectiveness keeps growing.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<isBad>false</isBad>
+		<maxSeverity>1</maxSeverity>
 		<stages>
 			<li>
-				<label>initial（初识）</label>
+				<label>Initial</label>
 				<capMods>
 					<li><capacity>Moving</capacity><offset>0.10</offset></li>
 					<li><capacity>Manipulation</capacity><offset>0.01</offset></li>
@@ -49,7 +50,7 @@
 			</li>
 			<li>
 				<minSeverity>0.334</minSeverity>
-				<label>adapted（适应）</label>
+				<label>Adapted</label>
 				<capMods>
 					<li><capacity>Moving</capacity><offset>0.20</offset></li>
 					<li><capacity>Manipulation</capacity><offset>0.05</offset></li>
@@ -65,7 +66,7 @@
 			</li>
 			<li>
 				<minSeverity>0.667</minSeverity>
-				<label>proficient（熟练）</label>
+				<label>Proficient</label>
 				<capMods>
 					<li><capacity>Moving</capacity><offset>0.35</offset></li>
 					<li><capacity>Manipulation</capacity><offset>0.10</offset></li>
@@ -82,7 +83,7 @@
 			</li>
 			<li>
 				<minSeverity>1.0</minSeverity>
-				<label>perfected（极致）</label>
+				<label>Perfected</label>
 				<capMods>
 					<li><capacity>Moving</capacity><offset>0.50</offset></li>
 					<li><capacity>Manipulation</capacity><offset>0.20</offset></li>

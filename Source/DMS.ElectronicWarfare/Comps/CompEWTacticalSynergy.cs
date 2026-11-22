@@ -23,18 +23,20 @@ public class CompProperties_EWTacticalSynergy : CompProperties
 /// <summary>
 /// 「电子战术协同」：MG-KM "Ghost" 穿戴战术隐身斗篷时按穿戴时间累积成长，
 /// 征召状态累积速率 ×2；脱下时暂停累积并保留进度，重新穿戴立即恢复生效。
-/// 进度存于本 comp（随 pawn 存档），Hediff 严重度 = 进度 / 4 阶段总量。
+/// Hediff 严重度即进度（0~1，阶段阈值 0.334/0.667/1.0 由 stages 承载）：
+/// comp 只做"递增"，不按内部计时覆写——因此健康页 DEV: Set severity 的手调值
+/// 会作为新起点被保留，可随时人为校验/跳档。
 /// </summary>
 public class CompEWTacticalSynergy : ThingComp
 {
-    private int accruedTicks;
+    private float savedSeverity; // 脱下斗篷时保留的进度
 
     public CompProperties_EWTacticalSynergy Props => (CompProperties_EWTacticalSynergy)props;
 
     public override void PostExposeData()
     {
         base.PostExposeData();
-        Scribe_Values.Look(ref accruedTicks, "accruedTicks");
+        Scribe_Values.Look(ref savedSeverity, "savedSeverity");
     }
 
     public override void CompTick()
@@ -47,29 +49,32 @@ public class CompEWTacticalSynergy : ThingComp
             return;
         }
 
-        bool wearingCloak = WearingCloak(pawn);
         var hediff = pawn.health.hediffSet.GetFirstHediffOfDef(Props.synergyHediff);
 
-        if (!wearingCloak)
+        if (!WearingCloak(pawn))
         {
-            // 脱下：暂停累积并保留进度，效果随 Hediff 移除而消失。
+            // 脱下：效果随 Hediff 移除而消失，进度存回本 comp。
             if (hediff != null)
             {
+                savedSeverity = Mathf.Clamp01(hediff.Severity);
                 pawn.health.RemoveHediff(hediff);
             }
             return;
         }
 
-        accruedTicks += 60 * (pawn.Drafted ? 2 : 1);
-
-        float severity = Mathf.Min(1f, accruedTicks / (float)(Props.ticksPerStage * 4));
         if (hediff == null)
         {
             hediff = pawn.health.AddHediff(Props.synergyHediff);
+            if (hediff != null)
+            {
+                hediff.Severity = savedSeverity; // 恢复上次进度（或 DEV 手调后的存档值）。
+            }
         }
         if (hediff != null)
         {
-            hediff.Severity = severity;
+            // 全程 4 阶段 = ticksPerStage × 4；征召累积 ×2。只递增不覆写。
+            float delta = 60f * (pawn.Drafted ? 2f : 1f) / (Props.ticksPerStage * 4f);
+            hediff.Severity = Mathf.Min(1f, Mathf.Max(0f, hediff.Severity) + delta);
         }
     }
 
