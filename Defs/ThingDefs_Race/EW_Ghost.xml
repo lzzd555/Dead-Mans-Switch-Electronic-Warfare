@@ -3,13 +3,14 @@
 
 	<!-- MG-KM "Ghost" 特种合成人：模板 DMS_Mech_Lady（Core Races_Synthroid.xml）。
 	     种族架构 BaseAutomatroidHumanRace / Fortified.HumanlikeMech；带宽 2；固定技能 20；
-	     可穿人类服装（MechApparel）+ Medieval/Industrial/Spacer 武器；武器印记同 Lady。
+	     可穿人类服装（MechApparel）+ Medieval/Industrial/Spacer 武器。
+	     无武装绑定机制（应用户要求移除 WeaponImprint；成长改由「电子战术协同」承载）。
 	     数值来源：docs/design/design-doc.md §3.3。 -->
 
 	<ThingDef ParentName="BaseAutomatroidHumanRace">
 		<defName>DMS_Mech_Ghost</defName>
 		<label>MG-KM "Ghost"</label>
-		<description>奈良重工 MG 序列的电子战与渗透特化合成人。搭载双核高阶湿件神经计算机，可完全脱离御械师指挥链独立遂行渗透斩首任务；低热信号与自适应光学同步率使其穿戴战术隐身斗篷时的暴露半径更小，并通过穿戴积累「电子战术协同」持续成长。</description>
+		<description>An electronic-warfare and infiltration specialist synthroid of Nara Heavy Industries' MG line. Its dual-core wetware neurocomputer lets it run infiltration and decapitation missions entirely free of the mechanitor command chain; a low heat signature and high optical sync rate shrink its stealth cloak alert ring, and wearing the cloak builds "electronic tactical synergy" over time.</description>
 		<thingClass>Fortified.HumanlikeMech</thingClass>
 		<uiIconPath>Things/Synthroid/Ghost/icon</uiIconPath>
 		<statBases>
@@ -100,11 +101,8 @@
 		</race>
 		<comps>
 			<li Class="Fortified.CompProperties_MechApparel" />
-			<li Class="Fortified.CompProperties_WeaponImprint">
-				<imprintDef>DMS_WeaponInprint</imprintDef>
-				<bodyPart>Brain</bodyPart>
-				<pointRequire>3600</pointRequire>
-			</li>
+			<!-- 独立作战单元：玩家阵营生成即 woken，脱离御械师指挥链、可直接征召（§3.3）。 -->
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWIndependentAgent" />
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWTacticalSynergy">
 				<synergyHediff>DMS_EW_H_TacticalSynergy</synergyHediff>
 				<cloakDef>DMS_EW_Apparel_StealthCloak</cloakDef>
