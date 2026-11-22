@@ -76,10 +76,11 @@
 			</wornGraphicData>
 		</apparel>
 		<comps>
+			<!-- 一次性配件：Verb_UseEWLance 用后即毁，无弹药可补——不设 ammoDef
+			     （设了却无 ammoCountPerCharge/ammoCountToRefill 会触发原版配置错误）。 -->
 			<li Class="RimWorld.CompProperties_ApparelReloadable">
 				<maxCharges>1</maxCharges>
-				<ammoDef>ComponentSpacer</ammoDef>
-				<chargeNoun>充能</chargeNoun>
+				<chargeNoun>charge</chargeNoun>
 				<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
 			</li>
 		</comps>
@@ -87,8 +88,8 @@
 
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_ServoFuser</defName>
-		<label>渐进瘫痪信标（伺服熔断器）</label>
-		<description>贴身向单个机械体注入不可逆的伺服降频病毒，将其移动能力在 1 分钟内逐步压制至 10%，最终彻底瘫痪倒地。\n\n超重型机械体（超重型）的抵抗更强，需 3 分钟才能完成压制。仅可使用一次。</description>
+		<label>Progressive paralysis spike (servo fuser)</label>
+		<description>Injects an irreversible servo down-clocking virus into a single adjacent mechanoid, grinding its movement down to 10% within one minute before total collapse.\n\nUltraheavy mechanoids resist harder and take three minutes to suppress. Single use.</description>
 		<graphicData>
 			<texPath>Things/Apparel/EW_Lance/Lance_ServoFuser</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -107,7 +108,7 @@
 		<verbs>
 			<li>
 				<verbClass>DMS.ElectronicWarfare.Verbs.Verb_UseEWLance</verbClass>
-				<label>注入伺服降频病毒</label>
+					<label>Inject servo down-clock virus</label>
 				<hasStandardCommand>true</hasStandardCommand>
 				<onlyManualCast>true</onlyManualCast>
 				<violent>true</violent>
@@ -133,8 +134,8 @@
 
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_ProtocolOverrider</defName>
-		<label>协议覆写脉冲器（逻辑狂暴器）</label>
-		<description>贴身向单个机械体发射协议覆写脉冲：剥离其原有阵营，使其立即无差别狂暴开火（优先攻击视野内最近的任何单位，包括其原本的友军），同时火控超频（瞄准时间 ×0.8、远程冷却 ×0.8）。\n\n对常规机械体永久生效；超重型机械体仅能维持 1 分钟，到期后恢复原阵营并解除狂暴。仅可使用一次。</description>
+		<label>Protocol override pulser (logic berserker)</label>
+		<description>Fires a protocol-override pulse into a single adjacent mechanoid: its faction is stripped and it immediately goes indiscriminately berserk (preferring the nearest unit in sight, former allies included) while its fire control overclocks (aiming ×0.8, ranged cooldown ×0.8).\n\nPermanent on regular mechanoids; ultraheavy mechs shake it off after one minute, returning to their original faction. Single use.</description>
 		<graphicData>
 			<texPath>Things/Apparel/EW_Lance/Lance_ProtocolOverrider</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -152,7 +153,7 @@
 		<verbs>
 			<li>
 				<verbClass>DMS.ElectronicWarfare.Verbs.Verb_UseEWLance</verbClass>
-				<label>覆写目标协议</label>
+					<label>Override target protocol</label>
 				<hasStandardCommand>true</hasStandardCommand>
 				<onlyManualCast>true</onlyManualCast>
 				<violent>true</violent>

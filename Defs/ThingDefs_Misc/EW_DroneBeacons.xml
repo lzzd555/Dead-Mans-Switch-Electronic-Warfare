@@ -9,6 +9,8 @@
 		<thingClass>ThingWithComps</thingClass>
 		<category>Item</category>
 		<selectable>true</selectable>
+		<!-- RealtimeOnly（注意小写 t，1.7 枚举拼写如此）：信标走每帧动态绘制，PostDraw 的存续进度条才会执行。 -->
+		<drawerType>RealtimeOnly</drawerType>
 		<alwaysHaulable>false</alwaysHaulable>
 		<passability>Standable</passability>
 		<useHitPoints>true</useHitPoints>
@@ -27,8 +29,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_FireControl</defName>
-		<label>悬浮信标（火控协同）</label>
-		<description>一架悬停的火控协同无人机，正为下方区域的友军单位提供火控数据链。</description>
+		<label>Hovering beacon (fire-control)</label>
+		<description>A fire-control drone hovering overhead, feeding a targeting datalink to the area below.</description>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_FireControl</texPath>
 		</graphicData>
@@ -45,8 +47,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_Jamming</defName>
-		<label>悬浮信标（频谱阻塞）</label>
-		<description>一架悬停的频谱阻塞无人机，正在对下方区域实施广域电磁压制。</description>
+		<label>Hovering beacon (spectrum jamming)</label>
+		<description>A jamming drone hovering overhead, blanketing the area below in wide-spectrum suppression.</description>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_Jammer</texPath>
 		</graphicData>
@@ -63,8 +65,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_OpticLock</defName>
-		<label>悬浮信标（光学标定）</label>
-		<description>一架悬停的光学标定无人机，正在为下方区域的友军单位提供弹道修正。</description>
+		<label>Hovering beacon (optic lock)</label>
+		<description>An optic-lock drone hovering overhead, feeding ballistic corrections to the area below.</description>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_OpticTarget</texPath>
 		</graphicData>
@@ -81,8 +83,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_PhotonicBlind</defName>
-		<label>悬浮信标（光电致盲）</label>
-		<description>一架悬停的光电致盲无人机，正在用定向辐射干扰下方区域单位的观瞄系统。</description>
+		<label>Hovering beacon (photonic blind)</label>
+		<description>A photonic-blind drone hovering overhead, dazzling the optics of units in the area below with directed radiation.</description>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_PhotoBlind</texPath>
 		</graphicData>
@@ -99,8 +101,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_ServoLock</defName>
-		<label>悬浮信标（伺服锁死）</label>
-		<description>一架悬停的伺服锁死无人机，其谐波干扰场正在让下方区域单位的关节伺服持续卡滞。</description>
+		<label>Hovering beacon (servo lockout)</label>
+		<description>A servo-lock drone hovering overhead, its harmonic field seizing the joint servos of units in the area below.</description>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_ServoLock</texPath>
 		</graphicData>

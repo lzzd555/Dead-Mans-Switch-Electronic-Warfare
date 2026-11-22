@@ -87,7 +87,7 @@
 		<verbs>
 			<li>
 				<verbClass>DMS.ElectronicWarfare.Verbs.Verb_LaunchEWBeacon</verbClass>
-				<label>部署无人机信标</label>
+				<label>Deploy drone beacon</label>
 				<hasStandardCommand>true</hasStandardCommand>
 				<onlyManualCast>true</onlyManualCast>
 				<nonInterruptingSelfCast>true</nonInterruptingSelfCast>
@@ -113,7 +113,7 @@
 				<ammoCountPerCharge>1</ammoCountPerCharge>
 				<baseReloadTicks>60</baseReloadTicks>
 				<soundReload>Standard_Reload</soundReload>
-				<chargeNoun>充能</chargeNoun>
+				<chargeNoun>charge</chargeNoun>
 				<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
 			</li>
 		</comps>
@@ -121,8 +121,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_FireControl</defName>
-		<label>火控协同无人机腰带</label>
-		<description>向 45 格内指定位置部署一架火控协同无人机信标，在其 7 格半径光环内为受影响单位提供火控数据链：瞄准时间 ×0.7，远程武器冷却 ×0.75。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效——切勿在敌方远程机械体附近部署。</description>
+		<label>Fire-control drone belt</label>
+		<description>Deploys a fire-control drone beacon at a location within 45 cells, feeding a fire-control datalink to units within its 7-cell aura: aiming time ×0.7, ranged weapon cooldown ×0.75.\n\nNote: before researching Cooperative IFF, the aura is indiscriminate and only affects mechanoids — never deploy it near hostile ranged mechs.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_FireControl</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -137,8 +137,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_Jamming</defName>
-		<label>频谱阻塞无人机腰带</label>
-		<description>向 45 格内指定位置部署一架频谱阻塞无人机信标，在其 7 格半径光环内压制受影响单位的射控系统：瞄准时间 ×1.5，远程武器冷却 ×1.5。适合部署至敌方重火力集群附近（如蜈蚣、狙击机兵）压制其射速。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，己方机械体进入同样会受阻。</description>
+		<label>Spectrum jamming drone belt</label>
+		<description>Deploys a spectrum-jamming drone beacon within 45 cells, suppressing fire control of units inside its 7-cell aura: aiming time ×1.5, ranged cooldown ×1.5. Best deployed near enemy fire clusters (centipedes, snipers) to cut their rate of fire.\n\nNote: before Cooperative IFF, the aura is indiscriminate and your own mechs will be jammed too.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_Jammer</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -153,8 +153,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_OpticLock</defName>
-		<label>光学标定无人机腰带</label>
-		<description>向 45 格内指定位置部署一架光学标定无人机信标，在其 7 格半径光环内为受影响单位提供弹道修正：射击精度 +3，强化中远距离精确打击能力。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</description>
+		<label>Optic-lock drone belt</label>
+		<description>Deploys an optic-lock drone beacon within 45 cells, providing ballistic correction to units inside its 7-cell aura: shooting accuracy +3, strengthening mid-to-long-range precision fire.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_OpticTarget</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -169,8 +169,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_PhotonicBlind</defName>
-		<label>光电致盲无人机腰带</label>
-		<description>向 45 格内指定位置部署一架光电致盲无人机信标，在其 7 格半径光环内干扰受影响单位的观瞄系统：射击精度 -5。适合掩护步兵突进。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</description>
+		<label>Photonic-blind drone belt</label>
+		<description>Deploys a photonic-blind drone beacon within 45 cells, disrupting the optics of units inside its 7-cell aura: shooting accuracy -5. Ideal for covering infantry advances.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_PhotoBlind</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -185,8 +185,8 @@
 
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_ServoLock</defName>
-		<label>伺服锁死无人机腰带</label>
-		<description>向 45 格内指定位置部署一架伺服锁死无人机信标，在其 7 格半径光环内让受影响单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。强力的反冲锋控场领域。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我——严禁在己方近战机械体交战区部署，否则己方单位同样会被锁死。</description>
+		<label>Servo-lock drone belt</label>
+		<description>Deploys a servo-lock drone beacon within 45 cells, its harmonic field seizing the joint servos of units inside its 7-cell aura: melee cooldown ×2, consciousness and moving suppressed to at most 40%. A powerful anti-charge control zone.\n\nNote: before Cooperative IFF, the aura is indiscriminate — never deploy it over your own melee mechs' engagement zone.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_ServoLock</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
