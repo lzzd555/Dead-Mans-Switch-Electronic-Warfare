@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<DMS.EW.BeaconTimeLeft>剩余存续：{0} 秒（共 {1} 秒）</DMS.EW.BeaconTimeLeft>
+	<DMS.EW.CloakCharging>{0}后隐形</DMS.EW.CloakCharging>
+	<DMS.EW.CloakReady>隐形中</DMS.EW.CloakReady>
+	<DMS.EW.DevSpawnedGhost>[DMS-EW] 已生成 {0}（玩家阵营·觉醒）</DMS.EW.DevSpawnedGhost>
+</LanguageData>

@@ -8,7 +8,7 @@
 	<AbilityDef>
 		<defName>DMS_EW_Ability_Camouflage</defName>
 		<label>active camouflage</label>
-		<description>激活机体表皮的自适应光学迷彩，持续 15 秒。用于强行贴身释放一次性电子战配件或脱险撤离。</description>
+			<description>Activate the adaptive optical camouflage across the chassis for 15 seconds. Use it to force a point-blank one-shot EW lance strike, or to slip away.</description>
 		<iconPath>UI/Ability/Ghost_Camouflage</iconPath>
 		<cooldownTicksRange>10000</cooldownTicksRange>
 		<showPsycastEffects>false</showPsycastEffects>
@@ -39,7 +39,7 @@
 	<AbilityDef>
 		<defName>DMS_EW_Ability_LongJump</defName>
 		<label>tactical longjump</label>
-		<description>以高功率人工肌群进行远距离战术跳跃，可跨越地形与掩体切入敌阵或快速脱离。</description>
+			<description>Perform a long-range tactical jump with high-power artificial muscle clusters, crossing terrain and cover to strike into enemy lines or break away fast.</description>
 		<iconPath>UI/Ability/Ghost_LongJump</iconPath>
 		<cooldownTicksRange>900</cooldownTicksRange>
 		<charges>2</charges>

@@ -7,8 +7,8 @@
 
 	<HediffDef>
 		<defName>DMS_EW_H_FireControl</defName>
-		<label>火控协同链路（无人机光环）</label>
-		<description>战术无人机的火控数据链已接入该单位的武器系统：瞄准时间 ×0.7，远程武器冷却 ×0.75。离开信标覆盖范围后立即失效。</description>
+		<label>Fire-control link (drone aura)</label>
+		<description>A tactical drone's fire-control datalink is wired into this unit's weapon systems: aiming time ×0.7, ranged cooldown ×0.75. Ends immediately upon leaving beacon coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -32,8 +32,8 @@
 
 	<HediffDef>
 		<defName>DMS_EW_H_Jamming</defName>
-		<label>频谱阻塞场（无人机光环）</label>
-		<description>频谱阻塞无人机的广域干扰使该单位的火控雷达充满噪声：瞄准时间 ×1.5，远程武器冷却 ×1.5。离开信标覆盖范围后立即失效。</description>
+		<label>Spectrum jamming field (drone aura)</label>
+		<description>Broad-spectrum jamming from the jammer drone fills this unit's fire-control radar with noise: aiming time ×1.5, ranged cooldown ×1.5. Ends immediately upon leaving beacon coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -57,8 +57,8 @@
 
 	<HediffDef>
 		<defName>DMS_EW_H_OpticLock</defName>
-		<label>光学标定场（无人机光环）</label>
-		<description>光学标定无人机持续为该单位提供弹道修正数据：射击精度 +3。离开信标覆盖范围后立即失效。</description>
+		<label>Optical lock field (drone aura)</label>
+		<description>The optic-lock drone keeps feeding ballistic correction data to this unit: shooting accuracy +3. Ends immediately upon leaving beacon coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -81,8 +81,8 @@
 
 	<HediffDef>
 		<defName>DMS_EW_H_PhotonicBlind</defName>
-		<label>光电致盲场（无人机光环）</label>
-		<description>光电致盲无人机的定向辐射糊住了该单位的观瞄系统：射击精度 -5。离开信标覆盖范围后立即失效。</description>
+		<label>Photonic blind field (drone aura)</label>
+		<description>Directed radiation from the photonic-blind drone washes out this unit's optics: shooting accuracy -5. Ends immediately upon leaving beacon coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -105,8 +105,8 @@
 
 	<HediffDef>
 		<defName>DMS_EW_H_ServoLock</defName>
-		<label>伺服锁死场（无人机光环）</label>
-		<description>伺服锁死无人机的谐波干扰使该单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。离开信标覆盖范围后立即失效。</description>
+		<label>Servo lockout field (drone aura)</label>
+		<description>Harmonic interference from the servo-lock drone keeps this unit's joint servos seizing up: melee cooldown ×2, consciousness and moving capped at 40%. Ends immediately upon leaving beacon coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>

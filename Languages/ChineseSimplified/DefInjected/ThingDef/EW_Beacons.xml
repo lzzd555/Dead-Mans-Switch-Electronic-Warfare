@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 悬浮信标实体中文化。 -->
+<LanguageData>
+	<DMS_EW_Beacon_FireControl.label>悬浮信标（火控协同）</DMS_EW_Beacon_FireControl.label>
+	<DMS_EW_Beacon_FireControl.description>一架悬停的火控协同无人机，正为下方区域的友军单位提供火控数据链。</DMS_EW_Beacon_FireControl.description>
+	<DMS_EW_Beacon_Jamming.label>悬浮信标（频谱阻塞）</DMS_EW_Beacon_Jamming.label>
+	<DMS_EW_Beacon_Jamming.description>一架悬停的频谱阻塞无人机，正在对下方区域实施广域电磁压制。</DMS_EW_Beacon_Jamming.description>
+	<DMS_EW_Beacon_OpticLock.label>悬浮信标（光学标定）</DMS_EW_Beacon_OpticLock.label>
+	<DMS_EW_Beacon_OpticLock.description>一架悬停的光学标定无人机，正在为下方区域的友军单位提供弹道修正。</DMS_EW_Beacon_OpticLock.description>
+	<DMS_EW_Beacon_PhotonicBlind.label>悬浮信标（光电致盲）</DMS_EW_Beacon_PhotonicBlind.label>
+	<DMS_EW_Beacon_PhotonicBlind.description>一架悬停的光电致盲无人机，正在用定向辐射干扰下方区域单位的观瞄系统。</DMS_EW_Beacon_PhotonicBlind.description>
+	<DMS_EW_Beacon_ServoLock.label>悬浮信标（伺服锁死）</DMS_EW_Beacon_ServoLock.label>
+	<DMS_EW_Beacon_ServoLock.description>一架悬停的伺服锁死无人机，其谐波干扰场正在让下方区域单位的关节伺服持续卡滞。</DMS_EW_Beacon_ServoLock.description>
+</LanguageData>
