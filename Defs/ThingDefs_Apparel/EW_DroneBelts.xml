@@ -6,7 +6,8 @@
 	     释放动作基于原版 CompApparelReloadable（样板：Apparel_SmokepopBelt）+ 自定义 Verb。
 	     数值与配方来源：docs/design/design-doc.md §3.1 / §4.1。 -->
 
-	<ThingDef Name="DMS_EW_BeltBase" ParentName="ApparelBase" Abstract="True">
+	<!-- ApparelNoQualityBase：无人机腰带无品质（去除 ApparelBase 的 CompQuality/Styleable）。 -->
+	<ThingDef Name="DMS_EW_BeltBase" ParentName="ApparelNoQualityBase" Abstract="True">
 		<techLevel>Spacer</techLevel>
 		<thingCategories>
 			<li>ApparelUtility</li>
