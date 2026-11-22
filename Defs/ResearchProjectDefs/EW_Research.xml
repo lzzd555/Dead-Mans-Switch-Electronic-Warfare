@@ -13,7 +13,7 @@
 	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
 		<defName>DMS_EW_Basis</defName>
 		<label>Tactical Electronic Warfare Basics</label>
-		<description>Drawing on UAV fundamentals and microelectronics, establish a tactical electronic warfare corps: unlocks 5 tactical drone-launch belts and 2 one-shot EW lances.\n\nNote: at this stage drone beacons cannot distinguish friend from foe, and only affect mechanoids.</description>
+		<description>Drawing on UAV fundamentals and microelectronics, establish a tactical electronic warfare corps: unlocks 5 tactical drone-launch belts and 2 one-shot EW lances.\n\nNote: at this stage drones cannot distinguish friend from foe, and only affect mechanoids.</description>
 		<baseCost>1500</baseCost>
 		<prerequisites>
 			<li>DMS_UAVBasis</li>
@@ -26,7 +26,7 @@
 	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
 		<defName>DMS_EW_CooperativeIFF</defName>
 		<label>Cooperative IFF</label>
-		<description>Fit all tactical drone beacons with cooperative identification transponders: buff drones now affect friendly units only, and debuff drones hostile targets only.</description>
+		<description>Fit all tactical drones with cooperative identification transponders: buff drones now affect friendly units only, and debuff drones hostile targets only.</description>
 		<baseCost>2000</baseCost>
 		<prerequisites>
 			<li>DMS_EW_Basis</li>

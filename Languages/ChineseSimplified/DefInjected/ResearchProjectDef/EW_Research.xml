@@ -2,9 +2,9 @@
 <!-- 电子战专项研究中文化。 -->
 <LanguageData>
 	<DMS_EW_Basis.label>战术电子战基础</DMS_EW_Basis.label>
-	<DMS_EW_Basis.description>基于无人机基础与微电子技术，建立战术电子战体系：解锁 5 种战术无人机发射腰带与 2 种一次性电子战配件。\n\n注意：此阶段的无人机信标不区分敌我，且仅对机械体生效。</DMS_EW_Basis.description>
+	<DMS_EW_Basis.description>基于无人机基础与微电子技术，建立战术电子战体系：解锁 5 种战术无人机发射腰带与 2 种一次性电子战配件。\n\n注意：此阶段的无人机不区分敌我，且仅对机械体生效。</DMS_EW_Basis.description>
 	<DMS_EW_CooperativeIFF.label>协同式识别（IFF）</DMS_EW_CooperativeIFF.label>
-	<DMS_EW_CooperativeIFF.description>为所有战术无人机信标搭载协同式识别应答机：增益型无人机仅对友方单位生效，减益型无人机仅对敌对目标生效。</DMS_EW_CooperativeIFF.description>
+	<DMS_EW_CooperativeIFF.description>为所有战术无人机搭载协同式识别应答机：增益型无人机仅对友方单位生效，减益型无人机仅对敌对目标生效。</DMS_EW_CooperativeIFF.description>
 	<DMS_EW_BioSignal.label>生物信号识别</DMS_EW_BioSignal.label>
 	<DMS_EW_BioSignal.description>通过神经电信号频段调制，使战术无人机光环对人类、动物与仿生体等有机生物同样生效。</DMS_EW_BioSignal.description>
 	<DMS_EW_OpticalCamouflage.label>自适应光学迷彩</DMS_EW_OpticalCamouflage.label>

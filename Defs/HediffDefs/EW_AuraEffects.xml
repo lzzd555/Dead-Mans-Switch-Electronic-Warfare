@@ -8,7 +8,7 @@
 	<HediffDef>
 		<defName>DMS_EW_H_FireControl</defName>
 		<label>Fire-control link (drone aura)</label>
-		<description>A tactical drone's fire-control datalink is wired into this unit's weapon systems: aiming time ×0.7, ranged cooldown ×0.75. Ends immediately upon leaving beacon coverage.</description>
+		<description>A tactical drone's fire-control datalink is wired into this unit's weapon systems: aiming time ×0.7, ranged cooldown ×0.75. Ends immediately upon leaving drone coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -33,7 +33,7 @@
 	<HediffDef>
 		<defName>DMS_EW_H_Jamming</defName>
 		<label>Spectrum jamming field (drone aura)</label>
-		<description>Broad-spectrum jamming from the jammer drone fills this unit's fire-control radar with noise: aiming time ×1.5, ranged cooldown ×1.5. Ends immediately upon leaving beacon coverage.</description>
+		<description>Broad-spectrum jamming from the jammer drone fills this unit's fire-control radar with noise: aiming time ×1.5, ranged cooldown ×1.5. Ends immediately upon leaving drone coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -58,7 +58,7 @@
 	<HediffDef>
 		<defName>DMS_EW_H_OpticLock</defName>
 		<label>Optical lock field (drone aura)</label>
-		<description>The optic-lock drone keeps feeding ballistic correction data to this unit: shooting accuracy +3. Ends immediately upon leaving beacon coverage.</description>
+		<description>The optic-lock drone keeps feeding ballistic correction data to this unit: shooting accuracy +3. Ends immediately upon leaving drone coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -82,7 +82,7 @@
 	<HediffDef>
 		<defName>DMS_EW_H_PhotonicBlind</defName>
 		<label>Photonic blind field (drone aura)</label>
-		<description>Directed radiation from the photonic-blind drone washes out this unit's optics: shooting accuracy -5. Ends immediately upon leaving beacon coverage.</description>
+		<description>Directed radiation from the photonic-blind drone washes out this unit's optics: shooting accuracy -5. Ends immediately upon leaving drone coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -106,7 +106,7 @@
 	<HediffDef>
 		<defName>DMS_EW_H_ServoLock</defName>
 		<label>Servo lockout field (drone aura)</label>
-		<description>Harmonic interference from the servo-lock drone keeps this unit's joint servos seizing up: melee cooldown ×2, consciousness and moving capped at 40%. Ends immediately upon leaving beacon coverage.</description>
+		<description>Harmonic interference from the servo-lock drone keeps this unit's joint servos seizing up: melee cooldown ×2, consciousness and moving capped at 40%. Ends immediately upon leaving drone coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>

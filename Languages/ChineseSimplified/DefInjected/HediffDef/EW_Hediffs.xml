@@ -2,15 +2,15 @@
 <!-- 全部 Hediff 中文化：光环 ×5、电矛效果 ×2（含 11 阶段）、Ghost ×2（含 4 阶段）、斗篷 ×2。 -->
 <LanguageData>
 	<DMS_EW_H_FireControl.label>火控协同链路（无人机光环）</DMS_EW_H_FireControl.label>
-	<DMS_EW_H_FireControl.description>战术无人机的火控数据链已接入该单位的武器系统：瞄准时间 ×0.7，远程武器冷却 ×0.75。离开信标覆盖范围后立即失效。</DMS_EW_H_FireControl.description>
+	<DMS_EW_H_FireControl.description>战术无人机的火控数据链已接入该单位的武器系统：瞄准时间 ×0.7，远程武器冷却 ×0.75。离开无人机覆盖范围后立即失效。</DMS_EW_H_FireControl.description>
 	<DMS_EW_H_Jamming.label>频谱阻塞场（无人机光环）</DMS_EW_H_Jamming.label>
-	<DMS_EW_H_Jamming.description>频谱阻塞无人机的广域干扰使该单位的火控雷达充满噪声：瞄准时间 ×1.5，远程武器冷却 ×1.5。离开信标覆盖范围后立即失效。</DMS_EW_H_Jamming.description>
+	<DMS_EW_H_Jamming.description>频谱阻塞无人机的广域干扰使该单位的火控雷达充满噪声：瞄准时间 ×1.5，远程武器冷却 ×1.5。离开无人机覆盖范围后立即失效。</DMS_EW_H_Jamming.description>
 	<DMS_EW_H_OpticLock.label>光学标定场（无人机光环）</DMS_EW_H_OpticLock.label>
-	<DMS_EW_H_OpticLock.description>光学标定无人机持续为该单位提供弹道修正数据：射击精度 +3。离开信标覆盖范围后立即失效。</DMS_EW_H_OpticLock.description>
+	<DMS_EW_H_OpticLock.description>光学标定无人机持续为该单位提供弹道修正数据：射击精度 +3。离开无人机覆盖范围后立即失效。</DMS_EW_H_OpticLock.description>
 	<DMS_EW_H_PhotonicBlind.label>光电致盲场（无人机光环）</DMS_EW_H_PhotonicBlind.label>
-	<DMS_EW_H_PhotonicBlind.description>光电致盲无人机的定向辐射糊住了该单位的观瞄系统：射击精度 -5。离开信标覆盖范围后立即失效。</DMS_EW_H_PhotonicBlind.description>
+	<DMS_EW_H_PhotonicBlind.description>光电致盲无人机的定向辐射糊住了该单位的观瞄系统：射击精度 -5。离开无人机覆盖范围后立即失效。</DMS_EW_H_PhotonicBlind.description>
 	<DMS_EW_H_ServoLock.label>伺服锁死场（无人机光环）</DMS_EW_H_ServoLock.label>
-	<DMS_EW_H_ServoLock.description>伺服锁死无人机的谐波干扰使该单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。离开信标覆盖范围后立即失效。</DMS_EW_H_ServoLock.description>
+	<DMS_EW_H_ServoLock.description>伺服锁死无人机的谐波干扰使该单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。离开无人机覆盖范围后立即失效。</DMS_EW_H_ServoLock.description>
 
 	<DMS_EW_H_ServoFuse.label>伺服降频病毒</DMS_EW_H_ServoFuse.label>
 	<DMS_EW_H_ServoFuse.description>不可逆的伺服降频病毒正在逐步锁死该机械体的关节伺服与传感阵列，其移动与视觉能力将随时间线性衰减直至彻底瘫痪倒地。重复注入会叠加严重度。</DMS_EW_H_ServoFuse.description>
