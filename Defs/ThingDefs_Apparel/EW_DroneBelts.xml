@@ -47,7 +47,6 @@
 			<layers>
 				<li>Belt</li>
 			</layers>
-			<wornGraphicPath>Things/Apparel/DroneBelt_EW/apparel</wornGraphicPath>
 			<!-- Keep the normal Belt draw order instead of the automatic Pack layers (-3 south, 93 north). -->
 			<drawData>
 				<scale>1</scale>
@@ -129,6 +128,9 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_FireControl_Worn</wornGraphicPath>
+		</apparel>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_FireControl</beaconDef>
@@ -145,6 +147,9 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_Jammer_Worn</wornGraphicPath>
+		</apparel>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_Jamming</beaconDef>
@@ -161,6 +166,9 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_OpticTarget_Worn</wornGraphicPath>
+		</apparel>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_OpticLock</beaconDef>
@@ -177,6 +185,9 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_PhotoBlind_Worn</wornGraphicPath>
+		</apparel>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_PhotonicBlind</beaconDef>
@@ -193,6 +204,9 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_ServoLock_Worn</wornGraphicPath>
+		</apparel>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_ServoLock</beaconDef>

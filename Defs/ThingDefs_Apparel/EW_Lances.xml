@@ -39,7 +39,6 @@
 			<layers>
 				<li>Belt</li>
 			</layers>
-			<wornGraphicPath>Things/Apparel/EW_Lance/apparel</wornGraphicPath>
 			<!-- Keep the normal Belt draw order instead of the default Pack layers. -->
 			<drawData>
 				<scale>1</scale>
@@ -96,6 +95,9 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/EW_Lance/Lance_ServoFuser_Worn</wornGraphicPath>
+		</apparel>
 		<statBases>
 			<MarketValue>550</MarketValue>
 			<WorkToMake>10000</WorkToMake>
@@ -142,6 +144,9 @@
 			<graphicClass>Graphic_Single</graphicClass>
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/EW_Lance/Lance_ProtocolOverrider_Worn</wornGraphicPath>
+		</apparel>
 		<statBases>
 			<MarketValue>700</MarketValue>
 			<WorkToMake>12000</WorkToMake>
