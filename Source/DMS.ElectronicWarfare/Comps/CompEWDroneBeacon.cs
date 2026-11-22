@@ -92,9 +92,9 @@ public class CompEWDroneBeacon : ThingComp
     {
         base.PostDraw();
 
-        // 悬浮信标头顶绘制剩余存续进度条（自满格递减至归零后报废）。
+        // Y 提高绘制层级，负 Z 将进度条移到机身下方。
         var request = default(GenDraw.FillableBarRequest);
-        request.center = parent.DrawPos + Vector3.up * 0.95f;
+        request.center = parent.DrawPos + new Vector3(0f, 0.95f, -0.3f);
         request.size = new Vector2(0.85f, 0.12f);
         request.fillPercent = 1f - (float)ageTicks / Props.lifespanTicks;
         request.filledMat = Props.isBuff ? EWBeaconBarMaterials.FilledBuff : EWBeaconBarMaterials.FilledDebuff;
