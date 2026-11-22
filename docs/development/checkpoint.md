@@ -9,9 +9,9 @@
 - 2026-11-12 用户在 Steam 更新游戏至 1.7.5005 rev1082；2026-11-19 已再次更新至 **1.7.5013 rev802**,当前布局、程序集/运行时配置/Harmony 引用已复核(哈希见概览)
 - 模组核心设定、科技树演进、全部细节数值、幽灵（带宽 2 / 20 级技能 / 电子战术协同 4 阶段成长 Buff：每阶 5 日、征召 2×；2026-11-16 改为移动能力/骇入速度 +10/20/35/50%、操作能力/意识 +1/5/10/20%，移除 MoveSpeed 加值）及精密制造台/合成培育舱全套配方已定稿并记录至 [../design/design-doc.md](../design/design-doc.md)（含 5 种无人机腰带 45 格指定位置双目标部署/7 格光环/3 充能/45s 存续及光环叠加规则、2 种 0.5s 前摇一次性配件及超重型限制、MG-KM "Ghost" 面板/15s 隐身/22 格位移/Lady 级装备兼容、战术隐身斗篷 10s 重构冷却、第 4 节全套配方表）
 - 全套 **46 张 RGBA PNG 美术素材**已生成至 [../../Textures/](../../Textures/) 并在生成时完成尺寸 / RGBA / 非空边界框 / 四角透明校验：
-  - `Things/Apparel/DroneBelt_EW/`（8 张：`Belt_*.png` 5 型 + 穿戴三向）
+  - `Things/Apparel/DroneBelt_EW/`（20 张：5 款各 1 张物品图标 + 3 张 `*_Worn_{south,east,north}.png` 穿戴图）
   - `Things/Building/DroneBeacon/`（6 张：`Beacon_*.png` 5 型悬浮无人机地图贴图 + 未引用的发射胶囊 `DroneCapsule.png`）
-  - `Things/Apparel/EW_Lance/`（5 张：`Lance_ServoFuser.png` / `Lance_ProtocolOverrider.png` + 枪套三向）
+  - `Things/Apparel/EW_Lance/`（8 张：2 款各 1 张物品图标 + 3 张 `*_Worn_{south,east,north}.png` 穿戴图）
   - `Things/Synthroid/Ghost/`（7 张：`icon.png` 256² + `head_{south,east,north}.png` 512² + `body_{south,east,north}.png` 256²；头部直接基于 DMS 原版 Lady 改绘，保留面部/发卡/机械耳机并将银发改为紫发锐利造型；身体沿用 *DMS: Synthetic* 的 `Maiden/body_{south,east,north}.png` 素体并重合成 `icon.png`）
   - `Things/Apparel/StealthCloak/`（16 张：`icon.png` + `Female/Male/Thin/Hulk/Fat` 5 体型三向）
   - `UI/Ability/`（4 张：`Ghost_Camouflage.png`, `Ghost_LongJump.png`, `Deploy_EWDrone.png`, `Use_EWLance.png`）
@@ -25,6 +25,7 @@
 - 2026-11-21 后续视觉修正:逐模块重排把正面腰带从横排变成竖排，并丢掉侧面连接带。现由完整的回退图恢复 `south` 横向轮廓和 `east` 连续轮廓，只做像素整数平移与沿用的二值 alpha 处理；保留 `north`、Pack 绘制配置与部署逻辑。本机 1.7.5014 rev1195 的 `Graphic_Multi` 直接读取现有三个方向的 PNG，缺省西向镜像东向；待重启游戏后检查站立转向时的轮廓与腰部落点。
 - 2026-11-21 三向腰线校准（取代上条的摆位）：本机原版护盾腰带只有物品图标，没有穿戴贴图；以图标为紧凑轮廓参考、以原版人体三向贴图为实际腰线参考。256 px 画布上正面和背面等宽 82 px，侧面按腰部侧向投影缩至 69 px，连接带都覆盖第 177 行；保留原有 EW 色与二值透明边。保留 Pack 的共享贴图查找，但显式 `drawData` 取消南向 -3／北向 93 的默认 Pack 层级，回到 `Belt` 绘制顺序。待重启后核对同一小人站立转向以及有无外衣时的遮挡；部署行为不变。
 - 2026-11-21 EW Lance 穿戴图沿用同一腰线校准：1.7.5014 rev1195 原版心灵长枪使用 Pack 查找无体型后缀的三向图。两款 EW Lance 在共同父 Def 采用同样的查找方式、显式保留正常 Belt 层级，并沿用无人机腰带的体型补偿。正面和侧面等比缩小至原图的 70%；背面因原图仅显示扣具，独立等比放大至 116%，使其可见面积介于正、侧面之间。三向挂带仍对齐至第 177 行，物品图标和技能不变。待游戏内确认转向、体型及外衣遮挡。
+- 2026-11-22 五款无人机腰带与两款一次性配件改为各自绑定三向穿戴图。三向灯色取自各自物品预览；腰带用不同的灯条布局区分近色款式。保留原穿戴图的逐像素 alpha、腰线、体型补偿及 Belt 层级；物品预览未改。已核对贴图与 Def 的静态绑定，未进游戏复核遮挡。
 
 ## 已验证工具链
 
