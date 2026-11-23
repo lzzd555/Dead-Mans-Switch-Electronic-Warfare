@@ -3,6 +3,7 @@ using DMS.ElectronicWarfare.Comps;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace DMS.ElectronicWarfare.Flight;
 
@@ -44,6 +45,7 @@ public class EWDroneFlyer : ThingWithComps
     private Vector3 launchPos;
     private int ageTicks;
     private int cruiseTicks = 30;
+    private Sustainer cruiseSound;
 
     /// <summary>
     /// 绘制用目标无人机贴图，但必须以 CutoutFlying 着色器重建：
@@ -82,6 +84,7 @@ public class EWDroneFlyer : ThingWithComps
             AltitudeLayer.Item.AltitudeFor(),
             Position.z + 0.5f);
         cruiseTicks = Mathf.Max(4, Mathf.CeilToInt(Position.DistanceTo(target) * TicksPerCell));
+        EWSoundDefOf.DMS_EW_DroneTakeoff.PlayOneShot(SoundInfo.InMap(new TargetInfo(Position, Map)));
     }
 
     public override Vector3 DrawPos
@@ -152,10 +155,41 @@ public class EWDroneFlyer : ThingWithComps
     {
         base.Tick();
         ageTicks++;
-        if (ageTicks >= RiseTicks + cruiseTicks + LandTicks)
+        int descentStart = RiseTicks + cruiseTicks;
+        if (ageTicks >= RiseTicks && ageTicks < descentStart)
+        {
+            if (cruiseSound == null || cruiseSound.Ended)
+            {
+                // A Thing-backed sound follows DrawPos, not the spawn cell.
+                cruiseSound = EWSoundDefOf.DMS_EW_DroneCruise.TrySpawnSustainer(
+                    SoundInfo.InMap(this, MaintenanceType.PerTick));
+            }
+            cruiseSound?.Maintain();
+        }
+        else if (ageTicks == descentStart)
+        {
+            EndCruiseSound();
+            EWSoundDefOf.DMS_EW_DroneDescent.PlayOneShot(SoundInfo.InMap(new TargetInfo(targetCell, Map)));
+        }
+        if (ageTicks >= descentStart + LandTicks)
         {
             Arrive();
         }
+    }
+
+    public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+    {
+        EndCruiseSound();
+        base.DeSpawn(mode);
+    }
+
+    private void EndCruiseSound()
+    {
+        if (cruiseSound != null && !cruiseSound.Ended)
+        {
+            cruiseSound.End();
+        }
+        cruiseSound = null;
     }
 
     private void Arrive()

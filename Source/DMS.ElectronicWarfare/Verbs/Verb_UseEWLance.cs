@@ -3,6 +3,7 @@ using DMS.ElectronicWarfare.HediffComps;
 using RimWorld;
 using Verse;
 using Verse.AI;
+using Verse.Sound;
 
 namespace DMS.ElectronicWarfare.Verbs;
 
@@ -90,6 +91,10 @@ public class Verb_UseEWLance : Verb
         bool ultraheavy = target.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy;
         int duration = ultraheavy ? comp.Props.ultraheavyDurationTicks : comp.Props.normalDurationTicks;
         hediff.TryGetComp<HediffComp_EWLanceEffect>()?.Configure(target, duration);
+        if (target.Spawned)
+        {
+            EWSoundDefOf.DMS_EW_LanceImpact.PlayOneShot(SoundInfo.InMap(new TargetInfo(target.Position, target.Map)));
+        }
 
         reloadable.UsedOnce();
         // 一次性配件：用完即毁。

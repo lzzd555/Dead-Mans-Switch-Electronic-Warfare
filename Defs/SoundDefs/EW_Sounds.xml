@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<SoundDef>
+		<defName>DMS_EW_DroneTakeoff</defName>
+		<context>MapOnly</context>
+		<subSounds>
+			<li>
+				<onCamera>false</onCamera>
+				<tempoAffectedByGameSpeed>true</tempoAffectedByGameSpeed>
+				<muteWhenPaused>true</muteWhenPaused>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>DMS_EW/DroneTakeoff</clipPath>
+					</li>
+				</grains>
+				<volumeRange>70</volumeRange>
+			</li>
+		</subSounds>
+	</SoundDef>
+	<SoundDef>
+		<defName>DMS_EW_DroneCruise</defName>
+		<context>MapOnly</context>
+		<sustain>true</sustain>
+		<priorityMode>PrioritizeNearest</priorityMode>
+		<sustainFadeoutTime>0.04</sustainFadeoutTime>
+		<subSounds>
+			<li>
+				<onCamera>false</onCamera>
+				<muteWhenPaused>true</muteWhenPaused>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>DMS_EW/DroneCruise</clipPath>
+					</li>
+				</grains>
+				<volumeRange>70</volumeRange>
+				<sustainLoop>true</sustainLoop>
+				<sustainAttack>0.02</sustainAttack>
+				<sustainSkipFirstAttack>false</sustainSkipFirstAttack>
+			</li>
+		</subSounds>
+	</SoundDef>
+	<SoundDef>
+		<defName>DMS_EW_DroneDescent</defName>
+		<context>MapOnly</context>
+		<subSounds>
+			<li>
+				<onCamera>false</onCamera>
+				<tempoAffectedByGameSpeed>true</tempoAffectedByGameSpeed>
+				<muteWhenPaused>true</muteWhenPaused>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>DMS_EW/DroneDescent</clipPath>
+					</li>
+				</grains>
+				<volumeRange>70</volumeRange>
+			</li>
+		</subSounds>
+	</SoundDef>
+	<SoundDef>
+		<defName>DMS_EW_LanceImpact</defName>
+		<context>MapOnly</context>
+		<subSounds>
+			<li>
+				<onCamera>false</onCamera>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>DMS_EW/LanceImpact</clipPath>
+					</li>
+				</grains>
+				<volumeRange>100</volumeRange>
+			</li>
+		</subSounds>
+	</SoundDef>
+</Defs>
