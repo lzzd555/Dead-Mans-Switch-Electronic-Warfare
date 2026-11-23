@@ -72,3 +72,11 @@
 | `DMS_Make_Ghost` | RecipeDef | `Defs/RecipeDefs/EW_GhostRecipes.xml` | ParentName=DMS_SyntheticRecipe（Synthetic），4 周期，§4.2 材料（Artifuscle 120 等） |
 | 复活兼容 patch | PatchOperationPathAdd | `Defs/Patches/EW_ResurrectCompat.xml` | Corpse_DMS_Mech_Ghost → DMS_ResurrectSynthetic.fixedIngredientFilter |
 | C#：`CompEWTacticalSynergy`（进度随 pawn 存档）/ `CompAbilityEffect_EWCamouflage` / Mod 接线（Ghost→斗篷 4 格） | 类 | `Source/DMS.ElectronicWarfare/{Comps,Abilities}/` + Mod.cs | ThingComp 存档钩子为 PostExposeData（CompExposeData 是 HediffComp 的） |
+
+### Ghost：可选脸部重绘
+
+同时启用 [The Dead Man's Switch - Synthetic - [NL]FA Retexture](https://steamcommunity.com/sharedfiles/filedetails/?id=3587353919) 时，游戏启动后从该模组读取 Lady 的无发版正面和侧面素材，仅在内存中合成 Ghost 的脸部。Ghost 的紫发、头部装具、背面、图标和存档数据不变。重绘模组仅是可选加载顺序，不要求安装 Facial Animation，也不会给 Ghost 添加面部动画。未启用、素材缺失或无法合成时仍使用本模组自带贴图，不分发第三方素材。
+
+游戏内复查：启用重绘模组后重启游戏，载入有 Ghost 的存档（或用开发者操作「DMS-EW → 生成 Ghost」），检查四个方向；向西走时脸朝左且两枚发卡可见，向东走时脸朝右且无发卡。停用重绘模组后重启并复查，确认只恢复原脸，不改变走路朝向。
+
+西向发卡参考水平翻转后的 Lady 侧面贴图，别在靠近顶发的侧发上，两枚的内端分别贴住脸与侧发的交界，不覆盖脸部描边。原版与可选重绘的 `_west` 贴图都按东向像素坐标存放：Fortified 的头部网格会在绘制西向时翻转贴图，所以在编辑器里看到它朝右是正常的。东向是另一侧，不显示发卡。

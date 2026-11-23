@@ -5,7 +5,7 @@ from struct import iter_unpack
 import unittest
 import xml.etree.ElementTree as ET
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +42,40 @@ def light_hues(image):
 
 
 class TextureContractTests(unittest.TestCase):
+    def test_ghost_clips_stay_on_one_side(self):
+        head = TEXTURES / "Things/Synthroid/Ghost"
+        west_path = head / "head_west.png"
+        self.assertTrue(west_path.is_file(), "Ghost needs a dedicated west sprite for its asymmetric hair clips")
+        with Image.open(head / "head_east.png") as east, Image.open(west_path) as west_texture:
+            # The HumanlikeMech head mesh flips the west texture in game.
+            west = west_texture.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            mirrored_east = east.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            self.assertEqual(east.size, west.size)
+            self.assertEqual(mirrored_east.getchannel("A").tobytes(), west.getchannel("A").tobytes())
+            side_lock = (211, 215, 244, 262)
+            # The flipped Lady reference has about 235 solid pixels per clip and 23 px between their centers.
+            def is_hair(point):
+                red, green, blue, alpha = mirrored_east.getpixel(point)
+                return alpha == 255 and blue > red + 8 and blue > green + 20
+
+            for top, bottom, center in ((215, 239, (224, 227)), (239, 262, (229, 250))):
+                with self.subTest(center=center):
+                    core = [(x, y) for y in range(top, bottom) for x in range(side_lock[0], side_lock[2])
+                            if west.getpixel((x, y)) == (113, 113, 113, 255)
+                            and west.getpixel((x, y)) != mirrored_east.getpixel((x, y))]
+                    self.assertTrue(200 <= len(core) <= 265, "Each clip should have the visual weight of Lady's clips")
+                    for axis, expected in enumerate(center):
+                        self.assertAlmostEqual(sum(point[axis] for point in core) / len(core), expected, delta=2)
+                    self.assertTrue(any(not is_hair((x - 1, y)) for x, y in core),
+                                    "The faceward end of each clip should meet the hairline without a gap")
+            edited = ImageChops.difference(mirrored_east, west)
+            for y in range(side_lock[1], side_lock[3]):
+                for x in range(side_lock[0], side_lock[2]):
+                    if edited.getpixel((x, y)) != (0, 0, 0, 0):
+                        self.assertTrue(is_hair((x, y)), f"The clips should stay on purple hair at ({x}, {y})")
+            edited.paste(0, side_lock)
+            self.assertIsNone(edited.getbbox(alpha_only=False), "Pixels outside the side lock should remain unchanged")
+
     def test_apparel_assets_have_real_transparency(self):
         paths = [
             worn_path(prefix, direction)
