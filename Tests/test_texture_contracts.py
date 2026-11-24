@@ -214,6 +214,17 @@ class TextureContractTests(unittest.TestCase):
         )
         self.assertEqual(south.read_bytes(), icon.read_bytes())
 
+    def test_cloak_shell_stays_behind_the_head(self):
+        # Facing north the engine lifts Shell apparel to layer 88, above hair (62) and head (50).
+        # The vanilla cape's switch keeps the cloak on the body apparel layer (20) instead.
+        apparel = ET.parse(ROOT / "Defs/ThingDefs_Apparel" / "EW_StealthCloak.xml").find(
+            ".//ThingDef/apparel"
+        )
+        self.assertEqual("Shell", apparel.findtext("layers/li"))
+        self.assertEqual("true", apparel.findtext("shellRenderedBehindHead"))
+        north_layer = apparel.findtext("drawData/north/layer")
+        self.assertTrue(north_layer is None or float(north_layer) < 50, north_layer)
+
 
 if __name__ == "__main__":
     unittest.main()

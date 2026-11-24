@@ -53,6 +53,9 @@
 				<li>Shell</li>
 			</layers>
 			<wornGraphicPath>Things/Apparel/StealthCloak/apparel</wornGraphicPath>
+			<!-- 引擎默认把 Shell 层衣物在朝北（背面）时抬到第 88 层（高于头发 62 / 头部 50），会盖住头发；
+			     此开关（原版披风 Apparel_Cape 同款）让斗篷留在身体衣物层（20），背面头发照常盖在斗篷上。 -->
+			<shellRenderedBehindHead>true</shellRenderedBehindHead>
 		</apparel>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWStealthCloak">
