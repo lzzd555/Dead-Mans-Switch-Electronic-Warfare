@@ -25,6 +25,8 @@
 | `DMS_EW_H_StealthCloaked` | HediffDef（隐形载体） | `Defs/HediffDefs/EW_StealthCloaked.xml` | 核心 HediffCompProperties_Invisibility（visibleToPlayer）+ DisappearsOnDeath；存续由斗篷 comp 管理 |
 | C#：`CompEWStealthCloak`（+静态 `AlertRadiusOverride` 钩子） | 类 | `Source/DMS.ElectronicWarfare/Comps/CompEWStealthCloak.cs` | 三条件：Drafted + CurJob∈{Goto,Wait_Combat} + 警戒圈内无敌（默认 7 格）；破隐 600 ticks 重构冷却；Ghost 块注册 4 格覆写 |
 | 渲染回退图 `apparel_{east,north,south}.png` | 贴图 | `Textures/Things/Apparel/StealthCloak/` | Female 版拷贝；引擎若支持 `_{体型}_{方向}` 变体则用 5 体型图，否则回退通用，两路不粉框 |
+| 工坊物品标记 `About/PublishedFileId.txt` | 文件 | `About/PublishedFileId.txt` | 内容为工坊物品 ID 3845115353；随包分发，发布工具据此解析更新目标 |
+| 工坊页面文案 | 文本 | `docs/steam/description.english.txt`、`docs/steam/description.schinese.json` | 英/简中双语描述（含必需模组、DLC、加载顺序），经 `publish.py plan --description-file` / `--locale schinese=` 写入；玩法数值改动后需同步 |
 
 ### 已核实的 1.7 接口事实（编译器/原版 XML 双重验证，2026-11-16）
 

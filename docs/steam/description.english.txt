@@ -1,0 +1,52 @@
+Colonial Fleet electronic warfare extension for [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478]The Dead Man's Switch II[/url]: tactical drone belts, one-shot EW lances, the MG-KM "Ghost" special-ops synthroid and the tactical stealth cloak.
+
+[h1]Features[/h1]
+
+[h2]Tactical drone belts (5)[/h2]
+Launch a hovering drone to any cell within 45 cells. Each drone projects a 7-cell aura, lasts 45 seconds and has 100 HP - only melee and explosions can bring it down. A belt holds 3 charges, and each reload charge costs 1 advanced component. A unit can be under several different auras at once, but never under the same aura twice.
+[list]
+[*][b]Fire-control drone belt[/b] - buff: aiming time ×0.7, ranged cooldown ×0.75.
+[*][b]Spectrum jamming drone belt[/b] - debuff: aiming time ×1.5, ranged cooldown ×1.5.
+[*][b]Optic-lock drone belt[/b] - buff: shooting accuracy +3.
+[*][b]Photonic-blind drone belt[/b] - debuff: shooting accuracy -5.
+[*][b]Servo-lock drone belt[/b] - debuff: melee cooldown ×2, consciousness and moving capped at 40%.
+[/list]
+[i]At first every aura is indiscriminate and only affects mechanoids, so mind where you deploy.[/i] Research [b]Cooperative IFF[/b] to restrict buffs to friendlies and debuffs to hostiles, and [b]Bio-Signal Recognition[/b] to extend every aura to humans, animals and other organic units.
+
+[h2]One-shot EW lances (2)[/h2]
+Belt-slot consumables used on a single adjacent mechanoid. A hit stuns the target for 1 second and cancels whatever it was doing.
+[list]
+[*][b]Progressive paralysis spike (servo fuser)[/b] - injects an irreversible servo down-clocking virus. Movement and sight decay linearly until the mechanoid collapses: within 1 minute, or 3 minutes on ultraheavy mechanoids. Repeated injections stack.
+[*][b]Protocol override pulser (logic berserker)[/b] - the target keeps its faction but instantly goes indiscriminately berserk on the nearest unit in sight, allies included, with overclocked fire control (aiming time and ranged cooldown ×0.8). Permanent on regular mechanoids; ultraheavy mechs shake it off after 1 minute.
+[/list]
+
+[h2]MG-KM "Ghost" special-ops synthroid[/h2]
+An infiltration and decapitation specialist of Nara Heavy Industries' MG line, gestated over 4 cycles in the Synthetic Constructor. Its dual-core wetware neurocomputer frees it from the mechanitor command chain, so it can be drafted and micro-managed on its own. It costs 2 bandwidth, has all skills fixed at level 20, and works as a researcher, hunter, doctor, crafter, hauler and firefighter.
+[list]
+[*][b]Active camouflage[/b] - invisible for 15 seconds (4-hour cooldown). Close in for a lance strike, or get out.
+[*][b]Tactical longjump[/b] - leap up to 22 cells across terrain and cover. 2 charges.
+[*][b]Electronic tactical synergy[/b] - while wearing the tactical stealth cloak the Ghost grows through four stages, one per 5 days of cumulative wear (twice as fast while drafted). The final stage grants +50% moving and hacking speed (hacking with Ideology), +20% manipulation and consciousness, -35% aiming time and ranged cooldown, +3 shooting accuracy and -1 bandwidth cost.
+[/list]
+
+[h2]Tactical stealth cloak[/h2]
+A Shell-layer cloak with minimal armor. While drafted, the wearer completes a 10-second optical reconstitution and then stays cloaked as long as they only move or hold position and no hostile is within 7 cells - 4 cells on the Ghost. The alert ring is drawn while the wearer is selected. Opening fire, using abilities or attachments, doing other work, or a hostile entering the ring breaks cloak instantly and restarts the cycle.
+
+[h2]Research and crafting[/h2]
+Five projects on the DMS research tab: Tactical Electronic Warfare Basics, then Cooperative IFF and Bio-Signal Recognition to upgrade your drones, then Adaptive Optical Camouflage, then the "Ghost" Special Project. All belts, lances and the cloak are crafted at the fabrication bench.
+
+[hr]
+[h1]Required[/h1]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478]The Dead Man's Switch II[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3374615241]The Dead Man's Switch - Synthetic[/url]
+[*]RimWorld - Biotech (DLC)
+[/list]
+[h1]Load order[/h1]
+Harmony, then [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3498575851]Fortified Features Framework[/url] (a dependency of DMS), then The Dead Man's Switch II, then The Dead Man's Switch - Synthetic, then [b]The Dead Man's Switch - Electronic Warfare[/b].
+
+[h1]Info[/h1]
+[list]
+[*]RimWorld 1.7
+[*]Languages: English, Simplified Chinese
+[/list]
