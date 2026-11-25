@@ -14,7 +14,7 @@
 
 | 研究项目 (DefName) | 中文名称 | 分页与等级 | 前置科技 | 核心解锁内容与机制演进 |
 | --- | --- | --- | --- | --- |
-| `DMS_EW_Basis` | **战术电子战基础** | `DMS_Tab`（常规） | `DMS_UAVBasis` + `MicroelectronicsBasics` + `Fabrication`（精密制造） | 解锁 **信标无人机**、**5 种战术无人机发射腰带** 与 **2 种一次性电子战配件**。<br>*(注：初始阶段无人机**不区分敌我**，且**仅对机械体生效**)* |
+| `DMS_EW_Basis` | **战术电子战基础** | `DMS_Tab`（常规） | `DMS_MechBasis`（机甲齿轮）+ `MicroelectronicsBasics`（微电子基础） | 解锁 **信标无人机**、**5 种战术无人机发射腰带** 与 **2 种一次性电子战配件**。<br>*(注：初始阶段无人机**不区分敌我**，且**仅对机械体生效**)* |
 | `DMS_EW_CooperativeIFF` | **协同式识别 (IFF)** | `DMS_ExpeditionalKnowledge` / **封存 (`DMS_Sealed`)** | `DMS_EW_Basis` | 升级所有战术无人机：**解锁敌我识别**。<br>• 增益型无人机：仅对**友方/己方同盟**生效；<br>• 减益型无人机：仅对**敌对目标**生效。 |
 | `DMS_EW_BioSignal` | **生物信号识别** | `DMS_ExpeditionalKnowledge` / **封存 (`DMS_Sealed`)** | `DMS_EW_Basis` | 升级所有战术无人机：**解锁非机械体作用能力**。<br>• 通过神经电信号频段调制，使无人机光环对**人类、动物、仿生体等有机生物**同样生效。 |
 | `DMS_EW_GhostProject` | **「幽灵」特勤计划** | `DMS_ExpeditionalKnowledge` / **管制 (`DMS_Restricted`)** | `DMS_Hybrid`（生物机械工程） | 同步解锁 **战术隐身斗篷** 与特种合成人形 **`MG-KM "Ghost"`（幽灵）** 的制造/培育配方。 |
@@ -37,7 +37,7 @@
     2. **完成「协同式识别」后**：增益信标只作用于友方，减益信标只作用于敌方；
     3. **完成「生物信号识别」后**：作用目标扩展至非机械体（人类与有机生物）。
 
-| 腰带型号（暂定名） | 信标属性倾向 | 领域 Buff / Debuff 核心效果与数值 | 战术定位与风险（未研发 IFF 前） |
+| 腰带型号 | 信标属性倾向 | 领域 Buff / Debuff 核心效果与数值 | 战术定位与风险（未研发 IFF 前） |
 | --- | --- | --- | --- |
 | **火控协同无人机腰带** | 增益 (Buff) | 瞄准时间 `×0.7`（-30%），远程冷却系数 `×0.75`（-25%） | 己方远程机兵阵地火力倾泻；未研发 IFF 时需避免投放在敌方远程机械体旁 |
 | **频谱阻塞无人机腰带** | 减益 (Debuff) | 瞄准时间 `×1.5`（+50%），远程冷却系数 `×1.5`（+50%） | 投射至敌方重火力集群（如蜈蚣、狙击机兵）压制射速；未研发 IFF 时己方机兵进入也会受阻 |
@@ -53,7 +53,7 @@
 - **注入瞬间强制停机**：两种配件命中时均使目标**眩晕 1 秒（60 ticks）并清空作业队列**，强制中断其当前所有动作。
 - **超重型（`Ultraheavy`）抗性机制**：针对 Boss 级或超重型机械体有专门的时长与抗性修正。
 
-#### ① 渐进瘫痪信标 / 伺服熔断枪（暂定名）
+#### ① 渐进瘫痪信标（伺服熔断器）
 - **核心效果**：
   - 对目标机械体贴身注入不可逆的伺服降频病毒：**单一累积型 Hediff**（无阶段改名，健康页恒显名称与严重度百分比，起始严重度 **0.3** 即刻生效），严重度随时间线性增长，将其**最大移动能力（`Moving`）与最大视觉（`Sight`）同步从 100% 逐渐压制至 10%**。
   - **常规机械体**：在 **1 分钟（3600 ticks）** 内压制至 10%。
@@ -63,7 +63,7 @@
   - 在 RimWorld 原版机制中，当单位移动能力跌破 **15%**（降至 10%）时，将直接触发 `ShouldBeDowned` **强制倒地瘫痪**！
   - 这意味着使用隐身/幽灵贴身释放后，目标机械体会逐步减速直至彻底瘫痪倒地。
 
-#### ② 协议覆写脉冲器 / 逻辑狂暴枪（暂定名）
+#### ② 协议覆写脉冲器（逻辑狂暴器）
 - **核心效果**：
   - **超频火控**：狂暴期间目标的**瞄准时间 `×0.8`、远程冷却系数 `×0.8`**（对常规机械体与超重型机械体均生效）；
   - **无差别狂暴（不剥离阵营）**：目标**保留原有阵营**，立即进入**无差别狂暴开火状态**（优先锁定并攻击视野内距离最近的任何单位，包括其原本的机械体友军）。
@@ -84,7 +84,7 @@
   - **装备与武器兼容性**：与 `DMS_Mech_Lady` 完全一致——配备 `CompProperties_MechApparel` 可穿戴人类常规服装与披风（含战术隐身斗篷），武器支持 `Medieval` / `Industrial` / `Spacer` 科技等级武器。
 - **核心设定与能力**：
   1. **高智能独立作战单元**：
-     - 搭载独立的高阶湿件/神经计算机（`Neurocomputer`），拥有自主战术决策能力，**可完全脱离御械师（Mechanitor）的指挥半径自由移动、征召微操与释放技能**。
+     - 搭载独立的高阶湿件计算机与人格核心（`Neurocomputer` + `AIPersonaCore`），拥有自主战术决策能力，**可完全脱离御械师（Mechanitor）的指挥半径自由移动、征召微操与释放技能**。
   2. **日常工作类型**：
      - 擅长**研究（`Research`）、狩猎（`Hunting`）、医疗（`Doctor`）、制造（`Crafting`）**，同时兼任**搬运（`Hauling`）与灭火（`Firefighter`）**。
   3. **主动光学隐身**：
@@ -123,17 +123,17 @@
 
 ## 4. 制造与培育配方体系 (Crafting & Gestation Recipes)
 
-### 4.1 精密制造台（`FabricationBench`）道具制造配方
+### 4.1 机械加工台 / 精密装配台道具制造配方
 
-模组内所有新增单兵装备与电子战配件统一在原版**精密装配台 / 精密制造台（`FabricationBench`）**制作，材料深度结合 DMS 本体的工业体系（`Tungsteel` 钨钢、`Plasfiber` 塑钢纤维、`Polyester` 聚酯纤维、`ComponentStamped` 冲压零件）。
+信标无人机与 5 种战术无人机发射腰带在原版**机械加工台（`TableMachining`）**制作，一次性电子战配件与战术隐身斗篷在原版**精密装配台 / 精密制造台（`FabricationBench`）**制作；材料深度结合 DMS 本体的工业体系（`Tungsteel` 钨钢、`ComponentStamped` 冲压零件、`Polyester` 聚酯纤维，以及原版 `Hyperweave` 超织物）。
 
 | 物品名称 | 制作台 | 前置研究 | 技能要求 | 工作量 (Ticks) | 消耗材料 |
 | --- | --- | --- | --- | --- | --- |
-| **信标无人机**<br>*(`DMS_EW_BeaconDrone`)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `6` | `2,500` | • 钢铁 (`Steel`) ×10<br>• 化合燃料 (`Chemfuel`) ×5<br>• 零部件 (`ComponentIndustrial`) ×1 |
-| **5 种战术无人机发射腰带**<br>*(火控协同 / 频谱阻塞 / 光学标定 / 光电致盲 / 伺服锁死)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `8` | `25,000` | • 钨钢 (`Tungsteel`) ×40<br>• 塑钢纤维 (`Plasfiber`) ×20<br>• 冲压零件 (`ComponentStamped`) ×2<br>• 信标无人机 (`DMS_EW_BeaconDrone`) ×3 *(含初始 3 发满充能)* |
+| **信标无人机**<br>*(`DMS_EW_BeaconDrone`)* | `TableMachining` | `DMS_EW_Basis` | 手工 `6` | `5,000` | • 钢铁 (`Steel`) ×10<br>• 化合燃料 (`Chemfuel`) ×5<br>• 零部件 (`ComponentIndustrial`) ×1 |
+| **5 种战术无人机发射腰带**<br>*(火控协同 / 频谱阻塞 / 光学标定 / 光电致盲 / 伺服锁死)* | `TableMachining` | `DMS_EW_Basis` | 手工 `8` | `15,000` | • 钨钢 (`Tungsteel`) ×40<br>• 冲压零件 (`ComponentStamped`) ×2<br>• 信标无人机 (`DMS_EW_BeaconDrone`) ×3 *(含初始 3 发满充能)*<br>• 高级零部件 (`ComponentSpacer`) ×2 |
 | **一次性配件①：渐进瘫痪信标**<br>*(伺服熔断器)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `8` | `10,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 零部件 (`ComponentIndustrial`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×1 |
 | **一次性配件②：协议覆写脉冲器**<br>*(逻辑狂暴器)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `8` | `12,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 高级零部件 (`ComponentSpacer`) ×2 |
-| **战术隐身斗篷**<br>*(Tactical Stealth Cloak)* | `FabricationBench` | `DMS_EW_GhostProject` | 手工 `10` | `18,000` | • 塑钢纤维 (`Plasfiber`) ×60<br>• 聚酯纤维 (`Polyester`) ×40<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 高级零部件 (`ComponentSpacer`) ×2 |
+| **战术隐身斗篷**<br>*(Tactical Stealth Cloak)* | `FabricationBench` | `DMS_EW_GhostProject` | 手工 `10` | `18,000` | • 聚酯纤维 (`Polyester`) ×100<br>• 超织物 (`Hyperweave`) ×50<br>• 冲压零件 (`ComponentStamped`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×2 |
 
 ---
 
@@ -146,9 +146,10 @@
 - **培育周期**：`4` 周期（`gestationCycles = 4`）
 - **培育配方材料**：
   - 人工肌肉（`Artifuscle`）×120 *(高出力轻量化仿生肌群)*
-  - 塑钢纤维（`Plasfiber`）×60 *(自适应光学迷彩表皮与低热特征涂层)*
+  - 塑钢纤维（`Plasfiber`）×80 *(自适应光学迷彩表皮与低热特征涂层)*
   - 钨钢（`Tungsteel`）×40 *(轻量化高强度内骨骼)*
   - 冲压零件（`ComponentStamped`）×4
   - 高级零部件（`ComponentSpacer`）×4 *(内置主动隐身与长距离跃迁模块)*
-  - 湿件计算机（`Neurocomputer`）×2 *(双核高阶湿件大脑，支撑全 20 级技能与脱离御械师独立作战算力)*
+  - 湿件计算机（`Neurocomputer`）×1 *(高阶湿件大脑，支撑全 20 级技能与脱离御械师独立作战算力)*
+  - 人格核心（`AIPersonaCore`）×1 *(原版 AI 人格核心：不可制造，商人不卖)*
 - **战损复活配方**：兼容 `DMS_ResurrectSynthetic`（完整尸体 + 人工肌肉 `Artifuscle` ×25）。

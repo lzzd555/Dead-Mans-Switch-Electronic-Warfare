@@ -1,6 +1,6 @@
 # 当前检查点
 
-更新:2026-11-19(rimworld-setup 复核:游戏已更新至 1.7.5013 rev802;C# 编译与 XML 解析通过;旧查询索引需重建,待运行时验证)
+更新:2026-11-25(配方 / 工作台 / 科技前置改动尚未进游戏复核;契约测试 28 项全绿;游戏现为 1.7.5014 rev1195;本页与 content-index.md 已对齐现状)
 
 ## 已完成
 
@@ -31,17 +31,30 @@
 - 2026-11-24 首次上传创意工坊（私密，物品 ID `3845115353`）：发行包 `.local/releases/20261124T060435Z-0529a85d`（98 文件，与工作区逐字节一致；包内无与原版或本机工坊素材逐字节相同的文件；DLL 经 ILSpy 比对与当前源码重建一致，仅版本信息提交戳不同）。为此新增 `config/mod.json`（打包器 1.7 目标配置，prebuilt 模式）并在 About 补旧式 `<author>` 兼容字段；打包前清除 `Textures/` 下 4 个未跟踪的 `.DS_Store`。页面仅有标题与主图，描述为空；未写 `About/PublishedFileId.txt`，未公开，本包未经游戏内加载验证。上传记录见 `.local/publish/`。
 - 2026-11-24 工坊物品补全（仍私密）：按用户指示新增 `About/PublishedFileId.txt`（3845115353）并重新打包上传（仅比首包多该文件，其余 98 个文件哈希相同）；写入英/简中双语页面描述，源文件在 `docs/steam/`（`description.english.txt`、`description.schinese.json`），内容取自游戏内 Def 文案与已核实的数值，含必需项（Harmony、DMS、DMS Synthetic、Biotech DLC）与加载顺序（含 Fortified）。依赖段为手写：发布工具的 `--append-requirements` 只读 `modDependencies`，不读本模组的 `modDependenciesByVersion`。简中槽位标题沿用英文名（未另起中文名）。可见性保持 private，游戏内加载仍未验证。
 - 2026-11-24 工坊「depends on」未能写入：`rimworld-publish` 不支持依赖接口（只管标题/描述/主图/截图/内容）。改为直接调用 `AddDependency` / `AddAppDependency` 并随 `SubmitItemUpdate` 提交，三次均被服务端拒绝——Steam 客户端 `logs/workshop_log.txt` 记为 `Failed to add dependency between <句柄> => <物品>! Error: File Not Found`，DLC 依赖为 `Access Denied`；接口层面却返回 accepted、提交结果 OK，**不能据此判断生效**。已排除的因素：可见性（私密与临时「不公开列出」各试一次，后者持续约 4 分钟后已改回并读回确认 private）、是否附带完整内容。拒绝原因未查明，不再重复尝试。待办：在工坊网页的「Required Items」手动添加 Harmony（2009463077）、DMS（3819799478）、DMS Synthetic（3374615241）；Biotech DLC 的 AppID 为 1826140，网页端能否添加未确认。另：物品尚无标签，RimWorld 自带上传器会写入版本标签（如 `1.7`）。
+- 2026-11-25 提交 `cc7b7c2`「新增信标无人机、重整封存/管制科技、扩展光环并支持无人机转移」（补记，此前未入检查点）：取消「自适应光学迷彩」研究，斗篷改由「幽灵」特勤计划解锁；协同式识别与生物信号识别改挂 `DMS_Sealed`，「幽灵」特勤计划改挂 `DMS_Restricted`；新增 `Patches/EW_OccultechCompat.xml`、信标无人机物品贴图 `Beacon_Unlit.png` 与无人机「转移位置」。光环半径现为 12 格。同日提交 `7b7feb4` 纳入 `config/mod.json` 与 `docs/steam/` 双语页面文案。
+- 2026-11-25 配方与科技调整（未进游戏复核）：5 条无人机腰带改为 钨钢 40 / 冲压零件 2 / 信标无人机 3 / 高级零部件 2，工作量 25000→15000；信标无人机工作量 2500→5000；两者制作台由精密装配台改为机械加工台。战术隐身斗篷改为 聚酯纤维 100 / 超织物 50 / 冲压零件 2 / 高级零部件 2。`DMS_Make_Ghost` 改为 人工肌肉 120 / 塑钢纤维 80 / 钨钢 40 / 冲压零件 4 / 高级零部件 4 / 湿件计算机 1 / 人格核心（原版 `AIPersonaCore`，不可制造且商人不卖）1。战术电子战基础的前置改为 `DMS_MechBasis` + `MicroelectronicsBasics`，不再含原版 `Fabrication`。设计文档 §2 / §4、内容索引与工坊页面文案已同步。
+- 2026-11-25 契约测试：斗篷旧存档断言（`test_stealth_cloak_persists_cooldown_and_cleans_up_on_unequip`，自 `70a7ade` 重构为进度条模型起一直失败）改写为新模型契约并更名为 `test_stealth_cloak_keeps_progress_on_hediff_and_cleans_up_on_unequip`，经变异检查确认各断言有效；配方 / 工作台 / 前置断言随新数值更新。`python3 -m unittest discover -s Tests` 28 项全绿。
+- 2026-11-25 文档同步：`content-index.md` 按现状重写（研究 4 项、12 格光环、斗篷进度条模型、补丁路径、上游引用）；`project-overview.md` 更新游戏版本与程序集哈希；工坊页面文案修正研究项目数、光环半径、充能消耗与制作台。页面文案与 Def 描述里的「双核湿件神经计算机」、研究描述里的「精密制造」等措辞未改。
 
 ## 已验证工具链
 
 - .NET SDK **10.0.404**(formula `dotnet@10`,keg-only):`/opt/homebrew/opt/dotnet@10/bin/dotnet`,`DOTNET_ROOT=/opt/homebrew/opt/dotnet@10/libexec`。当前工程干净副本构建通过(0 错误；1 个 `Harmony.PatchAll()` 弃用警告)。
 - 备注:cask `dotnet-sdk`(11.0.100)因 pkg 需 sudo 密码在后台 shell 中失败,已改用 formula 方案,无需 sudo,版本与 1.7 的 net10.0 TFM 精确匹配。未改全局 PATH,按会话导出 DOTNET_ROOT 使用。
 - C# 编译引用三件套齐备:游戏程序集(`RimWorld.app/Contents/MacOS/`)、Harmony(工坊 2009463077 `1.7/Assemblies/0Harmony.dll`)、SDK 10。
-- 2026-11-19 Steam 游戏现为 **1.7.5013 rev802**；当前 `Assembly-CSharp.dll` sha256 `6dad9299955ff5196c59f02da05f8928dd3bb3266d4320e34f9d0a6f7fdc9715`，UnityStubs 哈希 `2058743a42678b8a5646ba7798561e89dbc1ff96b7fb231857062bb2526b6db1`，Harmony 哈希 `7252fbe77bc96fcfb5e6aa446a4957f4547de312d889046fe3ec7d15f7f0fcf5`。
-- 2026-11-19 XML 语法复核:14 个 `About/Defs` 文件全部通过；依赖 mod Core/Synthetic/Framework 均已安装且支持 1.7。
+- 2026-11-25 Steam 游戏为 **1.7.5014 rev1195**；当前 `Assembly-CSharp.dll` sha256 `aed36980a0a6a0469432d2cd062e0917102b0019d07afc832b2c959c362273bb`，UnityStubs 哈希 `c41dd32121542064cc73a56316eb0e6fd34958082a08e333db28ee9bf6d3b7f2`，Harmony 哈希 `7252fbe77bc96fcfb5e6aa446a4957f4547de312d889046fe3ec7d15f7f0fcf5`（未变）。11-19 记录的 1.7.5013 rev802 哈希已过期。
+- 2026-11-25 XML 语法复核：`About` / `Defs` / `Patches` 共 17 个文件全部通过；依赖 mod Core / Synthetic / Framework 均已安装。
 - Python 3.14.7 + Pillow 12.2.0 + numpy 2.4.4：4× SSAA 素材生成管线运行通过（已保留在会话 scratch 脚本中，便于按反馈快速重绘）。
 
 ## 下一动作
+
+1. **游戏内复核 2026-11-25 的配方 / 工作台 / 科技前置改动**（已符号链接安装，重启游戏即生效；仅改 XML，无需重编 DLL）：机械加工台出现信标无人机与 5 条腰带的账单且材料正确；战术电子战基础的前置显示为机甲齿轮 + 微电子基础；斗篷接受超织物、幽灵培育接受人格核心。
+2. **决定是否把两个一次性配件也挪到机械加工台**：它们仍挂在精密装配台，而新前置不再包含原版「精密装配」研究，玩家可能解锁了配方却造不出装配台。
+3. **工坊网页手动添加 Required Items**：Harmony（2009463077）、DMS（3819799478）、DMS Synthetic（3374615241）；Biotech DLC（AppID 1826140）网页端能否添加未确认。接口路径已确认走不通。
+4. 改动确认后按需重新打包上传（内容与页面文案均已变化）。
+
+### 各内容块落地记录（2026-11-16，历史）
+
+以下为当时的记录。其中斗篷模型、配方与科技树此后已多次调整，现状以 [content-index.md](content-index.md) 为准。
 
 1. **研究树块完成**（2026-11-16）：`Defs/ResearchProjectDefs/EW_Research.xml` 5 项，前置与 DMS 本体核对存在
 2. **腰带块完成**（2026-11-16）：5 腰带 / 5 信标 / 5 光环 Hediff，编译与交叉引用全绿
@@ -52,9 +65,9 @@
 
 ## 待选项 / 缺证据
 
-- 画像 `rimworld-1.7.4977-rev1248` 与本机 1.7.5013 rev802 存在 drift:涉及签名/新 API 时必须以本机当前程序集为准。
-- `.local/lookup/decl-*.sqlite` 仍标记 1.7.5005 rev1082 / `82387f…`,与当前 `6dad92…` 不匹配，精确声明查询前需重建；Def 索引也仅含官方安装 Data。
+- 画像 `rimworld-1.7.4977-rev1248` 与本机 1.7.5014 rev1195 存在 drift:涉及签名/新 API 时必须以本机当前程序集为准。
+- `.local/lookup/decl-*.sqlite` 仍标记 1.7.5005 rev1082 / `82387f…`,与当前 `aed36980…` 不匹配，精确声明查询前需重建；Def 索引也仅含官方安装 Data。日常查 API 可直接 grep 持久反编译缓存 `.local/source-cache/1.7/<指纹>/source`，游戏更新后需核对其指纹是否仍与当前程序集一致。
 - RimSage 在线查证是否接入(可选,不阻塞)
 - RimSearcher/DecompilerServer 未安装(按需再说)
-- 运行时加载验证与游戏内贴图/锚点偏移（如 `Ghost` 头身偏移；`StealthCloak` 背面盖发已定位为引擎 Shell 朝北 88 层规则并修复，见 2026-11-24 条）尚未在客户端内验证，将在 `Defs/` 与 `Assemblies/` 搭建完成后实机检查
+- 游戏内贴图/锚点偏移仍无结论记录：`Ghost` 头身偏移、斗篷体型变体拾取，以及 2026-11-21～11-24 各条标注「待重启后核对」的穿戴图与音效（`StealthCloak` 背面盖发已定位为引擎 Shell 朝北 88 层规则并修复，见 2026-11-24 条，修复后的背面复核同样未见记录）
 - 2026-11-19 贴图已做容器/像素/绑定静态验收：40 张重建资源均为 RGBA PNG、目标尺寸、四角 alpha=0、非空 alpha 边界；24 张穿戴图采用等比透明居中，腰带 south/north 宽高比大于 2.5，斗篷 icon 与 Female south 字节一致。尚未进入 RimWorld 验证实际 drawSize、服装层级与小尺寸可读性

@@ -1,79 +1,94 @@
 # 内容与引用索引 — DMS: Electronic Warfare
 
-自有 Def / 类型 / 程序集身份与文件、上游引用与消费者。只登记本模组相关项。
+自有 Def / 类型 / 程序集身份与文件、上游引用与消费者。只登记本模组相关项。数值以 `Defs/` 与 `Source/` 为准，本页对应 2026-11-25 的工作区状态。
 
 ## 自有内容
 
 | 身份 | 类型 | 文件 | 关联/消费者 |
 | --- | --- | --- | --- |
-| `DMS_EW_BaseResearch`（Abstract） | ResearchProjectDef | `Defs/ResearchProjectDefs/EW_Research.xml` | 本模组 5 项研究共同父：HiTechResearchBench / Spacer / `DMS_Tab` |
-| `DMS_EW_Basis` | ResearchProjectDef | 同上 | 解锁 5 腰带 + 2 一次性配件（待做）；前置 `DMS_UAVBasis` + `MicroelectronicsBasics` |
-| `DMS_EW_CooperativeIFF` | ResearchProjectDef | 同上 | 信标敌我识别开关（C# 读取）；前置 + `DMS_DeadMansSwitch` |
-| `DMS_EW_BioSignal` | ResearchProjectDef | 同上 | 信标作用面扩展（C# 读取）；前置 + `DMS_Prosthetic` |
-| `DMS_EW_OpticalCamouflage` | ResearchProjectDef | 同上 | 解锁战术隐身斗篷；前置 + `DMS_Plasfiber` |
-| `DMS_EW_GhostProject` | ResearchProjectDef | 同上 | 解锁 Ghost 培育配方；前置 + `DMS_Hypothesis` |
+| `DMS_EW_BaseResearch`（Abstract） | ResearchProjectDef | `Defs/ResearchProjectDefs/EW_Research.xml` | HiTechResearchBench / Spacer / `DMS_Tab`；当前仅 `DMS_EW_Basis` 继承 |
+| `DMS_EW_Basis` | ResearchProjectDef | 同上 | 战术电子战基础；`DMS_Tab`，1500 点；前置 `DMS_MechBasis` + `MicroelectronicsBasics`；解锁信标无人机与 5 腰带（机械加工台）、2 一次性配件（精密装配台） |
+| `DMS_EW_CooperativeIFF` | ResearchProjectDef | 同上 | 协同式识别；`DMS_ExpeditionalKnowledge` 分页 / `DMS_Sealed`（II 级封存），1000 点；前置 `DMS_EW_Basis`；`CompEWDroneBeacon` 读取作敌我筛选开关 |
+| `DMS_EW_BioSignal` | ResearchProjectDef | 同上 | 生物信号识别；同一分页与等级，1000 点；前置 `DMS_EW_Basis`；`CompEWDroneBeacon` 读取后光环扩展至非机械体 |
+| `DMS_EW_GhostProject` | ResearchProjectDef | 同上 | 「幽灵」特勤计划；`DMS_ExpeditionalKnowledge` / `DMS_Restricted`（I 级管制），750 点；前置 `DMS_Hybrid`；解锁战术隐身斗篷与 `DMS_Make_Ghost` |
 | `DMS.ElectronicWarfare.dll` | 程序集（net10.0） | `Source/DMS.ElectronicWarfare/`（输出至 `Assemblies/`） | 入口 `ElectronicWarfareMod`，Harmony id `LZZD.DMS.ElectronicWarfare` |
-| `DMS_EW_Belt_*`（FireControl/Jamming/OpticLock/PhotonicBlind/ServoLock，+抽象 `DMS_EW_BeltBase` ParentName=原版 ApparelBase） | ThingDef（腰带） | `Defs/ThingDefs_Apparel/EW_DroneBelts.xml` | 3 充能 `ammoCountPerCharge 1`（原版 CompProperties_ApparelReloadable）；45 格双目标部署 `Verb_LaunchEWBeacon` + `DMS_EW_DeployDrone`；各用 `DroneBelt_EW/Belt_<款式>_Worn_*` 三向穿戴图，灯色取自对应物品图标；配方 FabricationBench/手工8/25000 ticks/研究 DMS_EW_Basis |
-| `DMS_EW_Beacon_*`（5 型 + 抽象 `DMS_EW_BeaconBase`） | ThingDef（悬浮无人机） | `Defs/ThingDefs_Misc/EW_DroneBeacons.xml` | `ThingWithComps`，可选中、不可搬运；2700 ticks 自毁；光环 7 格由 `CompEWDroneBeacon` 驱动；`Beacon_*.png` 沿用技能图标 `Deploy_EWDrone.png` 的机身，各型号以灯色区分 |
-| `DMS_EW_H_*`（5 型光环 Hediff） | HediffDef | `Defs/HediffDefs/EW_AuraEffects.xml` | 数值=设计文档 §3.1；HediffComp_EWAuraTracker 负责离场自清理 |
-| C#：`CompEWDroneBelt` / `Verb_LaunchEWBeacon` / `CompEWDroneBeacon`（静态登记表）/ `HediffComp_EWAuraTracker` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,HediffComps}/` | 目标筛选：机械体→IFF(增益限同阵营/减益限 HostileTo)→BioSignal 扩有机体；同类光环不叠加（GetFirstHediffOfDef 判重） |
-| `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider`（+抽象 `DMS_EW_LanceBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽/1 充能/射程 1.49/warmup 0.5/用完销毁；各用 `EW_Lance/Lance_<款式>_Worn_*` 三向枪套，灯色取自对应物品图标；沿用 Pack 查找与正常 Belt 绘制顺序；配方 FabricationBench/手工8/10000·12000 ticks/DMS_EW_Basis |
-| `DMS_EW_H_ServoFuse` / `DMS_EW_H_ProtocolOverride` | HediffDef | `Defs/HediffDefs/EW_LanceEffects.xml` | 前者 11 阶段 Moving setMax 0.91→0.10（severity 线性，常规 3600/超重型 10800 ticks）；后者 statFactors 0.8/0.8 + 阵营剥离狂暴（超重型 3600 ticks 到期恢复） |
-| C#：`CompEWLance` / `Verb_UseEWLance` / `HediffComp_EWServoFuse` / `HediffComp_EWProtocolOverride` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,HediffComps}/` | 超重型判定 `pawn.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy`（原版字段，DMS 机兵同样使用） |
+| `DMS_EW_BeaconDrone` | ThingDef（信标无人机物品） | `Defs/ThingDefs_Misc/EW_DroneBeacons.xml` | ParentName=原版 `ResourceBase`；腰带的充能弹药与制作材料；MarketValue 85 / Mass 0.8 / 耐久 60；配方 TableMachining / 手工 6 / 5000 ticks / `DMS_EW_Basis`；材料 Steel 10 / Chemfuel 5 / ComponentIndustrial 1 |
+| `DMS_EW_Belt_*`（FireControl/Jamming/OpticLock/PhotonicBlind/ServoLock，+抽象 `DMS_EW_BeltBase` ParentName=原版 `ApparelNoQualityBase`，无品质） | ThingDef（腰带） | `Defs/ThingDefs_Apparel/EW_DroneBelts.xml` | Belt 槽；3 充能（原版 `CompProperties_ApparelReloadable`：ammoDef=`DMS_EW_BeaconDrone`、ammoCountPerCharge 1、baseReloadTicks 60）；Mass 2.5 / MarketValue 850 / 耐久 100；45 格指定地点部署 `Verb_LaunchEWBeacon` + JobDef `DMS_EW_DeployDrone`；各用 `Belt_<款式>_Worn_{south,east,north}` 三向穿戴图；配方 TableMachining / 手工 8 / 15000 ticks / `DMS_EW_Basis`；材料 Tungsteel 40 / ComponentStamped 2 / BeaconDrone 3 / ComponentSpacer 2 |
+| `DMS_EW_Beacon_*`（5 型 + 抽象 `DMS_EW_BeaconBase`） | ThingDef（悬浮无人机） | 同上 | `ThingWithComps`；可选中、不可搬运、不挡路、耐久 100；2700 ticks 自毁；`CompEWDroneBeacon`：光环 12 格、每 60 ticks 扫描、「转移位置」25 格 / 冷却 600 ticks；`drawerType RealtimeOnly` 画存续进度条；贴图 `Beacon_{FireControl,Jammer,OpticTarget,PhotoBlind,ServoLock}.png` 同机身、以灯色区分 |
+| `DMS_EW_DroneInFlight` | ThingDef（发射动画瞬态实体） | 同上 | thingClass `EWDroneFlyer`；不可选 / 不可搬运 / 不阻挡；升空 60 ticks → 巡航 2 ticks/格 → 降落 15 ticks；贴图仅为加载占位 |
+| `DMS_EW_H_*`（FireControl/Jamming/OpticLock/PhotonicBlind/ServoLock，5 型光环 Hediff） | HediffDef | `Defs/HediffDefs/EW_AuraEffects.xml` | `HediffWithComps`；数值=设计文档 §3.1；`HediffComp_EWAuraTracker`（radius 12、每 60 ticks 检查）负责离场自清理 |
+| `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider`（+抽象 `DMS_EW_LanceBase` ParentName=原版 `ApparelNoQualityBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽 / 1 充能（无 ammoDef）/ 射程 1.49 / warmup 0.5 / 用完销毁；`Verb_UseEWLance` + JobDef `DMS_EW_UseLance`；各用 `Lance_<款式>_Worn_{south,east,north}` 三向图；配方 FabricationBench / 手工 8 / `DMS_EW_Basis`；伺服熔断器 10000 ticks、材料 Tungsteel 15 / ComponentStamped 1 / ComponentIndustrial 2 / ComponentSpacer 1；协议覆写脉冲器 12000 ticks、材料 Tungsteel 15 / ComponentStamped 1 / ComponentSpacer 2 |
+| `DMS_EW_H_ServoFuse` / `DMS_EW_H_ProtocolOverride` | HediffDef | `Defs/HediffDefs/EW_LanceEffects.xml` | 前者单一累积型：初始 severity 0.3，10 级 minSeverity 阶梯把 Moving / Sight 由 0.91 压到 0.10（满级另压 Consciousness 0.10），重复注入 +0.5；后者 statFactors 0.8/0.8 + 强制无差别狂暴（不剥离阵营），超重型 3600 ticks 后解除 |
+| `DMS_EW_Apparel_StealthCloak` | ThingDef（Shell 层斗篷） | `Defs/ThingDefs_Apparel/EW_StealthCloak.xml` | ParentName=原版 `ApparelBase`（有品质）；Torso / Shell；Mass 1 / MarketValue 950 / 耐久 80；`tickerType Normal`；`shellRenderedBehindHead` 让背面头发 / 头部盖在斗篷上（引擎默认把 Shell 层朝北抬到 88 层）；配方 FabricationBench / 手工 10 / 18000 ticks / `DMS_EW_GhostProject`；材料 Polyester 100 / Hyperweave 50 / ComponentStamped 2 / ComponentSpacer 2 |
+| `DMS_EW_H_StealthCloaked` / `DMS_EW_H_StealthReconstitution` | HediffDef | `Defs/HediffDefs/EW_StealthCloaked.xml` | 前者核心 `HediffCompProperties_Invisibility`（visibleToPlayer）+ DisappearsOnDeath；后者 severity=重构进度，由 `HediffComp_EWReconstitution`（满格 600 ticks）推进并在 label 显示剩余时间 |
+| `DMS_Mech_Ghost`（ThingDef + PawnKindDef） | 种族 | `Defs/ThingDefs_Race/EW_Ghost.xml` | ParentName=`BaseAutomatroidHumanRace` / `BaseAutomatroidKind`（DMS Core）；`Fortified.HumanlikeMech`；移速 6.5 / 健康 ×1.1 / 锐钝 0.2 / 带宽 2 / 固定技能 20 / 6 类工作；comps：`Fortified.CompProperties_MechApparel` + `CompProperties_EWIndependentAgent` + `CompProperties_EWTacticalSynergy` |
+| `DMS_EW_Ability_Camouflage` / `DMS_EW_Ability_LongJump` | AbilityDef | `Defs/AbilityDefs/EW_GhostAbilities.xml` | 前者 `Verb_CastAbility` 自体 + `CompAbilityEffect_EWCamouflage` 施加 900 ticks 隐形（CD 10000）；后者 `Verb_CastAbilityJump` range 22 / charges 2 / CD 900 |
+| `DMS_EW_H_ActiveCamouflage` / `DMS_EW_H_TacticalSynergy` | HediffDef | `Defs/HediffDefs/EW_GhostHediffs.xml` | 前者 Invisibility + Disappears 900 ticks；后者 4 阶段（阈值 0.334 / 0.667 / 1.0 = 穿戴 5 / 10 / 15 游戏日），HackingSpeed 带 MayRequire Ideology，极致档 BandwidthCost -1 |
+| `DMS_Make_Ghost` | RecipeDef | `Defs/RecipeDefs/EW_GhostRecipes.xml` | ParentName=`DMS_SyntheticRecipe`（Synthetic），4 周期，`DMS_EW_GhostProject`；材料 Artifuscle 120 / Plasfiber 80 / Tungsteel 40 / ComponentStamped 4 / ComponentSpacer 4 / Neurocomputer 1 / AIPersonaCore 1 |
+| `DMS_EW_DeployDrone` / `DMS_EW_UseLance` | JobDef | `Defs/JobDefs/EW_Jobs.xml` | 驱动类 `JobDriver_EWDeployDrone` / `JobDriver_EWUseLance`（均继承 `JobDriver_CastVerbOnce`）；配件不走 AttackStatic（1.7 的它会忽略 verbToUse） |
 | `DMS_EW_DroneTakeoff` / `DMS_EW_DroneCruise` / `DMS_EW_DroneDescent` / `DMS_EW_LanceImpact` | SoundDef | `Defs/SoundDefs/EW_Sounds.xml`、`Sounds/DMS_EW/` | 无人机三个阶段的播放音量均为素材音量的 70%；飞行前后各播放一次，巡航循环跟随 `EWDroneFlyer.DrawPos`，进入下降或离图时结束。两款配件共用厚甲贯穿音，只在成功注入时于目标位置播放。 |
-| `DMS_EW_Apparel_StealthCloak` | ThingDef（Shell 层斗篷） | `Defs/ThingDefs_Apparel/EW_StealthCloak.xml` | 配方 Plasfiber 60/Polyester 40/冲压 1/高级 2，手工 10/18000 ticks/DMS_EW_OpticalCamouflage；`shellRenderedBehindHead` 让背面头发/头部盖在斗篷上（引擎默认把 Shell 层朝北抬到 88 层） |
-| `DMS_EW_H_StealthCloaked` | HediffDef（隐形载体） | `Defs/HediffDefs/EW_StealthCloaked.xml` | 核心 HediffCompProperties_Invisibility（visibleToPlayer）+ DisappearsOnDeath；存续由斗篷 comp 管理 |
-| C#：`CompEWStealthCloak`（+静态 `AlertRadiusOverride` 钩子） | 类 | `Source/DMS.ElectronicWarfare/Comps/CompEWStealthCloak.cs` | 三条件：Drafted + CurJob∈{Goto,Wait_Combat} + 警戒圈内无敌（默认 7 格）；破隐 600 ticks 重构冷却；Ghost 块注册 4 格覆写 |
-| 渲染回退图 `apparel_{east,north,south}.png` | 贴图 | `Textures/Things/Apparel/StealthCloak/` | Female 版拷贝；引擎若支持 `_{体型}_{方向}` 变体则用 5 体型图，否则回退通用，两路不粉框 |
-| 工坊物品标记 `About/PublishedFileId.txt` | 文件 | `About/PublishedFileId.txt` | 内容为工坊物品 ID 3845115353；随包分发，发布工具据此解析更新目标 |
-| 工坊页面文案 | 文本 | `docs/steam/description.english.txt`、`docs/steam/description.schinese.json` | 英/简中双语描述（含必需模组、DLC、加载顺序），经 `publish.py plan --description-file` / `--locale schinese=` 写入；玩法数值改动后需同步 |
+| C#：`CompEWDroneBelt` / `Verb_LaunchEWBeacon` / `JobDriver_EWDeployDrone` / `CompEWDroneBeacon` / `EWDroneFlyer` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,Jobs,Flight}/` | 目标筛选：机械体 → IFF（增益限友方 / 减益限敌对）→ BioSignal 扩有机体；同类光环不叠加（GetFirstHediffOfDef 判重）；`CompEWDroneBeacon` 以静态表 `ActiveByDef` 登记在场无人机，并吸收非近战且非爆炸的伤害 |
+| C#：`CompEWLance` / `Verb_UseEWLance` / `JobDriver_EWUseLance` / `HediffComp_EWServoFuse` / `HediffComp_EWProtocolOverride` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,Jobs,HediffComps}/` | 命中先眩晕 60 ticks 并清空作业队列；超重型判定 `pawn.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy`（原版字段，DMS 机兵同样使用） |
+| C#：`CompEWStealthCloak` / `HediffComp_EWReconstitution` / `Patch_Pawn_CloakAlertRadius` | 类 | `Source/DMS.ElectronicWarfare/{Comps,HediffComps,Patches}/` | 进度条模型：未征召无 Hediff；征召挂「光学重构」（severity=进度，600 ticks 满格后施加隐形）；敌人进警戒圈（默认 7 格，Ghost 按 defName 缩至 4 格），或做出 Goto / Wait / Wait_Combat 之外的 job、处于瞄准或忙碌姿态，即清零进度；脱下移除两个 Hediff；选中穿戴者时画蓝色警戒圈（Harmony postfix `Pawn.DrawExtraSelectionOverlays`，仅征召显示） |
+| C#：`CompEWTacticalSynergy` / `CompEWIndependentAgent` / `CompAbilityEffect_EWCamouflage` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Abilities}/` | 协同进度即 `DMS_EW_H_TacticalSynergy` 的 severity，脱下斗篷时以 `savedSeverity` 存在 comp 里随 pawn 存档（`PostExposeData`），征召累积 ×2；独立作战单元：玩家阵营的 Ghost 入队即置 `CompDeadManSwitch.woken`，脱离御械师指挥链 |
+| C#：`Patch_FortifiedNoPocketDrones` / `DebugActions_EW` / `EWSoundDefOf` / `ElectronicWarfareMod` | 类 | `Source/DMS.ElectronicWarfare/Patches/`、`Source/DMS.ElectronicWarfare/*.cs` | 按 def 前缀滤除 Fortified 给悬浮无人机提供的「拿取到物品栏」等右键选项；DEV 动作「DMS-EW：生成 Ghost（玩家阵营·已觉醒）」；SoundDefOf 为音效静态引用 |
+| `EW_ResurrectCompat` / `EW_OccultechCompat` | XML 补丁 | `Patches/` | 前者 `PatchOperationAdd` 把 `Corpse_DMS_Mech_Ghost` 加入 `DMS_ResurrectSynthetic` 的 fixedIngredientFilter；后者三个 `PatchOperationAdd` 把三项 Occultech 项目补入 `DMS_DataCache_Restricted` / `DMS_DataCache_Sealed` / `DMS_ArchiveCasket` 的硬编码 researchProjects |
+| 本地化 | 文本 | `Languages/ChineseSimplified/DefInjected/{AbilityDef,HediffDef,JobDef,PawnKindDef,RecipeDef,ResearchProjectDef,ThingDef}/`、`Languages/{ChineseSimplified,English}/Keyed/DMS-EW.xml` | Def 英文打底、中文走 DefInjected；C# 用户可见字符串走 Keyed（7 个键） |
+| 贴图 | 资源（66 张） | `Textures/` | `Things/Apparel/DroneBelt_EW/` 20（5 图标 + 15 穿戴）、`Things/Apparel/EW_Lance/` 8（2 + 6）、`Things/Apparel/StealthCloak/` 19（`icon` + 5 体型三向 + 通用三向回退）、`Things/Building/DroneBeacon/` 7（含未被 Def 引用的 `DroneCapsule.png`）、`Things/Synthroid/Ghost/` 8、`UI/Ability/` 4（`Use_EWLance.png` 未被引用） |
+| 契约测试 | 代码 | `Tests/`（28 项：runtime 12 / texture 14 / sound 2） | `python3 -m unittest discover -s Tests`；对 XML 与源码文本做断言，不启动游戏 |
+| 工坊物品标记 | 文件 | `About/PublishedFileId.txt` | 内容为工坊物品 ID 3845115353；随包分发，发布工具据此解析更新目标 |
+| 工坊页面文案 | 文本 | `docs/steam/description.english.txt`、`docs/steam/description.schinese.json` | 英 / 简中双语描述（含必需模组、DLC、加载顺序），经 `publish.py plan --description-file` / `--locale schinese=` 写入；玩法数值改动后需同步 |
 
-### 已核实的 1.7 接口事实（编译器/原版 XML 双重验证，2026-11-16）
+### 已核实的 1.7 接口事实（编译器 / 原版 XML 双重验证）
 
 - `Thing.GetComp<T>` 不存在，在 `ThingWithComps` 上；`Thing.Faction` 1.7 只读（阵营存 comp 字段 + Scribe_References）
 - `ThingWithComps` 无 `AgeTicks`（信标自计龄 + Scribe）
-- `CompProperties_ApparelReloadable` 字段：maxCharges/ammoDef/**ammoCountPerCharge**/baseReloadTicks/soundReload/chargeNoun（原版 XML 在用）
+- `CompProperties_ApparelReloadable` 字段：maxCharges / ammoDef / **ammoCountPerCharge** / baseReloadTicks / soundReload / chargeNoun（原版 XML 在用）；设了 ammoDef 就必须设 ammoCountPerCharge 或 ammoCountToRefill
 - StatDef 均在原版 `Stats_Pawns_Combat.xml`：AimingDelayFactor / RangedCooldownFactor / ShootingAccuracyPawn / MeleeCooldownFactor
 - `HediffComp.CompPostTick(ref float)`；`ThingComp.PostDeSpawn(Map, DestroyMode)`
-- **机兵重量级是原版原生概念**：`Core/Defs/MechWeightClassDefs/MechWeightClassDefs.xml` 定义 Light/Medium/Heavy/**UltraHeavy** 四档；XML 节点在种族 ThingDef 的 race 段，C# 为 `Verse.RaceProperties.mechWeightClass`（**不在 PawnKindDef**），比较用 `Verse.MechWeightClassDefOf.UltraHeavy`；DMS 全系机兵沿用（超重型 ×6）
-- `Pawn.SetFaction(Faction)` 可写（与只读的 `Thing.Faction` 相对）；`MentalStateDefOf.Berserk` + `TryStartMentalState(def, forced: true)` + `MentalStateHandler.Reset()` 编译实证存在
-- 精密台配方样板（Apparel_Various.xml）：unfinishedThingDef UnfinishedTechArmor + recipeUsers FabricationBench，effectWorking 省略走默认
-- 虚拟游戏根：`.local/game-root/`（Version.txt+Data 符号链接 + Assembly-CSharp.dll），lookup.py 用它免 macOS 布局问题
+- **机兵重量级是原版原生概念**：`Core/Defs/MechWeightClassDefs/MechWeightClassDefs.xml` 定义 Light / Medium / Heavy / **UltraHeavy** 四档；XML 节点在种族 ThingDef 的 race 段，C# 为 `Verse.RaceProperties.mechWeightClass`（**不在 PawnKindDef**），比较用 `Verse.MechWeightClassDefOf.UltraHeavy`；DMS 全系机兵沿用
+- `Pawn.SetFaction(Faction)` 可写（与只读的 `Thing.Faction` 相对）；`MentalStateDefOf.Berserk` + `TryStartMentalState(def, forced: true)` 编译实证存在
+- 精密装配台配方样板（`Apparel_Various.xml`）：unfinishedThingDef UnfinishedTechArmor + recipeUsers FabricationBench，effectWorking 省略走默认；机械加工台样板：原版 `Apparel_FlakVest`（UnfinishedTechArmor + TableMachining）、`Apparel_ShieldBelt`（UnfinishedBelt + TableMachining）
+- 工作台速度：工作速度会乘以工作台的 `WorkTableWorkSpeedFactor`（`Toils_Recipe`），机械加工台与精密装配台均为默认 1.0
+- 1.7 defName 改名：AI 人格核心由 `PersonaCore` 改为 **`AIPersonaCore`**（`Items_Exotic.xml`，`tradeability` 仅 Sellable，原版无配方）
+- Item 不可搬运用 `alwaysHaulable=false` + `designateHaulable=false`；顶层 `haulable` 字段已不存在
+- 虚拟游戏根：`.local/game-root/`（Version.txt + Data 符号链接 + Assembly-CSharp.dll），lookup.py 用它免 macOS 布局问题
 
 ### CLI 决定数值（腰带块）
 
-- 腰带 MarketValue 1100 / Mass 2.5 / MaxHitPoints 100 / EquipDelay 1（设计未指定，参照原版腰带量级）
-- Verb：基础瞄准 0.5 秒、未设 hotKey（避免与原版烟幕腰带 Misc4 冲突）、仅手动施放；自定义 Job 以施法者为 TargetA、实际瞄准与部署位置为 TargetB。
+- 腰带 MarketValue 850 / Mass 2.5 / MaxHitPoints 100 / EquipDelay 1（设计未指定，参照原版腰带量级）
+- Verb：基础瞄准 0.5 秒、未设 hotKey（避免与原版烟雾腰带 Misc4 冲突）、仅手动施放；自定义 Job 以施法者为 TargetA、实际瞄准与部署位置为 TargetB。
 - 无人机 `drawSize` 为 `(0.975, 0.975)`，地图绘制宽高均为原来的 75%；腰带图标仍为 1.1。无人机沿用 Item 高度，100 耐久、不挡路且不可搬运。选点预览和选中时都从无人机组件读取半径；组件吸收非近战且非爆炸的伤害。
 
-### 待游戏加载验证的风险点（静态检查无法证明）
+### 实机验证状态（截至 2026-11-25）
 
-- `haulable` 字段若 1.7 改名，加载时报 XML 错误（低风险）
-- 信标 Item 类别 + selectable/haulable false 是否完全免点击/免搬运，需实机确认
-- 光环对 DMS 合成人（HumanlikeMech，预期 IsMechanoid=true）的作用面需实机确认
+- 斗篷进度条模型：2026-11-22 用户实测生效；「自动开火破隐」的 Stance 判定是当日后续补丁，补丁后的实机结论未见记录。
+- 悬浮无人机被 Fortified 右键菜单拿走的旁路：已由 `Patch_FortifiedNoPocketDrones` 修复（2026-11-22 提交 `fd4a834`）。
+- 2026-11-25 的配方 / 工作台 / 科技前置改动、斗篷配方与幽灵培育的新材料：**尚未进游戏复核**。
+- 光环对 DMS 合成人（`Fortified.HumanlikeMech`）的作用面：未见实机结论。
+- 检查点 2026-11-21 至 11-24 各条标注「待重启后核对」的穿戴图、音效与斗篷背面，是否已完成未见记录。
 
-## 数值取舍记录（CLI 决定，参照上游）
+## 数值取舍记录
 
-- 研究 baseCost：1500 / 2000 / 2500 / 1500 / 5000。参照 DMS 同级：`DMS_Material` 1000、`DMS_Hypothesis` 3000、`DMS_Synthroid` 6000。
+- 研究点数：战术电子战基础 baseCost 1500；协同式识别与生物信号识别各 knowledgeCost 1000；「幽灵」特勤计划 750。参照 DMS 同级：`DMS_Material` 1000、`DMS_Hypothesis` 3000。
 - techLevel 全部 Spacer：内容用到高级零部件与 DMS 后期科技（`DMS_Hypothesis` 同为 Spacer）。
-- researchView 坐标带 Y6.5~8.1 / X4~6：避开 DMS 本体占用行（Y1.2 / 3.2 / 4.5 / 5.7，见 Core `1.7/Defs/Research/ResearchProject.xml`）。
+- researchView 坐标：战术电子战基础 (4.00, 6.50)，避开 DMS 本体在 `DMS_Tab` 占用的行（Y 1.2 / 3.2 / 4.5 / 5.7）；两项封存科技 (3.00, 3.00) 与 (3.00, 4.00) 填补 DMS 现有 `DMS_Sealed` 项目之间的空位；「幽灵」特勤计划 (1.00, 1.00) 与 `DMS_Restricted` 现有项目同屏。
+- 工作量参照：原版护盾腰带 14000（机械加工台）、烟罐背包 3600；DMS 冲压零件 10000 / 个（机械冲压机，台速 ×2）。
 
-## 上游引用（已验证存在，2026-11-16）
+## 上游引用（2026-11-25 核对）
 
-| 引用 | 提供方 | 位置（工坊 294100/） |
+| 引用 | 提供方 | 位置 / 说明 |
 | --- | --- | --- |
-| `DMS_Tab`、`DMS_UAVBasis`、`DMS_DeadMansSwitch`、`DMS_Prosthetic`、`DMS_Plasfiber`、`DMS_Hypothesis` | DMS 本体 v2.0.5（3819799478，`Aoba.DeadManSwitch.Core`） | `1.7/Defs/Research/`（ResearchProject.xml / DMS_OccultechResearchTab.xml） |
-| `Tungsteel`、`Plasfiber`、`Polyester`、`ComponentStamped`、`Artifuscle`、`Neurocomputer` | DMS 本体 | `1.7/Biotech/Defs/DMS_Recipes_MechGestator*.xml`、`DMS_Mechlink.xml` 等（后续块引用时逐个核对为准） |
-| `DMS_MechGestatorSynthetic` | DMS: Synthetic（3374615241，`Aoba.DeadManSwitch.Synthetic`） | `1.6/Defs/DMS_Production.xml` |
-| `BaseAutomatroidHumanRace`、`Fortified.HumanlikeMech`、`DMS_Mech_Lady`、`DMS_LongJump`、`DMS_WeaponInprint` | DMS 本体 / Synthetic | `1.7/Defs/Things_Race/`、`1.7/Defs/Abilities/Common.xml` 等 |
+| `DMS_Tab`、`DMS_MechBasis`（机甲齿轮）、`DMS_Hybrid`（生物机械工程） | DMS 本体（3819799478，`Aoba.DeadManSwitch.Core`） | `1.7/Defs/Research/ResearchProject.xml` |
+| `DMS_ExpeditionalKnowledge`（Occultech / 封存科技分页）、`DMS_Sealed`、`DMS_Restricted` | DMS 本体 + Fortified 框架 | `1.7/Defs/Research/DMS_OccultechResearchTab.xml`；制裁参数挂在类别的 ModExtension 上 |
+| `DMS_DataCache_Restricted` / `DMS_DataCache_Sealed` / `DMS_ArchiveCasket` | DMS 本体 | 仅被 `Patches/EW_OccultechCompat.xml` 以 xpath 引用；三者的 researchProjects 是 XML 硬编码清单，新项目不补入就只能靠石碑 |
+| `Tungsteel`、`Plasfiber`、`Polyester`、`ComponentStamped`、`Artifuscle`、`Neurocomputer` | DMS 本体 | `1.7/Defs/Things_Item/DMS_Manufactured.xml` |
+| `BaseAutomatroidHumanRace`、`BaseAutomatroidKind`、`DMS_Synthroid`（body）、`DMS_HumanlikeMech`（thinkTree） | DMS 本体 | 前三个在 `1.7/Defs/Things_Race/`（`Races_Automatroid_Base.xml`、`BodyPartsDef_Synthroid.xml`）；思维树在 `1.7/Defs/Misc/ThinkTree_Lady.xml` |
+| `DMS_SyntheticRecipe`、`DMS_ResurrectSynthetic`、`DMS_MechGestatorSynthetic` | DMS: Synthetic（3374615241，`Aoba.DeadManSwitch.Synthetic`） | `1.6/Defs/`；Synthetic 无 1.7 目录，1.7 经 LoadFolders 沿用 1.6 内容 |
+| `Fortified.HumanlikeMech`、`Fortified.CompProperties_MechApparel`、`Fortified.HumanlikeMechExtension`、`Fortified.MechWeaponExtension`、`Fortified.TurretMannableExtension` | Fortified 框架（3498575851，`AOBA.Framework`） | `1.7/Assemblies/Fortified.dll`；工程经 `FortifiedDir` 属性引用 |
+| `Steel`、`Chemfuel`、`ComponentIndustrial`、`ComponentSpacer`、`Hyperweave`、`AIPersonaCore`、`MicroelectronicsBasics`、`ApparelNoQualityBase`、`ApparelBase`、`ResourceBase`、`TableMachining`、`FabricationBench` | 原版 Core 1.7 | — |
 
-注意：上表「已验证存在」= grep 到 defName 字符串于对应 mod 文件；各 Def 的完整字段契约（techLevel、cost、comps 结构）在对应功能块制作时用 lookup.py / 局部读取复核。
-| `DMS_Mech_Ghost`（ThingDef + PawnKindDef，模板 DMS_Mech_Lady） | 种族 | `Defs/ThingDefs_Race/EW_Ghost.xml` | ParentName=BaseAutomatroidHumanRace/BaseAutomatroidKind（DMS Core）；Fortified.HumanlikeMech；带宽 2/技能 20/工作 6 类 |
-| `DMS_EW_Ability_Camouflage` / `DMS_EW_Ability_LongJump` | AbilityDef | `Defs/AbilityDefs/EW_GhostAbilities.xml` | 前者 Verb_CastAbility 自体+自定义 Comp 施加 900t 隐形（CD 10000）；后者 Verb_CastAbilityJump range 22/charges 2/CD 900 |
-| `DMS_EW_H_ActiveCamouflage` / `DMS_EW_H_TacticalSynergy` | HediffDef | `Defs/HediffDefs/EW_GhostHediffs.xml` | 战术协同 4 阶段阈值 0.334/0.667/1.0（=5/10/15 游戏日）；HackingSpeed MayRequire Ideology；极致档 BandwidthCost -1 |
-| `DMS_Make_Ghost` | RecipeDef | `Defs/RecipeDefs/EW_GhostRecipes.xml` | ParentName=DMS_SyntheticRecipe（Synthetic），4 周期，§4.2 材料（Artifuscle 120 等） |
-| 复活兼容 patch | PatchOperationPathAdd | `Defs/Patches/EW_ResurrectCompat.xml` | Corpse_DMS_Mech_Ghost → DMS_ResurrectSynthetic.fixedIngredientFilter |
-| C#：`CompEWTacticalSynergy`（进度随 pawn 存档）/ `CompAbilityEffect_EWCamouflage` / Mod 接线（Ghost→斗篷 4 格） | 类 | `Source/DMS.ElectronicWarfare/{Comps,Abilities}/` + Mod.cs | ThingComp 存档钩子为 PostExposeData（CompExposeData 是 HediffComp 的） |
+注释里提到但并不依赖的上游 Def（仅作模板）：`DMS_Mech_Lady`、`DMS_Make_Lady`、`DMS_LongJump`、`DMS_Mothball`。Ghost 不使用 `DMS_WeaponInprint`。
 
 ### Ghost：头部贴图
 

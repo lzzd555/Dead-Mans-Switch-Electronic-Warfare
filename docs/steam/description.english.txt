@@ -3,7 +3,7 @@ Colonial Fleet electronic warfare extension for [url=https://steamcommunity.com/
 [h1]Features[/h1]
 
 [h2]Tactical drone belts (5)[/h2]
-Launch a hovering drone to any cell within 45 cells. Each drone projects a 7-cell aura, lasts 45 seconds and has 100 HP - only melee and explosions can bring it down. A belt holds 3 charges, and each reload charge costs 1 advanced component. A unit can be under several different auras at once, but never under the same aura twice.
+Launch a hovering drone to any cell within 45 cells. Each drone projects a 12-cell aura, lasts 45 seconds and has 100 HP - only melee and explosions can bring it down. A belt holds 3 charges, and each reload charge uses up 1 beacon drone, crafted at the machining table. A unit can be under several different auras at once, but never under the same aura twice.
 [list]
 [*][b]Fire-control drone belt[/b] - buff: aiming time ×0.7, ranged cooldown ×0.75.
 [*][b]Spectrum jamming drone belt[/b] - debuff: aiming time ×1.5, ranged cooldown ×1.5.
@@ -32,7 +32,7 @@ An infiltration and decapitation specialist of Nara Heavy Industries' MG line, g
 A Shell-layer cloak with minimal armor. While drafted, the wearer completes a 10-second optical reconstitution and then stays cloaked as long as they only move or hold position and no hostile is within 7 cells - 4 cells on the Ghost. The alert ring is drawn while the wearer is selected. Opening fire, using abilities or attachments, doing other work, or a hostile entering the ring breaks cloak instantly and restarts the cycle.
 
 [h2]Research and crafting[/h2]
-Five projects on the DMS research tab: Tactical Electronic Warfare Basics, then Cooperative IFF and Bio-Signal Recognition to upgrade your drones, then Adaptive Optical Camouflage, then the "Ghost" Special Project. All belts, lances and the cloak are crafted at the fabrication bench.
+Four projects. Tactical Electronic Warfare Basics sits on the DMS research tab and needs Mecha Gear and Microelectronics Basics; the two drone upgrades, Cooperative IFF and Bio-Signal Recognition, are sealed Occultech files; the restricted "Ghost" Special Project unlocks the cloak and the Ghost's gestation recipe. Beacon drones and belts are crafted at the machining table; lances and the cloak at the fabrication bench.
 
 [hr]
 [h1]Required[/h1]
