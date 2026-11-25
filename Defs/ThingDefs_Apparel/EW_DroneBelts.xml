@@ -213,4 +213,49 @@
 		</comps>
 	</ThingDef>
 
+	<!-- 进阶电子战无人机腰带 ×2：由「进阶电子战配件（DMS_EW_AdvancedLances）」解锁。 -->
+	<ThingDef ParentName="DMS_EW_BeltBase">
+		<defName>DMS_EW_Belt_ElectroFear</defName>
+		<label>Electro-fear drone belt</label>
+		<description>Deploys a specialized pulse drone within 45 cells. Upon arrival, it detonates a 7-cell electromagnetic fear pulse that drives affected mechanoids into 3 seconds of panic-fleeing terror (same effect as Void Terror).\n\nUpgraded by both sealed EW technologies: Cooperative IFF restricts the pulse to hostile targets, and Bio-Signal Recognition extends it to organic units.</description>
+		<graphicData>
+			<texPath>Things/Apparel/DroneBelt_EW/Belt_ElectroFear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_ElectroFear_Worn</wornGraphicPath>
+		</apparel>
+		<recipeMaker>
+			<researchPrerequisite>DMS_EW_AdvancedLances</researchPrerequisite>
+		</recipeMaker>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
+				<beaconDef>DMS_EW_Beacon_ElectroFear</beaconDef>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="DMS_EW_BeltBase">
+		<defName>DMS_EW_Belt_Decoy</defName>
+		<label>Decoy drone belt</label>
+		<description>Deploys an armored decoy drone within 45 cells. While active, its high-priority spoofed signature forces mechanoids within 15 cells to prioritize attacking it over other targets.\n\nUpgraded by both sealed EW technologies: Cooperative IFF restricts the taunt to hostile targets, and Bio-Signal Recognition extends it to organic units.</description>
+		<graphicData>
+			<texPath>Things/Apparel/DroneBelt_EW/Belt_Decoy</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_Decoy_Worn</wornGraphicPath>
+		</apparel>
+		<recipeMaker>
+			<researchPrerequisite>DMS_EW_AdvancedLances</researchPrerequisite>
+		</recipeMaker>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
+				<beaconDef>DMS_EW_Beacon_Decoy</beaconDef>
+			</li>
+		</comps>
+	</ThingDef>
+
 </Defs>

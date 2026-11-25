@@ -13,5 +13,9 @@
 	<DMS_EW_Beacon_PhotonicBlind.description>一架悬停的光电致盲无人机，正在用定向辐射干扰下方区域单位的观瞄系统。</DMS_EW_Beacon_PhotonicBlind.description>
 	<DMS_EW_Beacon_ServoLock.label>伺服锁死无人机</DMS_EW_Beacon_ServoLock.label>
 	<DMS_EW_Beacon_ServoLock.description>一架悬停的伺服锁死无人机，其谐波干扰场正在让下方区域单位的关节伺服持续卡滞。</DMS_EW_Beacon_ServoLock.description>
+	<DMS_EW_Beacon_ElectroFear.label>电子惊惧无人机</DMS_EW_Beacon_ElectroFear.label>
+	<DMS_EW_Beacon_ElectroFear.description>一架抵达落点后立即释放 7 格电磁惊惧脉冲的无人机，令周围受影响单位陷入 3 秒恐惧逃散状态。</DMS_EW_Beacon_ElectroFear.description>
+	<DMS_EW_Beacon_Decoy.label>诱饵无人机</DMS_EW_Beacon_Decoy.label>
+	<DMS_EW_Beacon_Decoy.description>一架悬停的重甲诱饵无人机，正在广播高优先级伪装信号，强制周围 15 格内符合条件的单位优先向其开火。</DMS_EW_Beacon_Decoy.description>
 	<DMS_EW_DroneInFlight.label>无人机（飞行中）</DMS_EW_DroneInFlight.label>
 </LanguageData>

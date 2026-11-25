@@ -10,11 +10,12 @@
 
 ## 2. 科技树规划 (Research Tree)
 
-基础科技挂靠于 DMS 本体的常规研究标签（`DMS_Tab`），无人机两项升级接入 DMS 1.7 远征知识（`DMS_ExpeditionalKnowledge`）的**封存科技（`DMS_Sealed`）**，幽灵与战术隐身斗篷合并为**管制科技（`DMS_Restricted`）**：
+两项常规科技（基础战术无人机、进阶电子战配件）挂靠于 DMS 本体的常规研究标签（`DMS_Tab`），无人机两项升级接入 DMS 1.7 远征知识（`DMS_ExpeditionalKnowledge`）的**封存科技（`DMS_Sealed`）**，幽灵与战术隐身斗篷合并为**管制科技（`DMS_Restricted`）**：
 
 | 研究项目 (DefName) | 中文名称 | 分页与等级 | 前置科技 | 核心解锁内容与机制演进 |
 | --- | --- | --- | --- | --- |
-| `DMS_EW_Basis` | **战术电子战基础** | `DMS_Tab`（常规） | `DMS_MechBasis`（机甲齿轮）+ `MicroelectronicsBasics`（微电子基础） | 解锁 **信标无人机**、**5 种战术无人机发射腰带** 与 **2 种一次性电子战配件**。<br>*(注：初始阶段无人机**不区分敌我**，且**仅对机械体生效**)* |
+| `DMS_EW_Basis` | **基础战术无人机** | `DMS_Tab`（常规） | `DMS_MechBasis`（机甲齿轮）+ `MicroelectronicsBasics`（微电子基础） | 解锁 **信标无人机** 与 **5 种战术无人机发射腰带**（机械加工台）。<br>*(注：初始阶段无人机**不区分敌我**，且**仅对机械体生效**)* |
+| `DMS_EW_AdvancedLances` | **进阶电子战配件** | `DMS_Tab`（常规） | `DMS_EW_Basis` + `Fabrication`（精密装配） | 解锁 **2 种一次性电子战配件**（精密装配台）。 |
 | `DMS_EW_CooperativeIFF` | **协同式识别 (IFF)** | `DMS_ExpeditionalKnowledge` / **封存 (`DMS_Sealed`)** | `DMS_EW_Basis` | 升级所有战术无人机：**解锁敌我识别**。<br>• 增益型无人机：仅对**友方/己方同盟**生效；<br>• 减益型无人机：仅对**敌对目标**生效。 |
 | `DMS_EW_BioSignal` | **生物信号识别** | `DMS_ExpeditionalKnowledge` / **封存 (`DMS_Sealed`)** | `DMS_EW_Basis` | 升级所有战术无人机：**解锁非机械体作用能力**。<br>• 通过神经电信号频段调制，使无人机光环对**人类、动物、仿生体等有机生物**同样生效。 |
 | `DMS_EW_GhostProject` | **「幽灵」特勤计划** | `DMS_ExpeditionalKnowledge` / **管制 (`DMS_Restricted`)** | `DMS_Hybrid`（生物机械工程） | 同步解锁 **战术隐身斗篷** 与特种合成人形 **`MG-KM "Ghost"`（幽灵）** 的制造/培育配方。 |
@@ -131,8 +132,8 @@
 | --- | --- | --- | --- | --- | --- |
 | **信标无人机**<br>*(`DMS_EW_BeaconDrone`)* | `TableMachining` | `DMS_EW_Basis` | 手工 `6` | `5,000` | • 钢铁 (`Steel`) ×10<br>• 化合燃料 (`Chemfuel`) ×5<br>• 零部件 (`ComponentIndustrial`) ×1 |
 | **5 种战术无人机发射腰带**<br>*(火控协同 / 频谱阻塞 / 光学标定 / 光电致盲 / 伺服锁死)* | `TableMachining` | `DMS_EW_Basis` | 手工 `8` | `15,000` | • 钨钢 (`Tungsteel`) ×40<br>• 冲压零件 (`ComponentStamped`) ×2<br>• 信标无人机 (`DMS_EW_BeaconDrone`) ×3 *(含初始 3 发满充能)*<br>• 高级零部件 (`ComponentSpacer`) ×2 |
-| **一次性配件①：渐进瘫痪信标**<br>*(伺服熔断器)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `8` | `10,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 零部件 (`ComponentIndustrial`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×1 |
-| **一次性配件②：协议覆写脉冲器**<br>*(逻辑狂暴器)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `8` | `12,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 高级零部件 (`ComponentSpacer`) ×2 |
+| **一次性配件①：渐进瘫痪信标**<br>*(伺服熔断器)* | `FabricationBench` | `DMS_EW_AdvancedLances` | 手工 `8` | `10,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 零部件 (`ComponentIndustrial`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×1 |
+| **一次性配件②：协议覆写脉冲器**<br>*(逻辑狂暴器)* | `FabricationBench` | `DMS_EW_AdvancedLances` | 手工 `8` | `12,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 高级零部件 (`ComponentSpacer`) ×2 |
 | **战术隐身斗篷**<br>*(Tactical Stealth Cloak)* | `FabricationBench` | `DMS_EW_GhostProject` | 手工 `10` | `18,000` | • 聚酯纤维 (`Polyester`) ×100<br>• 超织物 (`Hyperweave`) ×50<br>• 冲压零件 (`ComponentStamped`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×2 |
 
 ---

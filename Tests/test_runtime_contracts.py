@@ -71,6 +71,7 @@ class RuntimeContractTests(unittest.TestCase):
         verb_paths = (
             "Verbs/Verb_LaunchEWBeacon.cs",
             "Verbs/Verb_UseEWLance.cs",
+            "Verbs/Verb_UseEWOpticMarker.cs",
         )
         source_root = ROOT / "Source" / "DMS.ElectronicWarfare"
         for relative_path in verb_paths:
@@ -156,12 +157,22 @@ class RuntimeContractTests(unittest.TestCase):
         research = ET.parse(ROOT / "Defs" / "ResearchProjectDefs" / "EW_Research.xml")
         projects = {rp.findtext("defName"): rp for rp in research.findall("ResearchProjectDef") if rp.findtext("defName")}
         self.assertEqual(
-            {"DMS_EW_Basis", "DMS_EW_CooperativeIFF", "DMS_EW_BioSignal", "DMS_EW_GhostProject"},
+            {"DMS_EW_Basis", "DMS_EW_AdvancedLances", "DMS_EW_CooperativeIFF", "DMS_EW_BioSignal", "DMS_EW_GhostProject"},
             set(projects),
         )
 
         basis_prereqs = [li.text for li in projects["DMS_EW_Basis"].findall("prerequisites/li")]
         self.assertEqual(["DMS_MechBasis", "MicroelectronicsBasics"], basis_prereqs)
+
+        # The two one-shot lances moved to their own project; Fabrication doubles as the
+        # research that lets the player build the fabrication bench they are crafted at.
+        advanced = projects["DMS_EW_AdvancedLances"]
+        self.assertEqual("DMS_EW_BaseResearch", advanced.get("ParentName"))
+        self.assertEqual(["DMS_EW_Basis", "Fabrication"], [li.text for li in advanced.findall("prerequisites/li")])
+        lances = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_Lances.xml")
+        lance_base = lances.find(".//ThingDef[@Name='DMS_EW_LanceBase']")
+        self.assertEqual("DMS_EW_AdvancedLances", lance_base.findtext("recipeMaker/researchPrerequisite"))
+        self.assertEqual("FabricationBench", lance_base.findtext("recipeMaker/recipeUsers/li"))
 
         for upgrade in ("DMS_EW_CooperativeIFF", "DMS_EW_BioSignal"):
             rp = projects[upgrade]
@@ -215,11 +226,16 @@ class RuntimeContractTests(unittest.TestCase):
 
     def test_drone_beacons_use_12_cell_aura_and_relocation_contract(self):
         beacons = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_DroneBeacons.xml")
+        expected_radii = {
+            "DMS_EW_Beacon_ElectroFear": 7.0,
+            "DMS_EW_Beacon_Decoy": 15.0,
+        }
         for beacon in beacons.findall("ThingDef[@ParentName='DMS_EW_BeaconBase']"):
+            def_name = beacon.findtext("defName")
             comp = beacon.find("comps/li")
-            self.assertEqual(12.0, float(comp.findtext("radius")))
-            self.assertEqual(25.0, float(comp.findtext("relocateRange")))
-            self.assertEqual(600, int(comp.findtext("relocateCooldownTicks")))
+            self.assertEqual(expected_radii.get(def_name, 12.0), float(comp.findtext("radius")), def_name)
+            self.assertEqual(25.0, float(comp.findtext("relocateRange")), def_name)
+            self.assertEqual(600, int(comp.findtext("relocateCooldownTicks")), def_name)
 
         auras = ET.parse(ROOT / "Defs" / "HediffDefs" / "EW_AuraEffects.xml")
         for hediff in auras.findall("HediffDef"):
@@ -238,6 +254,57 @@ class RuntimeContractTests(unittest.TestCase):
         ).read_text()
         self.assertIn("carriedAgeTicks++", flyer_src)
         self.assertIn("RestoreRelocatedState", flyer_src)
+
+    def test_advanced_ew_additions_contracts(self):
+        # Electro-Fear & Decoy belts unlocked by DMS_EW_AdvancedLances
+        belts = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_DroneBelts.xml")
+        for belt_name, beacon_name in (
+            ("DMS_EW_Belt_ElectroFear", "DMS_EW_Beacon_ElectroFear"),
+            ("DMS_EW_Belt_Decoy", "DMS_EW_Beacon_Decoy"),
+        ):
+            belt = belts.find(f"ThingDef[defName='{belt_name}']")
+            self.assertIsNotNone(belt, belt_name)
+            self.assertEqual("DMS_EW_AdvancedLances", belt.findtext("recipeMaker/researchPrerequisite"))
+            self.assertEqual(beacon_name, belt.findtext("comps/li/beaconDef"))
+
+        # Electro-Fear pulse beacon: radius 7, detonateOnArrival, 180 ticks (3s), EMP visual DamageDef
+        beacons = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_DroneBeacons.xml")
+        fear_beacon = beacons.find("ThingDef[defName='DMS_EW_Beacon_ElectroFear']/comps/li")
+        self.assertEqual("true", fear_beacon.findtext("detonateOnArrival"))
+        self.assertEqual(7.0, float(fear_beacon.findtext("radius")))
+        self.assertEqual(180, int(fear_beacon.findtext("fearDurationTicks")))
+        self.assertEqual("DMS_EW_ElectroFearPulse", fear_beacon.findtext("pulseDamageDef"))
+
+        # Decoy beacon: EWDecoyBeacon, radius 15, isDecoy, allowRangedDamage
+        decoy_beacon = beacons.find("ThingDef[defName='DMS_EW_Beacon_Decoy']")
+        self.assertEqual("DMS.ElectronicWarfare.Comps.EWDecoyBeacon", decoy_beacon.findtext("thingClass"))
+        self.assertEqual("true", decoy_beacon.findtext("comps/li/isDecoy"))
+        self.assertEqual("true", decoy_beacon.findtext("comps/li/allowRangedDamage"))
+        self.assertEqual(15.0, float(decoy_beacon.findtext("comps/li/radius")))
+
+        # Optic Weakness Marker Gun: range 50, LOS required, side-only worn graphic,
+        # 60s hediff with remaining time + +50% additive incoming damage offset
+        lances = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_Lances.xml")
+        marker = lances.find("ThingDef[defName='DMS_EW_Lance_OpticMarker']")
+        self.assertIsNotNone(marker)
+        self.assertEqual(50.0, float(marker.findtext("verbs/li/range")))
+        self.assertEqual("true", marker.findtext("verbs/li/requireLineOfSight"))
+        self.assertEqual("Things/Apparel/EW_Lance/Lance_OpticMarker_Worn", marker.findtext("apparel/wornGraphicPath"))
+        self.assertEqual("(0,0)", marker.findtext("apparel/wornGraphicData/north/scale"))
+        self.assertEqual("(0,0)", marker.findtext("apparel/wornGraphicData/south/scale"))
+
+        hediffs = ET.parse(ROOT / "Defs" / "HediffDefs" / "EW_LanceEffects.xml")
+        mark_hediff = hediffs.find("HediffDef[defName='DMS_EW_H_OpticWeaknessMark']")
+        self.assertIsNotNone(mark_hediff)
+        self.assertEqual(3600, int(mark_hediff.findtext("comps/li/disappearsAfterTicks")))
+        self.assertEqual("true", mark_hediff.findtext("comps/li/showRemainingTime"))
+        self.assertEqual(0.5, float(mark_hediff.findtext("stages/li/statOffsets/IncomingDamageFactor")))
+        self.assertIsNone(mark_hediff.find("stages/li/statFactors/IncomingDamageFactor"))
+
+        # ThinkTree patch for Mechanoid Electro-Fear
+        think_patch = (ROOT / "Patches" / "EW_ElectroFearThinkTree.xml").read_text()
+        self.assertIn("DMS_EW_ElectroFear", think_patch)
+        self.assertIn("JobGiver_FleeAllPawns", think_patch)
 
 
 if __name__ == "__main__":

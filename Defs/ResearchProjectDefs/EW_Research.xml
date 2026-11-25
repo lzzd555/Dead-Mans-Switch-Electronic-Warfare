@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 电子战基础科技：挂靠 DMS_Tab 常规树，前置 DMS_MechBasis（机甲齿轮）+ MicroelectronicsBasics。
-	     坐标带 Y6.5 避开 DMS 本体已占用行（Y1.2/3.2/4.5/5.7）。 -->
+	<!-- 电子战常规科技 ×2：挂靠 DMS_Tab 常规树。坐标带 Y6.5 避开 DMS 本体已占用行（Y1.2~5.7）。 -->
 	<ResearchProjectDef Name="DMS_EW_BaseResearch" Abstract="True">
 		<requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
 		<techLevel>Spacer</techLevel>
@@ -11,8 +10,8 @@
 
 	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
 		<defName>DMS_EW_Basis</defName>
-		<label>Tactical Electronic Warfare Basics</label>
-		<description>Drawing on UAV fundamentals, microelectronics and fabrication, establish a tactical electronic warfare corps: unlocks beacon drones, 5 tactical drone-launch belts and 2 one-shot EW lances.\n\nNote: at this stage drones cannot distinguish friend from foe, and only affect mechanoids.</description>
+		<label>Tactical Drone Basics</label>
+		<description>Field a tactical drone corps on the strength of mecha gear and microelectronics: unlocks the beacon drone and 5 tactical drone-launch belts.\n\nNote: at this stage drones cannot distinguish friend from foe, and only affect mechanoids.</description>
 		<baseCost>1500</baseCost>
 		<prerequisites>
 			<li>DMS_MechBasis</li>
@@ -20,6 +19,28 @@
 		</prerequisites>
 		<researchViewX>4.00</researchViewX>
 		<researchViewY>6.50</researchViewY>
+	</ResearchProjectDef>
+
+	<!-- 进阶电子战配件：两款一次性配件由本项解锁（精密装配台制作）。前置 DMS_EW_Basis + 原版 Fabrication
+	     （精密装配，同时也是建造精密装配台的研究）；排布在基础战术无人机右侧同一行。 -->
+	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
+		<defName>DMS_EW_AdvancedLances</defName>
+		<label>Advanced EW Lances</label>
+		<description>Expand tactical electronic warfare into specialized assault and disruption gear: unlocks the progressive paralysis spike (servo fuser), protocol override pulser (logic berserker), optical weakness marker gun, electro-fear drone belt, and decoy drone belt.</description>
+		<baseCost>4000</baseCost>
+		<prerequisites>
+			<li>DMS_EW_Basis</li>
+			<li>Fabrication</li>
+		</prerequisites>
+		<researchViewX>5.00</researchViewX>
+		<researchViewY>6.50</researchViewY>
+		<descriptionHyperlinks>
+			<ThingDef>DMS_EW_Lance_ServoFuser</ThingDef>
+			<ThingDef>DMS_EW_Lance_ProtocolOverrider</ThingDef>
+			<ThingDef>DMS_EW_Lance_OpticMarker</ThingDef>
+			<ThingDef>DMS_EW_Belt_ElectroFear</ThingDef>
+			<ThingDef>DMS_EW_Belt_Decoy</ThingDef>
+		</descriptionHyperlinks>
 	</ResearchProjectDef>
 
 	<!-- ============================================================= -->

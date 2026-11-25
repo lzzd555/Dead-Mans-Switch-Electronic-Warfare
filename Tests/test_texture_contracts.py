@@ -26,7 +26,11 @@ def belt_variants():
 
 
 def lance_variants():
-    return waist_variants("EW_Lances.xml", "DMS_EW_LanceBase")
+    return [
+        (worn, icon)
+        for worn, icon in waist_variants("EW_Lances.xml", "DMS_EW_LanceBase")
+        if all(worn_path(worn, d).is_file() for d in DIRECTIONS)
+    ]
 
 
 def worn_path(prefix, direction):
@@ -98,14 +102,28 @@ class TextureContractTests(unittest.TestCase):
 
     def test_each_waist_item_has_its_own_three_worn_sprites(self):
         items = [*belt_variants(), *lance_variants()]
-        self.assertEqual(7, len(items))
-        self.assertEqual(7, len({prefix for prefix, _ in items}))
+        self.assertEqual(9, len(items))
+        self.assertEqual(9, len({prefix for prefix, _ in items}))
         for direction in DIRECTIONS:
             sprites = set()
             for prefix, _ in items:
                 with Image.open(worn_path(prefix, direction)) as image:
                     sprites.add(image.tobytes())
-            self.assertEqual(7, len(sprites), direction)
+            self.assertEqual(9, len(sprites), direction)
+
+    def test_optic_marker_uses_side_only_worn_sprite(self):
+        icon = TEXTURES / "Things/Apparel/EW_Lance/Lance_OpticMarker.png"
+        east = TEXTURES / "Things/Apparel/EW_Lance/Lance_OpticMarker_Worn_east.png"
+        self.assertTrue(icon.is_file())
+        self.assertTrue(east.is_file())
+        with Image.open(icon) as icon_img, Image.open(east) as east_img:
+            self.assertEqual("RGBA", east_img.mode)
+            self.assertEqual((256, 256), east_img.size)
+            self.assertEqual(0, sum(east_img.getchannel("A").histogram()[1:255]))
+            delta = abs(median(light_hues(east_img)) - median(light_hues(icon_img)))
+            self.assertLess(min(delta, 1 - delta), .02)
+        for direction in ("south", "north"):
+            self.assertFalse((TEXTURES / f"Things/Apparel/EW_Lance/Lance_OpticMarker_Worn_{direction}.png").exists())
 
     def test_worn_lights_match_each_items_preview(self):
         for prefix, preview in (*belt_variants(), *lance_variants()):

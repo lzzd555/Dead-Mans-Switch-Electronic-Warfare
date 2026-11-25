@@ -27,6 +27,16 @@
 	<DMS_EW_Belt_ServoLock.verbs.0.label>部署无人机</DMS_EW_Belt_ServoLock.verbs.0.label>
 	<DMS_EW_Belt_ServoLock.comps.2.chargeNoun>充能</DMS_EW_Belt_ServoLock.comps.2.chargeNoun>
 
+	<DMS_EW_Belt_ElectroFear.label>电子惊惧无人机腰带</DMS_EW_Belt_ElectroFear.label>
+	<DMS_EW_Belt_ElectroFear.description>向 45 格内指定位置发射一架电子惊惧脉冲无人机。抵达目标位置后立即释放 7 格半径的电磁惊惧波，使受影响的机械单位陷入 3 秒的恐惧逃散状态（虚空之拥同款效果）。\n\n可被两项封存科技强化：研究「协同式识别（IFF）」后仅对敌对目标生效；研究「生物信号识别」后可扩展至有机生物。</DMS_EW_Belt_ElectroFear.description>
+	<DMS_EW_Belt_ElectroFear.verbs.0.label>部署无人机</DMS_EW_Belt_ElectroFear.verbs.0.label>
+	<DMS_EW_Belt_ElectroFear.comps.2.chargeNoun>充能</DMS_EW_Belt_ElectroFear.comps.2.chargeNoun>
+
+	<DMS_EW_Belt_Decoy.label>诱饵无人机腰带</DMS_EW_Belt_Decoy.label>
+	<DMS_EW_Belt_Decoy.description>向 45 格内指定位置部署一架重甲诱饵无人机。在存续期间会持续广播高优先级伪装信号，强制周围 15 格内的机械体优先攻击它。\n\n可被两项封存科技强化：研究「协同式识别（IFF）」后仅嘲讽敌对目标；研究「生物信号识别」后可扩展至有机生物。</DMS_EW_Belt_Decoy.description>
+	<DMS_EW_Belt_Decoy.verbs.0.label>部署无人机</DMS_EW_Belt_Decoy.verbs.0.label>
+	<DMS_EW_Belt_Decoy.comps.2.chargeNoun>充能</DMS_EW_Belt_Decoy.comps.2.chargeNoun>
+
 	<DMS_EW_Lance_ServoFuser.label>渐进瘫痪信标（伺服熔断器）</DMS_EW_Lance_ServoFuser.label>
 	<DMS_EW_Lance_ServoFuser.description>贴身向单个机械体注入不可逆的伺服降频病毒，将其移动能力在 1 分钟内逐步压制至 10%，最终彻底瘫痪倒地。\n\n超重型机械体（超重型）的抵抗更强，需 3 分钟才能完成压制。仅可使用一次。</DMS_EW_Lance_ServoFuser.description>
 	<DMS_EW_Lance_ServoFuser.verbs.0.label>注入伺服降频病毒</DMS_EW_Lance_ServoFuser.verbs.0.label>
@@ -36,6 +46,11 @@
 	<DMS_EW_Lance_ProtocolOverrider.description>贴身向单个机械体发射协议覆写脉冲：阵营保持不变，但立即无差别狂暴开火（优先攻击视野内最近的任何单位，包括其原本的友军），同时火控超频（瞄准时间 ×0.8、远程冷却 ×0.8）。\n\n对常规机械体永久生效；超重型机械体仅能维持 1 分钟。仅可使用一次。</DMS_EW_Lance_ProtocolOverrider.description>
 	<DMS_EW_Lance_ProtocolOverrider.verbs.0.label>覆写目标协议</DMS_EW_Lance_ProtocolOverrider.verbs.0.label>
 	<DMS_EW_Lance_ProtocolOverrider.comps.2.chargeNoun>充能</DMS_EW_Lance_ProtocolOverrider.comps.2.chargeNoun>
+
+	<DMS_EW_Lance_OpticMarker.label>光学弱点标记枪</DMS_EW_Lance_OpticMarker.label>
+	<DMS_EW_Lance_OpticMarker.description>以战术光学模块改装的 DMS 远程弱点指示器。可在 50 格内锁定视线中的任意单位（所有单位皆可），在 60 秒内持续高亮其结构弱点：承伤率 +50%。共有 2 次充能，耗尽后销毁。</DMS_EW_Lance_OpticMarker.description>
+	<DMS_EW_Lance_OpticMarker.verbs.0.label>标记光学弱点</DMS_EW_Lance_OpticMarker.verbs.0.label>
+	<DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>充能</DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>
 
 	<DMS_EW_Apparel_StealthCloak.label>战术隐身斗篷</DMS_EW_Apparel_StealthCloak.label>
 	<DMS_EW_Apparel_StealthCloak.description>以塑钢纤维为基底的自适应光学迷彩斗篷。穿戴者处于征召状态时进入 10 秒光学重构周期，完成后保持常驻隐身——前提是仅移动或原地待命，且周围 7 格内没有敌对单位。开火、使用技能或配件、执行其他工作，或有敌人踏入警戒圈，立即破隐并重新开始周期。\n\nMG-KM "Ghost" 特种合成人凭借低热信号与光学同步率，警戒圈缩小至 4 格。</DMS_EW_Apparel_StealthCloak.description>

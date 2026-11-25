@@ -4,11 +4,13 @@ using DMS.ElectronicWarfare.Flight;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace DMS.ElectronicWarfare.Comps;
 
 /// <summary>
-/// 悬浮无人机信标配置：光环半径、存续时间、转移距离/冷却、作用 Hediff 与增益/减益倾向。
+/// 悬浮无人机信标配置：光环半径、存续时间、转移距离/冷却、作用 Hediff 与增益/减益倾向；
+/// 亦支持到达即引爆的脉冲型无人机（电子惊惧）与吸引周围火力的诱饵型无人机。
 /// </summary>
 public class CompProperties_EWDroneBeacon : CompProperties
 {
@@ -19,6 +21,11 @@ public class CompProperties_EWDroneBeacon : CompProperties
     public int relocateCooldownTicks = 600;
     public HediffDef effectDef;
     public bool isBuff;
+    public bool detonateOnArrival;
+    public DamageDef pulseDamageDef;
+    public int fearDurationTicks = 180;
+    public bool isDecoy;
+    public bool allowRangedDamage;
 
     public CompProperties_EWDroneBeacon()
     {
@@ -50,6 +57,9 @@ public class CompEWDroneBeacon : ThingComp
 {
     // 当前存活的信标登记表（跨地图），供 Hediff 侧判断"是否仍在任一同类信标覆盖内"。
     private static readonly Dictionary<ThingDef, List<CompEWDroneBeacon>> ActiveByDef = new();
+
+    // 当前存活的诱饵无人机登记表，供 AttackTargetFinder 补丁快速检索。
+    public static readonly List<EWDecoyBeacon> ActiveDecoys = new();
 
     public CompProperties_EWDroneBeacon Props => (CompProperties_EWDroneBeacon)props;
 
@@ -122,6 +132,11 @@ public class CompEWDroneBeacon : ThingComp
 
     public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
     {
+        if (Props.allowRangedDamage)
+        {
+            absorbed = false;
+            return;
+        }
         // Melee metadata also covers a gun's melee strike without allowing its bullets.
         var melee = dinfo.Category == DamageInfo.SourceCategory.ThingOrUnknown &&
             (dinfo.Tool != null || dinfo.WeaponBodyPartGroup != null || dinfo.WeaponLinkedHediff != null ||
@@ -249,6 +264,10 @@ public class CompEWDroneBeacon : ThingComp
         {
             list.Add(this);
         }
+        if (Props.isDecoy && parent is EWDecoyBeacon decoy && !ActiveDecoys.Contains(decoy))
+        {
+            ActiveDecoys.Add(decoy);
+        }
     }
 
     private void Unregister()
@@ -256,6 +275,10 @@ public class CompEWDroneBeacon : ThingComp
         if (ActiveByDef.TryGetValue(parent.def, out var list))
         {
             list.Remove(this);
+        }
+        if (parent is EWDecoyBeacon decoy)
+        {
+            ActiveDecoys.Remove(decoy);
         }
     }
 
@@ -297,7 +320,18 @@ public class CompEWDroneBeacon : ThingComp
     private void ScanAndApply(bool logSummary = false)
     {
         var map = parent.Map;
-        if (map == null || Props.effectDef == null)
+        if (map == null)
+        {
+            return;
+        }
+
+        if (Props.isDecoy)
+        {
+            TauntNearbyPawns(map, logSummary);
+            return;
+        }
+
+        if (Props.effectDef == null)
         {
             return;
         }
@@ -338,9 +372,71 @@ public class CompEWDroneBeacon : ThingComp
         }
     }
 
-    private bool IsEligible(Pawn pawn)
+    private void TauntNearbyPawns(Map map, bool logSummary)
     {
-        if (pawn.Dead)
+        if (parent is not EWDecoyBeacon decoy)
+        {
+            return;
+        }
+
+        int taunted = 0;
+        var pawns = map.mapPawns.AllPawnsSpawned.ToList();
+        foreach (var pawn in pawns)
+        {
+            if (!pawn.Spawned || pawn.Dead || pawn.Downed || pawn.InMentalState || pawn.Drafted)
+            {
+                continue;
+            }
+            if (!pawn.Position.InHorDistOf(parent.Position, Props.radius) || !IsEligible(pawn))
+            {
+                continue;
+            }
+            if (pawn.mindState == null)
+            {
+                continue;
+            }
+
+            bool alreadyTargeting = pawn.mindState.enemyTarget == decoy
+                || pawn.CurJob?.targetA.Thing == decoy;
+            if (alreadyTargeting)
+            {
+                continue;
+            }
+
+            var verb = pawn.CurrentEffectiveVerb;
+            bool canShoot = verb != null && !verb.IsMeleeAttack && verb.CanHitTarget(decoy);
+            bool canAttack = canShoot || pawn.CanReach(decoy, PathEndMode.Touch, Danger.Deadly);
+            if (!canAttack)
+            {
+                continue;
+            }
+
+            pawn.mindState.enemyTarget = decoy;
+            var curJobDef = pawn.CurJobDef;
+            if (curJobDef == JobDefOf.AttackStatic
+                || curJobDef == JobDefOf.AttackMelee
+                || curJobDef == JobDefOf.Wait_Combat
+                || curJobDef == JobDefOf.Goto)
+            {
+                pawn.jobs?.EndCurrentJob(JobCondition.InterruptForced, startNewJob: true);
+            }
+            taunted++;
+        }
+
+        if (logSummary)
+        {
+            ElectronicWarfareMod.Log($"decoy taunt {parent.def.defName}: radius={Props.radius}, taunted={taunted}");
+        }
+    }
+
+    public bool IsEligible(Pawn pawn)
+    {
+        return IsEligibleForBeacon(pawn, casterFaction ?? parent.Faction, Props.isBuff);
+    }
+
+    public static bool IsEligibleForBeacon(Pawn pawn, Faction faction, bool isBuff)
+    {
+        if (pawn == null || pawn.Dead)
         {
             return false;
         }
@@ -357,18 +453,12 @@ public class CompEWDroneBeacon : ThingComp
             return true;
         }
 
-        return IffCheck(pawn);
-    }
-
-    private bool IffCheck(Pawn pawn)
-    {
-        var faction = casterFaction ?? parent.Faction;
         if (faction == null)
         {
             return true;
         }
 
-        return Props.isBuff
+        return isBuff
             ? pawn.Faction == faction
             : pawn.HostileTo(faction);
     }

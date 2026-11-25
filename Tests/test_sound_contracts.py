@@ -37,3 +37,14 @@ class SoundContractTests(unittest.TestCase):
 
     def test_armor_impact_is_a_positional_one_shot(self):
         self.assertAlmostEqual(0.60, self.clip("LanceImpact"))
+
+    def test_optic_marker_has_charging_aim_and_lock_clips(self):
+        aim_sound = self.defs.find("SoundDef[defName='DMS_EW_OpticMarkerAim']")
+        self.assertIsNotNone(aim_sound)
+        self.assertEqual("true", aim_sound.findtext("sustain"))
+        aim_path = ROOT / "Sounds" / (aim_sound.findtext("subSounds/li/grains/li/clipPath") + ".wav")
+        with wave.open(str(aim_path), "rb") as audio:
+            self.assertEqual(1, audio.getnchannels())
+            self.assertEqual(2, audio.getsampwidth())
+            self.assertAlmostEqual(0.55, audio.getnframes() / audio.getframerate())
+        self.assertAlmostEqual(0.60, self.clip("OpticMarkerLock"))

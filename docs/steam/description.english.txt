@@ -32,7 +32,7 @@ An infiltration and decapitation specialist of Nara Heavy Industries' MG line, g
 A Shell-layer cloak with minimal armor. While drafted, the wearer completes a 10-second optical reconstitution and then stays cloaked as long as they only move or hold position and no hostile is within 7 cells - 4 cells on the Ghost. The alert ring is drawn while the wearer is selected. Opening fire, using abilities or attachments, doing other work, or a hostile entering the ring breaks cloak instantly and restarts the cycle.
 
 [h2]Research and crafting[/h2]
-Four projects. Tactical Electronic Warfare Basics sits on the DMS research tab and needs Mecha Gear and Microelectronics Basics; the two drone upgrades, Cooperative IFF and Bio-Signal Recognition, are sealed Occultech files; the restricted "Ghost" Special Project unlocks the cloak and the Ghost's gestation recipe. Beacon drones and belts are crafted at the machining table; lances and the cloak at the fabrication bench.
+Five projects. Tactical Drone Basics sits on the DMS research tab and needs Mecha Gear and Microelectronics Basics; Advanced EW Lances follows it and Fabrication, and unlocks the two one-shot lances; the two drone upgrades, Cooperative IFF and Bio-Signal Recognition, are sealed Occultech files; the restricted "Ghost" Special Project unlocks the cloak and the Ghost's gestation recipe. Beacon drones and belts are crafted at the machining table; lances and the cloak at the fabrication bench.
 
 [hr]
 [h1]Required[/h1]

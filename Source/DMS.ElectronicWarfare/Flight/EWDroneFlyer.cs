@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using DMS.ElectronicWarfare.Comps;
+using DMS.ElectronicWarfare.HediffComps;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -251,6 +253,13 @@ public class EWDroneFlyer : ThingWithComps
             return;
         }
 
+        var beaconProps = droneThingDef.GetCompProperties<CompProperties_EWDroneBeacon>();
+        if (beaconProps != null && beaconProps.detonateOnArrival)
+        {
+            DetonateElectroFearPulse(map, landing, faction, beaconProps);
+            return;
+        }
+
         var drone = ThingMaker.MakeThing(droneThingDef) as ThingWithComps;
         if (drone == null)
         {
@@ -268,6 +277,65 @@ public class EWDroneFlyer : ThingWithComps
         }
         GenSpawn.Spawn(drone, landing, map);
         ElectronicWarfareMod.Log($"drone arrived at {landing}");
+    }
+
+    private static void DetonateElectroFearPulse(
+        Map map,
+        IntVec3 center,
+        Faction casterFaction,
+        CompProperties_EWDroneBeacon beaconProps)
+    {
+        var pulseDamage = beaconProps.pulseDamageDef
+            ?? DefDatabase<DamageDef>.GetNamedSilentFail("DMS_EW_ElectroFearPulse")
+            ?? DamageDefOf.EMP;
+
+        GenExplosion.DoExplosion(
+            center: center,
+            map: map,
+            radius: beaconProps.radius,
+            damType: pulseDamage,
+            instigator: null,
+            damAmount: 0,
+            doVisualEffects: true,
+            doSoundEffects: true);
+
+        int affected = 0;
+        if (beaconProps.effectDef != null)
+        {
+            var pawns = map.mapPawns.AllPawnsSpawned.ToList();
+            foreach (var pawn in pawns)
+            {
+                if (!pawn.Spawned || pawn.Dead || pawn.Downed || pawn.health == null)
+                {
+                    continue;
+                }
+                if (!pawn.Position.InHorDistOf(center, beaconProps.radius))
+                {
+                    continue;
+                }
+                if (!CompEWDroneBeacon.IsEligibleForBeacon(pawn, casterFaction, isBuff: false))
+                {
+                    continue;
+                }
+
+                var hediff = pawn.health.hediffSet.GetFirstHediffOfDef(beaconProps.effectDef)
+                    ?? pawn.health.AddHediff(beaconProps.effectDef);
+                if (hediff == null)
+                {
+                    continue;
+                }
+
+                var disappears = hediff.TryGetComp<HediffComp_Disappears>();
+                if (disappears != null && beaconProps.fearDurationTicks > 0)
+                {
+                    disappears.ticksToDisappear = beaconProps.fearDurationTicks;
+                }
+                hediff.TryGetComp<HediffComp_EWElectroFear>()?.TriggerFear(pawn);
+                affected++;
+            }
+        }
+
+        ElectronicWarfareMod.Log($"electro-fear pulse at {center}: radius={beaconProps.radius}, affected={affected}");
     }
 
     public override string ToString()

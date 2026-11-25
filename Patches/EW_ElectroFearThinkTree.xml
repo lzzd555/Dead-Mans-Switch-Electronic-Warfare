@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+	<!-- 电子惊惧精神状态接入 ThinkTree：机械体、类人（MentalStateCritical）与动物（生物信号识别后）
+	     均使用虚空之拥同款 JobGiver_FleeAllPawns 逃散逻辑。 -->
+
+	<Operation Class="PatchOperationInsert">
+		<xpath>Defs/ThinkTreeDef[defName="Mechanoid"]/thinkRoot/subNodes/li[@Class="ThinkNode_ConditionalMentalState" and state="BerserkMechanoid"]</xpath>
+		<order>Append</order>
+		<value>
+			<li Class="ThinkNode_ConditionalMentalState">
+				<state>DMS_EW_ElectroFear</state>
+				<subNodes>
+					<li Class="ThinkNode_Priority">
+						<subNodes>
+							<li Class="JobGiver_FleeAllPawns" />
+							<li Class="JobGiver_WanderAnywhere">
+								<maxDanger>Some</maxDanger>
+								<locomotionUrgency>Jog</locomotionUrgency>
+							</li>
+						</subNodes>
+					</li>
+				</subNodes>
+			</li>
+		</value>
+	</Operation>
+
+	<Operation Class="PatchOperationInsert">
+		<xpath>Defs/ThinkTreeDef[defName="MentalStateCritical"]/thinkRoot/subNodes/li[@Class="ThinkNode_ConditionalMentalState" and state="PanicFlee"]</xpath>
+		<order>Append</order>
+		<value>
+			<li Class="ThinkNode_ConditionalMentalState">
+				<state>DMS_EW_ElectroFear</state>
+				<subNodes>
+					<li Class="ThinkNode_Priority">
+						<subNodes>
+							<li Class="JobGiver_FleeAllPawns" />
+							<li Class="JobGiver_WanderAnywhere">
+								<maxDanger>Some</maxDanger>
+								<locomotionUrgency>Jog</locomotionUrgency>
+							</li>
+						</subNodes>
+					</li>
+				</subNodes>
+			</li>
+		</value>
+	</Operation>
+
+	<Operation Class="PatchOperationInsert">
+		<xpath>Defs/ThinkTreeDef[defName="Animal"]/thinkRoot/subNodes/li[@Class="ThinkNode_Subtree" and treeDef="MentalStateCritical"]</xpath>
+		<order>Append</order>
+		<value>
+			<li Class="ThinkNode_ConditionalMentalState">
+				<state>DMS_EW_ElectroFear</state>
+				<subNodes>
+					<li Class="ThinkNode_Priority">
+						<subNodes>
+							<li Class="JobGiver_FleeAllPawns" />
+							<li Class="JobGiver_WanderAnywhere">
+								<maxDanger>Some</maxDanger>
+								<locomotionUrgency>Jog</locomotionUrgency>
+							</li>
+						</subNodes>
+					</li>
+				</subNodes>
+			</li>
+		</value>
+	</Operation>
+</Patch>

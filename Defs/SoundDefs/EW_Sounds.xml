@@ -71,4 +71,39 @@
 			</li>
 		</subSounds>
 	</SoundDef>
+	<SoundDef>
+		<defName>DMS_EW_OpticMarkerAim</defName>
+		<context>MapOnly</context>
+		<sustain>true</sustain>
+		<priorityMode>PrioritizeNearest</priorityMode>
+		<sustainFadeoutTime>0.05</sustainFadeoutTime>
+		<subSounds>
+			<li>
+				<onCamera>false</onCamera>
+				<muteWhenPaused>true</muteWhenPaused>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>DMS_EW/OpticMarkerAim</clipPath>
+					</li>
+				</grains>
+				<volumeRange>85</volumeRange>
+				<sustainLoop>false</sustainLoop>
+			</li>
+		</subSounds>
+	</SoundDef>
+	<SoundDef>
+		<defName>DMS_EW_OpticMarkerLock</defName>
+		<context>MapOnly</context>
+		<subSounds>
+			<li>
+				<onCamera>false</onCamera>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>DMS_EW/OpticMarkerLock</clipPath>
+					</li>
+				</grains>
+				<volumeRange>95</volumeRange>
+			</li>
+		</subSounds>
+	</SoundDef>
 </Defs>

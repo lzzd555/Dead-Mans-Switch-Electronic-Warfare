@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<!-- 电子惊惧脉冲视觉爆炸：复用原版 EMP 爆炸特效与音效，不造成伤害也不触发 EMP 眩晕。 -->
+	<DamageDef>
+		<defName>DMS_EW_ElectroFearPulse</defName>
+		<label>electro-fear pulse</label>
+		<workerClass>DamageWorker</workerClass>
+		<harmsHealth>false</harmsHealth>
+		<causeStun>false</causeStun>
+		<defaultDamage>0</defaultDamage>
+		<explosionSnowMeltAmount>0</explosionSnowMeltAmount>
+		<explosionCellFleck>BlastEMP</explosionCellFleck>
+		<explosionColorEdge>(0.45, 0.72, 1.0, 0.85)</explosionColorEdge>
+		<explosionInteriorFleck>ElectricalSpark</explosionInteriorFleck>
+		<soundExplosion>Explosion_EMP</soundExplosion>
+	</DamageDef>
+
+	<!-- 电子惊惧精神状态（虚空之拥同款恐惧逃散逻辑，由 Hediff 精确控制 3 秒时长）。 -->
+	<MentalStateDef ParentName="BaseMentalState">
+		<defName>DMS_EW_ElectroFear</defName>
+		<label>electro-fear</label>
+		<stateClass>MentalState</stateClass>
+		<category>Misc</category>
+		<nameColor>(0.45, 0.75, 1.0)</nameColor>
+		<minTicksBeforeRecovery>180</minTicksBeforeRecovery>
+		<maxTicksBeforeRecovery>240</maxTicksBeforeRecovery>
+		<recoveryMtbDays>0.001</recoveryMtbDays>
+		<blockNormalThoughts>true</blockNormalThoughts>
+		<baseInspectLine>Mental state: Electro-fear</baseInspectLine>
+		<inCaravanCanDo>true</inCaravanCanDo>
+	</MentalStateDef>
+</Defs>

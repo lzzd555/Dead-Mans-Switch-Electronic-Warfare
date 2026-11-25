@@ -17,4 +17,11 @@
 		<reportString>using EW lance on TargetA.</reportString>
 		<allowOpportunisticPrefix>false</allowOpportunisticPrefix>
 	</JobDef>
+
+	<JobDef>
+		<defName>DMS_EW_UseOpticMarker</defName>
+		<driverClass>DMS.ElectronicWarfare.Jobs.JobDriver_EWUseOpticMarker</driverClass>
+		<reportString>marking optical weakness on TargetA.</reportString>
+		<allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+	</JobDef>
 </Defs>

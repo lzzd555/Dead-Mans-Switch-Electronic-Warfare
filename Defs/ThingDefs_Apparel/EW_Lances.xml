@@ -19,7 +19,7 @@
 		</statBases>
 		<recipeMaker>
 			<unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef>
-			<researchPrerequisite>DMS_EW_Basis</researchPrerequisite>
+			<researchPrerequisite>DMS_EW_AdvancedLances</researchPrerequisite>
 			<skillRequirements>
 				<Crafting>8</Crafting>
 			</skillRequirements>
@@ -75,15 +75,6 @@
 				</west>
 			</wornGraphicData>
 		</apparel>
-		<comps>
-			<!-- 一次性配件：Verb_UseEWLance 用后即毁，无弹药可补——不设 ammoDef
-			     （设了却无 ammoCountPerCharge/ammoCountToRefill 会触发原版配置错误）。 -->
-			<li Class="RimWorld.CompProperties_ApparelReloadable">
-				<maxCharges>1</maxCharges>
-				<chargeNoun>charge</chargeNoun>
-				<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
-			</li>
-		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="DMS_EW_LanceBase">
@@ -127,6 +118,12 @@
 			</li>
 		</verbs>
 		<comps>
+			<!-- 一次性配件：Verb_UseEWLance 用后即毁，无弹药可补。 -->
+			<li Class="RimWorld.CompProperties_ApparelReloadable">
+				<maxCharges>1</maxCharges>
+				<chargeNoun>charge</chargeNoun>
+				<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
+			</li>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWLance">
 				<effectDef>DMS_EW_H_ServoFuse</effectDef>
 				<normalDurationTicks>3600</normalDurationTicks>
@@ -175,9 +172,80 @@
 			</li>
 		</verbs>
 		<comps>
+			<li Class="RimWorld.CompProperties_ApparelReloadable">
+				<maxCharges>1</maxCharges>
+				<chargeNoun>charge</chargeNoun>
+				<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
+			</li>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWLance">
 				<effectDef>DMS_EW_H_ProtocolOverride</effectDef>
 				<normalDurationTicks>0</normalDurationTicks>
+				<ultraheavyDurationTicks>3600</ultraheavyDurationTicks>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<!-- 光学弱点标记枪：射程 50、需要视线、可锁定任意活体单位，60 秒内承伤率 +50%（加法偏移），2 次充能用完销毁，仅侧面显示贴图。 -->
+	<ThingDef ParentName="DMS_EW_LanceBase">
+		<defName>DMS_EW_Lance_OpticMarker</defName>
+		<label>Optical weakness marker gun</label>
+		<description>A long-range DMS tactical laser designator adapted from lance-class optics. Locks onto any unit in line of sight within 50 cells, projecting structural weak-point telemetry for 60 seconds: +50% incoming damage. Has 2 charges and is destroyed when empty.</description>
+		<graphicData>
+			<texPath>Things/Apparel/EW_Lance/Lance_OpticMarker</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<apparel>
+			<wornGraphicPath>Things/Apparel/EW_Lance/Lance_OpticMarker_Worn</wornGraphicPath>
+			<wornGraphicData>
+				<north>
+					<scale>(0,0)</scale>
+				</north>
+				<south>
+					<scale>(0,0)</scale>
+				</south>
+			</wornGraphicData>
+		</apparel>
+		<statBases>
+			<MarketValue>650</MarketValue>
+			<WorkToMake>11000</WorkToMake>
+		</statBases>
+		<costList>
+			<Tungsteel>15</Tungsteel>
+			<ComponentStamped>1</ComponentStamped>
+			<ComponentIndustrial>2</ComponentIndustrial>
+			<ComponentSpacer>1</ComponentSpacer>
+		</costList>
+		<verbs>
+			<li>
+				<verbClass>DMS.ElectronicWarfare.Verbs.Verb_UseEWOpticMarker</verbClass>
+				<label>Mark optical weakness</label>
+				<hasStandardCommand>true</hasStandardCommand>
+				<onlyManualCast>true</onlyManualCast>
+				<violent>true</violent>
+				<requireLineOfSight>true</requireLineOfSight>
+				<range>50</range>
+				<warmupTime>0.5</warmupTime>
+				<soundAiming>DMS_EW_OpticMarkerAim</soundAiming>
+				<targetParams>
+					<canTargetPawns>true</canTargetPawns>
+					<canTargetSelf>false</canTargetSelf>
+					<canTargetBuildings>false</canTargetBuildings>
+					<canTargetItems>false</canTargetItems>
+					<canTargetLocations>false</canTargetLocations>
+				</targetParams>
+			</li>
+		</verbs>
+		<comps>
+			<li Class="RimWorld.CompProperties_ApparelReloadable">
+				<maxCharges>2</maxCharges>
+				<destroyOnEmpty>true</destroyOnEmpty>
+				<chargeNoun>charge</chargeNoun>
+				<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
+			</li>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWLance">
+				<effectDef>DMS_EW_H_OpticWeaknessMark</effectDef>
+				<normalDurationTicks>3600</normalDurationTicks>
 				<ultraheavyDurationTicks>3600</ultraheavyDurationTicks>
 			</li>
 		</comps>

@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 电子战专项研究中文化。 -->
 <LanguageData>
-	<DMS_EW_Basis.label>战术电子战基础</DMS_EW_Basis.label>
-	<DMS_EW_Basis.description>结合无人机基础、微电子与精密制造技术，建立战术电子战体系：解锁信标无人机、5 种战术无人机发射腰带与 2 种一次性电子战配件。\n\n注意：此阶段的无人机不区分敌我，且仅对机械体生效。</DMS_EW_Basis.description>
+	<DMS_EW_Basis.label>基础战术无人机</DMS_EW_Basis.label>
+	<DMS_EW_Basis.description>以机甲齿轮与微电子技术为基础，建立战术无人机体系：解锁信标无人机与 5 种战术无人机发射腰带。\n\n注意：此阶段的无人机不区分敌我，且仅对机械体生效。</DMS_EW_Basis.description>
+
+	<DMS_EW_AdvancedLances.label>进阶电子战配件</DMS_EW_AdvancedLances.label>
+	<DMS_EW_AdvancedLances.description>将战术电子战技术拓展为特化突击与扰乱装备：解锁渐进瘫痪信标（伺服熔断器）、协议覆写脉冲器（逻辑狂暴器）、光学弱点标记枪、电子惊惧无人机腰带与诱饵无人机腰带。</DMS_EW_AdvancedLances.description>
 
 	<DMS_EW_CooperativeIFF.label>协同式识别（IFF）</DMS_EW_CooperativeIFF.label>
 	<DMS_EW_CooperativeIFF.description>为所有战术无人机搭载协同式识别应答机：增益型无人机仅对友方单位生效，减益型无人机仅对敌对目标生效。\n\n由于未经授权的战场敌我识别破译会直接威胁舰队指挥链安全，殖民舰队将该协议列为 II 级封存技术。</DMS_EW_CooperativeIFF.description>

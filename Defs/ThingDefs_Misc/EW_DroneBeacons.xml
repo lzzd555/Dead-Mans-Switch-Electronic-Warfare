@@ -177,6 +177,56 @@
 		</comps>
 	</ThingDef>
 
+	<!-- 电子惊惧无人机：到达目标格后立刻释放 7 格 EMP 视觉脉冲，使范围内目标陷入 3 秒恐惧状态并消耗自身。 -->
+	<ThingDef ParentName="DMS_EW_BeaconBase">
+		<defName>DMS_EW_Beacon_ElectroFear</defName>
+		<label>Electro-fear drone</label>
+		<description>A pulse-detonation EW drone that releases a 7-cell electromagnetic fear wave upon arrival, driving affected units into 3 seconds of terror.</description>
+		<graphicData>
+			<texPath>Things/Building/DroneBeacon/Beacon_ElectroFear</texPath>
+		</graphicData>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
+				<radius>7</radius>
+				<lifespanTicks>2700</lifespanTicks>
+				<scanIntervalTicks>60</scanIntervalTicks>
+				<relocateRange>25</relocateRange>
+				<relocateCooldownTicks>600</relocateCooldownTicks>
+				<effectDef>DMS_EW_H_ElectroFear</effectDef>
+				<isBuff>false</isBuff>
+				<detonateOnArrival>true</detonateOnArrival>
+				<pulseDamageDef>DMS_EW_ElectroFearPulse</pulseDamageDef>
+				<fearDurationTicks>180</fearDurationTicks>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<!-- 诱饵无人机：到达目标格后悬停 45 秒，强制周围 15 格内符合条件的单位优先攻击它，可承受远程与近战火力。 -->
+	<ThingDef ParentName="DMS_EW_BeaconBase">
+		<defName>DMS_EW_Beacon_Decoy</defName>
+		<label>Decoy drone</label>
+		<description>An armored hovering decoy drone broadcasting a high-priority threat signature that forces eligible units within 15 cells to prioritize attacking it.</description>
+		<thingClass>DMS.ElectronicWarfare.Comps.EWDecoyBeacon</thingClass>
+		<statBases>
+			<MaxHitPoints>300</MaxHitPoints>
+		</statBases>
+		<graphicData>
+			<texPath>Things/Building/DroneBeacon/Beacon_Decoy</texPath>
+		</graphicData>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
+				<radius>15</radius>
+				<lifespanTicks>2700</lifespanTicks>
+				<scanIntervalTicks>60</scanIntervalTicks>
+				<relocateRange>25</relocateRange>
+				<relocateCooldownTicks>600</relocateCooldownTicks>
+				<isBuff>false</isBuff>
+				<isDecoy>true</isDecoy>
+				<allowRangedDamage>true</allowRangedDamage>
+			</li>
+		</comps>
+	</ThingDef>
+
 	<!-- 无人机飞行瞬态实体（发射动画）：不可选/不可搬运/不阻挡，绘制借用目标无人机贴图；
 	     升空 60 ticks → 巡航（2 ticks/格）→ 降落 15 ticks → 到达生成真无人机。贴图仅为 def 加载占位。 -->
 	<ThingDef>

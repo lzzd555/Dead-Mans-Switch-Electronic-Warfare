@@ -119,4 +119,46 @@
 		</stages>
 	</HediffDef>
 
+	<!-- 电子惊惧脉冲（3 秒恐惧状态）：触发并维持 DMS_EW_ElectroFear，到期移除时立即解除恐惧。 -->
+	<HediffDef>
+		<defName>DMS_EW_H_ElectroFear</defName>
+		<label>Electro-fear pulse</label>
+		<description>An electromagnetic fear pulse has disrupted this unit's threat-assessment logic, forcing it to flee in terror for 3 seconds.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<isBad>true</isBad>
+		<tendable>false</tendable>
+		<comps>
+			<li Class="HediffCompProperties_Disappears">
+				<disappearsAfterTicks>180</disappearsAfterTicks>
+				<showRemainingTime>true</showRemainingTime>
+			</li>
+			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWElectroFear">
+				<mentalStateDef>DMS_EW_ElectroFear</mentalStateDef>
+			</li>
+		</comps>
+	</HediffDef>
+
+	<!-- 光学弱点标记（60 秒）：承伤率 +50%（IncomingDamageFactor 加法偏移 +0.5），显示剩余时间。 -->
+	<HediffDef>
+		<defName>DMS_EW_H_OpticWeaknessMark</defName>
+		<label>Optical weakness mark</label>
+		<description>Structural vulnerabilities on this unit are illuminated by a tactical optical designator: incoming damage +50%.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<isBad>true</isBad>
+		<tendable>false</tendable>
+		<comps>
+			<li Class="HediffCompProperties_Disappears">
+				<disappearsAfterTicks>3600</disappearsAfterTicks>
+				<showRemainingTime>true</showRemainingTime>
+			</li>
+		</comps>
+		<stages>
+			<li>
+				<statOffsets>
+					<IncomingDamageFactor>0.5</IncomingDamageFactor>
+				</statOffsets>
+			</li>
+		</stages>
+	</HediffDef>
+
 </Defs>

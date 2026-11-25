@@ -6,8 +6,9 @@
 
 | 身份 | 类型 | 文件 | 关联/消费者 |
 | --- | --- | --- | --- |
-| `DMS_EW_BaseResearch`（Abstract） | ResearchProjectDef | `Defs/ResearchProjectDefs/EW_Research.xml` | HiTechResearchBench / Spacer / `DMS_Tab`；当前仅 `DMS_EW_Basis` 继承 |
-| `DMS_EW_Basis` | ResearchProjectDef | 同上 | 战术电子战基础；`DMS_Tab`，1500 点；前置 `DMS_MechBasis` + `MicroelectronicsBasics`；解锁信标无人机与 5 腰带（机械加工台）、2 一次性配件（精密装配台） |
+| `DMS_EW_BaseResearch`（Abstract） | ResearchProjectDef | `Defs/ResearchProjectDefs/EW_Research.xml` | HiTechResearchBench / Spacer / `DMS_Tab`；`DMS_EW_Basis` 与 `DMS_EW_AdvancedLances` 继承 |
+| `DMS_EW_Basis` | ResearchProjectDef | 同上 | 基础战术无人机；`DMS_Tab`，1500 点；前置 `DMS_MechBasis` + `MicroelectronicsBasics`；解锁信标无人机与 5 腰带（机械加工台） |
+| `DMS_EW_AdvancedLances` | ResearchProjectDef | 同上 | 进阶电子战配件；`DMS_Tab`，4000 点；前置 `DMS_EW_Basis` + 原版 `Fabrication`；解锁 2 一次性配件（精密装配台） |
 | `DMS_EW_CooperativeIFF` | ResearchProjectDef | 同上 | 协同式识别；`DMS_ExpeditionalKnowledge` 分页 / `DMS_Sealed`（II 级封存），1000 点；前置 `DMS_EW_Basis`；`CompEWDroneBeacon` 读取作敌我筛选开关 |
 | `DMS_EW_BioSignal` | ResearchProjectDef | 同上 | 生物信号识别；同一分页与等级，1000 点；前置 `DMS_EW_Basis`；`CompEWDroneBeacon` 读取后光环扩展至非机械体 |
 | `DMS_EW_GhostProject` | ResearchProjectDef | 同上 | 「幽灵」特勤计划；`DMS_ExpeditionalKnowledge` / `DMS_Restricted`（I 级管制），750 点；前置 `DMS_Hybrid`；解锁战术隐身斗篷与 `DMS_Make_Ghost` |
@@ -17,7 +18,7 @@
 | `DMS_EW_Beacon_*`（5 型 + 抽象 `DMS_EW_BeaconBase`） | ThingDef（悬浮无人机） | 同上 | `ThingWithComps`；可选中、不可搬运、不挡路、耐久 100；2700 ticks 自毁；`CompEWDroneBeacon`：光环 12 格、每 60 ticks 扫描、「转移位置」25 格 / 冷却 600 ticks；`drawerType RealtimeOnly` 画存续进度条；贴图 `Beacon_{FireControl,Jammer,OpticTarget,PhotoBlind,ServoLock}.png` 同机身、以灯色区分 |
 | `DMS_EW_DroneInFlight` | ThingDef（发射动画瞬态实体） | 同上 | thingClass `EWDroneFlyer`；不可选 / 不可搬运 / 不阻挡；升空 60 ticks → 巡航 2 ticks/格 → 降落 15 ticks；贴图仅为加载占位 |
 | `DMS_EW_H_*`（FireControl/Jamming/OpticLock/PhotonicBlind/ServoLock，5 型光环 Hediff） | HediffDef | `Defs/HediffDefs/EW_AuraEffects.xml` | `HediffWithComps`；数值=设计文档 §3.1；`HediffComp_EWAuraTracker`（radius 12、每 60 ticks 检查）负责离场自清理 |
-| `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider`（+抽象 `DMS_EW_LanceBase` ParentName=原版 `ApparelNoQualityBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽 / 1 充能（无 ammoDef）/ 射程 1.49 / warmup 0.5 / 用完销毁；`Verb_UseEWLance` + JobDef `DMS_EW_UseLance`；各用 `Lance_<款式>_Worn_{south,east,north}` 三向图；配方 FabricationBench / 手工 8 / `DMS_EW_Basis`；伺服熔断器 10000 ticks、材料 Tungsteel 15 / ComponentStamped 1 / ComponentIndustrial 2 / ComponentSpacer 1；协议覆写脉冲器 12000 ticks、材料 Tungsteel 15 / ComponentStamped 1 / ComponentSpacer 2 |
+| `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider`（+抽象 `DMS_EW_LanceBase` ParentName=原版 `ApparelNoQualityBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽 / 1 充能（无 ammoDef）/ 射程 1.49 / warmup 0.5 / 用完销毁；`Verb_UseEWLance` + JobDef `DMS_EW_UseLance`；各用 `Lance_<款式>_Worn_{south,east,north}` 三向图；配方 FabricationBench / 手工 8 / `DMS_EW_AdvancedLances`；伺服熔断器 10000 ticks、材料 Tungsteel 15 / ComponentStamped 1 / ComponentIndustrial 2 / ComponentSpacer 1；协议覆写脉冲器 12000 ticks、材料 Tungsteel 15 / ComponentStamped 1 / ComponentSpacer 2 |
 | `DMS_EW_H_ServoFuse` / `DMS_EW_H_ProtocolOverride` | HediffDef | `Defs/HediffDefs/EW_LanceEffects.xml` | 前者单一累积型：初始 severity 0.3，10 级 minSeverity 阶梯把 Moving / Sight 由 0.91 压到 0.10（满级另压 Consciousness 0.10），重复注入 +0.5；后者 statFactors 0.8/0.8 + 强制无差别狂暴（不剥离阵营），超重型 3600 ticks 后解除 |
 | `DMS_EW_Apparel_StealthCloak` | ThingDef（Shell 层斗篷） | `Defs/ThingDefs_Apparel/EW_StealthCloak.xml` | ParentName=原版 `ApparelBase`（有品质）；Torso / Shell；Mass 1 / MarketValue 950 / 耐久 80；`tickerType Normal`；`shellRenderedBehindHead` 让背面头发 / 头部盖在斗篷上（引擎默认把 Shell 层朝北抬到 88 层）；配方 FabricationBench / 手工 10 / 18000 ticks / `DMS_EW_GhostProject`；材料 Polyester 100 / Hyperweave 50 / ComponentStamped 2 / ComponentSpacer 2 |
 | `DMS_EW_H_StealthCloaked` / `DMS_EW_H_StealthReconstitution` | HediffDef | `Defs/HediffDefs/EW_StealthCloaked.xml` | 前者核心 `HediffCompProperties_Invisibility`（visibleToPlayer）+ DisappearsOnDeath；后者 severity=重构进度，由 `HediffComp_EWReconstitution`（满格 600 ticks）推进并在 label 显示剩余时间 |
@@ -35,7 +36,7 @@
 | `EW_ResurrectCompat` / `EW_OccultechCompat` | XML 补丁 | `Patches/` | 前者 `PatchOperationAdd` 把 `Corpse_DMS_Mech_Ghost` 加入 `DMS_ResurrectSynthetic` 的 fixedIngredientFilter；后者三个 `PatchOperationAdd` 把三项 Occultech 项目补入 `DMS_DataCache_Restricted` / `DMS_DataCache_Sealed` / `DMS_ArchiveCasket` 的硬编码 researchProjects |
 | 本地化 | 文本 | `Languages/ChineseSimplified/DefInjected/{AbilityDef,HediffDef,JobDef,PawnKindDef,RecipeDef,ResearchProjectDef,ThingDef}/`、`Languages/{ChineseSimplified,English}/Keyed/DMS-EW.xml` | Def 英文打底、中文走 DefInjected；C# 用户可见字符串走 Keyed（7 个键） |
 | 贴图 | 资源（66 张） | `Textures/` | `Things/Apparel/DroneBelt_EW/` 20（5 图标 + 15 穿戴）、`Things/Apparel/EW_Lance/` 8（2 + 6）、`Things/Apparel/StealthCloak/` 19（`icon` + 5 体型三向 + 通用三向回退）、`Things/Building/DroneBeacon/` 7（含未被 Def 引用的 `DroneCapsule.png`）、`Things/Synthroid/Ghost/` 8、`UI/Ability/` 4（`Use_EWLance.png` 未被引用） |
-| 契约测试 | 代码 | `Tests/`（28 项：runtime 12 / texture 14 / sound 2） | `python3 -m unittest discover -s Tests`；对 XML 与源码文本做断言，不启动游戏 |
+| 契约测试 | 代码 | `Tests/`（29 项：runtime 12 / texture 15 / sound 2） | `python3 -m unittest discover -s Tests`；对 XML 与源码文本做断言，不启动游戏 |
 | 工坊物品标记 | 文件 | `About/PublishedFileId.txt` | 内容为工坊物品 ID 3845115353；随包分发，发布工具据此解析更新目标 |
 | 工坊页面文案 | 文本 | `docs/steam/description.english.txt`、`docs/steam/description.schinese.json` | 英 / 简中双语描述（含必需模组、DLC、加载顺序），经 `publish.py plan --description-file` / `--locale schinese=` 写入；玩法数值改动后需同步 |
 
@@ -64,15 +65,15 @@
 
 - 斗篷进度条模型：2026-11-22 用户实测生效；「自动开火破隐」的 Stance 判定是当日后续补丁，补丁后的实机结论未见记录。
 - 悬浮无人机被 Fortified 右键菜单拿走的旁路：已由 `Patch_FortifiedNoPocketDrones` 修复（2026-11-22 提交 `fd4a834`）。
-- 2026-11-25 的配方 / 工作台 / 科技前置改动、斗篷配方与幽灵培育的新材料：**尚未进游戏复核**。
+- 2026-11-25 的配方 / 工作台 / 科技线改动（含新增「进阶电子战配件」）、斗篷配方与幽灵培育的新材料：**尚未进游戏复核**。
 - 光环对 DMS 合成人（`Fortified.HumanlikeMech`）的作用面：未见实机结论。
 - 检查点 2026-11-21 至 11-24 各条标注「待重启后核对」的穿戴图、音效与斗篷背面，是否已完成未见记录。
 
 ## 数值取舍记录
 
-- 研究点数：战术电子战基础 baseCost 1500；协同式识别与生物信号识别各 knowledgeCost 1000；「幽灵」特勤计划 750。参照 DMS 同级：`DMS_Material` 1000、`DMS_Hypothesis` 3000。
+- 研究点数：基础战术无人机 baseCost 1500；进阶电子战配件 4000（与原版「精密装配」同价，作为其后续节点）；协同式识别与生物信号识别各 knowledgeCost 1000；「幽灵」特勤计划 750。参照 DMS 同级：`DMS_Material` 1000、`DMS_Hypothesis` 3000。
 - techLevel 全部 Spacer：内容用到高级零部件与 DMS 后期科技（`DMS_Hypothesis` 同为 Spacer）。
-- researchView 坐标：战术电子战基础 (4.00, 6.50)，避开 DMS 本体在 `DMS_Tab` 占用的行（Y 1.2 / 3.2 / 4.5 / 5.7）；两项封存科技 (3.00, 3.00) 与 (3.00, 4.00) 填补 DMS 现有 `DMS_Sealed` 项目之间的空位；「幽灵」特勤计划 (1.00, 1.00) 与 `DMS_Restricted` 现有项目同屏。
+- researchView 坐标：基础战术无人机 (4.00, 6.50) 与进阶电子战配件 (5.00, 6.50)，避开 DMS 本体在 `DMS_Tab` 占用的行（Y 1.2~5.7）；两项封存科技 (3.00, 3.00) 与 (3.00, 4.00) 填补 DMS 现有 `DMS_Sealed` 项目之间的空位；「幽灵」特勤计划 (1.00, 1.00) 与 `DMS_Restricted` 现有项目同屏。
 - 工作量参照：原版护盾腰带 14000（机械加工台）、烟罐背包 3600；DMS 冲压零件 10000 / 个（机械冲压机，台速 ×2）。
 
 ## 上游引用（2026-11-25 核对）

@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 复核 | 2026-11-25 对齐现状：游戏 1.7.5014 rev1195，契约测试 28 项全绿；配方 / 工作台 / 科技前置改动待游戏内复核 |
+| 复核 | 2026-11-25 对齐现状：游戏 1.7.5014 rev1195，契约测试 29 项全绿；配方 / 工作台 / 科技线改动待游戏内复核 |
 | 位置 | `/Users/lzzd/project/Dead-Mans-Switch-Electronic-Warfare/`（2026-11-16 由 `...Electroic-Warfare` 更名，修正笔误） |
 | 远端仓库 | https://github.com/lzzd555/Dead-Mans-Switch-Electronic-Warfare （私有,main,2026-11-16 初始提交 c1d1845） |
 | 身份 | RimWorld mod(新工程,2026-11-12 由 rimworld-setup 初始化记录) |
@@ -24,12 +24,12 @@
 - Biotech、Ideology、Anomaly、Odyssey、Royalty 的已安装 Data 目录齐备。DMS Core `3819799478`、Synthetic `3374615241`、Fortified Features Framework `3498575851` 已安装。本模组经 `Mods/DMS.ElectronicWarfare` 符号链接指向本仓库,改 XML 或重编 DLL 后重启游戏即生效。
 - Python 3.14.7(Homebrew)✓。
 - pwsh 未安装(当前无 `tools/preflight.ps1`,不需要);.NET SDK 已装 **10.0.404**(`dotnet@10` formula)。构建命令 `cd Source/DMS.ElectronicWarfare && dotnet build -c Release`,输出直达 `Assemblies/`;2026-11-19 的记录为 0 错误、1 个 `Harmony.PatchAll()` 弃用警告,其后多次重建,最近一次随 `cc7b7c2` 提交(2026-11-25)。2026-11-25 的改动只涉及 XML 与测试,未重新构建。
-- `About/`、`Defs/`、`Patches/` 共 17 个 XML 文件解析通过。`python3 -m unittest discover -s Tests` 28 项通过(runtime 12 / texture 14 / sound 2)。
+- `About/`、`Defs/`、`Patches/` 共 17 个 XML 文件解析通过。`python3 -m unittest discover -s Tests` 29 项通过(runtime 12 / texture 15 / sound 2)。
 - 无 RimSage/RimSearcher/DecompilerServer 接入;未改全局 MCP。反编译用 ilspycmd,持久缓存在 `.local/source-cache/1.7/<指纹>/source`。
 
 ## 缺口与未验证项
 
-1. 2026-11-25 的配方 / 工作台 / 科技前置改动尚未进游戏复核;两个一次性配件仍在精密装配台,而战术电子战基础的现行前置不保证玩家已研究原版「精密装配」。
+1. 2026-11-25 的配方 / 工作台 / 科技线改动(含新增「进阶电子战配件」)尚未进游戏复核。
 2. `.local/lookup/` 索引生成于 2026-11-16,清单仍指向 `1.7.5005 rev1082` 与旧程序集哈希,与当前程序集不匹配;精确 API 查询前必须重建。`.local/source-cache` 的反编译缓存在游戏更新后同样需要核对指纹。
 3. `.local/lookup/defs-v1-*.sqlite3` 可打开,但其中仅有 `installed game data`,没有项目或工坊 mod 数据;不得视作完整运行时 Def 集。
 4. 工坊「depends on」未能经接口写入(2026-11-24 试过三次),待在网页手动添加 Required Items。
