@@ -10,15 +10,14 @@
 
 ## 2. 科技树规划 (Research Tree)
 
-挂靠于 DMS 本体的研究标签（`DMS_Tab`），形成电子战专项分支：
+基础科技挂靠于 DMS 本体的常规研究标签（`DMS_Tab`），无人机两项升级接入 DMS 1.7 远征知识（`DMS_ExpeditionalKnowledge`）的**封存科技（`DMS_Sealed`）**，幽灵与战术隐身斗篷合并为**管制科技（`DMS_Restricted`）**：
 
-| 研究项目 (暂定 DefName) | 中文名称 | 前置科技建议 | 核心解锁内容与机制演进 |
-| --- | --- | --- | --- |
-| `DMS_EW_Basis` | **战术电子战基础** | `DMS_UAVBasis` (基础无人机) + `MicroelectronicsBasics` | 解锁 **5 种战术无人机发射腰带** 与 **2 种一次性电子战配件**。<br>*(注：初始阶段无人机**不区分敌我**，且**仅对机械体生效**)* |
-| `DMS_EW_CooperativeIFF` | **协同式识别 (IFF)** | `DMS_EW_Basis` + `DMS_DeadMansSwitch` | 升级所有战术无人机：**解锁敌我识别**。<br>• 增益型无人机：仅对**友方/己方同盟**生效；<br>• 减益型无人机：仅对**敌对目标**生效。 |
-| `DMS_EW_BioSignal` | **生物信号识别** | `DMS_EW_Basis` + `DMS_Prosthetic` (神经义体) | 升级所有战术无人机：**解锁非机械体作用能力**。<br>• 通过神经电信号频段调制，使无人机光环对**人类、动物、仿生体等有机生物**同样生效。 |
-| `DMS_EW_OpticalCamouflage` | **自适应光学迷彩** | `DMS_EW_Basis` + `DMS_Plasfiber` (人工纤维) | 解锁 **战术隐身斗篷**。 |
-| `DMS_EW_GhostProject` | **「幽灵」特勤合成人** | `DMS_EW_OpticalCamouflage` + `DMS_Hypothesis` (湿件假说) | 解锁高智能特种合成人形 **`MG-KM "Ghost"`（幽灵）** 的制造配方。 |
+| 研究项目 (DefName) | 中文名称 | 分页与等级 | 前置科技 | 核心解锁内容与机制演进 |
+| --- | --- | --- | --- | --- |
+| `DMS_EW_Basis` | **战术电子战基础** | `DMS_Tab`（常规） | `DMS_UAVBasis` + `MicroelectronicsBasics` + `Fabrication`（精密制造） | 解锁 **信标无人机**、**5 种战术无人机发射腰带** 与 **2 种一次性电子战配件**。<br>*(注：初始阶段无人机**不区分敌我**，且**仅对机械体生效**)* |
+| `DMS_EW_CooperativeIFF` | **协同式识别 (IFF)** | `DMS_ExpeditionalKnowledge` / **封存 (`DMS_Sealed`)** | `DMS_EW_Basis` | 升级所有战术无人机：**解锁敌我识别**。<br>• 增益型无人机：仅对**友方/己方同盟**生效；<br>• 减益型无人机：仅对**敌对目标**生效。 |
+| `DMS_EW_BioSignal` | **生物信号识别** | `DMS_ExpeditionalKnowledge` / **封存 (`DMS_Sealed`)** | `DMS_EW_Basis` | 升级所有战术无人机：**解锁非机械体作用能力**。<br>• 通过神经电信号频段调制，使无人机光环对**人类、动物、仿生体等有机生物**同样生效。 |
+| `DMS_EW_GhostProject` | **「幽灵」特勤计划** | `DMS_ExpeditionalKnowledge` / **管制 (`DMS_Restricted`)** | `DMS_Hybrid`（生物机械工程） | 同步解锁 **战术隐身斗篷** 与特种合成人形 **`MG-KM "Ghost"`（幽灵）** 的制造/培育配方。 |
 
 ---
 
@@ -27,12 +26,12 @@
 ### 3.1 战术无人机发射腰带（5 种可充能腰带配件）
 
 - **装备槽位与充能机制**：
-  - 槽位：腰带配件（`Belt`），最大充能 **3 次**，每补充 1 次充能消耗 **1 个高级零部件（`ComponentSpacer`）**（`CompApparelReloadable`）。
+  - 槽位：腰带配件（`Belt`），最大充能 **3 次**，每补充 1 次充能消耗 **1 架信标无人机（`DMS_EW_BeaconDrone`）**（`CompApparelReloadable`）。
   - 释放方式：选定 **45 格射程内**的地图格后，面向该格进行 **0.5 秒基础瞄准**；部署成功后扣除 1 次充能。双目标 Job 保留施法者作为 TargetA，TargetB 同时用作瞄准点和无人机落点。
-  - **发射动画**（`EWDroneFlyer` 瞬态飞行实体，不可选/不可搬运/不阻挡）：施放者在原地放出无人机——**升空段**（12 ticks 垂直拔高至 1.6）→ **巡航段**（2 ticks/格 smoothstep 高速直线）→ 到达落点后生成悬浮无人机并开始存续倒计时；飞行途中存档可无损恢复，施放者阵营由飞行物携带传递给 IFF。
+  - **发射动画**（`EWDroneFlyer` 瞬态飞行实体，不可选/不可搬运/不阻挡）：施放者在原地放出无人机——**升空段**（60 ticks 垂直拔高）→ **巡航段**（2 ticks/格 smoothstep 高速直线）→ **降落段**（15 ticks）→ 到达落点后生成悬浮无人机并开始存续倒计时；飞行途中存档可无损恢复，施放者阵营由飞行物携带传递给 IFF。
 - **悬浮无人机实体特性**：五款共用部署技能图标中的机型，以灯色区分任务载荷。
-  - **可选中与存续时间**：信标是有 **100 耐久**的地图实体，不可搬运且不挡路。只有近战与爆炸伤害能扣减耐久；未被击毁时存续 **45 秒（2700 ticks）**后自动报废。机身下方实时显示**剩余存续进度条**（自满格递减；增益信标绿色、减益信标红色）。
-  - **光环生效与叠加规则**：投放选点和选中已部署的信标时均显示 **7 格半径**。信标定期扫描并给范围内的合格单位施加效果；离开范围、击毁或到期后，光环状态在下一次状态检查时清除。同一单位**不能被 2 个相同的光环重复叠加影响，但可同时受不同种类的光环影响**。
+  - **可选中、转移位置与存续时间**：信标是有 **100 耐久**的地图实体，不可搬运且不挡路。只有近战与爆炸伤害能扣减耐久；未被击毁时存续 **45 秒（2700 ticks）**后自动报废。机身下方实时显示**剩余存续进度条**（自满格递减；增益信标绿色、减益信标红色）。玩家部署的无人机选中后可使用**「转移位置」技能**，飞往 **25 格**内的新位置重新部署，**冷却 10 秒（600 ticks）**；**飞行途中依然扣除剩余存续时间**（若寿命在飞行中归零则直接报废），落地后保留剩余寿命与当前耐久。
+  - **光环生效与叠加规则**：投放选点、转移选点与选中已部署的信标时均显示 **12 格半径**。信标定期扫描并给范围内的合格单位施加效果；离开范围、击毁或到期后，光环状态在下一次状态检查时清除。同一单位**不能被 2 个相同的光环重复叠加影响，但可同时受不同种类的光环影响**。
   - **作用对象随科技动态演进**：
     1. **初始状态**：无差别影响范围内所有**机械体**（无论敌我）；
     2. **完成「协同式识别」后**：增益信标只作用于友方，减益信标只作用于敌方；
@@ -130,10 +129,11 @@
 
 | 物品名称 | 制作台 | 前置研究 | 技能要求 | 工作量 (Ticks) | 消耗材料 |
 | --- | --- | --- | --- | --- | --- |
-| **5 种战术无人机发射腰带**<br>*(火控协同 / 频谱阻塞 / 光学标定 / 光电致盲 / 伺服锁死)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `8` | `25,000` | • 钨钢 (`Tungsteel`) ×40<br>• 塑钢纤维 (`Plasfiber`) ×20<br>• 冲压零件 (`ComponentStamped`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×3 *(含初始 3 发满充能)* |
+| **信标无人机**<br>*(`DMS_EW_BeaconDrone`)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `6` | `2,500` | • 钢铁 (`Steel`) ×10<br>• 化合燃料 (`Chemfuel`) ×5<br>• 零部件 (`ComponentIndustrial`) ×1 |
+| **5 种战术无人机发射腰带**<br>*(火控协同 / 频谱阻塞 / 光学标定 / 光电致盲 / 伺服锁死)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `8` | `25,000` | • 钨钢 (`Tungsteel`) ×40<br>• 塑钢纤维 (`Plasfiber`) ×20<br>• 冲压零件 (`ComponentStamped`) ×2<br>• 信标无人机 (`DMS_EW_BeaconDrone`) ×3 *(含初始 3 发满充能)* |
 | **一次性配件①：渐进瘫痪信标**<br>*(伺服熔断器)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `8` | `10,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 零部件 (`ComponentIndustrial`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×1 |
 | **一次性配件②：协议覆写脉冲器**<br>*(逻辑狂暴器)* | `FabricationBench` | `DMS_EW_Basis` | 手工 `8` | `12,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 高级零部件 (`ComponentSpacer`) ×2 |
-| **战术隐身斗篷**<br>*(Tactical Stealth Cloak)* | `FabricationBench` | `DMS_EW_OpticalCamouflage` | 手工 `10` | `18,000` | • 塑钢纤维 (`Plasfiber`) ×60<br>• 聚酯纤维 (`Polyester`) ×40<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 高级零部件 (`ComponentSpacer`) ×2 |
+| **战术隐身斗篷**<br>*(Tactical Stealth Cloak)* | `FabricationBench` | `DMS_EW_GhostProject` | 手工 `10` | `18,000` | • 塑钢纤维 (`Plasfiber`) ×60<br>• 聚酯纤维 (`Polyester`) ×40<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 高级零部件 (`ComponentSpacer`) ×2 |
 
 ---
 

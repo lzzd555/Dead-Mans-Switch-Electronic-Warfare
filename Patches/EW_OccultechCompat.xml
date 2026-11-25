@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+	<!-- DMS Core 1.7 的管制/封存资料匣与具名封存匣使用硬编码 researchProjects 清单，
+	     新增 Occultech 科技必须通过 Patch 补入对应等级清单，资料匣与封存匣才能解封并推进进度。 -->
+
+	<Operation Class="PatchOperationAdd">
+		<xpath>Defs/ThingDef[defName="DMS_DataCache_Restricted"]/comps/li[@Class="Fortified.CompProperties_UseEffect_DiscoverResearch"]/researchProjects</xpath>
+		<value>
+			<li>DMS_EW_GhostProject</li>
+		</value>
+	</Operation>
+
+	<Operation Class="PatchOperationAdd">
+		<xpath>Defs/ThingDef[defName="DMS_DataCache_Sealed"]/comps/li[@Class="Fortified.CompProperties_UseEffect_DiscoverResearch"]/researchProjects</xpath>
+		<value>
+			<li>DMS_EW_CooperativeIFF</li>
+			<li>DMS_EW_BioSignal</li>
+		</value>
+	</Operation>
+
+	<Operation Class="PatchOperationAdd">
+		<xpath>Defs/ThingDef[defName="DMS_ArchiveCasket"]/comps/li[@Class="DMS.CompProperties_UseEffect_UnsealArchive"]/researchProjects</xpath>
+		<value>
+			<li>DMS_EW_GhostProject</li>
+			<li>DMS_EW_CooperativeIFF</li>
+			<li>DMS_EW_BioSignal</li>
+		</value>
+	</Operation>
+</Patch>

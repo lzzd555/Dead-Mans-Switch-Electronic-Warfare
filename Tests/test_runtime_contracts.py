@@ -120,6 +120,92 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("override void Notify_Unequipped(Pawn pawn)", source)
         self.assertIn("Props.alertRadius", source)
 
+    def test_beacon_drone_item_reloads_and_crafts_drone_belts(self):
+        beacons = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_DroneBeacons.xml")
+        item = beacons.find(".//ThingDef[defName='DMS_EW_BeaconDrone']")
+        self.assertIsNotNone(item)
+        self.assertEqual("Things/Building/DroneBeacon/Beacon_Unlit", item.findtext("graphicData/texPath"))
+        self.assertEqual("10", item.findtext("costList/Steel"))
+        self.assertEqual("5", item.findtext("costList/Chemfuel"))
+        self.assertEqual("1", item.findtext("costList/ComponentIndustrial"))
+        self.assertEqual("FabricationBench", item.findtext("recipeMaker/recipeUsers/li"))
+        self.assertEqual("DMS_EW_Basis", item.findtext("recipeMaker/researchPrerequisite"))
+
+        belts = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_DroneBelts.xml")
+        base = belts.find(".//ThingDef[@Name='DMS_EW_BeltBase']")
+        self.assertEqual("3", base.findtext("costList/DMS_EW_BeaconDrone"))
+        self.assertIsNone(base.find("costList/ComponentSpacer"))
+        reload_comp = base.find("comps/li[@Class='RimWorld.CompProperties_ApparelReloadable']")
+        self.assertEqual("DMS_EW_BeaconDrone", reload_comp.findtext("ammoDef"))
+
+    def test_research_tree_uses_fabrication_and_dms_expeditional_tiers(self):
+        research = ET.parse(ROOT / "Defs" / "ResearchProjectDefs" / "EW_Research.xml")
+        projects = {rp.findtext("defName"): rp for rp in research.findall("ResearchProjectDef") if rp.findtext("defName")}
+        self.assertEqual(
+            {"DMS_EW_Basis", "DMS_EW_CooperativeIFF", "DMS_EW_BioSignal", "DMS_EW_GhostProject"},
+            set(projects),
+        )
+
+        basis_prereqs = [li.text for li in projects["DMS_EW_Basis"].findall("prerequisites/li")]
+        self.assertIn("Fabrication", basis_prereqs)
+
+        for upgrade in ("DMS_EW_CooperativeIFF", "DMS_EW_BioSignal"):
+            rp = projects[upgrade]
+            self.assertEqual("DMS_ExpeditionalKnowledge", rp.findtext("tab"))
+            self.assertEqual("DMS_Sealed", rp.findtext("knowledgeCategory"))
+            self.assertEqual(["DMS_EW_Basis"], [li.text for li in rp.findall("prerequisites/li")])
+
+        ghost = projects["DMS_EW_GhostProject"]
+        self.assertEqual("DMS_ExpeditionalKnowledge", ghost.findtext("tab"))
+        self.assertEqual("DMS_Restricted", ghost.findtext("knowledgeCategory"))
+        self.assertEqual(["DMS_Hybrid"], [li.text for li in ghost.findall("prerequisites/li")])
+
+        cloak = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_StealthCloak.xml")
+        self.assertEqual("DMS_EW_GhostProject", cloak.findtext(".//recipeMaker/researchPrerequisite"))
+        ghost_recipe = ET.parse(ROOT / "Defs" / "RecipeDefs" / "EW_GhostRecipes.xml")
+        self.assertEqual("DMS_EW_GhostProject", ghost_recipe.findtext(".//researchPrerequisite"))
+
+        patch = ET.parse(ROOT / "Patches" / "EW_OccultechCompat.xml")
+        ops = {op.findtext("xpath"): [li.text for li in op.findall("value/li")] for op in patch.findall("Operation")}
+        self.assertIn(
+            "DMS_EW_GhostProject",
+            ops['Defs/ThingDef[defName="DMS_DataCache_Restricted"]/comps/li[@Class="Fortified.CompProperties_UseEffect_DiscoverResearch"]/researchProjects'],
+        )
+        self.assertEqual(
+            ["DMS_EW_CooperativeIFF", "DMS_EW_BioSignal"],
+            ops['Defs/ThingDef[defName="DMS_DataCache_Sealed"]/comps/li[@Class="Fortified.CompProperties_UseEffect_DiscoverResearch"]/researchProjects'],
+        )
+        self.assertEqual(
+            ["DMS_EW_GhostProject", "DMS_EW_CooperativeIFF", "DMS_EW_BioSignal"],
+            ops['Defs/ThingDef[defName="DMS_ArchiveCasket"]/comps/li[@Class="DMS.CompProperties_UseEffect_UnsealArchive"]/researchProjects'],
+        )
+
+    def test_drone_beacons_use_12_cell_aura_and_relocation_contract(self):
+        beacons = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_DroneBeacons.xml")
+        for beacon in beacons.findall("ThingDef[@ParentName='DMS_EW_BeaconBase']"):
+            comp = beacon.find("comps/li")
+            self.assertEqual(12.0, float(comp.findtext("radius")))
+            self.assertEqual(25.0, float(comp.findtext("relocateRange")))
+            self.assertEqual(600, int(comp.findtext("relocateCooldownTicks")))
+
+        auras = ET.parse(ROOT / "Defs" / "HediffDefs" / "EW_AuraEffects.xml")
+        for hediff in auras.findall("HediffDef"):
+            self.assertEqual(12.0, float(hediff.findtext("comps/li/radius")))
+
+        beacon_src = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWDroneBeacon.cs"
+        ).read_text()
+        self.assertIn("CompGetGizmosExtra()", beacon_src)
+        self.assertIn("BeginRelocateTargeting", beacon_src)
+        self.assertIn("LaunchRelocate", beacon_src)
+        self.assertIn("relocateCooldownRemaining", beacon_src)
+
+        flyer_src = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Flight" / "EWDroneFlyer.cs"
+        ).read_text()
+        self.assertIn("carriedAgeTicks++", flyer_src)
+        self.assertIn("RestoreRelocatedState", flyer_src)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,9 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 悬浮无人机实体：可选中显示光环，不可搬运、不阻挡通行，存续 45 秒（2700 ticks）后自动报废。
-	     光环半径 7 格，实时生效；目标筛选随研究演进（机械体 → IFF 分敌我 → 生物信号覆盖有机体）。
-	     数值来源：docs/design/design-doc.md §3.1。 -->
+	<!-- 通用信标无人机（弹药物品）：用于为战术无人机发射腰带充能，也是制作腰带的组件之一。
+	     在精密制造台制造，消耗 10 钢铁、5 化合燃料、1 零部件。 -->
+	<ThingDef ParentName="ResourceBase">
+		<defName>DMS_EW_BeaconDrone</defName>
+		<label>beacon drone</label>
+		<description>A compact, unprogrammed tactical beacon drone used to reload and assemble electronic warfare drone belts. Once launched from a belt, its onboard payload configures the drone for its assigned EW role.</description>
+		<techLevel>Spacer</techLevel>
+		<graphicData>
+			<texPath>Things/Building/DroneBeacon/Beacon_Unlit</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(0.9, 0.9)</drawSize>
+		</graphicData>
+		<soundInteract>Metal_Drop</soundInteract>
+		<soundDrop>Standard_Drop</soundDrop>
+		<stackLimit>25</stackLimit>
+		<healthAffectsPrice>false</healthAffectsPrice>
+		<statBases>
+			<MaxHitPoints>60</MaxHitPoints>
+			<MarketValue>85</MarketValue>
+			<Mass>0.8</Mass>
+			<Flammability>0.4</Flammability>
+			<WorkToMake>2500</WorkToMake>
+		</statBases>
+		<intricate>true</intricate>
+		<thingCategories>
+			<li>Manufactured</li>
+		</thingCategories>
+		<costList>
+			<Steel>10</Steel>
+			<Chemfuel>5</Chemfuel>
+			<ComponentIndustrial>1</ComponentIndustrial>
+		</costList>
+		<recipeMaker>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Smith</effectWorking>
+			<soundWorking>Recipe_Machining</soundWorking>
+			<unfinishedThingDef>UnfinishedComponent</unfinishedThingDef>
+			<researchPrerequisite>DMS_EW_Basis</researchPrerequisite>
+			<skillRequirements>
+				<Crafting>6</Crafting>
+			</skillRequirements>
+			<recipeUsers Inherit="False">
+				<li>FabricationBench</li>
+			</recipeUsers>
+		</recipeMaker>
+	</ThingDef>
+
+	<!-- 悬浮无人机实体：可选中显示光环并下达转移指令，不可搬运、不阻挡通行，存续 45 秒（2700 ticks）后自动报废。
+	     光环半径 12 格，实时生效；单次转移距离 25 格、冷却 10 秒（飞行中继续计时）。
+	     目标筛选随研究演进（机械体 → IFF 分敌我 → 生物信号覆盖有机体）。 -->
 
 	<ThingDef Name="DMS_EW_BeaconBase" Abstract="True">
 		<thingClass>ThingWithComps</thingClass>
@@ -38,9 +86,11 @@
 		</graphicData>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
-				<radius>7</radius>
+				<radius>12</radius>
 				<lifespanTicks>2700</lifespanTicks>
 				<scanIntervalTicks>60</scanIntervalTicks>
+				<relocateRange>25</relocateRange>
+				<relocateCooldownTicks>600</relocateCooldownTicks>
 				<effectDef>DMS_EW_H_FireControl</effectDef>
 				<isBuff>true</isBuff>
 			</li>
@@ -56,9 +106,11 @@
 		</graphicData>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
-				<radius>7</radius>
+				<radius>12</radius>
 				<lifespanTicks>2700</lifespanTicks>
 				<scanIntervalTicks>60</scanIntervalTicks>
+				<relocateRange>25</relocateRange>
+				<relocateCooldownTicks>600</relocateCooldownTicks>
 				<effectDef>DMS_EW_H_Jamming</effectDef>
 				<isBuff>false</isBuff>
 			</li>
@@ -74,9 +126,11 @@
 		</graphicData>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
-				<radius>7</radius>
+				<radius>12</radius>
 				<lifespanTicks>2700</lifespanTicks>
 				<scanIntervalTicks>60</scanIntervalTicks>
+				<relocateRange>25</relocateRange>
+				<relocateCooldownTicks>600</relocateCooldownTicks>
 				<effectDef>DMS_EW_H_OpticLock</effectDef>
 				<isBuff>true</isBuff>
 			</li>
@@ -92,9 +146,11 @@
 		</graphicData>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
-				<radius>7</radius>
+				<radius>12</radius>
 				<lifespanTicks>2700</lifespanTicks>
 				<scanIntervalTicks>60</scanIntervalTicks>
+				<relocateRange>25</relocateRange>
+				<relocateCooldownTicks>600</relocateCooldownTicks>
 				<effectDef>DMS_EW_H_PhotonicBlind</effectDef>
 				<isBuff>false</isBuff>
 			</li>
@@ -110,9 +166,11 @@
 		</graphicData>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBeacon">
-				<radius>7</radius>
+				<radius>12</radius>
 				<lifespanTicks>2700</lifespanTicks>
 				<scanIntervalTicks>60</scanIntervalTicks>
+				<relocateRange>25</relocateRange>
+				<relocateCooldownTicks>600</relocateCooldownTicks>
 				<effectDef>DMS_EW_H_ServoLock</effectDef>
 				<isBuff>false</isBuff>
 			</li>

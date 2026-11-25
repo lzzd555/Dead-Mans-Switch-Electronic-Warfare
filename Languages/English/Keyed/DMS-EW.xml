@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<DMS.EW.BeaconTimeLeft>Remaining uptime: {0}s (of {1}s)</DMS.EW.BeaconTimeLeft>
+	<DMS.EW.RelocateDroneLabel>Relocate drone</DMS.EW.RelocateDroneLabel>
+	<DMS.EW.RelocateDroneDesc>Order this hovering drone to fly to another cell within {0} cells ({1}s cooldown). Remaining uptime continues ticking down while in flight.</DMS.EW.RelocateDroneDesc>
+	<DMS.EW.RelocateOnCooldown>Relocate on cooldown ({0}s remaining)</DMS.EW.RelocateOnCooldown>
 	<DMS.EW.CloakCharging>{0} until cloaked</DMS.EW.CloakCharging>
 	<DMS.EW.CloakReady>cloaked</DMS.EW.CloakReady>
 	<DMS.EW.DevSpawnedGhost>[DMS-EW] Spawned {0} (player faction, awakened)</DMS.EW.DevSpawnedGhost>

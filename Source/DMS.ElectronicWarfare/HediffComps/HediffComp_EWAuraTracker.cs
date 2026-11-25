@@ -9,7 +9,7 @@ namespace DMS.ElectronicWarfare.HediffComps;
 public class HediffCompProperties_EWAuraTracker : HediffCompProperties
 {
     public ThingDef beaconDef;
-    public float radius = 7f;
+    public float radius = 12f;
     public int checkIntervalTicks = 60;
 
     public HediffCompProperties_EWAuraTracker()

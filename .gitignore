@@ -7,3 +7,7 @@
 # C# 构建中间产物（Assemblies/ 下的 DLL 为发布产物，保留入库）
 Source/**/obj/
 Source/**/bin/
+
+# Python 字节码缓存
+__pycache__/
+*.pyc

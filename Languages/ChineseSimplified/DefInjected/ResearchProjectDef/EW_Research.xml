@@ -2,13 +2,20 @@
 <!-- 电子战专项研究中文化。 -->
 <LanguageData>
 	<DMS_EW_Basis.label>战术电子战基础</DMS_EW_Basis.label>
-	<DMS_EW_Basis.description>基于无人机基础与微电子技术，建立战术电子战体系：解锁 5 种战术无人机发射腰带与 2 种一次性电子战配件。\n\n注意：此阶段的无人机不区分敌我，且仅对机械体生效。</DMS_EW_Basis.description>
+	<DMS_EW_Basis.description>结合无人机基础、微电子与精密制造技术，建立战术电子战体系：解锁信标无人机、5 种战术无人机发射腰带与 2 种一次性电子战配件。\n\n注意：此阶段的无人机不区分敌我，且仅对机械体生效。</DMS_EW_Basis.description>
+
 	<DMS_EW_CooperativeIFF.label>协同式识别（IFF）</DMS_EW_CooperativeIFF.label>
-	<DMS_EW_CooperativeIFF.description>为所有战术无人机搭载协同式识别应答机：增益型无人机仅对友方单位生效，减益型无人机仅对敌对目标生效。</DMS_EW_CooperativeIFF.description>
+	<DMS_EW_CooperativeIFF.description>为所有战术无人机搭载协同式识别应答机：增益型无人机仅对友方单位生效，减益型无人机仅对敌对目标生效。\n\n由于未经授权的战场敌我识别破译会直接威胁舰队指挥链安全，殖民舰队将该协议列为 II 级封存技术。</DMS_EW_CooperativeIFF.description>
+	<DMS_EW_CooperativeIFF.discoveredLetterTitle>封存档案 II：协同式识别（IFF）</DMS_EW_CooperativeIFF.discoveredLetterTitle>
+	<DMS_EW_CooperativeIFF.discoveredLetterText>研究员已完成了封存的协同式识别应答协议解译。\n\n所有战术无人机现已自动具备敌我识别能力：增益型无人机仅对友方单位生效，减益型无人机仅对敌对目标生效。</DMS_EW_CooperativeIFF.discoveredLetterText>
+
 	<DMS_EW_BioSignal.label>生物信号识别</DMS_EW_BioSignal.label>
-	<DMS_EW_BioSignal.description>通过神经电信号频段调制，使战术无人机光环对人类、动物与仿生体等有机生物同样生效。</DMS_EW_BioSignal.description>
-	<DMS_EW_OpticalCamouflage.label>自适应光学迷彩</DMS_EW_OpticalCamouflage.label>
-	<DMS_EW_OpticalCamouflage.description>以塑钢纤维为基底的自适应光学迷彩涂层与红外抑制织物：解锁战术隐身斗篷的制造。</DMS_EW_OpticalCamouflage.description>
+	<DMS_EW_BioSignal.description>通过神经电信号频段调制，使战术无人机光环对人类、动物与仿生体等有机生物同样生效。\n\n将广域电子战辐射直接作用于活体神经系统违反了殖民人道公约，殖民舰队将该频段库列为 II 级封存技术。</DMS_EW_BioSignal.description>
+	<DMS_EW_BioSignal.discoveredLetterTitle>封存档案 II：生物信号识别</DMS_EW_BioSignal.discoveredLetterTitle>
+	<DMS_EW_BioSignal.discoveredLetterText>研究员已完成了封存的生物信号调制协议解译。\n\n所有战术无人机光环现已扩展至对人类、动物及其他有机生物生效。</DMS_EW_BioSignal.discoveredLetterText>
+
 	<DMS_EW_GhostProject.label>「幽灵」特勤计划</DMS_EW_GhostProject.label>
-	<DMS_EW_GhostProject.description>融合自适应光学迷彩与湿件神经计算机技术，投产 MG-KM "Ghost" 幽灵特种合成人：搭载高阶神经计算机，可完全脱离御械师指挥链独立遂行渗透斩首任务。</DMS_EW_GhostProject.description>
+	<DMS_EW_GhostProject.description>融合自适应光学迷彩涂层与生物机械混合工程，同步解锁战术隐身斗篷与 MG-KM "Ghost" 幽灵特种合成人：搭载高阶神经计算机，可完全脱离御械师指挥链独立遂行渗透斩首任务。\n\n由于自主隐身型合成特工具有极高反情报风险，殖民舰队将该计划列为 I 级管制技术。</DMS_EW_GhostProject.description>
+	<DMS_EW_GhostProject.discoveredLetterTitle>管制档案 I：「幽灵」特勤计划</DMS_EW_GhostProject.discoveredLetterTitle>
+	<DMS_EW_GhostProject.discoveredLetterText>研究员已完成了管制档案「幽灵」特勤计划的解译。\n\n现在可以在精密制造台制作战术隐身斗篷，并在合成培育舱中培育 MG-KM "Ghost" 幽灵特种合成人。</DMS_EW_GhostProject.discoveredLetterText>
 </LanguageData>

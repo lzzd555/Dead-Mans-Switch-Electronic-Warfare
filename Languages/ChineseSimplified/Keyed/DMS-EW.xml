@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<DMS.EW.BeaconTimeLeft>剩余存续：{0} 秒（共 {1} 秒）</DMS.EW.BeaconTimeLeft>
+	<DMS.EW.RelocateDroneLabel>转移位置</DMS.EW.RelocateDroneLabel>
+	<DMS.EW.RelocateDroneDesc>命令该悬浮无人机飞往 {0} 格内的另一位置重新悬停部署（冷却 {1} 秒）。飞行途中仍会正常消耗剩余存续时间。</DMS.EW.RelocateDroneDesc>
+	<DMS.EW.RelocateOnCooldown>转移冷却中（剩余 {0} 秒）</DMS.EW.RelocateOnCooldown>
 	<DMS.EW.CloakCharging>{0}后隐形</DMS.EW.CloakCharging>
 	<DMS.EW.CloakReady>隐形中</DMS.EW.CloakReady>
 	<DMS.EW.DevSpawnedGhost>[DMS-EW] 已生成 {0}（玩家阵营·觉醒）</DMS.EW.DevSpawnedGhost>

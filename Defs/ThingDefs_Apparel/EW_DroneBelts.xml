@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 战术无人机发射腰带 ×5：腰带槽位，3 充能（1 高级零部件/充能），向 45 格内目标位置
-	     部署悬浮无人机（基础瞄准 0.5 秒、45 秒存续、7 格光环）。
-	     释放动作基于原版 CompApparelReloadable（样板：Apparel_SmokepopBelt）+ 自定义 Verb。
-	     数值与配方来源：docs/design/design-doc.md §3.1 / §4.1。 -->
+	<!-- 战术无人机发射腰带 ×5：腰带槽位，3 充能（1 信标无人机/充能），向 45 格内目标位置
+	     部署悬浮无人机（基础瞄准 0.5 秒、45 秒存续、12 格光环，部署后可选中在 25 格内转移，冷却 10 秒）。
+	     释放动作基于原版 CompApparelReloadable（样板：Apparel_SmokepopBelt）+ 自定义 Verb。 -->
 
 	<!-- ApparelNoQualityBase：无人机腰带无品质（去除 ApparelBase 的 CompQuality/Styleable）。 -->
 	<ThingDef Name="DMS_EW_BeltBase" ParentName="ApparelNoQualityBase" Abstract="True">
@@ -14,7 +13,7 @@
 		</thingCategories>
 		<statBases>
 			<Mass>2.5</Mass>
-			<MarketValue>1100</MarketValue>
+			<MarketValue>850</MarketValue>
 			<MaxHitPoints>100</MaxHitPoints>
 			<WorkToMake>25000</WorkToMake>
 			<EquipDelay>1</EquipDelay>
@@ -23,7 +22,7 @@
 			<Tungsteel>40</Tungsteel>
 			<Plasfiber>20</Plasfiber>
 			<ComponentStamped>2</ComponentStamped>
-			<ComponentSpacer>3</ComponentSpacer>
+			<DMS_EW_BeaconDrone>3</DMS_EW_BeaconDrone>
 		</costList>
 		<recipeMaker>
 			<unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef>
@@ -109,7 +108,7 @@
 		<comps>
 			<li Class="RimWorld.CompProperties_ApparelReloadable">
 				<maxCharges>3</maxCharges>
-				<ammoDef>ComponentSpacer</ammoDef>
+				<ammoDef>DMS_EW_BeaconDrone</ammoDef>
 				<ammoCountPerCharge>1</ammoCountPerCharge>
 				<baseReloadTicks>60</baseReloadTicks>
 				<soundReload>Standard_Reload</soundReload>
@@ -122,7 +121,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_FireControl</defName>
 		<label>Fire-control drone belt</label>
-		<description>Deploys a fire-control drone at a location within 45 cells, feeding a fire-control datalink to units within its 7-cell aura: aiming time ×0.7, ranged weapon cooldown ×0.75.\n\nNote: before researching Cooperative IFF, the aura is indiscriminate and only affects mechanoids — never deploy it near hostile ranged mechs.</description>
+		<description>Deploys a fire-control drone at a location within 45 cells, feeding a fire-control datalink to units within its 12-cell aura: aiming time ×0.7, ranged weapon cooldown ×0.75.\n\nNote: before researching Cooperative IFF, the aura is indiscriminate and only affects mechanoids — never deploy it near hostile ranged mechs.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_FireControl</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -141,7 +140,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_Jamming</defName>
 		<label>Spectrum jamming drone belt</label>
-		<description>Deploys a spectrum-jamming drone within 45 cells, suppressing fire control of units inside its 7-cell aura: aiming time ×1.5, ranged cooldown ×1.5. Best deployed near enemy fire clusters (centipedes, snipers) to cut their rate of fire.\n\nNote: before Cooperative IFF, the aura is indiscriminate and your own mechs will be jammed too.</description>
+		<description>Deploys a spectrum-jamming drone within 45 cells, suppressing fire control of units inside its 12-cell aura: aiming time ×1.5, ranged cooldown ×1.5. Best deployed near enemy fire clusters (centipedes, snipers) to cut their rate of fire.\n\nNote: before Cooperative IFF, the aura is indiscriminate and your own mechs will be jammed too.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_Jammer</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -160,7 +159,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_OpticLock</defName>
 		<label>Optic-lock drone belt</label>
-		<description>Deploys an optic-lock drone within 45 cells, providing ballistic correction to units inside its 7-cell aura: shooting accuracy +3, strengthening mid-to-long-range precision fire.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids.</description>
+		<description>Deploys an optic-lock drone within 45 cells, providing ballistic correction to units inside its 12-cell aura: shooting accuracy +3, strengthening mid-to-long-range precision fire.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_OpticTarget</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -179,7 +178,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_PhotonicBlind</defName>
 		<label>Photonic-blind drone belt</label>
-		<description>Deploys a photonic-blind drone within 45 cells, disrupting the optics of units inside its 7-cell aura: shooting accuracy -5. Ideal for covering infantry advances.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids.</description>
+		<description>Deploys a photonic-blind drone within 45 cells, disrupting the optics of units inside its 12-cell aura: shooting accuracy -5. Ideal for covering infantry advances.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_PhotoBlind</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -198,7 +197,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_ServoLock</defName>
 		<label>Servo-lock drone belt</label>
-		<description>Deploys a servo-lock drone within 45 cells, its harmonic field seizing the joint servos of units inside its 7-cell aura: melee cooldown ×2, consciousness and moving suppressed to at most 40%. A powerful anti-charge control zone.\n\nNote: before Cooperative IFF, the aura is indiscriminate — never deploy it over your own melee mechs' engagement zone.</description>
+		<description>Deploys a servo-lock drone within 45 cells, its harmonic field seizing the joint servos of units inside its 12-cell aura: melee cooldown ×2, consciousness and moving suppressed to at most 40%. A powerful anti-charge control zone.\n\nNote: before Cooperative IFF, the aura is indiscriminate — never deploy it over your own melee mechs' engagement zone.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_ServoLock</texPath>
 			<graphicClass>Graphic_Single</graphicClass>

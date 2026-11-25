@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 电子战专项分支：挂靠 DMS_Tab，前置见 docs/design/design-doc.md 第 2 节。
-	     坐标带 Y6.5~8.1 为本模组专用，避开 DMS 本体已占用行（Y1.2/3.2/4.5/5.7）。 -->
-
+	<!-- 电子战基础科技：挂靠 DMS_Tab 常规树，前置 DMS_UAVBasis + MicroelectronicsBasics + 原版 Fabrication（精密制造）。
+	     坐标带 Y6.5 避开 DMS 本体已占用行（Y1.2/3.2/4.5/5.7）。 -->
 	<ResearchProjectDef Name="DMS_EW_BaseResearch" Abstract="True">
 		<requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
 		<techLevel>Spacer</techLevel>
@@ -13,66 +12,80 @@
 	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
 		<defName>DMS_EW_Basis</defName>
 		<label>Tactical Electronic Warfare Basics</label>
-		<description>Drawing on UAV fundamentals and microelectronics, establish a tactical electronic warfare corps: unlocks 5 tactical drone-launch belts and 2 one-shot EW lances.\n\nNote: at this stage drones cannot distinguish friend from foe, and only affect mechanoids.</description>
+		<description>Drawing on UAV fundamentals, microelectronics and fabrication, establish a tactical electronic warfare corps: unlocks beacon drones, 5 tactical drone-launch belts and 2 one-shot EW lances.\n\nNote: at this stage drones cannot distinguish friend from foe, and only affect mechanoids.</description>
 		<baseCost>1500</baseCost>
 		<prerequisites>
 			<li>DMS_UAVBasis</li>
 			<li>MicroelectronicsBasics</li>
+			<li>Fabrication</li>
 		</prerequisites>
 		<researchViewX>4.00</researchViewX>
 		<researchViewY>6.50</researchViewY>
 	</ResearchProjectDef>
 
-	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
+	<!-- ============================================================= -->
+	<!-- 封存科技（DMS_Sealed）：两项无人机升级科技，在 DMS_EW_Basis 之后探明。 -->
+	<!-- DMS Core 现有 DMS_Sealed 占用 (3, 2)、(3, 5)、(3, 7)，本模组填补正中空位 (3, 3)、(3, 4)。 -->
+	<!-- ============================================================= -->
+
+	<ResearchProjectDef>
 		<defName>DMS_EW_CooperativeIFF</defName>
 		<label>Cooperative IFF</label>
-		<description>Fit all tactical drones with cooperative identification transponders: buff drones now affect friendly units only, and debuff drones hostile targets only.</description>
-		<baseCost>2000</baseCost>
+		<description>Fit all tactical drones with cooperative identification transponders: buff drones now affect friendly units only, and debuff drones hostile targets only.\n\nBecause unauthorized battlefield IFF spoofing and fleet transponder decryption undermine fleet command security, the colonial fleets sealed this protocol as class II sealed technology.</description>
+		<tab>DMS_ExpeditionalKnowledge</tab>
+		<knowledgeCategory>DMS_Sealed</knowledgeCategory>
+		<knowledgeCost>1000</knowledgeCost>
+		<techLevel>Spacer</techLevel>
 		<prerequisites>
 			<li>DMS_EW_Basis</li>
-			<li>DMS_DeadMansSwitch</li>
 		</prerequisites>
-		<researchViewX>5.00</researchViewX>
-		<researchViewY>6.50</researchViewY>
+		<researchViewX>3.00</researchViewX>
+		<researchViewY>3.00</researchViewY>
+		<discoveredLetterTitle>Sealed file II: cooperative IFF</discoveredLetterTitle>
+		<discoveredLetterText>Researchers have finished decoding the sealed cooperative IFF transponder protocol.\n\nAll tactical drones now automatically distinguish friend from foe: buff drones only affect friendly units, while debuff drones only affect hostile targets.</discoveredLetterText>
 	</ResearchProjectDef>
 
-	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
+	<ResearchProjectDef>
 		<defName>DMS_EW_BioSignal</defName>
 		<label>Bio-Signal Recognition</label>
-		<description>Through neural bioelectric frequency modulation, tactical drone auras now also affect organic creatures such as humans, animals and bionics.</description>
-		<baseCost>2500</baseCost>
+		<description>Through neural bioelectric frequency modulation, tactical drone auras now also affect organic creatures such as humans, animals and bionics.\n\nExtending wide-area electronic warfare emitters directly onto living nervous systems violates colonial humanitarian conventions; the fleets classified this modulation library as class II sealed technology.</description>
+		<tab>DMS_ExpeditionalKnowledge</tab>
+		<knowledgeCategory>DMS_Sealed</knowledgeCategory>
+		<knowledgeCost>1000</knowledgeCost>
+		<techLevel>Spacer</techLevel>
 		<prerequisites>
 			<li>DMS_EW_Basis</li>
-			<li>DMS_Prosthetic</li>
 		</prerequisites>
-		<researchViewX>5.00</researchViewX>
-		<researchViewY>7.30</researchViewY>
+		<researchViewX>3.00</researchViewX>
+		<researchViewY>4.00</researchViewY>
+		<discoveredLetterTitle>Sealed file II: bio-signal recognition</discoveredLetterTitle>
+		<discoveredLetterText>Researchers have finished decoding the sealed bio-signal modulation protocol.\n\nAll tactical drone auras now affect humans, animals and other organic units in addition to mechanoids.</discoveredLetterText>
 	</ResearchProjectDef>
 
-	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
-		<defName>DMS_EW_OpticalCamouflage</defName>
-		<label>Adaptive Optical Camouflage</label>
-		<description>Adaptive optical camouflage coating over a plasfiber weave with infrared-suppressing fabric: unlocks crafting of the tactical stealth cloak.</description>
-		<baseCost>1500</baseCost>
-		<prerequisites>
-			<li>DMS_EW_Basis</li>
-			<li>DMS_Plasfiber</li>
-		</prerequisites>
-		<researchViewX>5.00</researchViewX>
-		<researchViewY>8.10</researchViewY>
-	</ResearchProjectDef>
+	<!-- ============================================================= -->
+	<!-- 管制科技（DMS_Restricted）：幽灵特勤合成人与战术隐身斗篷同步解锁。 -->
+	<!-- 前置为 DMS_Hybrid（生物机械工程）；DMS Core 现有 DMS_Restricted 占用 (1, 2)~(1, 7)，排布在 (1, 1) 同屏可见。 -->
+	<!-- ============================================================= -->
 
-	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
+	<ResearchProjectDef>
 		<defName>DMS_EW_GhostProject</defName>
 		<label>"Ghost" Special Project</label>
-		<description>Fusing adaptive optical camouflage with wetware neurocomputer technology, put the MG-KM "Ghost" special-ops synthroid into production: carrying a high-grade neurocomputer, it runs infiltration and decapitation missions entirely free of the mechanitor command chain.</description>
-		<baseCost>5000</baseCost>
+		<description>Fusing adaptive optical camouflage coatings with biomechanical hybrid engineering, unlock both the tactical stealth cloak and the MG-KM "Ghost" special-ops synthroid: carrying a high-grade neurocomputer, Ghost operates infiltration and decapitation missions entirely free of the mechanitor command chain.\n\nBecause autonomous stealth-capable synthetic operatives pose severe counter-intelligence risks, the fleets placed this project under class I restriction.</description>
+		<tab>DMS_ExpeditionalKnowledge</tab>
+		<knowledgeCategory>DMS_Restricted</knowledgeCategory>
+		<knowledgeCost>750</knowledgeCost>
+		<techLevel>Spacer</techLevel>
 		<prerequisites>
-			<li>DMS_EW_OpticalCamouflage</li>
-			<li>DMS_Hypothesis</li>
+			<li>DMS_Hybrid</li>
 		</prerequisites>
-		<researchViewX>6.00</researchViewX>
-		<researchViewY>8.10</researchViewY>
+		<researchViewX>1.00</researchViewX>
+		<researchViewY>1.00</researchViewY>
+		<discoveredLetterTitle>Sealed file I: "Ghost" special project</discoveredLetterTitle>
+		<discoveredLetterText>Researchers have finished decoding the restricted "Ghost" special-ops file.\n\nYou can now craft the tactical stealth cloak at a fabrication bench and gestate the MG-KM "Ghost" special-ops synthroid in a synthetic constructor.</discoveredLetterText>
+		<descriptionHyperlinks>
+			<ThingDef>DMS_EW_Apparel_StealthCloak</ThingDef>
+			<ThingDef>DMS_Mech_Ghost</ThingDef>
+		</descriptionHyperlinks>
 	</ResearchProjectDef>
 
 </Defs>

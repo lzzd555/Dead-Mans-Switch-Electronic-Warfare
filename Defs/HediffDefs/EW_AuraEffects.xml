@@ -16,7 +16,7 @@
 		<comps>
 			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
 				<beaconDef>DMS_EW_Beacon_FireControl</beaconDef>
-				<radius>7</radius>
+				<radius>12</radius>
 				<checkIntervalTicks>60</checkIntervalTicks>
 			</li>
 		</comps>
@@ -41,7 +41,7 @@
 		<comps>
 			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
 				<beaconDef>DMS_EW_Beacon_Jamming</beaconDef>
-				<radius>7</radius>
+				<radius>12</radius>
 				<checkIntervalTicks>60</checkIntervalTicks>
 			</li>
 		</comps>
@@ -66,7 +66,7 @@
 		<comps>
 			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
 				<beaconDef>DMS_EW_Beacon_OpticLock</beaconDef>
-				<radius>7</radius>
+				<radius>12</radius>
 				<checkIntervalTicks>60</checkIntervalTicks>
 			</li>
 		</comps>
@@ -90,7 +90,7 @@
 		<comps>
 			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
 				<beaconDef>DMS_EW_Beacon_PhotonicBlind</beaconDef>
-				<radius>7</radius>
+				<radius>12</radius>
 				<checkIntervalTicks>60</checkIntervalTicks>
 			</li>
 		</comps>
@@ -114,7 +114,7 @@
 		<comps>
 			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
 				<beaconDef>DMS_EW_Beacon_ServoLock</beaconDef>
-				<radius>7</radius>
+				<radius>12</radius>
 				<checkIntervalTicks>60</checkIntervalTicks>
 			</li>
 		</comps>

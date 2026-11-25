@@ -9,7 +9,7 @@
 
 	<ThingDef ParentName="BaseAutomatroidHumanRace">
 		<defName>DMS_Mech_Ghost</defName>
-		<label>MG-KM "Ghost"</label>
+		<label>Ghost</label>
 		<description>An electronic-warfare and infiltration specialist synthroid of Nara Heavy Industries' MG line. Its dual-core wetware neurocomputer lets it run infiltration and decapitation missions entirely free of the mechanitor command chain; a low heat signature and high optical sync rate shrink its stealth cloak alert ring, and wearing the cloak builds "electronic tactical synergy" over time.</description>
 		<thingClass>Fortified.HumanlikeMech</thingClass>
 		<uiIconPath>Things/Synthroid/Ghost/icon</uiIconPath>
@@ -141,7 +141,7 @@
 
 	<PawnKindDef ParentName="BaseAutomatroidKind">
 		<defName>DMS_Mech_Ghost</defName>
-		<label>ghost</label>
+		<label>Ghost</label>
 		<race>DMS_Mech_Ghost</race>
 		<combatPower>200</combatPower>
 		<canStrip>true</canStrip>

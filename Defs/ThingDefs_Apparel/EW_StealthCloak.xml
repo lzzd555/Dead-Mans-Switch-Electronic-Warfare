@@ -33,7 +33,7 @@
 		</costList>
 		<recipeMaker>
 			<unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef>
-			<researchPrerequisite>DMS_EW_OpticalCamouflage</researchPrerequisite>
+			<researchPrerequisite>DMS_EW_GhostProject</researchPrerequisite>
 			<skillRequirements>
 				<Crafting>10</Crafting>
 			</skillRequirements>

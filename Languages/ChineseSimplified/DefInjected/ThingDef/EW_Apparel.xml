@@ -3,27 +3,27 @@
      为解析后 def 的嵌套路径（DefInjectionData 支持列表索引）。 -->
 <LanguageData>
 	<DMS_EW_Belt_FireControl.label>火控协同无人机腰带</DMS_EW_Belt_FireControl.label>
-	<DMS_EW_Belt_FireControl.description>向 45 格内指定位置部署一架火控协同无人机，在其 7 格半径光环内为受影响单位提供火控数据链：瞄准时间 ×0.7，远程武器冷却 ×0.75。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效——切勿在敌方远程机械体附近部署。</DMS_EW_Belt_FireControl.description>
+	<DMS_EW_Belt_FireControl.description>向 45 格内指定位置部署一架火控协同无人机，在其 12 格半径光环内为受影响单位提供火控数据链：瞄准时间 ×0.7，远程武器冷却 ×0.75。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效——切勿在敌方远程机械体附近部署。</DMS_EW_Belt_FireControl.description>
 	<DMS_EW_Belt_FireControl.verbs.0.label>部署无人机</DMS_EW_Belt_FireControl.verbs.0.label>
 	<DMS_EW_Belt_FireControl.comps.2.chargeNoun>充能</DMS_EW_Belt_FireControl.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_Jamming.label>频谱阻塞无人机腰带</DMS_EW_Belt_Jamming.label>
-	<DMS_EW_Belt_Jamming.description>向 45 格内指定位置部署一架频谱阻塞无人机，在其 7 格半径光环内压制受影响单位的射控系统：瞄准时间 ×1.5，远程武器冷却 ×1.5。适合部署至敌方重火力集群附近（如蜈蚣、狙击机兵）压制其射速。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，己方机械体进入同样会受阻。</DMS_EW_Belt_Jamming.description>
+	<DMS_EW_Belt_Jamming.description>向 45 格内指定位置部署一架频谱阻塞无人机，在其 12 格半径光环内压制受影响单位的射控系统：瞄准时间 ×1.5，远程武器冷却 ×1.5。适合部署至敌方重火力集群附近（如蜈蚣、狙击机兵）压制其射速。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，己方机械体进入同样会受阻。</DMS_EW_Belt_Jamming.description>
 	<DMS_EW_Belt_Jamming.verbs.0.label>部署无人机</DMS_EW_Belt_Jamming.verbs.0.label>
 	<DMS_EW_Belt_Jamming.comps.2.chargeNoun>充能</DMS_EW_Belt_Jamming.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_OpticLock.label>光学标定无人机腰带</DMS_EW_Belt_OpticLock.label>
-	<DMS_EW_Belt_OpticLock.description>向 45 格内指定位置部署一架光学标定无人机，在其 7 格半径光环内为受影响单位提供弹道修正：射击精度 +3，强化中远距离精确打击能力。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</DMS_EW_Belt_OpticLock.description>
+	<DMS_EW_Belt_OpticLock.description>向 45 格内指定位置部署一架光学标定无人机，在其 12 格半径光环内为受影响单位提供弹道修正：射击精度 +3，强化中远距离精确打击能力。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</DMS_EW_Belt_OpticLock.description>
 	<DMS_EW_Belt_OpticLock.verbs.0.label>部署无人机</DMS_EW_Belt_OpticLock.verbs.0.label>
 	<DMS_EW_Belt_OpticLock.comps.2.chargeNoun>充能</DMS_EW_Belt_OpticLock.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_PhotonicBlind.label>光电致盲无人机腰带</DMS_EW_Belt_PhotonicBlind.label>
-	<DMS_EW_Belt_PhotonicBlind.description>向 45 格内指定位置部署一架光电致盲无人机，在其 7 格半径光环内干扰受影响单位的观瞄系统：射击精度 -5。适合掩护步兵突进。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</DMS_EW_Belt_PhotonicBlind.description>
+	<DMS_EW_Belt_PhotonicBlind.description>向 45 格内指定位置部署一架光电致盲无人机，在其 12 格半径光环内干扰受影响单位的观瞄系统：射击精度 -5。适合掩护步兵突进。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</DMS_EW_Belt_PhotonicBlind.description>
 	<DMS_EW_Belt_PhotonicBlind.verbs.0.label>部署无人机</DMS_EW_Belt_PhotonicBlind.verbs.0.label>
 	<DMS_EW_Belt_PhotonicBlind.comps.2.chargeNoun>充能</DMS_EW_Belt_PhotonicBlind.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_ServoLock.label>伺服锁死无人机腰带</DMS_EW_Belt_ServoLock.label>
-	<DMS_EW_Belt_ServoLock.description>向 45 格内指定位置部署一架伺服锁死无人机，在其 7 格半径光环内让受影响单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。强力的反冲锋控场领域。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我——严禁在己方近战机械体交战区部署，否则己方单位同样会被锁死。</DMS_EW_Belt_ServoLock.description>
+	<DMS_EW_Belt_ServoLock.description>向 45 格内指定位置部署一架伺服锁死无人机，在其 12 格半径光环内让受影响单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。强力的反冲锋控场领域。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我——严禁在己方近战机械体交战区部署，否则己方单位同样会被锁死。</DMS_EW_Belt_ServoLock.description>
 	<DMS_EW_Belt_ServoLock.verbs.0.label>部署无人机</DMS_EW_Belt_ServoLock.verbs.0.label>
 	<DMS_EW_Belt_ServoLock.comps.2.chargeNoun>充能</DMS_EW_Belt_ServoLock.comps.2.chargeNoun>
 

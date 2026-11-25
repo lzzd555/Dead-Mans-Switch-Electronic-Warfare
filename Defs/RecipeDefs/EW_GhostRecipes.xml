@@ -7,7 +7,7 @@
 
 	<RecipeDef ParentName="DMS_SyntheticRecipe">
 		<defName>DMS_Make_Ghost</defName>
-		<label>Gestate MG-KM "Ghost"</label>
+		<label>Gestate Ghost</label>
 		<description>Gestate a Ghost special-ops synthroid.</description>
 		<researchPrerequisite>DMS_EW_GhostProject</researchPrerequisite>
 		<products>

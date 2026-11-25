@@ -225,6 +225,16 @@ class TextureContractTests(unittest.TestCase):
         north_layer = apparel.findtext("drawData/north/layer")
         self.assertTrue(north_layer is None or float(north_layer) < 50, north_layer)
 
+    def test_unlit_beacon_drone_matches_beacon_silhouette_without_indicator_lights(self):
+        beacons_dir = TEXTURES / "Things/Building/DroneBeacon"
+        unlit_path = beacons_dir / "Beacon_Unlit.png"
+        self.assertTrue(unlit_path.is_file())
+        with Image.open(beacons_dir / "Beacon_FireControl.png") as lit, Image.open(unlit_path) as unlit:
+            self.assertEqual("RGBA", unlit.mode)
+            self.assertEqual(lit.size, unlit.size)
+            self.assertEqual(lit.getchannel("A").tobytes(), unlit.getchannel("A").tobytes())
+            self.assertEqual([], light_hues(unlit))
+
 
 if __name__ == "__main__":
     unittest.main()

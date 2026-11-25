@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using DMS.ElectronicWarfare.Flight;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -7,13 +8,15 @@ using Verse;
 namespace DMS.ElectronicWarfare.Comps;
 
 /// <summary>
-/// 悬浮无人机信标配置：光环半径、存续时间、作用 Hediff 与增益/减益倾向。
+/// 悬浮无人机信标配置：光环半径、存续时间、转移距离/冷却、作用 Hediff 与增益/减益倾向。
 /// </summary>
 public class CompProperties_EWDroneBeacon : CompProperties
 {
-    public float radius = 7f;
+    public float radius = 12f;
     public int lifespanTicks = 2700;
     public int scanIntervalTicks = 60;
+    public float relocateRange = 25f;
+    public int relocateCooldownTicks = 600;
     public HediffDef effectDef;
     public bool isBuff;
 
@@ -24,9 +27,7 @@ public class CompProperties_EWDroneBeacon : CompProperties
 }
 
 /// <summary>
-/// 存续倒计时进度条材质：增益绿 / 减益红 / 底槽深灰（样式同原版 FillableBar）。
-/// Material 必须在主线程创建，故用 StaticConstructorOnStartup（直接放 comp 静态字段会在
-/// 后台加载线程触发 "Tried to create a material from a different thread"）。
+/// 存续倒计时进度条材质与转移指令图标（在主线程创建，避免后台加载线程触发 Unity 线程断言）。
 /// </summary>
 [StaticConstructorOnStartup]
 public static class EWBeaconBarMaterials
@@ -34,6 +35,7 @@ public static class EWBeaconBarMaterials
     public static readonly Material FilledBuff = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.35f, 0.9f, 0.45f, 0.8f));
     public static readonly Material FilledDebuff = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.95f, 0.35f, 0.3f, 0.8f));
     public static readonly Material Unfilled = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.1f, 0.1f, 0.1f, 0.65f));
+    public static readonly Texture2D RelocateIcon = ContentFinder<Texture2D>.Get("UI/Ability/Deploy_EWDrone");
 }
 
 /// <summary>
@@ -53,15 +55,24 @@ public class CompEWDroneBeacon : ThingComp
 
     private Faction casterFaction;
     private int ageTicks;
+    private int relocateCooldownRemaining;
 
     /// <summary>由释放动词写入投放者阵营（Thing.Faction 1.7 只读，故存于本 comp）。</summary>
     public void SetCasterFaction(Faction faction) => casterFaction = faction;
+
+    /// <summary>由转移飞行器在降落生成前还原已消耗存续时间与剩余转移冷却。</summary>
+    public void RestoreRelocatedState(int restoredAgeTicks, int restoredCooldownTicks)
+    {
+        ageTicks = Mathf.Max(0, restoredAgeTicks);
+        relocateCooldownRemaining = Mathf.Max(0, restoredCooldownTicks);
+    }
 
     public override void PostExposeData()
     {
         base.PostExposeData();
         Scribe_References.Look(ref casterFaction, "casterFaction");
         Scribe_Values.Look(ref ageTicks, "ageTicks");
+        Scribe_Values.Look(ref relocateCooldownRemaining, "relocateCooldownRemaining", 0);
     }
 
     public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -116,6 +127,100 @@ public class CompEWDroneBeacon : ThingComp
             (dinfo.Tool != null || dinfo.WeaponBodyPartGroup != null || dinfo.WeaponLinkedHediff != null ||
              (!dinfo.Def.isRanged && dinfo.Instigator is Pawn && dinfo.Weapon?.IsMeleeWeapon == true));
         absorbed = !dinfo.Def.isExplosive && !melee;
+    }
+
+    public override IEnumerable<Gizmo> CompGetGizmosExtra()
+    {
+        if (!parent.Spawned || casterFaction != Faction.OfPlayer)
+        {
+            yield break;
+        }
+
+        var command = new Command_Action
+        {
+            defaultLabel = "DMS.EW.RelocateDroneLabel".Translate(),
+            defaultDesc = "DMS.EW.RelocateDroneDesc".Translate(
+                Props.relocateRange.ToString("0.#"),
+                Props.relocateCooldownTicks / 60
+            ),
+            icon = EWBeaconBarMaterials.RelocateIcon,
+            action = BeginRelocateTargeting,
+        };
+
+        if (relocateCooldownRemaining > 0)
+        {
+            int cdSeconds = Mathf.CeilToInt(relocateCooldownRemaining / 60f);
+            command.Disable("DMS.EW.RelocateOnCooldown".Translate(cdSeconds));
+        }
+
+        yield return command;
+    }
+
+    private void BeginRelocateTargeting()
+    {
+        if (!parent.Spawned || parent.Destroyed || relocateCooldownRemaining > 0)
+        {
+            return;
+        }
+
+        Find.Targeter.BeginTargeting(
+            targetParams: TargetingParameters.ForCell(),
+            action: target => RelocateTo(target.Cell),
+            highlightAction: target =>
+            {
+                if (!parent.Spawned || parent.Map == null)
+                {
+                    return;
+                }
+                GenDraw.DrawRadiusRing(parent.Position, Props.relocateRange);
+                if (IsValidRelocateCell(target.Cell))
+                {
+                    GenDraw.DrawRadiusRing(target.Cell, Props.radius);
+                }
+            },
+            targetValidator: target => target.IsValid && IsValidRelocateCell(target.Cell),
+            caster: null,
+            actionWhenFinished: null,
+            mouseAttachment: EWBeaconBarMaterials.RelocateIcon
+        );
+    }
+
+    private bool IsValidRelocateCell(IntVec3 cell)
+    {
+        return parent.Spawned
+            && parent.Map != null
+            && cell.IsValid
+            && cell.InBounds(parent.Map)
+            && cell != parent.Position
+            && cell.InHorDistOf(parent.Position, Props.relocateRange);
+    }
+
+    private void RelocateTo(IntVec3 cell)
+    {
+        if (relocateCooldownRemaining > 0 || !IsValidRelocateCell(cell))
+        {
+            return;
+        }
+
+        var map = parent.Map;
+        var origin = parent.Position;
+        var droneDef = parent.def;
+        var faction = casterFaction;
+        int currentAge = ageTicks;
+        int maxLifespan = Props.lifespanTicks;
+        int currentHp = parent.HitPoints;
+        int cooldown = Props.relocateCooldownTicks;
+
+        var flyer = ThingMaker.MakeThing(ThingDef.Named("DMS_EW_DroneInFlight")) as EWDroneFlyer;
+        if (flyer == null)
+        {
+            return;
+        }
+
+        parent.Destroy(DestroyMode.Vanish);
+        GenSpawn.Spawn(flyer, origin, map);
+        flyer.LaunchRelocate(droneDef, faction, cell, currentAge, maxLifespan, currentHp, cooldown);
+        ElectronicWarfareMod.Log($"relocating {droneDef.defName}: {origin} -> {cell} (age={currentAge}/{maxLifespan})");
     }
 
     public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
@@ -173,6 +278,10 @@ public class CompEWDroneBeacon : ThingComp
         base.CompTick();
 
         ageTicks++;
+        if (relocateCooldownRemaining > 0)
+        {
+            relocateCooldownRemaining--;
+        }
         if (ageTicks >= Props.lifespanTicks)
         {
             parent.Destroy(DestroyMode.Vanish);

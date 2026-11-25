@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 悬浮无人机实体中文化。 -->
+<!-- 通用信标无人机物品与悬浮无人机实体中文化。 -->
 <LanguageData>
+	<DMS_EW_BeaconDrone.label>信标无人机</DMS_EW_BeaconDrone.label>
+	<DMS_EW_BeaconDrone.description>一架尚未写入任务载荷的通用战术信标无人机，用于为战术无人机发射腰带补充充能，也可作为组装无人机腰带的核心部件。</DMS_EW_BeaconDrone.description>
 	<DMS_EW_Beacon_FireControl.label>火控协同无人机</DMS_EW_Beacon_FireControl.label>
 	<DMS_EW_Beacon_FireControl.description>一架悬停的火控协同无人机，正为下方区域的友军单位提供火控数据链。</DMS_EW_Beacon_FireControl.description>
 	<DMS_EW_Beacon_Jamming.label>频谱阻塞无人机</DMS_EW_Beacon_Jamming.label>

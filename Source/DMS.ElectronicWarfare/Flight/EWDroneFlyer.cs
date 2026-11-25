@@ -45,6 +45,11 @@ public class EWDroneFlyer : ThingWithComps
     private Vector3 launchPos;
     private int ageTicks;
     private int cruiseTicks = 30;
+    private bool isRelocating;
+    private int carriedAgeTicks;
+    private int maxLifespanTicks = 2700;
+    private int carriedHitPoints = -1;
+    private int carriedCooldownTicks;
     private Sustainer cruiseSound;
 
     /// <summary>
@@ -85,6 +90,24 @@ public class EWDroneFlyer : ThingWithComps
             Position.z + 0.5f);
         cruiseTicks = Mathf.Max(4, Mathf.CeilToInt(Position.DistanceTo(target) * TicksPerCell));
         EWSoundDefOf.DMS_EW_DroneTakeoff.PlayOneShot(SoundInfo.InMap(new TargetInfo(Position, Map)));
+    }
+
+    /// <summary>由已部署信标触发位置转移：飞行途中照常扣除剩余存续时间与冷却，落地后还原状态。</summary>
+    public void LaunchRelocate(
+        ThingDef drone,
+        Faction faction,
+        IntVec3 target,
+        int currentAgeTicks,
+        int maxLifespan,
+        int currentHitPoints,
+        int cooldownTicks)
+    {
+        isRelocating = true;
+        carriedAgeTicks = Mathf.Max(0, currentAgeTicks);
+        maxLifespanTicks = maxLifespan;
+        carriedHitPoints = currentHitPoints;
+        carriedCooldownTicks = Mathf.Max(0, cooldownTicks);
+        Launch(drone, faction, target);
     }
 
     public override Vector3 DrawPos
@@ -149,12 +172,31 @@ public class EWDroneFlyer : ThingWithComps
         Scribe_Values.Look(ref launchPos, "launchPos");
         Scribe_Values.Look(ref ageTicks, "ageTicks", 0);
         Scribe_Values.Look(ref cruiseTicks, "cruiseTicks", 30);
+        Scribe_Values.Look(ref isRelocating, "isRelocating", false);
+        Scribe_Values.Look(ref carriedAgeTicks, "carriedAgeTicks", 0);
+        Scribe_Values.Look(ref maxLifespanTicks, "maxLifespanTicks", 2700);
+        Scribe_Values.Look(ref carriedHitPoints, "carriedHitPoints", -1);
+        Scribe_Values.Look(ref carriedCooldownTicks, "carriedCooldownTicks", 0);
     }
 
     protected override void Tick()
     {
         base.Tick();
         ageTicks++;
+        if (isRelocating)
+        {
+            carriedAgeTicks++;
+            if (carriedCooldownTicks > 0)
+            {
+                carriedCooldownTicks--;
+            }
+            if (maxLifespanTicks > 0 && carriedAgeTicks >= maxLifespanTicks)
+            {
+                EndCruiseSound();
+                Destroy(DestroyMode.Vanish);
+                return;
+            }
+        }
         int descentStart = RiseTicks + cruiseTicks;
         if (ageTicks >= RiseTicks && ageTicks < descentStart)
         {
@@ -204,13 +246,26 @@ public class EWDroneFlyer : ThingWithComps
         {
             return;
         }
+        if (isRelocating && maxLifespanTicks > 0 && carriedAgeTicks >= maxLifespanTicks)
+        {
+            return;
+        }
 
         var drone = ThingMaker.MakeThing(droneThingDef) as ThingWithComps;
         if (drone == null)
         {
             return;
         }
-        drone.GetComp<CompEWDroneBeacon>()?.SetCasterFaction(faction);
+        var beacon = drone.GetComp<CompEWDroneBeacon>();
+        beacon?.SetCasterFaction(faction);
+        if (isRelocating)
+        {
+            beacon?.RestoreRelocatedState(carriedAgeTicks, carriedCooldownTicks);
+            if (carriedHitPoints > 0)
+            {
+                drone.HitPoints = Mathf.Clamp(carriedHitPoints, 1, drone.MaxHitPoints);
+            }
+        }
         GenSpawn.Spawn(drone, landing, map);
         ElectronicWarfareMod.Log($"drone arrived at {landing}");
     }

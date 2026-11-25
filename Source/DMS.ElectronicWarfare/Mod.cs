@@ -11,7 +11,7 @@ public class ElectronicWarfareMod : Mod
     public ElectronicWarfareMod(ModContentPack content) : base(content)
     {
         var harmony = new Harmony(PackageId);
-        harmony.PatchAll();
+        harmony.PatchAll(typeof(ElectronicWarfareMod).Assembly);
 
         // MG-KM "Ghost" 的警戒圈缩至 4 格由 CompEWStealthCloak.AlertRadius 按 defName 内联处理。
 
