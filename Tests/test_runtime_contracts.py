@@ -107,18 +107,27 @@ class RuntimeContractTests(unittest.TestCase):
             self.assertIsNone(graphics.find(f"{direction}/scale"), direction)
             self.assertIsNone(graphics.find(f"{direction}/offset"), direction)
 
-    def test_stealth_cloak_persists_cooldown_and_cleans_up_on_unequip(self):
-        source = (
-            ROOT
-            / "Source"
-            / "DMS.ElectronicWarfare"
-            / "Comps"
-            / "CompEWStealthCloak.cs"
-        ).read_text()
-        self.assertIn("override void PostExposeData()", source)
-        self.assertIn('Scribe_Values.Look(ref reconstitutionRemaining', source)
+    def test_stealth_cloak_keeps_progress_on_hediff_and_cleans_up_on_unequip(self):
+        # Progress-bar model: the reconstitution progress is the severity of the
+        # reconstitution hediff, which the engine saves with the pawn. The cloak comp
+        # keeps no save state of its own and removes both hediffs on unequip.
+        comp_root = ROOT / "Source" / "DMS.ElectronicWarfare"
+        source = (comp_root / "Comps" / "CompEWStealthCloak.cs").read_text()
+        self.assertNotIn("PostExposeData", source)
+        self.assertNotIn("Scribe_", source)
+        self.assertIn("reconstitution.Severity = 0f", source)
         self.assertIn("override void Notify_Unequipped(Pawn pawn)", source)
+        self.assertIn("RemoveHediff(pawn, Props.cloakHediff)", source)
+        self.assertIn("RemoveHediff(pawn, Props.reconstitutionHediff)", source)
         self.assertIn("Props.alertRadius", source)
+        # Cloak breaks on any job outside the idle whitelist and while aiming or busy,
+        # which covers auto-fire while holding position (it does not change the job).
+        self.assertIn("jobDef != JobDefOf.Goto && jobDef != JobDefOf.Wait_Combat && jobDef != JobDefOf.Wait", source)
+        self.assertIn("stance is Stance_Warmup || stance is Stance_Busy", source)
+
+        progress = (comp_root / "HediffComps" / "HediffComp_EWReconstitution.cs").read_text()
+        self.assertIn("parent.Severity = Mathf.Min(1f, parent.Severity + 1f / FullChargeTicks)", progress)
+        self.assertNotIn("Scribe_", progress)
 
     def test_beacon_drone_item_reloads_and_crafts_drone_belts(self):
         beacons = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_DroneBeacons.xml")
