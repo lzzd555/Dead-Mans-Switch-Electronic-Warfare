@@ -32,7 +32,7 @@
 						<li>Plasfiber</li>
 					</thingDefs>
 				</filter>
-				<count>60</count>
+				<count>80</count>
 			</li>
 			<li>
 				<filter>
@@ -64,7 +64,15 @@
 						<li>Neurocomputer</li>
 					</thingDefs>
 				</filter>
-				<count>2</count>
+				<count>1</count>
+			</li>
+			<li>
+				<filter>
+					<thingDefs>
+						<li>AIPersonaCore</li>
+					</thingDefs>
+				</filter>
+				<count>1</count>
 			</li>
 		</ingredients>
 	</RecipeDef>

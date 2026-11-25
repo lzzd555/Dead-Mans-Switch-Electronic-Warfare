@@ -15,14 +15,14 @@
 			<Mass>2.5</Mass>
 			<MarketValue>850</MarketValue>
 			<MaxHitPoints>100</MaxHitPoints>
-			<WorkToMake>25000</WorkToMake>
+			<WorkToMake>15000</WorkToMake>
 			<EquipDelay>1</EquipDelay>
 		</statBases>
 		<costList>
 			<Tungsteel>40</Tungsteel>
-			<Plasfiber>20</Plasfiber>
 			<ComponentStamped>2</ComponentStamped>
 			<DMS_EW_BeaconDrone>3</DMS_EW_BeaconDrone>
+			<ComponentSpacer>2</ComponentSpacer>
 		</costList>
 		<recipeMaker>
 			<unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef>
@@ -31,7 +31,7 @@
 				<Crafting>8</Crafting>
 			</skillRequirements>
 			<recipeUsers Inherit="False">
-				<li>FabricationBench</li>
+				<li>TableMachining</li>
 			</recipeUsers>
 		</recipeMaker>
 		<apparel>

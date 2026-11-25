@@ -137,17 +137,22 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertEqual("10", item.findtext("costList/Steel"))
         self.assertEqual("5", item.findtext("costList/Chemfuel"))
         self.assertEqual("1", item.findtext("costList/ComponentIndustrial"))
-        self.assertEqual("FabricationBench", item.findtext("recipeMaker/recipeUsers/li"))
+        self.assertEqual("TableMachining", item.findtext("recipeMaker/recipeUsers/li"))
         self.assertEqual("DMS_EW_Basis", item.findtext("recipeMaker/researchPrerequisite"))
+        self.assertEqual("5000", item.findtext("statBases/WorkToMake"))
 
         belts = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_DroneBelts.xml")
         base = belts.find(".//ThingDef[@Name='DMS_EW_BeltBase']")
-        self.assertEqual("3", base.findtext("costList/DMS_EW_BeaconDrone"))
-        self.assertIsNone(base.find("costList/ComponentSpacer"))
+        self.assertEqual(
+            {"Tungsteel": "40", "ComponentStamped": "2", "DMS_EW_BeaconDrone": "3", "ComponentSpacer": "2"},
+            {child.tag: child.text for child in base.find("costList")},
+        )
+        self.assertEqual("15000", base.findtext("statBases/WorkToMake"))
+        self.assertEqual("TableMachining", base.findtext("recipeMaker/recipeUsers/li"))
         reload_comp = base.find("comps/li[@Class='RimWorld.CompProperties_ApparelReloadable']")
         self.assertEqual("DMS_EW_BeaconDrone", reload_comp.findtext("ammoDef"))
 
-    def test_research_tree_uses_fabrication_and_dms_expeditional_tiers(self):
+    def test_research_tree_uses_mech_basis_and_dms_expeditional_tiers(self):
         research = ET.parse(ROOT / "Defs" / "ResearchProjectDefs" / "EW_Research.xml")
         projects = {rp.findtext("defName"): rp for rp in research.findall("ResearchProjectDef") if rp.findtext("defName")}
         self.assertEqual(
@@ -156,7 +161,7 @@ class RuntimeContractTests(unittest.TestCase):
         )
 
         basis_prereqs = [li.text for li in projects["DMS_EW_Basis"].findall("prerequisites/li")]
-        self.assertIn("Fabrication", basis_prereqs)
+        self.assertEqual(["DMS_MechBasis", "MicroelectronicsBasics"], basis_prereqs)
 
         for upgrade in ("DMS_EW_CooperativeIFF", "DMS_EW_BioSignal"):
             rp = projects[upgrade]
@@ -171,8 +176,27 @@ class RuntimeContractTests(unittest.TestCase):
 
         cloak = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_StealthCloak.xml")
         self.assertEqual("DMS_EW_GhostProject", cloak.findtext(".//recipeMaker/researchPrerequisite"))
+        self.assertEqual(
+            {"Polyester": "100", "Hyperweave": "50", "ComponentStamped": "2", "ComponentSpacer": "2"},
+            {child.tag: child.text for child in cloak.find(".//ThingDef[defName='DMS_EW_Apparel_StealthCloak']/costList")},
+        )
         ghost_recipe = ET.parse(ROOT / "Defs" / "RecipeDefs" / "EW_GhostRecipes.xml")
         self.assertEqual("DMS_EW_GhostProject", ghost_recipe.findtext(".//researchPrerequisite"))
+        self.assertEqual(
+            {
+                "Artifuscle": "120",
+                "Plasfiber": "80",
+                "Tungsteel": "40",
+                "ComponentStamped": "4",
+                "ComponentSpacer": "4",
+                "Neurocomputer": "1",
+                "AIPersonaCore": "1",
+            },
+            {
+                ingredient.findtext("filter/thingDefs/li"): ingredient.findtext("count")
+                for ingredient in ghost_recipe.findall(".//RecipeDef[defName='DMS_Make_Ghost']/ingredients/li")
+            },
+        )
 
         patch = ET.parse(ROOT / "Patches" / "EW_OccultechCompat.xml")
         ops = {op.findtext("xpath"): [li.text for li in op.findall("value/li")] for op in patch.findall("Operation")}

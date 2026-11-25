@@ -2,7 +2,7 @@
 <Defs>
 
 	<!-- 通用信标无人机（弹药物品）：用于为战术无人机发射腰带充能，也是制作腰带的组件之一。
-	     在精密制造台制造，消耗 10 钢铁、5 化合燃料、1 零部件。 -->
+	     在机械加工台制造，消耗 10 钢铁、5 化合燃料、1 零部件。 -->
 	<ThingDef ParentName="ResourceBase">
 		<defName>DMS_EW_BeaconDrone</defName>
 		<label>beacon drone</label>
@@ -22,7 +22,7 @@
 			<MarketValue>85</MarketValue>
 			<Mass>0.8</Mass>
 			<Flammability>0.4</Flammability>
-			<WorkToMake>2500</WorkToMake>
+			<WorkToMake>5000</WorkToMake>
 		</statBases>
 		<intricate>true</intricate>
 		<thingCategories>
@@ -44,7 +44,7 @@
 				<Crafting>6</Crafting>
 			</skillRequirements>
 			<recipeUsers Inherit="False">
-				<li>FabricationBench</li>
+				<li>TableMachining</li>
 			</recipeUsers>
 		</recipeMaker>
 	</ThingDef>
@@ -178,7 +178,7 @@
 	</ThingDef>
 
 	<!-- 无人机飞行瞬态实体（发射动画）：不可选/不可搬运/不阻挡，绘制借用目标无人机贴图；
-	     升空 12 ticks → 巡航（2 ticks/格）→ 到达生成真无人机。贴图仅为 def 加载占位。 -->
+	     升空 60 ticks → 巡航（2 ticks/格）→ 降落 15 ticks → 到达生成真无人机。贴图仅为 def 加载占位。 -->
 	<ThingDef>
 		<defName>DMS_EW_DroneInFlight</defName>
 		<label>drone (in flight)</label>

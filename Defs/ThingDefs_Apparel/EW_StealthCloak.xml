@@ -26,9 +26,9 @@
 			<EquipDelay>3</EquipDelay>
 		</statBases>
 		<costList>
-			<Plasfiber>60</Plasfiber>
-			<Polyester>40</Polyester>
-			<ComponentStamped>1</ComponentStamped>
+			<Polyester>100</Polyester>
+			<Hyperweave>50</Hyperweave>
+			<ComponentStamped>2</ComponentStamped>
 			<ComponentSpacer>2</ComponentSpacer>
 		</costList>
 		<recipeMaker>

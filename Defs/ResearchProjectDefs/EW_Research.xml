@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 电子战基础科技：挂靠 DMS_Tab 常规树，前置 DMS_UAVBasis + MicroelectronicsBasics + 原版 Fabrication（精密制造）。
+	<!-- 电子战基础科技：挂靠 DMS_Tab 常规树，前置 DMS_MechBasis（机甲齿轮）+ MicroelectronicsBasics。
 	     坐标带 Y6.5 避开 DMS 本体已占用行（Y1.2/3.2/4.5/5.7）。 -->
 	<ResearchProjectDef Name="DMS_EW_BaseResearch" Abstract="True">
 		<requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
@@ -15,9 +15,8 @@
 		<description>Drawing on UAV fundamentals, microelectronics and fabrication, establish a tactical electronic warfare corps: unlocks beacon drones, 5 tactical drone-launch belts and 2 one-shot EW lances.\n\nNote: at this stage drones cannot distinguish friend from foe, and only affect mechanoids.</description>
 		<baseCost>1500</baseCost>
 		<prerequisites>
-			<li>DMS_UAVBasis</li>
+			<li>DMS_MechBasis</li>
 			<li>MicroelectronicsBasics</li>
-			<li>Fabrication</li>
 		</prerequisites>
 		<researchViewX>4.00</researchViewX>
 		<researchViewY>6.50</researchViewY>
