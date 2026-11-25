@@ -235,6 +235,21 @@ class TextureContractTests(unittest.TestCase):
             self.assertEqual(lit.getchannel("A").tobytes(), unlit.getchannel("A").tobytes())
             self.assertEqual([], light_hues(unlit))
 
+    def test_belt_lights_match_corresponding_drone_beacons(self):
+        belts = ET.parse(ROOT / "Defs/ThingDefs_Apparel/EW_DroneBelts.xml")
+        beacons = {
+            item.findtext("defName"): TEXTURES / (item.findtext("graphicData/texPath") + ".png")
+            for item in ET.parse(ROOT / "Defs/ThingDefs_Misc/EW_DroneBeacons.xml").findall(
+                "ThingDef[@ParentName='DMS_EW_BeaconBase']"
+            )
+        }
+        for belt in belts.findall("ThingDef[@ParentName='DMS_EW_BeltBase']"):
+            beacon_def = belt.findtext("comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt']/beaconDef")
+            belt_icon = TEXTURES / (belt.findtext("graphicData/texPath") + ".png")
+            with self.subTest(belt=belt.findtext("defName")), Image.open(belt_icon) as b_img, Image.open(beacons[beacon_def]) as d_img:
+                delta = abs(median(light_hues(b_img)) - median(light_hues(d_img)))
+                self.assertLess(min(delta, 1 - delta), .015, belt_icon)
+
 
 if __name__ == "__main__":
     unittest.main()
