@@ -42,6 +42,10 @@
 | 工坊物品标记 | 文件 | `About/PublishedFileId.txt` | 内容为工坊物品 ID 3845115353；随包分发，发布工具据此解析更新目标 |
 | 工坊页面文案 | 文本 | `docs/steam/description.english.txt`、`docs/steam/description.schinese.json` | 英 / 简中双语描述（含必需模组、DLC、加载顺序），经 `publish.py plan --description-file` / `--locale schinese=` 写入；玩法数值改动后需同步 |
 
+`DroneBeacon/Beacon_*.png` 的机壳取自本模组封面（`feffb68:About/Preview.png`）的青灯无人机。八张贴图沿用 256×256 透明画布和原有占幅：通用充能物品不亮灯，七种发射型保留各自的灯色；飞行实体仍复用目标型号的贴图。
+
+七款腰带的三向穿戴图已补齐灯槽内的灯面，保留各款灯色、主灯形状和分段间隔。物品图标、透明轮廓、体型偏移和绘制层级不变。
+
 ### 已核实的 1.7 接口事实（编译器 / 原版 XML 双重验证）
 
 - `Thing.GetComp<T>` 不存在，在 `ThingWithComps` 上；`Thing.Faction` 1.7 只读（阵营存 comp 字段 + Scribe_References）
