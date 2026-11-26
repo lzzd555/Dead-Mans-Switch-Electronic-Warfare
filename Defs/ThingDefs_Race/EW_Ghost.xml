@@ -107,6 +107,7 @@
 				<synergyHediff>DMS_EW_H_TacticalSynergy</synergyHediff>
 				<cloakDef>DMS_EW_Apparel_StealthCloak</cloakDef>
 				<ticksPerStage>300000</ticksPerStage>
+				<stageCount>6</stageCount>
 			</li>
 		</comps>
 		<modExtensions>

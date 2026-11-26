@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 全部 Hediff 中文化：光环 ×5、电矛效果 ×2（含 11 阶段）、Ghost ×2（含 4 阶段）、斗篷 ×2。 -->
+<!-- 全部 Hediff 中文化：光环 ×5、配件效果 ×4（含 11 阶段）、Ghost ×2（协同含 6 阶段）、斗篷 ×2。 -->
 <LanguageData>
 	<DMS_EW_H_FireControl.label>火控协同链路（无人机光环）</DMS_EW_H_FireControl.label>
 	<DMS_EW_H_FireControl.description>战术无人机的火控数据链已接入该单位的武器系统：瞄准时间 ×0.7，远程武器冷却 ×0.75。离开无人机覆盖范围后立即失效。</DMS_EW_H_FireControl.description>
@@ -31,8 +31,10 @@
 	<DMS_EW_H_TacticalSynergy.description>MG-KM "Ghost" 与战术隐身斗篷的电子战术协同：机体低热信号与斗篷光学阵列逐步完成同步校准，作战效能持续成长。</DMS_EW_H_TacticalSynergy.description>
 	<DMS_EW_H_TacticalSynergy.stages.0.label>初识</DMS_EW_H_TacticalSynergy.stages.0.label>
 	<DMS_EW_H_TacticalSynergy.stages.1.label>适应</DMS_EW_H_TacticalSynergy.stages.1.label>
-	<DMS_EW_H_TacticalSynergy.stages.2.label>熟练</DMS_EW_H_TacticalSynergy.stages.2.label>
-	<DMS_EW_H_TacticalSynergy.stages.3.label>极致</DMS_EW_H_TacticalSynergy.stages.3.label>
+	<DMS_EW_H_TacticalSynergy.stages.2.label>优化</DMS_EW_H_TacticalSynergy.stages.2.label>
+	<DMS_EW_H_TacticalSynergy.stages.3.label>熟练</DMS_EW_H_TacticalSynergy.stages.3.label>
+	<DMS_EW_H_TacticalSynergy.stages.4.label>精通</DMS_EW_H_TacticalSynergy.stages.4.label>
+	<DMS_EW_H_TacticalSynergy.stages.5.label>极致</DMS_EW_H_TacticalSynergy.stages.5.label>
 
 	<DMS_EW_H_StealthCloaked.label>光学迷彩（隐形）</DMS_EW_H_StealthCloaked.label>
 	<DMS_EW_H_StealthCloaked.description>自适应光学迷彩正在工作：穿戴者的可见光与热信号特征被实时拟态消除，敌方单位无法将其作为目标。</DMS_EW_H_StealthCloaked.description>

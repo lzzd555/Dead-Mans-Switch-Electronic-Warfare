@@ -22,9 +22,10 @@
 		</comps>
 	</HediffDef>
 
-	<!-- 电子战术协同：severity = 穿戴等效时长 / 1200000（4×300000）。
-	     阶段阈值 5/10/15 游戏日（300000/600000/900000 ticks）。
-	     HackingSpeed 为 Ideology 专属 StatDef，MayRequire 缺 DLC 时自动无效。 -->
+	<!-- 电子战术协同：severity = 穿戴等效时长 / 1800000（6×300000）。
+	     阶段阈值 (k-1)/6 = 穿戴 5/10/15/20/25/30 游戏日晋级，征召累积 ×2。
+	     HackingSpeed 为 Ideology 专属 StatDef、BandwidthCost 为 Biotech 专属，MayRequire 缺 DLC 时自动无效。
+	     素子式定位：电子战特化 + 强射击/格斗——斗篷零防护的生存面由承伤/僵直减免与近战命中补偿（设计 §3.3）。 -->
 	<HediffDef>
 		<defName>DMS_EW_H_TacticalSynergy</defName>
 		<label>Electronic tactical synergy</label>
@@ -34,69 +35,107 @@
 		<maxSeverity>1</maxSeverity>
 		<stages>
 			<li>
-				<label>Initial</label>
+				<label>acquaintance</label>
 				<capMods>
-					<li><capacity>Moving</capacity><offset>0.10</offset></li>
-					<li><capacity>Manipulation</capacity><offset>0.01</offset></li>
 					<li><capacity>Consciousness</capacity><offset>0.01</offset></li>
 				</capMods>
 				<statOffsets>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.10</HackingSpeed>
+					<ShootingAccuracyPawn>2</ShootingAccuracyPawn>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.5</HackingSpeed>
 				</statOffsets>
-				<statFactors>
-					<AimingDelayFactor>0.95</AimingDelayFactor>
-					<RangedCooldownFactor>0.95</RangedCooldownFactor>
-				</statFactors>
 			</li>
 			<li>
-				<minSeverity>0.334</minSeverity>
-				<label>Adapted</label>
+				<minSeverity>0.167</minSeverity>
+				<label>adaptation</label>
 				<capMods>
-					<li><capacity>Moving</capacity><offset>0.20</offset></li>
-					<li><capacity>Manipulation</capacity><offset>0.05</offset></li>
+					<li><capacity>Moving</capacity><offset>0.10</offset></li>
 					<li><capacity>Consciousness</capacity><offset>0.05</offset></li>
 				</capMods>
 				<statOffsets>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.20</HackingSpeed>
+					<ShootingAccuracyPawn>3</ShootingAccuracyPawn>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.7</HackingSpeed>
 				</statOffsets>
 				<statFactors>
-					<AimingDelayFactor>0.90</AimingDelayFactor>
-					<RangedCooldownFactor>0.90</RangedCooldownFactor>
+					<AimingDelayFactor>0.9</AimingDelayFactor>
+					<RangedCooldownFactor>0.9</RangedCooldownFactor>
+					<StaggerDurationFactor>0.9</StaggerDurationFactor>
+				</statFactors>
+			</li>
+			<li>
+				<minSeverity>0.333</minSeverity>
+				<label>optimization</label>
+				<capMods>
+					<li><capacity>Moving</capacity><offset>0.20</offset></li>
+					<li><capacity>Consciousness</capacity><offset>0.10</offset></li>
+				</capMods>
+				<statOffsets>
+					<ShootingAccuracyPawn>4</ShootingAccuracyPawn>
+					<MeleeHitChance>3</MeleeHitChance>
+					<IncomingDamageFactor MayRequire="Ludeon.Rimworld.Biotech">-0.1</IncomingDamageFactor>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">1.0</HackingSpeed>
+				</statOffsets>
+				<statFactors>
+					<AimingDelayFactor>0.8</AimingDelayFactor>
+					<RangedCooldownFactor>0.8</RangedCooldownFactor>
+					<StaggerDurationFactor>0.8</StaggerDurationFactor>
+				</statFactors>
+			</li>
+			<li>
+				<minSeverity>0.5</minSeverity>
+				<label>experienced</label>
+				<capMods>
+					<li><capacity>Moving</capacity><offset>0.30</offset></li>
+					<li><capacity>Consciousness</capacity><offset>0.20</offset></li>
+				</capMods>
+				<statOffsets>
+					<ShootingAccuracyPawn>6</ShootingAccuracyPawn>
+					<MeleeHitChance>5</MeleeHitChance>
+					<IncomingDamageFactor MayRequire="Ludeon.Rimworld.Biotech">-0.2</IncomingDamageFactor>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">1.2</HackingSpeed>
+				</statOffsets>
+				<statFactors>
+					<AimingDelayFactor>0.7</AimingDelayFactor>
+					<RangedCooldownFactor>0.7</RangedCooldownFactor>
+					<StaggerDurationFactor>0.7</StaggerDurationFactor>
 				</statFactors>
 			</li>
 			<li>
 				<minSeverity>0.667</minSeverity>
-				<label>Proficient</label>
+				<label>specialized</label>
 				<capMods>
-					<li><capacity>Moving</capacity><offset>0.35</offset></li>
-					<li><capacity>Manipulation</capacity><offset>0.10</offset></li>
-					<li><capacity>Consciousness</capacity><offset>0.10</offset></li>
+					<li><capacity>Moving</capacity><offset>0.40</offset></li>
+					<li><capacity>Consciousness</capacity><offset>0.30</offset></li>
 				</capMods>
 				<statOffsets>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.35</HackingSpeed>
-					<ShootingAccuracyPawn>1</ShootingAccuracyPawn>
+					<ShootingAccuracyPawn>8</ShootingAccuracyPawn>
+					<MeleeHitChance>7</MeleeHitChance>
+					<IncomingDamageFactor MayRequire="Ludeon.Rimworld.Biotech">-0.3</IncomingDamageFactor>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">1.5</HackingSpeed>
 				</statOffsets>
 				<statFactors>
-					<AimingDelayFactor>0.80</AimingDelayFactor>
-					<RangedCooldownFactor>0.80</RangedCooldownFactor>
+					<AimingDelayFactor>0.6</AimingDelayFactor>
+					<RangedCooldownFactor>0.6</RangedCooldownFactor>
+					<StaggerDurationFactor>0.6</StaggerDurationFactor>
 				</statFactors>
 			</li>
 			<li>
-				<minSeverity>1.0</minSeverity>
-				<label>Perfected</label>
+				<minSeverity>0.833</minSeverity>
+				<label>maximized</label>
 				<capMods>
 					<li><capacity>Moving</capacity><offset>0.50</offset></li>
-					<li><capacity>Manipulation</capacity><offset>0.20</offset></li>
-					<li><capacity>Consciousness</capacity><offset>0.20</offset></li>
+					<li><capacity>Consciousness</capacity><offset>0.50</offset></li>
 				</capMods>
 				<statOffsets>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.50</HackingSpeed>
-					<ShootingAccuracyPawn>3</ShootingAccuracyPawn>
+					<ShootingAccuracyPawn>10</ShootingAccuracyPawn>
+					<MeleeHitChance>10</MeleeHitChance>
+					<IncomingDamageFactor MayRequire="Ludeon.Rimworld.Biotech">-0.5</IncomingDamageFactor>
+					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">2.0</HackingSpeed>
 					<BandwidthCost MayRequire="Ludeon.Rimworld.Biotech">-1</BandwidthCost>
 				</statOffsets>
 				<statFactors>
-					<AimingDelayFactor>0.65</AimingDelayFactor>
-					<RangedCooldownFactor>0.65</RangedCooldownFactor>
+					<AimingDelayFactor>0.5</AimingDelayFactor>
+					<RangedCooldownFactor>0.5</RangedCooldownFactor>
+					<StaggerDurationFactor>0.3</StaggerDurationFactor>
 				</statFactors>
 			</li>
 		</stages>

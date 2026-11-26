@@ -224,6 +224,50 @@ class RuntimeContractTests(unittest.TestCase):
             ops['Defs/ThingDef[defName="DMS_ArchiveCasket"]/comps/li[@Class="DMS.CompProperties_UseEffect_UnsealArchive"]/researchProjects'],
         )
 
+    def test_ghost_tactical_synergy_has_six_five_day_stages(self):
+        # 六阶段 × 每阶段 5 游戏日（征召 ×2）：第 k 阶阈值 (k-1)/6，全程 30 日。
+        # comp 的进度除数必须是 stageCount（旧版硬编码 4 且阈值按 1/3 间隔，实际每阶 6.7 日与设计不符）。
+        hediffs = ET.parse(ROOT / "Defs" / "HediffDefs" / "EW_GhostHediffs.xml")
+        synergy = hediffs.find(".//HediffDef[defName='DMS_EW_H_TacticalSynergy']")
+        stages = synergy.findall("stages/li")
+        self.assertEqual(6, len(stages))
+        self.assertEqual(
+            ["0.167", "0.333", "0.5", "0.667", "0.833"],
+            [s.findtext("minSeverity") for s in stages[1:]],
+        )
+        final = stages[5]
+        self.assertEqual("10", final.findtext("statOffsets/ShootingAccuracyPawn"))
+        self.assertEqual("10", final.findtext("statOffsets/MeleeHitChance"))
+        self.assertEqual("-0.5", final.findtext("statOffsets/IncomingDamageFactor"))
+        self.assertEqual("2.0", final.findtext("statOffsets/HackingSpeed"))
+        self.assertEqual("-1", final.findtext("statOffsets/BandwidthCost"))
+        self.assertEqual("0.5", final.findtext("statFactors/AimingDelayFactor"))
+        self.assertEqual("0.3", final.findtext("statFactors/StaggerDurationFactor"))
+        self.assertEqual("0.50", final.findtext("capMods/li[capacity='Moving']/offset"))
+        self.assertEqual("0.50", final.findtext("capMods/li[capacity='Consciousness']/offset"))
+
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
+        comp = ghost.find(".//li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWTacticalSynergy']")
+        self.assertEqual("300000", comp.findtext("ticksPerStage"))
+        self.assertEqual("6", comp.findtext("stageCount"))
+
+        source = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWTacticalSynergy.cs"
+        ).read_text()
+        self.assertIn("Props.ticksPerStage * Props.stageCount", source)
+        self.assertNotIn("* 4f", source)
+
+        zh = ET.parse(
+            ROOT / "Languages" / "ChineseSimplified" / "DefInjected" / "HediffDef" / "EW_Hediffs.xml"
+        )
+        self.assertEqual(
+            ["初识", "适应", "优化", "熟练", "精通", "极致"],
+            [
+                zh.findtext(f"DMS_EW_H_TacticalSynergy.stages.{i}.label")
+                for i in range(6)
+            ],
+        )
+
     def test_drone_beacons_use_12_cell_aura_and_relocation_contract(self):
         beacons = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_DroneBeacons.xml")
         expected_radii = {
