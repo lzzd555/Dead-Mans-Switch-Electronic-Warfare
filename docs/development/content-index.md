@@ -1,6 +1,6 @@
 # 内容与引用索引 — DMS: Electronic Warfare
 
-自有 Def / 类型 / 程序集身份与文件、上游引用与消费者。只登记本模组相关项。数值以 `Defs/` 与 `Source/` 为准，本页对应 2026-11-26 的工作区状态（含提交 `0ff4938` 的进阶配件内容）。
+自有 Def / 类型 / 程序集身份与文件、上游引用与消费者。只登记本模组相关项。数值以 `Defs/` 与 `Source/` 为准，本页对应 2026-11-27 的工作区状态（含 `0ff4938` 的进阶配件内容、`52d2250` 的恐惧思维树补丁修正与 `5ac6659` 的机械指挥同步手环）。
 
 ## 自有内容
 
@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | `DMS_EW_BaseResearch`（Abstract） | ResearchProjectDef | `Defs/ResearchProjectDefs/EW_Research.xml` | HiTechResearchBench / Spacer / `DMS_Tab`；`DMS_EW_Basis` 与 `DMS_EW_AdvancedLances` 继承 |
 | `DMS_EW_Basis` | ResearchProjectDef | 同上 | 基础战术无人机；`DMS_Tab`，1500 点；前置 `DMS_MechBasis` + `MicroelectronicsBasics`；解锁信标无人机与基础 5 腰带（机械加工台） |
-| `DMS_EW_AdvancedLances` | ResearchProjectDef | 同上 | 进阶电子战配件；`DMS_Tab`，4000 点；前置 `DMS_EW_Basis` + 原版 `Fabrication`；解锁 3 一次性配件（精密装配台）与进阶 2 腰带（机械加工台） |
+| `DMS_EW_AdvancedLances` | ResearchProjectDef | 同上 | 进阶电子战配件；`DMS_Tab`，4000 点；前置 `DMS_EW_Basis` + 原版 `Fabrication`；解锁 3 一次性配件与机械指挥同步手环（精密装配台）以及进阶 2 腰带（机械加工台） |
 | `DMS_EW_CooperativeIFF` | ResearchProjectDef | 同上 | 协同式识别；`DMS_ExpeditionalKnowledge` 分页 / `DMS_Sealed`（II 级封存），1000 点；前置 `DMS_EW_Basis`；`CompEWDroneBeacon` 读取作敌我筛选开关 |
 | `DMS_EW_BioSignal` | ResearchProjectDef | 同上 | 生物信号识别；同一分页与等级，1000 点；前置 `DMS_EW_Basis`；`CompEWDroneBeacon` 读取后光环扩展至非机械体 |
 | `DMS_EW_GhostProject` | ResearchProjectDef | 同上 | 「幽灵」特勤计划；`DMS_ExpeditionalKnowledge` / `DMS_Restricted`（I 级管制），750 点；前置 `DMS_Hybrid`；解锁战术隐身斗篷与 `DMS_Make_Ghost` |
@@ -21,6 +21,7 @@
 | `DMS_EW_Lance_ServoFuser` / `DMS_EW_Lance_ProtocolOverrider` / `DMS_EW_Lance_OpticMarker`（+抽象 `DMS_EW_LanceBase` ParentName=原版 `ApparelNoQualityBase`） | ThingDef（一次性配件） | `Defs/ThingDefs_Apparel/EW_Lances.xml` | Belt 槽 / 用完销毁 / warmup 0.5 / `DMS_EW_AdvancedLances`；前两款 1 充能（无 ammoDef）、射程 1.49、`Verb_UseEWLance` + JobDef `DMS_EW_UseLance`、三向穿戴图——伺服熔断器 10000 ticks、材料 Tungsteel 15 / ComponentStamped 1 / ComponentIndustrial 2 / ComponentSpacer 1，协议覆写脉冲器 12000 ticks、材料 Tungsteel 15 / ComponentStamped 1 / ComponentSpacer 2；光学弱点标记枪 2 充能（`destroyOnEmpty`）、射程 50 + 视线 + 任意活体、11000 ticks / MarketValue 650、材料同伺服熔断器、`Verb_UseEWOpticMarker` + JobDef `DMS_EW_UseOpticMarker` + 瞄准/锁定双音效、穿戴图仅侧面（north/south `scale (0,0)`，只配 `_Worn_east`） |
 | `DMS_EW_H_ServoFuse` / `DMS_EW_H_ProtocolOverride` / `DMS_EW_H_ElectroFear` / `DMS_EW_H_OpticWeaknessMark` | HediffDef | `Defs/HediffDefs/EW_LanceEffects.xml` | ServoFuse 单一累积型：初始 severity 0.3，10 级 minSeverity 阶梯把 Moving / Sight 由 0.91 压到 0.10（满级另压 Consciousness 0.10），重复注入 +0.5；ProtocolOverride statFactors 0.8/0.8 + 强制无差别狂暴（不剥离阵营），超重型 3600 ticks 后解除；ElectroFear 180 ticks Disappears + `HediffComp_EWElectroFear` 触发并维持恐惧精神状态（到期解除）；OpticWeaknessMark 3600 ticks，`IncomingDamageFactor` 加法偏移 +0.5，显示剩余时间 |
 | `DMS_EW_Apparel_StealthCloak` | ThingDef（Shell 层斗篷） | `Defs/ThingDefs_Apparel/EW_StealthCloak.xml` | ParentName=原版 `ApparelBase`（有品质）；Torso / Shell；Mass 1 / MarketValue 950 / 耐久 80；`tickerType Normal`；`shellRenderedBehindHead` 让背面头发 / 头部盖在斗篷上（引擎默认把 Shell 层朝北抬到 88 层）；配方 FabricationBench / 手工 10 / 18000 ticks / `DMS_EW_GhostProject`；材料 Polyester 100 / Hyperweave 50 / ComponentStamped 2 / ComponentSpacer 2 |
+| `DMS_EW_Apparel_MechSyncWristband` | ThingDef（Belt 层手环） | `Defs/ThingDefs_Apparel/EW_MechSyncWristband.xml` | ParentName=原版 `ApparelNoQualityBase`（无品质）；RightHand（原版中文「右手」，原版无右臂组）/ Belt 层（与 Waist 不重叠，可与无人机腰带同穿）；Mass 0.5 / MarketValue 600 / 耐久 100；`tickerType Normal`（必需：`CompSubRelay` 只在 `CompTick` 里把穿戴中标记为已激活）；`Fortified.CompProperties_SubRelay` relayRange 25——穿戴者周围 25 格内的机械体可接受征召指令，对所有御械师生效，不改变征召条件；配方 FabricationBench / 手工 8 / 12000 ticks / `DMS_EW_AdvancedLances`；材料 Plasteel 30 / ComponentSpacer 1；图标 `Textures/Things/Apparel/MechSyncWristband/MechSyncWristband.png`（2026-11-27 用户添加）；**设计上穿戴时不显示**——不设 `wornGraphicPath`，`ApparelGraphicRecordGetter.TryGetGraphicApparel` 对空路径返回 false、不创建绘制节点（原版 `Apparel_Pants` / `Apparel_ShieldBelt` 同款），无需穿戴图 |
 | `DMS_EW_H_StealthCloaked` / `DMS_EW_H_StealthReconstitution` | HediffDef | `Defs/HediffDefs/EW_StealthCloaked.xml` | 前者核心 `HediffCompProperties_Invisibility`（visibleToPlayer）+ DisappearsOnDeath；后者 severity=重构进度，由 `HediffComp_EWReconstitution`（满格 600 ticks）推进并在 label 显示剩余时间 |
 | `DMS_Mech_Ghost`（ThingDef + PawnKindDef） | 种族 | `Defs/ThingDefs_Race/EW_Ghost.xml` | ParentName=`BaseAutomatroidHumanRace` / `BaseAutomatroidKind`（DMS Core）；`Fortified.HumanlikeMech`；移速 6.5 / 健康 ×1.1 / 锐钝 0.2 / 带宽 2 / 固定技能 20 / 6 类工作；comps：`Fortified.CompProperties_MechApparel` + `CompProperties_EWIndependentAgent` + `CompProperties_EWTacticalSynergy` |
 | `DMS_EW_Ability_Camouflage` / `DMS_EW_Ability_LongJump` | AbilityDef | `Defs/AbilityDefs/EW_GhostAbilities.xml` | 前者 `Verb_CastAbility` 自体 + `CompAbilityEffect_EWCamouflage` 施加 900 ticks 隐形（CD 10000）；后者 `Verb_CastAbilityJump` range 22 / charges 2 / CD 900 |
@@ -31,14 +32,14 @@
 | C#：`CompEWDroneBelt` / `Verb_LaunchEWBeacon` / `JobDriver_EWDeployDrone` / `CompEWDroneBeacon` / `EWDroneFlyer` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,Jobs,Flight}/` | 目标筛选：机械体 → IFF（增益限友方 / 减益限敌对）→ BioSignal 扩有机体；同类光环不叠加（GetFirstHediffOfDef 判重）；`CompEWDroneBeacon` 以静态表 `ActiveByDef` 登记在场无人机，并吸收非近战且非爆炸的伤害 |
 | C#：`CompEWLance` / `Verb_UseEWLance` / `JobDriver_EWUseLance` / `HediffComp_EWServoFuse` / `HediffComp_EWProtocolOverride` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Verbs,Jobs,HediffComps}/` | 命中先眩晕 60 ticks 并清空作业队列；超重型判定 `pawn.RaceProps.mechWeightClass == MechWeightClassDefOf.UltraHeavy`（原版字段，DMS 机兵同样使用） |
 | C#（进阶配件块）：`EWDecoyBeacon` / `HediffComp_EWElectroFear` / `Verb_UseEWOpticMarker` / `JobDriver_EWUseOpticMarker` / `Patch_AttackTargetFinder_Decoy` / `Patch_ShotReport_OpticMarker` | 类 | `Source/DMS.ElectronicWarfare/{Comps,HediffComps,Verbs,Jobs,Patches}/` | 诱饵：Harmony 补丁 `AttackTargetFinder` 让 15 格内合格单位优先选中诱饵；惊惧：精神状态由 Hediff 精确启停（3 秒）；标记枪：远程锁定 + 施加 `OpticWeaknessMark`，`Patch_ShotReport` 配合命中计算 |
-| `DMS_EW_ElectroFearPulse`（DamageDef 视觉爆炸，复用原版 EMP 特效与音效，不造成伤害）/ `DMS_EW_ElectroFear`（MentalStateDef 恐惧逃散）/ `EW_ElectroFearThinkTree`（补丁：恐惧期间替换思维树） | Def + 补丁 | `Defs/Misc/EW_ElectroFearDefs.xml`、`Patches/EW_ElectroFearThinkTree.xml` | 惊惧脉冲的表现与行为三件套；中文词条在 `DefInjected/MentalStateDef/` |
+| `DMS_EW_ElectroFearPulse`（DamageDef 视觉爆炸，复用原版 EMP 特效与音效，不造成伤害）/ `DMS_EW_ElectroFear`（MentalStateDef 恐惧逃散）/ `EW_ElectroFearThinkTree`（补丁：恐惧期间替换思维树） | Def + 补丁 | `Defs/Misc/EW_ElectroFearDefs.xml`、`Patches/EW_ElectroFearThinkTree.xml` | 惊惧脉冲的表现与行为三件套；中文词条在 `DefInjected/MentalStateDef/`。思维树补丁共 6 个操作，均插入 `ThinkNode_ConditionalMentalState`（state=`DMS_EW_ElectroFear`）：原版 `Mechanoid` 树、共用子树 `MentalStateNonCritical`（类人 / 动物 / 虫群等经它覆盖，`PatchOperationAdd` 追加到 `thinkRoot/subNodes`）、原版 `Animal` 树，以及 DMS 自带的 `DMS_Mechanoid` / `DMS_HumanlikeMech` / `DMS_AMO`（各锚在自身 `BerserkMechanoid` 分支之后） |
 | C#：`CompEWStealthCloak` / `HediffComp_EWReconstitution` / `Patch_Pawn_CloakAlertRadius` | 类 | `Source/DMS.ElectronicWarfare/{Comps,HediffComps,Patches}/` | 进度条模型：未征召无 Hediff；征召挂「光学重构」（severity=进度，600 ticks 满格后施加隐形）；敌人进警戒圈（默认 7 格，Ghost 按 defName 缩至 4 格），或做出 Goto / Wait / Wait_Combat 之外的 job、处于瞄准或忙碌姿态，即清零进度；脱下移除两个 Hediff；选中穿戴者时画蓝色警戒圈（Harmony postfix `Pawn.DrawExtraSelectionOverlays`，仅征召显示） |
 | C#：`CompEWTacticalSynergy` / `CompEWIndependentAgent` / `CompAbilityEffect_EWCamouflage` | 类 | `Source/DMS.ElectronicWarfare/{Comps,Abilities}/` | 协同进度即 `DMS_EW_H_TacticalSynergy` 的 severity，递增除数 `ticksPerStage × stageCount`（6，修复旧版 ×4 与阈值不一致的实际 6.7 日/阶），脱下斗篷时以 `savedSeverity` 存在 comp 里随 pawn 存档（`PostExposeData`），征召累积 ×2；独立作战单元：玩家阵营的 Ghost 入队即置 `CompDeadManSwitch.woken`，脱离御械师指挥链 |
 | C#：`Patch_FortifiedNoPocketDrones` / `DebugActions_EW` / `EWSoundDefOf` / `ElectronicWarfareMod` | 类 | `Source/DMS.ElectronicWarfare/Patches/`、`Source/DMS.ElectronicWarfare/*.cs` | 按 def 前缀滤除 Fortified 给悬浮无人机提供的「拿取到物品栏」等右键选项；DEV 动作「DMS-EW：生成 Ghost（玩家阵营·已觉醒）」；SoundDefOf 为音效静态引用 |
 | `EW_ResurrectCompat` / `EW_OccultechCompat` | XML 补丁 | `Patches/` | 前者 `PatchOperationAdd` 把 `Corpse_DMS_Mech_Ghost` 加入 `DMS_ResurrectSynthetic` 的 fixedIngredientFilter；后者三个 `PatchOperationAdd` 把三项 Occultech 项目补入 `DMS_DataCache_Restricted` / `DMS_DataCache_Sealed` / `DMS_ArchiveCasket` 的硬编码 researchProjects |
 | 本地化 | 文本 | `Languages/ChineseSimplified/DefInjected/{AbilityDef,HediffDef,JobDef,MentalStateDef,PawnKindDef,RecipeDef,ResearchProjectDef,ThingDef}/`、`Languages/{ChineseSimplified,English}/Keyed/DMS-EW.xml` | Def 英文打底、中文走 DefInjected；C# 用户可见字符串走 Keyed（7 个键） |
-| 贴图 | 资源（78 张） | `Textures/` | `Things/Apparel/DroneBelt_EW/` 28（7 图标 + 21 穿戴）、`Things/Apparel/EW_Lance/` 10（3 图标 + 7 穿戴——标记枪仅 east）、`Things/Apparel/StealthCloak/` 19（`icon` + 5 体型三向 + 通用三向回退）、`Things/Building/DroneBeacon/` 9（含未被 Def 引用的 `DroneCapsule.png`）、`Things/Synthroid/Ghost/` 8、`UI/Ability/` 4（`Use_EWLance.png` 未被引用） |
-| 契约测试 | 代码 | `Tests/`（32 项：runtime 13 / texture 16 / sound 3） | `python3 -m unittest discover -s Tests`；对 XML 与源码文本做断言，不启动游戏 |
+| 贴图 | 资源（79 张） | `Textures/` | `Things/Apparel/DroneBelt_EW/` 28（7 图标 + 21 穿戴）、`Things/Apparel/EW_Lance/` 10（3 图标 + 7 穿戴——标记枪仅 east）、`Things/Apparel/StealthCloak/` 19（`icon` + 5 体型三向 + 通用三向回退）、`Things/Apparel/MechSyncWristband/` 1（图标；手环按设计不显示在身上，不需要穿戴图）、`Things/Building/DroneBeacon/` 9（含未被 Def 引用的 `DroneCapsule.png`）、`Things/Synthroid/Ghost/` 8、`UI/Ability/` 4（`Use_EWLance.png` 未被引用） |
+| 契约测试 | 代码 | `Tests/`（34 项：runtime 15 / texture 16 / sound 3） | `python3 -m unittest discover -s Tests`；对 XML 与源码文本做断言，不启动游戏 |
 | 工坊物品标记 | 文件 | `About/PublishedFileId.txt` | 内容为工坊物品 ID 3845115353；随包分发，发布工具据此解析更新目标 |
 | 工坊页面文案 | 文本 | `docs/steam/description.english.txt`、`docs/steam/description.schinese.json` | 英 / 简中双语描述（含必需模组、DLC、加载顺序），经 `publish.py plan --description-file` / `--locale schinese=` 写入；玩法数值改动后需同步 |
 
@@ -60,6 +61,9 @@
 - 1.7 defName 改名：AI 人格核心由 `PersonaCore` 改为 **`AIPersonaCore`**（`Items_Exotic.xml`，`tradeability` 仅 Sellable，原版无配方）
 - Item 不可搬运用 `alwaysHaulable=false` + `designateHaulable=false`；顶层 `haulable` 字段已不存在
 - 虚拟游戏根：`.local/game-root/`（Version.txt + Data 符号链接 + Assembly-CSharp.dll），lookup.py 用它免 macOS 布局问题
+- **精神状态子树的位置（2026-11-27 查 Core `ThinkTreeDefs/SubTrees_Misc.xml` 实证）**：原版 `PanicFlee`、`PanicFleeFire`、`Terror`、`TerrifyingHallucinations` 等都在 **`MentalStateNonCritical`**；`MentalStateCritical` 只有 Berserk / BerserkPermanent / BerserkTrance / SocialFighting / BerserkWarcall / BerserkShort。给类人 / 动物接精神状态应追加到 `MentalStateNonCritical` 的 `thinkRoot/subNodes`（Fortified 的 `FFF_FleeInPlace` 同款写法）
+- **DMS 单位不使用原版 `Mechanoid` 思维树**：机兵与 FPV 无人机用 `DMS_Mechanoid`、合成人用 `DMS_HumanlikeMech`、AMO 用 `DMS_AMO`（`1.7/Defs/Misc/ThinkTree_{Mech,Lady,AMO}.xml`），各自只有 `PanicFlee` 与 `BerserkMechanoid` 分支，新精神状态需逐树插入
+- `PatchOperationInsert` 是在命中节点的**前后插入同级节点**（`order` Append/Prepend）；要往 `subNodes` / `comps` 这类容器里追加子节点用 `PatchOperationAdd`。补丁 xpath 必须对当前真实 XML 求解核对（0ff4938 的思维树补丁因未核对，到首次进游戏才暴露命中 0 个节点）
 
 ### CLI 决定数值（腰带块）
 
@@ -67,11 +71,14 @@
 - Verb：基础瞄准 0.5 秒、未设 hotKey（避免与原版烟雾腰带 Misc4 冲突）、仅手动施放；自定义 Job 以施法者为 TargetA、实际瞄准与部署位置为 TargetB。
 - 无人机 `drawSize` 为 `(0.975, 0.975)`，地图绘制宽高均为原来的 75%；腰带图标仍为 1.1。无人机沿用 Item 高度，100 耐久、不挡路且不可搬运。选点预览和选中时都从无人机组件读取半径；组件吸收非近战且非爆炸的伤害。
 
-### 实机验证状态（截至 2026-11-26）
+### 实机验证状态（截至 2026-11-27）
 
 - 斗篷进度条模型：2026-11-22 用户实测生效；「自动开火破隐」的 Stance 判定是当日后续补丁，补丁后的实机结论未见记录。
 - 悬浮无人机被 Fortified 右键菜单拿走的旁路：已由 `Patch_FortifiedNoPocketDrones` 修复（2026-11-22 提交 `fd4a834`）。
-- 2026-11-25 的配方 / 工作台 / 科技线改动（含「进阶电子战配件」）、斗篷配方与幽灵培育的新材料，以及 0ff4938 新增的电子惊惧 / 诱饵腰带与光学弱点标记枪：**均尚未进游戏复核**。
+- 0ff4938 新增的电子惊惧 / 诱饵腰带与光学弱点标记枪：2026-11-27 首次加载暴露思维树补丁报错（见下），其余行为仍待复核。
+- 2026-11-27 新增的机械指挥同步手环：首次进游戏加载（1.7.5021 rev1365）def 无 XML 字段 / 交叉引用报错；**穿戴效果尚未复核**，待验项为 `CompSubRelay` 是否激活（征召机械体选中时穿戴者脚下应出现白色 25 格圈）与超范围下令是否放行。
+- 2026-11-27 同次加载暴露 0ff4938 的思维树补丁报错：`EW_ElectroFearThinkTree.xml` 第二个操作把 `PanicFlee` 锚在 `MentalStateCritical`，但原版的 `PanicFlee` 在 `MentalStateNonCritical`，xpath 命中 0 个节点而失败。同批另外两个操作正常。已改为追加到 `MentalStateNonCritical` 根列表，并补上 DMS 自带三棵思维树的恐惧分支（此前 DMS 机兵 / 合成人 / AMO 没有分支，惊惧对它们不生效）。**修正只做了静态验证**（六条 xpath 用 lxml 对当前原版 / DMS 的 XML 求解，各命中 1 个节点），尚未重启游戏复核。
+- 同次加载的其余非报错项：`EWDroneFlyer probably needs a StaticConstructorOnStartup`（警告；按源码 `flyingShader` 没有静态初始化、首次使用时才赋值，应为引擎启发式误报）与 `Translation data for language Simplified Chinese has 187 errors`（全局汇总，日志未列出条目，本模组占比未知）。
 - 光环对 DMS 合成人（`Fortified.HumanlikeMech`）的作用面：未见实机结论。
 - 检查点 2026-11-21 至 11-24 各条标注「待重启后核对」的穿戴图、音效与斗篷背面，是否已完成未见记录。
 
@@ -93,7 +100,8 @@
 | `BaseAutomatroidHumanRace`、`BaseAutomatroidKind`、`DMS_Synthroid`（body）、`DMS_HumanlikeMech`（thinkTree） | DMS 本体 | 前三个在 `1.7/Defs/Things_Race/`（`Races_Automatroid_Base.xml`、`BodyPartsDef_Synthroid.xml`）；思维树在 `1.7/Defs/Misc/ThinkTree_Lady.xml` |
 | `DMS_SyntheticRecipe`、`DMS_ResurrectSynthetic`、`DMS_MechGestatorSynthetic` | DMS: Synthetic（3374615241，`Aoba.DeadManSwitch.Synthetic`） | `1.6/Defs/`；Synthetic 无 1.7 目录，1.7 经 LoadFolders 沿用 1.6 内容 |
 | `Fortified.HumanlikeMech`、`Fortified.CompProperties_MechApparel`、`Fortified.HumanlikeMechExtension`、`Fortified.MechWeaponExtension`、`Fortified.TurretMannableExtension` | Fortified 框架（3498575851，`AOBA.Framework`） | `1.7/Assemblies/Fortified.dll`；工程经 `FortifiedDir` 属性引用 |
-| `Steel`、`Chemfuel`、`ComponentIndustrial`、`ComponentSpacer`、`Hyperweave`、`AIPersonaCore`、`MicroelectronicsBasics`、`ApparelNoQualityBase`、`ApparelBase`、`ResourceBase`、`TableMachining`、`FabricationBench` | 原版 Core 1.7 | — |
+| `Fortified.CompProperties_SubRelay`（`CompSubRelay`） | Fortified 框架（3498575851，`AOBA.Framework`） | 纯 XML 组件，工程无 C# 引用；机械指挥同步手环的中继来源，经其 Harmony 补丁 `Patch_InMechanitorCommandRange` 生效 |
+| `Steel`、`Chemfuel`、`ComponentIndustrial`、`ComponentSpacer`、`Plasteel`、`Hyperweave`、`AIPersonaCore`、`MicroelectronicsBasics`、`ApparelNoQualityBase`、`ApparelBase`、`ResourceBase`、`TableMachining`、`FabricationBench`、`UnfinishedTechArmor`、`ApparelUtility`、`Belt`（ApparelLayerDef）、`RightHand`（BodyPartGroupDef） | 原版 Core 1.7 | — |
 
 注释里提到但并不依赖的上游 Def（仅作模板）：`DMS_Mech_Lady`、`DMS_Make_Lady`、`DMS_LongJump`、`DMS_Mothball`。Ghost 不使用 `DMS_WeaponInprint`。
 

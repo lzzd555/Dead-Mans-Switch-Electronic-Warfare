@@ -15,7 +15,7 @@
 | 研究项目 (DefName) | 中文名称 | 分页与等级 | 前置科技 | 核心解锁内容与机制演进 |
 | --- | --- | --- | --- | --- |
 | `DMS_EW_Basis` | **基础战术无人机** | `DMS_Tab`（常规） | `DMS_MechBasis`（机甲齿轮）+ `MicroelectronicsBasics`（微电子基础） | 解锁 **信标无人机** 与 **5 种战术无人机发射腰带**（机械加工台）。<br>*(注：初始阶段无人机**不区分敌我**，且**仅对机械体生效**)* |
-| `DMS_EW_AdvancedLances` | **进阶电子战配件** | `DMS_Tab`（常规） | `DMS_EW_Basis` + `Fabrication`（精密装配） | 解锁 **3 种一次性电子战配件**（精密装配台）与 **2 种进阶无人机腰带**——电子惊惧 / 诱饵（机械加工台）。 |
+| `DMS_EW_AdvancedLances` | **进阶电子战配件** | `DMS_Tab`（常规） | `DMS_EW_Basis` + `Fabrication`（精密装配） | 解锁 **3 种一次性电子战配件**与**机械指挥同步手环**（精密装配台），以及 **2 种进阶无人机腰带**——电子惊惧 / 诱饵（机械加工台）。 |
 | `DMS_EW_CooperativeIFF` | **协同式识别 (IFF)** | `DMS_ExpeditionalKnowledge` / **封存 (`DMS_Sealed`)** | `DMS_EW_Basis` | 升级所有战术无人机：**解锁敌我识别**。<br>• 增益型无人机：仅对**友方/己方同盟**生效；<br>• 减益型无人机：仅对**敌对目标**生效。 |
 | `DMS_EW_BioSignal` | **生物信号识别** | `DMS_ExpeditionalKnowledge` / **封存 (`DMS_Sealed`)** | `DMS_EW_Basis` | 升级所有战术无人机：**解锁非机械体作用能力**。<br>• 通过神经电信号频段调制，使无人机光环对**人类、动物、仿生体等有机生物**同样生效。 |
 | `DMS_EW_GhostProject` | **「幽灵」特勤计划** | `DMS_ExpeditionalKnowledge` / **管制 (`DMS_Restricted`)** | `DMS_Hybrid`（生物机械工程） | 同步解锁 **战术隐身斗篷** 与特种合成人形 **`MG-KM "Ghost"`（幽灵）** 的制造/培育配方。 |
@@ -136,11 +136,25 @@
 
 ---
 
+### 3.5 机械指挥同步手环（Mech Command Sync Wristband）
+
+- **装备属性**：
+  - 配件层（`Belt`，原版中文「配件」）/ 右手部位（`RightHand`；原版没有「右臂」身体组），与腰带部位不重叠，可与无人机腰带同时穿戴；
+  - 穿戴时不显示在单位身上（设计如此：不设穿戴图，引擎不为其创建绘制节点，同原版裤子 / 护盾腰带）；
+  - 无品质、无技能、无充能；Mass 0.5 / MarketValue 600 / 耐久 100；人类与身体含 `RightHand` 组的 DMS 合成人均可穿戴。
+- **指挥同步**：穿戴者周围 **25 格**内的机械体可接受征召指令（移动 / 攻击）——**对所有御械师的机械体生效**，不限于某一位；
+  - 实现为 Fortified 框架的 `Fortified.CompProperties_SubRelay`（`relayRange` 25，与 Fortifications - Industrial 信号塔同款组件），由框架补丁 `Patch_InMechanitorCommandRange` 放行；
+  - def 必须 `tickerType Normal`：`CompSubRelay` 只在自己的 `CompTick` 里把「穿戴中」标记为已激活，而 `ApparelNoQualityBase` 默认不 tick；
+  - **不改变征召条件**：御械师无法指挥机械体（倒地、离图等）时，机械体仍然无法被征召，手环只扩大已可指挥机械体的下令范围；
+  - 选中已征召的机械体时，穿戴者脚下显示白色 25 格范围圈（框架自带）。
+
+---
+
 ## 4. 制造与培育配方体系 (Crafting & Gestation Recipes)
 
 ### 4.1 机械加工台 / 精密装配台道具制造配方
 
-信标无人机与战术无人机发射腰带（基础 5 种 + 进阶 2 种）在原版**机械加工台（`TableMachining`）**制作，一次性电子战配件与战术隐身斗篷在原版**精密装配台 / 精密制造台（`FabricationBench`）**制作；材料深度结合 DMS 本体的工业体系（`Tungsteel` 钨钢、`ComponentStamped` 冲压零件、`Polyester` 聚酯纤维，以及原版 `Hyperweave` 超织物）。
+信标无人机与战术无人机发射腰带（基础 5 种 + 进阶 2 种）在原版**机械加工台（`TableMachining`）**制作，一次性电子战配件、机械指挥同步手环与战术隐身斗篷在原版**精密装配台 / 精密制造台（`FabricationBench`）**制作；材料深度结合 DMS 本体的工业体系（`Tungsteel` 钨钢、`ComponentStamped` 冲压零件、`Polyester` 聚酯纤维，以及原版 `Hyperweave` 超织物）。
 
 | 物品名称 | 制作台 | 前置研究 | 技能要求 | 工作量 (Ticks) | 消耗材料 |
 | --- | --- | --- | --- | --- | --- |
@@ -150,6 +164,7 @@
 | **一次性配件①：渐进瘫痪信标**<br>*(伺服熔断器)* | `FabricationBench` | `DMS_EW_AdvancedLances` | 手工 `8` | `10,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 零部件 (`ComponentIndustrial`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×1 |
 | **一次性配件②：协议覆写脉冲器**<br>*(逻辑狂暴器)* | `FabricationBench` | `DMS_EW_AdvancedLances` | 手工 `8` | `12,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 高级零部件 (`ComponentSpacer`) ×2 |
 | **一次性配件③：光学弱点标记枪** | `FabricationBench` | `DMS_EW_AdvancedLances` | 手工 `8` | `11,000` | • 钨钢 (`Tungsteel`) ×15<br>• 冲压零件 (`ComponentStamped`) ×1<br>• 零部件 (`ComponentIndustrial`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×1 |
+| **机械指挥同步手环**<br>*(Mech Command Sync Wristband)* | `FabricationBench` | `DMS_EW_AdvancedLances` | 手工 `8` | `12,000` | • 玻璃钢 (`Plasteel`) ×30<br>• 高级零部件 (`ComponentSpacer`) ×1 |
 | **战术隐身斗篷**<br>*(Tactical Stealth Cloak)* | `FabricationBench` | `DMS_EW_GhostProject` | 手工 `10` | `18,000` | • 聚酯纤维 (`Polyester`) ×100<br>• 超织物 (`Hyperweave`) ×50<br>• 冲压零件 (`ComponentStamped`) ×2<br>• 高级零部件 (`ComponentSpacer`) ×2 |
 
 ---
