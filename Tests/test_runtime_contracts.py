@@ -405,6 +405,27 @@ class RuntimeContractTests(unittest.TestCase):
         zh = ET.parse(ROOT / "Languages" / "ChineseSimplified" / "DefInjected" / "ThingDef" / "EW_Apparel.xml")
         self.assertEqual("机械指挥同步手环", zh.findtext("DMS_EW_Apparel_MechSyncWristband.label"))
 
+    def test_ghost_can_form_caravans_as_an_independent_agent(self):
+        # Fortified.HumanlikeMech implements ICaravanOwner but CanCaravan is false; every caravan-related
+        # pass in Fortified (dialog check, item reachability, gathering duties, leaving the map edge,
+        # reform, settling) is keyed on that flag, so the Ghost only needs it flipped for itself.
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").find("ThingDef[defName='DMS_Mech_Ghost']")
+        # The patch targets the base getter: another thingClass would bypass it, and saves restore pawns
+        # by their saved class name anyway.
+        self.assertEqual("Fortified.HumanlikeMech", ghost.findtext("thingClass"))
+        agent = ghost.find("comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWIndependentAgent']")
+        self.assertIsNotNone(agent)
+        self.assertEqual("true", agent.findtext("canFormCaravan"))
+        self.assertIn("ITab_Pawn_FormingCaravan", [li.text for li in ghost.findall("inspectorTabs/li")])
+
+        patches = ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches"
+        patch = (patches / "Patch_IndependentAgentCanFormCaravan.cs").read_text()
+        self.assertIn("nameof(Fortified.HumanlikeMech.CanCaravan), MethodType.Getter", patch)
+        self.assertIn("comp.Props.canFormCaravan", patch)
+
+        comp = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWIndependentAgent.cs").read_text()
+        self.assertIn("public bool canFormCaravan;", comp)
+
 
 if __name__ == "__main__":
     unittest.main()

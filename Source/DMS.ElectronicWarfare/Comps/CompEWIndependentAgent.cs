@@ -11,6 +11,13 @@ namespace DMS.ElectronicWarfare.Comps;
 /// </summary>
 public class CompProperties_EWIndependentAgent : CompProperties
 {
+    /// <summary>
+    /// 可自行组建远行队。Fortified.HumanlikeMech 本就实现 ICaravanOwner，框架里远行队相关的放行
+    /// （成队校验、物品可达性、搬运职责、走出地图边缘直接建队或加入、重编、仅带机械体定居）
+    /// 全部挂在 CanCaravan 上；由 Patch_IndependentAgentCanFormCaravan 按本配置打开。
+    /// </summary>
+    public bool canFormCaravan;
+
     public CompProperties_EWIndependentAgent()
     {
         compClass = typeof(CompEWIndependentAgent);
@@ -26,6 +33,8 @@ public class CompProperties_EWIndependentAgent : CompProperties
 /// </summary>
 public class CompEWIndependentAgent : ThingComp
 {
+    public CompProperties_EWIndependentAgent Props => (CompProperties_EWIndependentAgent)props;
+
     public override void PostSpawnSetup(bool respawningAfterLoad)
     {
         base.PostSpawnSetup(respawningAfterLoad);
