@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 服饰类（腰带 ×5 / 电矛 ×2 / 斗篷）中文化。verbs.0.label 与 comps.0.chargeNoun
+<!-- 服饰类（腰带 / 电矛 / 斗篷 / 手环）中文化。verbs.0.label 与 comps.0.chargeNoun
      为解析后 def 的嵌套路径（DefInjectionData 支持列表索引）。 -->
 <LanguageData>
 	<DMS_EW_Belt_FireControl.label>火控协同无人机腰带</DMS_EW_Belt_FireControl.label>
@@ -54,4 +54,7 @@
 
 	<DMS_EW_Apparel_StealthCloak.label>战术隐身斗篷</DMS_EW_Apparel_StealthCloak.label>
 	<DMS_EW_Apparel_StealthCloak.description>以塑钢纤维为基底的自适应光学迷彩斗篷。穿戴者处于征召状态时进入 10 秒光学重构周期，完成后保持常驻隐身——前提是仅移动或原地待命，且周围 7 格内没有敌对单位。开火、使用技能或配件、执行其他工作，或有敌人踏入警戒圈，立即破隐并重新开始周期。\n\nMG-KM "Ghost" 特种合成人凭借低热信号与光学同步率，警戒圈缩小至 4 格。</DMS_EW_Apparel_StealthCloak.description>
+
+	<DMS_EW_Apparel_MechSyncWristband.label>机械指挥同步手环</DMS_EW_Apparel_MechSyncWristband.label>
+	<DMS_EW_Apparel_MechSyncWristband.description>腕戴式指挥同步器。由己方单位穿戴时，机械体可以在穿戴者周围 25 格内接受指令——对所有御械师的机械体生效，不限于某一位。\n\n注意：它只扩大机械体接受指令的范围，不能替代御械师；御械师无法指挥机械体时，机械体仍然无法被征召。</DMS_EW_Apparel_MechSyncWristband.description>
 </LanguageData>

@@ -21,12 +21,13 @@
 		<researchViewY>6.50</researchViewY>
 	</ResearchProjectDef>
 
-	<!-- 进阶电子战配件：两款一次性配件由本项解锁（精密装配台制作）。前置 DMS_EW_Basis + 原版 Fabrication
-	     （精密装配，同时也是建造精密装配台的研究）；排布在基础战术无人机右侧同一行。 -->
+	<!-- 进阶电子战配件：3 款一次性配件与机械指挥同步手环（精密装配台制作）、进阶 2 腰带（机械加工台）
+	     由本项解锁。前置 DMS_EW_Basis + 原版 Fabrication（精密装配，同时也是建造精密装配台的研究）；
+	     排布在基础战术无人机右侧同一行。 -->
 	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
 		<defName>DMS_EW_AdvancedLances</defName>
 		<label>Advanced EW Lances</label>
-		<description>Expand tactical electronic warfare into specialized assault and disruption gear: unlocks the progressive paralysis spike (servo fuser), protocol override pulser (logic berserker), optical weakness marker gun, electro-fear drone belt, and decoy drone belt.</description>
+		<description>Expand tactical electronic warfare into specialized assault and disruption gear: unlocks the progressive paralysis spike (servo fuser), protocol override pulser (logic berserker), optical weakness marker gun, electro-fear drone belt, decoy drone belt, and mech command sync wristband.</description>
 		<baseCost>4000</baseCost>
 		<prerequisites>
 			<li>DMS_EW_Basis</li>
@@ -40,6 +41,7 @@
 			<ThingDef>DMS_EW_Lance_OpticMarker</ThingDef>
 			<ThingDef>DMS_EW_Belt_ElectroFear</ThingDef>
 			<ThingDef>DMS_EW_Belt_Decoy</ThingDef>
+			<ThingDef>DMS_EW_Apparel_MechSyncWristband</ThingDef>
 		</descriptionHyperlinks>
 	</ResearchProjectDef>
 

@@ -372,6 +372,39 @@ class RuntimeContractTests(unittest.TestCase):
             self.assertEqual("DMS_EW_ElectroFear", op.findtext("value/li/state"))
             self.assertIn("JobGiver_FleeAllPawns", [li.get("Class") for li in op.findall("value//li")])
 
+    def test_mech_sync_wristband_is_a_wearable_control_relay(self):
+        # Fortified.CompProperties_SubRelay marks worn apparel as active only from its own
+        # CompTick, and ApparelNoQualityBase defaults to tickerType Never.
+        item = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_MechSyncWristband.xml").find("ThingDef")
+        self.assertEqual("DMS_EW_Apparel_MechSyncWristband", item.findtext("defName"))
+        self.assertEqual("Normal", item.findtext("tickerType"))
+        relay = item.find("comps/li[@Class='Fortified.CompProperties_SubRelay']")
+        self.assertEqual(25.0, float(relay.findtext("relayRange")))
+        # Belt (the vanilla "accessory" layer) on the right hand only, so it stacks with a drone belt.
+        self.assertEqual(["Belt"], [li.text for li in item.findall("apparel/layers/li")])
+        self.assertEqual(["RightHand"], [li.text for li in item.findall("apparel/bodyPartGroups/li")])
+
+        self.assertEqual("DMS_EW_AdvancedLances", item.findtext("recipeMaker/researchPrerequisite"))
+        self.assertEqual(["FabricationBench"], [li.text for li in item.findall("recipeMaker/recipeUsers/li")])
+        self.assertEqual(
+            {"Plasteel": "30", "ComponentSpacer": "1"},
+            {child.tag: child.text for child in item.find("costList")},
+        )
+
+        research = ET.parse(ROOT / "Defs" / "ResearchProjectDefs" / "EW_Research.xml")
+        unlocked = research.findall(".//ResearchProjectDef[defName='DMS_EW_AdvancedLances']/descriptionHyperlinks/*")
+        self.assertIn("DMS_EW_Apparel_MechSyncWristband", [li.text for li in unlocked])
+
+        # By design the wristband is never drawn on the wearer. An empty worn path makes
+        # ApparelGraphicRecordGetter.TryGetGraphicApparel return false, so the engine creates no
+        # render node (vanilla Apparel_Pants / Apparel_ShieldBelt work the same way).
+        self.assertIsNone(item.find("apparel/wornGraphicPath"))
+        self.assertIsNone(item.find("apparel/wornGraphicData"))
+        self.assertTrue((ROOT / "Textures" / (item.findtext("graphicData/texPath") + ".png")).is_file())
+
+        zh = ET.parse(ROOT / "Languages" / "ChineseSimplified" / "DefInjected" / "ThingDef" / "EW_Apparel.xml")
+        self.assertEqual("机械指挥同步手环", zh.findtext("DMS_EW_Apparel_MechSyncWristband.label"))
+
 
 if __name__ == "__main__":
     unittest.main()

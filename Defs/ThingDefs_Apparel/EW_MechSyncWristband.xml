@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 机械指挥同步手环：Belt 层（原版中文「配件」）/ 右手部位，可与无人机腰带同时穿戴。
+	     穿戴者周围 25 格内的机械体可接受征召指令，对所有御械师的机械体生效（Fortified 控制中继，
+	     与 Fortifications - Industrial 信号塔同款组件 CompProperties_SubRelay）。无技能、无充能；
+	     穿戴时不显示在单位身上（设计如此）。
+	     数值来源：docs/design/design-doc.md §3.5 / §4.1。 -->
+
+	<!-- ApparelNoQualityBase：功能配件无品质（与腰带 / 电矛一致）。 -->
+	<ThingDef ParentName="ApparelNoQualityBase">
+		<defName>DMS_EW_Apparel_MechSyncWristband</defName>
+		<label>Mech command sync wristband</label>
+		<description>A wrist-worn command synchronizer. While worn by one of your pawns, mechanoids can be given orders anywhere within 25 cells of the wearer, for every mechanitor's mechanoids and not just one.\n\nNote: it only widens the area in which mechanoids accept orders. It does not replace a mechanitor, and mechanoids still cannot be drafted while their mechanitor is unable to command them.</description>
+		<techLevel>Spacer</techLevel>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<!-- CompSubRelay 只在自己的 CompTick 里把「穿戴中」标记为已激活；ApparelNoQualityBase 默认 Never，不写这行手环不会生效。 -->
+		<tickerType>Normal</tickerType>
+		<graphicData>
+			<texPath>Things/Apparel/MechSyncWristband/MechSyncWristband</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<statBases>
+			<Mass>0.5</Mass>
+			<MarketValue>600</MarketValue>
+			<MaxHitPoints>100</MaxHitPoints>
+			<WorkToMake>12000</WorkToMake>
+			<EquipDelay>1</EquipDelay>
+		</statBases>
+		<costList>
+			<Plasteel>30</Plasteel>
+			<ComponentSpacer>1</ComponentSpacer>
+		</costList>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef>
+			<researchPrerequisite>DMS_EW_AdvancedLances</researchPrerequisite>
+			<skillRequirements>
+				<Crafting>8</Crafting>
+			</skillRequirements>
+			<recipeUsers Inherit="False">
+				<li>FabricationBench</li>
+			</recipeUsers>
+		</recipeMaker>
+		<apparel>
+			<countsAsClothingForNudity>false</countsAsClothingForNudity>
+			<careIfDamaged>false</careIfDamaged>
+			<careIfWornByCorpse>false</careIfWornByCorpse>
+			<wearPerDay>0</wearPerDay>
+			<!-- 原版没有「右臂」身体组，取右手（含手指）；与 Waist 不重叠，不占用腰带位。 -->
+			<bodyPartGroups>
+				<li>RightHand</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Belt</li>
+			</layers>
+			<!-- 设计上穿戴时不显示在单位身上：不设 wornGraphicPath，引擎即不为其创建绘制节点
+			     （ApparelGraphicRecordGetter.TryGetGraphicApparel 对空路径返回 false，原版 Apparel_Pants / Apparel_ShieldBelt 同款）。 -->
+		</apparel>
+		<comps>
+			<li Class="Fortified.CompProperties_SubRelay">
+				<relayRange>25</relayRange>
+			</li>
+		</comps>
+	</ThingDef>
+
+</Defs>
