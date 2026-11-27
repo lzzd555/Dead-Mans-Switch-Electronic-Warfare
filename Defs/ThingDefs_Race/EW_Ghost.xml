@@ -102,9 +102,12 @@
 		<comps>
 			<li Class="Fortified.CompProperties_MechApparel" />
 			<!-- 独立作战单元：玩家阵营生成即 woken，脱离御械师指挥链、可直接征召（§3.3）；
-			     canFormCaravan 让它可自行组建远行队（打开 Fortified 的 ICaravanOwner.CanCaravan）。 -->
+			     canFormCaravan 让它可自行组建远行队（打开 Fortified 的 ICaravanOwner.CanCaravan）；
+			     canLaunchGravship 让它可操作重力飞船驾驶台，canPilotShuttle 让它可作穿梭机驾驶员。 -->
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWIndependentAgent">
 				<canFormCaravan>true</canFormCaravan>
+				<canLaunchGravship>true</canLaunchGravship>
+				<canPilotShuttle>true</canPilotShuttle>
 			</li>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWTacticalSynergy">
 				<synergyHediff>DMS_EW_H_TacticalSynergy</synergyHediff>

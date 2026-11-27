@@ -18,6 +18,17 @@ public class CompProperties_EWIndependentAgent : CompProperties
     /// </summary>
     public bool canFormCaravan;
 
+    /// <summary>
+    /// 可操作重力飞船驾驶台（「发射逆重飞船」）。原版把建筑自带的右键选项对全部机械体隐藏，
+    /// 由 FloatMenuOptionProvider_EWIndependentAgentVehicle 把驾驶台自己的选项补出来；资格与任务沿用原版。
+    /// </summary>
+    public bool canLaunchGravship;
+
+    /// <summary>
+    /// 可作为穿梭机驾驶员。原版只认「自由殖民者」（人类），由 Patch_IndependentAgentShuttlePilot 补认。
+    /// </summary>
+    public bool canPilotShuttle;
+
     public CompProperties_EWIndependentAgent()
     {
         compClass = typeof(CompEWIndependentAgent);
@@ -67,5 +78,28 @@ public class CompEWIndependentAgent : ThingComp
             dms.woken = true;
             ElectronicWarfareMod.Log($"independent agent {pawn.LabelShort}: woken on joining player faction");
         }
+    }
+
+    /// <summary>
+    /// 原版驾驶台任务直接用操作者的信仰取起航仪式（pawn.Ideo.GetPrecept），而机械体通常没有信仰。
+    /// 在它第一次操作驾驶台时把殖民地主流信仰赋给它；已有信仰的不动。
+    /// </summary>
+    public void EnsureIdeology()
+    {
+        var pawn = parent as Pawn;
+        if (pawn == null || (pawn.ideo != null && pawn.ideo.Ideo != null))
+        {
+            return;
+        }
+
+        var primary = Faction.OfPlayerSilentFail?.ideos?.PrimaryIdeo;
+        if (primary == null)
+        {
+            return;
+        }
+
+        pawn.ideo ??= new Pawn_IdeoTracker(pawn);
+        pawn.ideo.SetIdeo(primary);
+        ElectronicWarfareMod.Log($"independent agent {pawn.LabelShort}: assigned colony ideology for the gravship pilot console");
     }
 }

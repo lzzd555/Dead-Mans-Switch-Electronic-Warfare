@@ -426,6 +426,39 @@ class RuntimeContractTests(unittest.TestCase):
         comp = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWIndependentAgent.cs").read_text()
         self.assertIn("public bool canFormCaravan;", comp)
 
+    def test_ghost_can_pilot_gravship_and_shuttle_as_an_independent_agent(self):
+        # Vanilla hides building-provided right-click options from every mechanoid
+        # (FloatMenuOptionProvider.MechanoidCanDo defaults to false and the FromThing provider does not
+        # override it), which is where the pilot console's launch option lives; and CompShuttle.HasPilot
+        # only accepts free colonists (humanlike). Both are opened for the Ghost through its comp flags.
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").find("ThingDef[defName='DMS_Mech_Ghost']")
+        agent = ghost.find("comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWIndependentAgent']")
+        self.assertEqual("true", agent.findtext("canLaunchGravship"))
+        self.assertEqual("true", agent.findtext("canPilotShuttle"))
+
+        source = ROOT / "Source" / "DMS.ElectronicWarfare"
+        provider = (source / "Menus" / "FloatMenuOptionProvider_EWIndependentAgentVehicle.cs").read_text()
+        self.assertIn("protected override bool MechanoidCanDo => true;", provider)
+        # Only the shuttle's and the pilot console's own options are forwarded; other buildings stay
+        # hidden for the Ghost. Boarding a shuttle ("EnterShuttle") is a building-provided option too.
+        self.assertIn("thing.GetComp<CompShuttle>() is CompShuttle shuttle", provider)
+        self.assertIn("shuttle.CompFloatMenuOptions(pawn)", provider)
+        self.assertIn("thing.GetComp<CompPilotConsole>() is CompPilotConsole console", provider)
+        self.assertIn("console.CompFloatMenuOptions(pawn)", provider)
+        self.assertNotIn("GetFloatMenuOptions(", provider)
+        # The vanilla FromThing provider asks for no manipulation; do not add a restriction vanilla lacks.
+        self.assertNotIn("RequiresManipulation => true", provider)
+        # The vanilla pilot job reads the launch ritual off the operator's ideology; mechs have none.
+        self.assertIn("EnsureIdeology();", provider)
+
+        patch = (source / "Patches" / "Patch_IndependentAgentShuttlePilot.cs").read_text()
+        self.assertIn("nameof(CompShuttle.HasPilot), MethodType.Getter", patch)
+        self.assertIn("Props.canPilotShuttle", patch)
+        self.assertIn("StatDefOf.PilotingAbility.Worker.IsDisabledFor(pawn)", patch)
+
+        comp = (source / "Comps" / "CompEWIndependentAgent.cs").read_text()
+        self.assertIn("pawn.ideo.SetIdeo(primary);", comp)
+
 
 if __name__ == "__main__":
     unittest.main()
