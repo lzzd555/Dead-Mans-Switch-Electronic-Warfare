@@ -350,6 +350,28 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("DMS_EW_ElectroFear", think_patch)
         self.assertIn("JobGiver_FleeAllPawns", think_patch)
 
+        # Vanilla keeps PanicFlee in MentalStateNonCritical; MentalStateCritical only holds the berserk
+        # states. An Insert anchored at a PanicFlee branch there matched nothing and failed at load
+        # (2026-11-27 in-game log). Humanlikes/animals share the NonCritical subtree, while DMS units
+        # use their own think trees and need a branch each.
+        operations = [op for op in ET.parse(ROOT / "Patches" / "EW_ElectroFearThinkTree.xml").getroot() if isinstance(op.tag, str)]
+        self.assertEqual(
+            {
+                "Mechanoid": "PatchOperationInsert",
+                "MentalStateNonCritical": "PatchOperationAdd",
+                "Animal": "PatchOperationInsert",
+                "DMS_Mechanoid": "PatchOperationInsert",
+                "DMS_HumanlikeMech": "PatchOperationInsert",
+                "DMS_AMO": "PatchOperationInsert",
+            },
+            {op.findtext("xpath").split('defName="')[1].split('"')[0]: op.get("Class") for op in operations},
+        )
+        self.assertNotIn('defName="MentalStateCritical"]', think_patch)
+        for op in operations:
+            self.assertEqual("ThinkNode_ConditionalMentalState", op.find("value/li").get("Class"))
+            self.assertEqual("DMS_EW_ElectroFear", op.findtext("value/li/state"))
+            self.assertIn("JobGiver_FleeAllPawns", [li.get("Class") for li in op.findall("value//li")])
+
 
 if __name__ == "__main__":
     unittest.main()
