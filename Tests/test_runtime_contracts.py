@@ -238,13 +238,37 @@ class RuntimeContractTests(unittest.TestCase):
         final = stages[5]
         self.assertEqual("10", final.findtext("statOffsets/ShootingAccuracyPawn"))
         self.assertEqual("10", final.findtext("statOffsets/MeleeHitChance"))
-        self.assertEqual("-0.5", final.findtext("statOffsets/IncomingDamageFactor"))
         self.assertEqual("2.0", final.findtext("statOffsets/HackingSpeed"))
+        # Hacking is a Core feature in 1.7 (stat, job and work giver live in Data/Core, and StatDefOf.HackingSpeed
+        # carries no DLC attribute), so gating the bonus on Ideology would drop it for players without that DLC.
+        self.assertEqual(
+            ["0.5", "0.7", "1.0", "1.2", "1.5", "2.0"],
+            [s.findtext("statOffsets/HackingSpeed") for s in stages],
+        )
+        for stage in stages:
+            self.assertIsNone(stage.find("statOffsets/HackingSpeed").get("MayRequire"))
+        self.assertEqual("Ludeon.Rimworld.Biotech", final.find("statOffsets/BandwidthCost").get("MayRequire"))
         self.assertEqual("-1", final.findtext("statOffsets/BandwidthCost"))
         self.assertEqual("0.5", final.findtext("statFactors/AimingDelayFactor"))
         self.assertEqual("0.3", final.findtext("statFactors/StaggerDurationFactor"))
         self.assertEqual("0.50", final.findtext("capMods/li[capacity='Moving']/offset"))
         self.assertEqual("0.50", final.findtext("capMods/li[capacity='Consciousness']/offset"))
+        # The incoming damage bonus was dropped (2026-11-28). From the second stage on, each stage cuts
+        # the energy usage factor by a further 10% and the repair energy cost by a further 20%, both as
+        # linear statFactors: the final stage halves energy use and makes repairs free of energy.
+        for stage in stages:
+            self.assertIsNone(stage.find("statOffsets/IncomingDamageFactor"))
+            self.assertIsNone(stage.find("statFactors/IncomingDamageFactor"))
+        for stat in ("MechEnergyUsageFactor", "MechEnergyLossPerHP"):
+            self.assertIsNone(stages[0].find(f"statFactors/{stat}"))
+        self.assertEqual(
+            ["0.9", "0.8", "0.7", "0.6", "0.5"],
+            [s.findtext("statFactors/MechEnergyUsageFactor") for s in stages[1:]],
+        )
+        self.assertEqual(
+            ["0.8", "0.6", "0.4", "0.2", "0"],
+            [s.findtext("statFactors/MechEnergyLossPerHP") for s in stages[1:]],
+        )
 
         ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
         comp = ghost.find(".//li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWTacticalSynergy']")

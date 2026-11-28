@@ -24,8 +24,12 @@
 
 	<!-- 电子战术协同：severity = 穿戴等效时长 / 1800000（6×300000）。
 	     阶段阈值 (k-1)/6 = 穿戴 5/10/15/20/25/30 游戏日晋级，征召累积 ×2。
-	     HackingSpeed 为 Ideology 专属 StatDef、BandwidthCost 为 Biotech 专属，MayRequire 缺 DLC 时自动无效。
-	     素子式定位：电子战特化 + 强射击/格斗——斗篷零防护的生存面由承伤/僵直减免与近战命中补偿（设计 §3.3）。 -->
+	     HackingSpeed 在 1.7 属于 Core（骇入的作业、WorkGiver 与属性都不在 DLC 后面，2026-11-28 核实，原先误标为需 Ideology），
+	     MechEnergyUsageFactor / MechEnergyLossPerHP / BandwidthCost 为 Biotech 专属，MayRequire 缺 DLC 时自动无效。
+	     自「适应」起每阶段能耗系数再降 10%、维修成本（MechEnergyLossPerHP）再降 20%，
+	     线性累计：适应 ×0.9 / ×0.8 …… 极致 ×0.5 / ×0。
+	     素子式定位：电子战特化 + 强射击/格斗——斗篷零防护的生存面由受击僵直减免与近战命中补偿（设计 §3.3）；
+	     原承伤减免 -10%~-50% 已于 2026-11-28 按作者决定移除。 -->
 	<HediffDef>
 		<defName>DMS_EW_H_TacticalSynergy</defName>
 		<label>Electronic tactical synergy</label>
@@ -41,7 +45,7 @@
 				</capMods>
 				<statOffsets>
 					<ShootingAccuracyPawn>2</ShootingAccuracyPawn>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.5</HackingSpeed>
+					<HackingSpeed>0.5</HackingSpeed>
 				</statOffsets>
 			</li>
 			<li>
@@ -53,12 +57,14 @@
 				</capMods>
 				<statOffsets>
 					<ShootingAccuracyPawn>3</ShootingAccuracyPawn>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">0.7</HackingSpeed>
+					<HackingSpeed>0.7</HackingSpeed>
 				</statOffsets>
 				<statFactors>
 					<AimingDelayFactor>0.9</AimingDelayFactor>
 					<RangedCooldownFactor>0.9</RangedCooldownFactor>
 					<StaggerDurationFactor>0.9</StaggerDurationFactor>
+					<MechEnergyUsageFactor MayRequire="Ludeon.Rimworld.Biotech">0.9</MechEnergyUsageFactor>
+					<MechEnergyLossPerHP MayRequire="Ludeon.Rimworld.Biotech">0.8</MechEnergyLossPerHP>
 				</statFactors>
 			</li>
 			<li>
@@ -71,13 +77,14 @@
 				<statOffsets>
 					<ShootingAccuracyPawn>4</ShootingAccuracyPawn>
 					<MeleeHitChance>3</MeleeHitChance>
-					<IncomingDamageFactor MayRequire="Ludeon.Rimworld.Biotech">-0.1</IncomingDamageFactor>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">1.0</HackingSpeed>
+					<HackingSpeed>1.0</HackingSpeed>
 				</statOffsets>
 				<statFactors>
 					<AimingDelayFactor>0.8</AimingDelayFactor>
 					<RangedCooldownFactor>0.8</RangedCooldownFactor>
 					<StaggerDurationFactor>0.8</StaggerDurationFactor>
+					<MechEnergyUsageFactor MayRequire="Ludeon.Rimworld.Biotech">0.8</MechEnergyUsageFactor>
+					<MechEnergyLossPerHP MayRequire="Ludeon.Rimworld.Biotech">0.6</MechEnergyLossPerHP>
 				</statFactors>
 			</li>
 			<li>
@@ -90,13 +97,14 @@
 				<statOffsets>
 					<ShootingAccuracyPawn>6</ShootingAccuracyPawn>
 					<MeleeHitChance>5</MeleeHitChance>
-					<IncomingDamageFactor MayRequire="Ludeon.Rimworld.Biotech">-0.2</IncomingDamageFactor>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">1.2</HackingSpeed>
+					<HackingSpeed>1.2</HackingSpeed>
 				</statOffsets>
 				<statFactors>
 					<AimingDelayFactor>0.7</AimingDelayFactor>
 					<RangedCooldownFactor>0.7</RangedCooldownFactor>
 					<StaggerDurationFactor>0.7</StaggerDurationFactor>
+					<MechEnergyUsageFactor MayRequire="Ludeon.Rimworld.Biotech">0.7</MechEnergyUsageFactor>
+					<MechEnergyLossPerHP MayRequire="Ludeon.Rimworld.Biotech">0.4</MechEnergyLossPerHP>
 				</statFactors>
 			</li>
 			<li>
@@ -109,13 +117,14 @@
 				<statOffsets>
 					<ShootingAccuracyPawn>8</ShootingAccuracyPawn>
 					<MeleeHitChance>7</MeleeHitChance>
-					<IncomingDamageFactor MayRequire="Ludeon.Rimworld.Biotech">-0.3</IncomingDamageFactor>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">1.5</HackingSpeed>
+					<HackingSpeed>1.5</HackingSpeed>
 				</statOffsets>
 				<statFactors>
 					<AimingDelayFactor>0.6</AimingDelayFactor>
 					<RangedCooldownFactor>0.6</RangedCooldownFactor>
 					<StaggerDurationFactor>0.6</StaggerDurationFactor>
+					<MechEnergyUsageFactor MayRequire="Ludeon.Rimworld.Biotech">0.6</MechEnergyUsageFactor>
+					<MechEnergyLossPerHP MayRequire="Ludeon.Rimworld.Biotech">0.2</MechEnergyLossPerHP>
 				</statFactors>
 			</li>
 			<li>
@@ -128,14 +137,15 @@
 				<statOffsets>
 					<ShootingAccuracyPawn>10</ShootingAccuracyPawn>
 					<MeleeHitChance>10</MeleeHitChance>
-					<IncomingDamageFactor MayRequire="Ludeon.Rimworld.Biotech">-0.5</IncomingDamageFactor>
-					<HackingSpeed MayRequire="Ludeon.Rimworld.Ideology">2.0</HackingSpeed>
+					<HackingSpeed>2.0</HackingSpeed>
 					<BandwidthCost MayRequire="Ludeon.Rimworld.Biotech">-1</BandwidthCost>
 				</statOffsets>
 				<statFactors>
 					<AimingDelayFactor>0.5</AimingDelayFactor>
 					<RangedCooldownFactor>0.5</RangedCooldownFactor>
 					<StaggerDurationFactor>0.3</StaggerDurationFactor>
+					<MechEnergyUsageFactor MayRequire="Ludeon.Rimworld.Biotech">0.5</MechEnergyUsageFactor>
+					<MechEnergyLossPerHP MayRequire="Ludeon.Rimworld.Biotech">0</MechEnergyLossPerHP>
 				</statFactors>
 			</li>
 		</stages>
