@@ -29,6 +29,13 @@ public class CompProperties_EWIndependentAgent : CompProperties
     /// </summary>
     public bool canPilotShuttle;
 
+    /// <summary>
+    /// 乘穿梭机 / 运输舱前往敌方据点、进攻定居点、前往轨道时，算作机上「可作战的殖民者」。
+    /// 原版的这三类到达选项都先过 TransportersArrivalActionUtility.AnyNonDownedColonist，只认 IsColonist；
+    /// 机上只有这类单位时选项会全部消失，由 Patch_IndependentAgentTransportArrival 补认。
+    /// </summary>
+    public bool canAssaultByTransporter;
+
     public CompProperties_EWIndependentAgent()
     {
         compClass = typeof(CompEWIndependentAgent);

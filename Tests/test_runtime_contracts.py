@@ -483,6 +483,27 @@ class RuntimeContractTests(unittest.TestCase):
         comp = (source / "Comps" / "CompEWIndependentAgent.cs").read_text()
         self.assertIn("pawn.ideo.SetIdeo(primary);", comp)
 
+    def test_ghost_counts_as_an_able_colonist_for_transport_arrival(self):
+        # Vanilla gates the site / settlement-attack / orbit arrival options on
+        # TransportersArrivalActionUtility.AnyNonDownedColonist, which only counts IsColonist pawns. With just the
+        # Ghost aboard every option vanished and CompLaunchable.ChoseWorldTarget launched with a null arrival action.
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").find("ThingDef[defName='DMS_Mech_Ghost']")
+        agent = ghost.find("comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWIndependentAgent']")
+        self.assertEqual("true", agent.findtext("canAssaultByTransporter"))
+
+        source = ROOT / "Source" / "DMS.ElectronicWarfare"
+        comp = (source / "Comps" / "CompEWIndependentAgent.cs").read_text()
+        self.assertIn("public bool canAssaultByTransporter;", comp)
+
+        patch = (source / "Patches" / "Patch_IndependentAgentTransportArrival.cs").read_text()
+        self.assertIn("nameof(TransportersArrivalActionUtility.AnyNonDownedColonist)", patch)
+        self.assertIn("public static void Postfix(", patch)
+        self.assertIn("ref bool __result", patch)
+        self.assertIn("__result = true;", patch)
+        # Downed pawns must not count, same as vanilla.
+        self.assertIn("!pawn.Downed &&", patch)
+        self.assertIn("Props.canAssaultByTransporter == true", patch)
+
     def test_ghost_can_hack_or_lockpick_doors_without_breaking_cloak(self):
         # The 3 seconds are a vanilla warmup (scaled by AimingDelayFactor, so synergy stages speed it up) delivered
         # through the vanilla touch-cast job (Bloodfeed / Coagulate use the same range -1 + warmupTime + jobDef).
