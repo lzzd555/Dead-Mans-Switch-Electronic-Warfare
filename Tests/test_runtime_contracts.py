@@ -504,6 +504,16 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("!pawn.Downed &&", patch)
         self.assertIn("Props.canAssaultByTransporter == true", patch)
 
+    def test_ghost_gets_a_relations_tracker_for_fortified_wake(self):
+        # Fortified.CompDeadManSwitch.Wake() dereferences pawn.relations, which vanilla only creates for flesh pawns
+        # and for mechs currently overseen by a player mechanitor; the Ghost normally has none (DEV "awaken" NRE).
+        comp = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWIndependentAgent.cs").read_text()
+        self.assertIn("EnsureRelations();", comp)
+        self.assertRegex(
+            comp,
+            r"if \(pawn != null && pawn\.relations == null\)\s*\{\s*pawn\.relations = new Pawn_RelationsTracker\(pawn\);",
+        )
+
     def test_ghost_can_hack_or_lockpick_doors_without_breaking_cloak(self):
         # The 3 seconds are a vanilla warmup (scaled by AimingDelayFactor, so synergy stages speed it up) delivered
         # through the vanilla touch-cast job (Bloodfeed / Coagulate use the same range -1 + warmupTime + jobDef).

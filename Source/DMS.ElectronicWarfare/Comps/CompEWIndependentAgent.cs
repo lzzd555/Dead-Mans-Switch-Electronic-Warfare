@@ -57,6 +57,8 @@ public class CompEWIndependentAgent : ThingComp
     {
         base.PostSpawnSetup(respawningAfterLoad);
 
+        EnsureRelations();
+
         if (!respawningAfterLoad)
         {
             TryWake(); // 旧存档不追溯，避免改变进行中的关系状态。
@@ -84,6 +86,22 @@ public class CompEWIndependentAgent : ThingComp
         {
             dms.woken = true;
             ElectronicWarfareMod.Log($"independent agent {pawn.LabelShort}: woken on joining player faction");
+        }
+    }
+
+    /// <summary>
+    /// 原版只给血肉单位、以及正被玩家机械师监管的机械体建关系追踪器（PawnComponentsUtility.AddAndRemoveDynamicComponents），
+    /// 没被接管过的 Ghost 的 pawn.relations 是 null。Fortified.CompDeadManSwitch.Wake() 却直接对它解引用
+    /// （它的 Overseer 属性做了判空，Wake 没有）——DEV 的「觉醒」按钮与真实觉醒流程都会走到，直接空引用。
+    /// 这里补建一个空的追踪器，与原版对受控机械体的做法一致；已存在则不动。
+    /// </summary>
+    private void EnsureRelations()
+    {
+        var pawn = parent as Pawn;
+        if (pawn != null && pawn.relations == null)
+        {
+            pawn.relations = new Pawn_RelationsTracker(pawn);
+            ElectronicWarfareMod.Log($"independent agent {pawn.LabelShort}: relations tracker created for Fortified.CompDeadManSwitch.Wake()");
         }
     }
 
