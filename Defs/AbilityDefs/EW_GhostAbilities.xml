@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- Ghost 主动技能 ×2。模板：DMS_LongJump（跳跃）与 DMS_Mothball（自体施放）。
+	<!-- Ghost 主动技能 ×3。模板：DMS_LongJump（跳跃）、DMS_Mothball（自体施放）与原版 AbilityTouchBase（贴身施放）。
 	     数值来源：docs/design/design-doc.md §3.3。 -->
 
 	<!-- 主动光学隐身：15 秒（900 ticks），冷却 4 小时（10000 ticks）。 -->
@@ -63,7 +63,48 @@
 				<canTargetPawns>false</canTargetPawns>
 				<canTargetBuildings>false</canTargetBuildings>
 			</targetParams>
+			</verbProperties>
+		</AbilityDef>
+
+	<!-- 骇入/开锁：对无法骇入的门（密封门、敌方阵营的门）开锁并保持敞开，无冷却。
+	     3 秒是原版 warmup——随瞄准时间系数缩短（协同越满开锁越快），走位与前摇复用原版贴身施放作业
+	     CastAbilityOnThingMelee（Biotech 的 Bloodfeed / Coagulate 同款）；可骇入门仍走右键骇入。
+	     前摇特效为 Core 的骇入特效，完成音为 Core 的骇入完成音；前摇持续音为 Ideology 的骇入音，节点带 MayRequire。 -->
+	<AbilityDef>
+		<defName>DMS_EW_Ability_Lockpick</defName>
+		<label>hack/lockpick</label>
+			<description>Override the electronic lock of a sealed door or a hostile faction's door. Walk up to the door and work for 3 seconds (shortened by the aiming time factor); no cooldown. The door is then captured and held open. This quiet intrusion does not break the tactical stealth cloak.</description>
+		<iconPath>UI/Ability/Ghost_Lockpick</iconPath>
+		<jobDef>CastAbilityOnThingMelee</jobDef>
+		<showCastingProgressBar>true</showCastingProgressBar>
+		<showGizmoOnWorldView>false</showGizmoOnWorldView>
+		<aiCanUse>false</aiCanUse>
+		<hostile>false</hostile>
+		<casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
+		<displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+		<disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+		<verbProperties>
+			<verbClass>Verb_CastAbility</verbClass>
+			<label>hack/lockpick</label>
+			<violent>false</violent>
+			<warmupTime>3</warmupTime>
+			<range>-1</range>
+			<warmupEffecter>Hacking</warmupEffecter>
+			<soundAiming MayRequire="Ludeon.Rimworld.Ideology">Hacking_InProgress</soundAiming>
+			<targetParams>
+				<canTargetPawns>false</canTargetPawns>
+				<canTargetBuildings>true</canTargetBuildings>
+				<canTargetItems>false</canTargetItems>
+				<canTargetLocations>false</canTargetLocations>
+				<onlyTargetDoors>true</onlyTargetDoors>
+				<mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+			</targetParams>
 		</verbProperties>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWLockpick">
+				<sound>Hacking_Completed</sound>
+			</li>
+		</comps>
 	</AbilityDef>
 
 </Defs>

@@ -483,6 +483,101 @@ class RuntimeContractTests(unittest.TestCase):
         comp = (source / "Comps" / "CompEWIndependentAgent.cs").read_text()
         self.assertIn("pawn.ideo.SetIdeo(primary);", comp)
 
+    def test_ghost_can_hack_or_lockpick_doors_without_breaking_cloak(self):
+        # The 3 seconds are a vanilla warmup (scaled by AimingDelayFactor, so synergy stages speed it up) delivered
+        # through the vanilla touch-cast job (Bloodfeed / Coagulate use the same range -1 + warmupTime + jobDef).
+        abilities = ET.parse(ROOT / "Defs" / "AbilityDefs" / "EW_GhostAbilities.xml")
+        ability = abilities.find("AbilityDef[defName='DMS_EW_Ability_Lockpick']")
+        self.assertIsNotNone(ability)
+        self.assertIsNone(ability.find("cooldownTicksRange"))
+        self.assertIsNone(ability.find("charges"))
+        self.assertEqual("CastAbilityOnThingMelee", ability.findtext("jobDef"))
+        verb = ability.find("verbProperties")
+        self.assertEqual("Verb_CastAbility", verb.findtext("verbClass"))
+        self.assertEqual(3.0, float(verb.findtext("warmupTime")))
+        self.assertEqual(-1.0, float(verb.findtext("range")))
+        self.assertIsNone(verb.find("drawAimPie"), "Keep the vanilla warmup pie visible")
+        params = verb.find("targetParams")
+        self.assertEqual("true", params.findtext("onlyTargetDoors"))
+        self.assertEqual("false", params.findtext("canTargetPawns"))
+        self.assertEqual("false", params.findtext("canTargetLocations"))
+        self.assertEqual("false", params.findtext("mapObjectTargetsMustBeAutoAttackable"))
+        # The aiming sound is an Ideology def; without MayRequire the node would be a dangling cross-reference.
+        # The completion sound is a Core def, so it must not carry MayRequire (it would be dropped needlessly).
+        self.assertEqual("Hacking", verb.findtext("warmupEffecter"))
+        self.assertEqual("Hacking_InProgress", verb.findtext("soundAiming"))
+        self.assertEqual("Ludeon.Rimworld.Ideology", verb.find("soundAiming").get("MayRequire"))
+        comp = ability.find("comps/li[@Class='DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWLockpick']")
+        self.assertIsNotNone(comp)
+        self.assertEqual("Hacking_Completed", comp.findtext("sound"))
+        self.assertIsNone(comp.find("sound").get("MayRequire"))
+        self.assertTrue((ROOT / "Textures" / (ability.findtext("iconPath") + ".png")).is_file())
+
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
+        kind = ghost.find("PawnKindDef[defName='DMS_Mech_Ghost']")
+        self.assertIn("DMS_EW_Ability_Lockpick", [li.text for li in kind.findall("abilities/li")])
+        # PawnKindDef abilities are granted at generation only; this comp hands the ability to Ghosts in older saves.
+        holder = ghost.find("ThingDef[defName='DMS_Mech_Ghost']/comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWLockpick']")
+        self.assertEqual("DMS_EW_Ability_Lockpick", holder.findtext("ability"))
+
+        source = ROOT / "Source" / "DMS.ElectronicWarfare"
+        utility = (source / "Abilities" / "EWHackUtility.cs").read_text()
+        # Scope agreed with the author: sealed doors and hostile-faction doors; jammed and hackable doors stay out.
+        self.assertIn("door is Building_RollingDoor_AccessLink link", utility)
+        self.assertIn("door is Building_JammedDoor || door.TryGetComp<CompHackable>() != null", utility)
+        self.assertIn("door.Faction.HostileTo(Faction.OfPlayer)", utility)
+        # Sealed doors: Fortified's own release path. Other doors: capture, hold open, open.
+        self.assertIn("link.activated = true;", utility)
+        self.assertIn('AccessTools.FieldRefAccess<Building_Door, bool>("holdOpenInt")', utility)
+        self.assertIn("holdOpenRef(door) = true;", utility)
+        self.assertIn("StartManualOpenBy(picker)", utility)
+        self.assertIn("EWHackUtility.Unlock(target.Thing, parent.pawn)", (source / "Abilities" / "CompAbilityEffect_EWLockpick.cs").read_text())
+        self.assertIn("pawn.abilities.GainAbility(ability);", (source / "Comps" / "CompEWLockpick.cs").read_text())
+
+        # The cloak must skip both of its break checks (job whitelist, warmup stance) for the lockpick job:
+        # an unconditional early return placed before both of them.
+        cloak = (source / "Comps" / "CompEWStealthCloak.cs").read_text()
+        self.assertRegex(cloak, r"if \(EWHackUtility\.IsQuietHackJob\(job, QuietHackJobDefs\)\)\s*\{\s*return false;\s*\}")
+        self.assertLess(cloak.index("IsQuietHackJob("), cloak.index("jobDef != JobDefOf.Goto"))
+        self.assertLess(cloak.index("IsQuietHackJob("), cloak.index("stance is Stance_Warmup"))
+
+        for language in ("English", "ChineseSimplified"):
+            keyed = ET.parse(ROOT / "Languages" / language / "Keyed" / "DMS-EW.xml")
+            for key in ("DMS.EW.LockpickDone", "DMS.EW.LockpickUnlocked", "DMS.EW.LockpickImmune", "DMS.EW.LockpickScaling"):
+                self.assertTrue(keyed.findtext(key), key)
+        zh = ET.parse(ROOT / "Languages" / "ChineseSimplified" / "DefInjected" / "AbilityDef" / "EW_Abilities.xml")
+        self.assertEqual("骇入/开锁", zh.findtext("DMS_EW_Ability_Lockpick.label"))
+
+    def test_hacking_jobs_keep_the_cloak_and_ghost_gets_a_hack_option(self):
+        source = ROOT / "Source" / "DMS.ElectronicWarfare"
+        # Every vanilla hackable target runs the single Hack job; matching on its driver class also covers subclasses
+        # and mods that reuse it (DMS servers, Fortified lockdown gates).
+        utility = (source / "Abilities" / "EWHackUtility.cs").read_text()
+        self.assertIn("typeof(JobDriver_Hack).IsAssignableFrom(job.def.driverClass)", utility)
+        self.assertIn("|| IsLockpickJob(job)", utility)
+
+        # Fortified's mech-capsule / deactivated-mech hacks and lockdown override use their own drivers, so they are
+        # listed by defName and resolved silently: an upstream rename must not break the cloak.
+        cloak = (source / "Comps" / "CompEWStealthCloak.cs").read_text()
+        for name in ("FFF_HackMechCapsule", "FFF_HackDeactivatedMech", "FFF_LockdownOverride"):
+            self.assertIn(f'"{name}"', cloak)
+        self.assertIn("DefDatabase<JobDef>.GetNamedSilentFail(defName)", cloak)
+        self.assertNotIn("DefDatabase<JobDef>.GetNamed(defName)", cloak)
+
+        # Vanilla hides right-click hacking from every mechanoid (FromThing and WorkGivers both default
+        # MechanoidCanDo to false), so the Ghost needs its own entry that reuses CompHackable.CanHackNow and the
+        # vanilla job instead of re-implementing eligibility.
+        provider = (source / "Menus" / "FloatMenuOptionProvider_EWGhostHack.cs").read_text()
+        self.assertIn("protected override bool MechanoidCanDo => true;", provider)
+        self.assertIn("protected override bool RequiresManipulation => true;", provider)
+        # Hacking is Core in 1.7, so the option must not be gated on a DLC check.
+        self.assertIn("return context.FirstSelectedPawn?.GetComp<CompEWLockpick>() != null;", provider)
+        self.assertNotIn("IdeologyActive", provider)
+        self.assertIn("hackable.Props.onlyRemotelyHackable", provider)
+        self.assertIn("hackable.CanHackNow(pawn)", provider)
+        self.assertIn("JobMaker.MakeJob(JobDefOf.Hack, clickedThing)", provider)
+        self.assertNotIn("CompHackable.Hack(", provider)
+
 
 if __name__ == "__main__":
     unittest.main()

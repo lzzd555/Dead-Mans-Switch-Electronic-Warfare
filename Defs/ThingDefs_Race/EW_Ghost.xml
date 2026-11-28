@@ -109,6 +109,11 @@
 				<canLaunchGravship>true</canLaunchGravship>
 				<canPilotShuttle>true</canPilotShuttle>
 			</li>
+			<!-- 骇入/开锁：PawnKindDef 的 abilities 只在生成时发放，旧存档里的 Ghost 由本 comp 在登场（含读档）时补发；
+			     右键骇入提供器也以本 comp 识别可用单位。 -->
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWLockpick">
+				<ability>DMS_EW_Ability_Lockpick</ability>
+			</li>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWTacticalSynergy">
 				<synergyHediff>DMS_EW_H_TacticalSynergy</synergyHediff>
 				<cloakDef>DMS_EW_Apparel_StealthCloak</cloakDef>
@@ -184,6 +189,7 @@
 		<abilities>
 			<li>DMS_EW_Ability_Camouflage</li>
 			<li>DMS_EW_Ability_LongJump</li>
+			<li>DMS_EW_Ability_Lockpick</li>
 		</abilities>
 	</PawnKindDef>
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DMS.ElectronicWarfare.Abilities;
 using RimWorld;
 using Verse;
 
@@ -15,6 +16,18 @@ public class CompProperties_EWStealthCloak : CompProperties
     public HediffDef cloakHediff;
     public HediffDef reconstitutionHediff;
 
+    /// <summary>
+    /// 额外的静默骇入作业（按 JobDef 的 defName 配置，解析不到只记一次日志）。原版骇入作业与本模组的
+    /// 「骇入/开锁」已在代码里放行，这里默认补上 Fortified 自带、不走原版骇入驱动的三个骇入作业：
+    /// 机械舱骇入、停机机械体骇入、封锁覆盖。
+    /// </summary>
+    public List<string> quietHackJobs = new List<string>
+    {
+        "FFF_HackMechCapsule",
+        "FFF_HackDeactivatedMech",
+        "FFF_LockdownOverride",
+    };
+
     public CompProperties_EWStealthCloak()
     {
         compClass = typeof(CompEWStealthCloak);
@@ -26,8 +39,10 @@ public class CompProperties_EWStealthCloak : CompProperties
 ///   未征召——不挂任何 Hediff，无额外开销；
 ///   征召——挂「光学重构」Hediff，严重度即隐身进度（由 HediffComp_EWReconciliation 匀速推进，
 ///           DEV: Set severity 可直接校验），满 100% 施加「光学迷彩（隐形）」；
-///   破隐——敌人踏入警戒圈（7 格，MG-KM "Ghost" 为 4 格）或做出攻击/其他工作动作：
+///   破隐——敌人踏入警戒圈（7 格，MG-KM "Ghost" 为 4 格），或穿戴者做出攻击/其他工作动作：
 ///           进度清零、撤除隐形，继续重新积累；
+///   静默骇入——骇入相关作业（原版骇入、Fortified 的机械舱/停机机械体骇入与封锁覆盖、
+///           Ghost 的「骇入/开锁」）全程不破隐，进度照常累积；
 ///   解除征召/脱下——Hediff 全部移除，进度归零。
 /// 警戒圈显示见 Patch_Pawn_CloakAlertRadius（选中穿戴者时以 DMS 次声波发射器同款方式画圈）。
 /// </summary>
@@ -38,6 +53,34 @@ public class CompEWStealthCloak : ThingComp
     public const float GhostAlertRadius = 4f;
 
     public CompProperties_EWStealthCloak Props => (CompProperties_EWStealthCloak)props;
+
+    private HashSet<JobDef> quietHackJobDefs;
+
+    /// <summary>Props.quietHackJobs 解析出的 JobDef；首次用到时解析，之后沿用。</summary>
+    private HashSet<JobDef> QuietHackJobDefs
+    {
+        get
+        {
+            if (quietHackJobDefs == null)
+            {
+                quietHackJobDefs = new HashSet<JobDef>();
+                foreach (var defName in Props.quietHackJobs)
+                {
+                    var def = DefDatabase<JobDef>.GetNamedSilentFail(defName);
+                    if (def != null)
+                    {
+                        quietHackJobDefs.Add(def);
+                    }
+                    else
+                    {
+                        // 上游改名或缺模组：只记日志，不影响斗篷其余功能。
+                        ElectronicWarfareMod.Log($"cloak: quiet hack job \"{defName}\" not found, skipped");
+                    }
+                }
+            }
+            return quietHackJobDefs;
+        }
+    }
 
     /// <summary>当前穿戴者的破隐警戒半径：Ghost 4 格，其余取 XML 配置（默认 7）。</summary>
     public float AlertRadius(Pawn wearer)
@@ -87,7 +130,8 @@ public class CompEWStealthCloak : ThingComp
             }
         }
 
-        // 破隐：敌人踏入警戒圈，或攻击/瞄准/技能/其他工作动作——清零进度并撤除隐形（继续重新积累）。
+        // 破隐：敌人踏入警戒圈，或攻击/瞄准/技能/其他工作动作（骇入相关作业除外）——
+        // 清零进度并撤除隐形（继续重新积累）。
         if (HostileInAlertRadius(wearer) || WearerActionBlocked(wearer))
         {
             if (reconstitution != null)
@@ -132,10 +176,17 @@ public class CompEWStealthCloak : ThingComp
     /// ① job 白名单（Goto/Wait/Wait_Combat）——主动下令的 AttackStatic、装填、工作等会换 job；
     /// ② 姿态 Stance——待命（Wait_Combat）自动开火不换 job，须以 Stance_Warmup（瞄准前摇）/
     ///    Stance_Busy（射击/施法中）识别，施放技能（跳跃等带前摇）同样覆盖。
+    /// 两个维度之前先放行静默骇入作业（EWHackUtility.IsQuietHackJob）：整段作业——走位、骇入/开锁的
+    /// 前摇与施放——都不破隐。「骇入/开锁」的前摇同样是 Stance_Warmup，豁免必须排在姿态判定之前。
     /// </summary>
-    private static bool WearerActionBlocked(Pawn wearer)
+    private bool WearerActionBlocked(Pawn wearer)
     {
-        var jobDef = wearer.CurJob?.def;
+        var job = wearer.CurJob;
+        if (EWHackUtility.IsQuietHackJob(job, QuietHackJobDefs))
+        {
+            return false;
+        }
+        var jobDef = job?.def;
         if (jobDef != JobDefOf.Goto && jobDef != JobDefOf.Wait_Combat && jobDef != JobDefOf.Wait)
         {
             return true;

@@ -7,4 +7,8 @@
 	<DMS.EW.CloakCharging>{0} until cloaked</DMS.EW.CloakCharging>
 	<DMS.EW.CloakReady>cloaked</DMS.EW.CloakReady>
 	<DMS.EW.DevSpawnedGhost>[DMS-EW] Spawned {0} (player faction, awakened)</DMS.EW.DevSpawnedGhost>
+	<DMS.EW.LockpickDone>Lockpicked {0}. The door is now held open.</DMS.EW.LockpickDone>
+	<DMS.EW.LockpickUnlocked>{0} is already open.</DMS.EW.LockpickUnlocked>
+	<DMS.EW.LockpickImmune>{0} cannot be lockpicked.</DMS.EW.LockpickImmune>
+	<DMS.EW.LockpickScaling>Actual time follows the aiming time factor: about {0}s right now.</DMS.EW.LockpickScaling>
 </LanguageData>
