@@ -652,6 +652,160 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIsNone(cloak.find("stuffCategories"), "Armor is written directly, so the cloak must stay non-stuffable")
         self.assertIsNone(cloak.find("statBases/StuffEffectMultiplierArmor"))
 
+    def test_mech_think_tree_gets_automatic_reload(self):
+        # 2026-11-30 follow-up question: no, mechs never auto-refilled - vanilla JobGiver_Reload has
+        # no race gate but only sits in MainColonistBehaviorCore (human colonists). The patch inserts
+        # it into DMS_HumanlikeMech (hard dependency, no gating needed) at three fallback points;
+        # drafted behaviour is untouched (the drafted branch sits above all three).
+        patch = ET.parse(ROOT / "Patches" / "EW_MechAutoReload.xml").getroot()
+        operations = patch.findall("Operation")
+        self.assertEqual(3, len(operations))
+        xpaths = []
+        for operation in operations:
+            self.assertEqual("PatchOperationInsert", operation.get("Class"))
+            xpaths.append(operation.findtext("xpath"))
+            self.assertEqual(
+                ["JobGiver_Reload"], [li.get("Class") for li in operation.findall("value/li")]
+            )
+        self.assertTrue(all(x.startswith('Defs/ThinkTreeDef[defName="DMS_HumanlikeMech"]') for x in xpaths))
+        # The three insertion points: work mode (before taking work), idle player mech (before
+        # colony wandering) and the trailing idle fallback (before WanderAnywhere).
+        self.assertIn('li[@Class="ThinkNode_ConditionalWorkMode"][workMode="Work"]/subNodes/li[@Class="JobGiver_Work"][1]', xpaths[0])
+        self.assertIn('li[@Class="ThinkNode_ConditionalPlayerControlledMech"][2]', xpaths[1])
+        self.assertIn('li[@Class="ThinkNode_Tagger"][tagToGive="Idle"]/subNodes/li[@Class="JobGiver_WanderAnywhere"]', xpaths[2])
+
+    def test_dragoon_frame_render_support_contract(self):
+        # 2026-11-30 in-game feedback: piloting worked but the frame did not render. Root causes:
+        # vanilla SetupDynamicNodes skips HumanlikeOnly dynamic types for non-humanlike pawns
+        # (WG nodes never created), ShouldAddNodeToTree rejects WG tags on mech trees, and the
+        # HumanlikeMech tree lacks the offset/hide subworkers. Mirrors of AssemblyMaster's trio,
+        # keyed on our own marker and without referencing the Exosuit assembly.
+        source = ROOT / "Source" / "DMS.ElectronicWarfare"
+        render = (source / "Patches" / "Patch_ExosuitRenderNodes.cs").read_text()
+        self.assertIn('[HarmonyPatch(typeof(PawnRenderTree), "SetupDynamicNodes")]', render)
+        self.assertIn('[HarmonyPatch(typeof(PawnRenderTree), "ShouldAddNodeToTree")]', render)
+        self.assertIn("Exosuit.Exosuit_Core", render)
+        self.assertIn("WGApparel", render)
+        self.assertIn("class PawnRenderSubWorker_EWHidePilot : PawnRenderSubWorker", render)
+        self.assertIn("scale = Vector3.zero;", render)
+        # Soft reference only: the wearing check goes by thingClass full name.
+        self.assertNotIn("using Exosuit;", render)
+
+        patch = ET.parse(ROOT / "Patches" / "EW_ExosuitRenderTree.xml").getroot()
+        text = (ROOT / "Patches" / "EW_ExosuitRenderTree.xml").read_text(encoding="utf-8")
+        self.assertIn('Defs/ThingDef[defName="DMS_Apparel_PF3_Core"]', text)
+        self.assertIn('Defs/PawnRenderTreeDef[defName="HumanlikeMech"]', text)
+        # Framework-provided offset subworkers plus our own hide worker, on root/head/body.
+        self.assertIn("Exosuit.PawnRenderSubWorker_OffsetRoot", text)
+        self.assertIn("Exosuit.PawnRenderSubWorker_Offset", text)
+        self.assertEqual(2, text.count("DMS.ElectronicWarfare.Patches.PawnRenderSubWorker_EWHidePilot"))
+        # The hide worker must live in our DLL, not reference foreign compat types.
+        self.assertNotIn("DMS_Exosuit_Patch", text.replace("<!--", "").split("-->")[0] if False else text.split("-->")[-1])
+
+    def test_mechs_wearing_drone_belts_can_reload_them(self):
+        # 2026-11-30 in-game feedback: the Ghost could not refill drone belt charges. Vanilla
+        # refills go through FloatMenuOptionProvider_Reload (right-click the ammo stack), which
+        # does not override MechanoidCanDo - hidden for every mechanoid. The belt itself is fine.
+        # Fix: subclass the vanilla provider and open MechanoidCanDo only for mechs wearing one
+        # of our drone belts; humans keep using the vanilla provider with no duplicated options.
+        provider = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Menus" / "FloatMenuOptionProvider_EWDroneBeltReload.cs"
+        ).read_text()
+        self.assertIn(": FloatMenuOptionProvider_Reload", provider)
+        self.assertIn("protected override bool MechanoidCanDo => true;", provider)
+        self.assertIn("pawn.RaceProps.IsMechanoid", provider)
+        self.assertIn("GetComp<CompEWDroneBelt>() != null", provider)
+        # The option list, ammo matching and reload job must stay vanilla - no re-implementation.
+        self.assertNotIn("MakeReloadJob", provider)
+
+    def test_ghost_boarding_and_vehicle_framework_contract(self):
+        # 2026-11-30 in-game feedback: even with the pilot key installed, the pawn-side right-click
+        # never showed. Root cause: vanilla forwards thing-provided GetFloatMenuOptions through
+        # FloatMenuOptionProvider_FromThing whose MechanoidCanDo defaults false - hidden for every
+        # mechanoid (the Iron Pilot works around it with the bay-side pick-pawn gizmo). The same
+        # gate hides Vehicle Framework boarding, and VF's VehicleRoleHandler.CanOperateRole
+        # additionally rejects pawn.IsColonyMech. Fixes: a boarding provider forwarding the
+        # maintenance/ejector bay and VehiclePawn options, plus a reflection patch on the static
+        # CanOperateRole gated on the new canBoardVehicles flag.
+        source = ROOT / "Source" / "DMS.ElectronicWarfare"
+        provider = (source / "Menus" / "FloatMenuOptionProvider_EWIndependentAgentBoarding.cs").read_text()
+        self.assertIn("protected override bool MechanoidCanDo => true;", provider)
+        self.assertIn('"Exosuit.Building_MaintenanceBay"', provider)
+        self.assertIn('"Exosuit.Building_EjectorBay"', provider)
+        self.assertIn('"Vehicles.VehiclePawn"', provider)
+        self.assertIn("GetModExtension<ExosuitPilotMarker>()?.canPilot == true", provider)
+        # Bay options must be gated on the pilot key, vehicle options on the comp flag.
+        self.assertIn("CanPilotDragoonFrames(pawn)", provider)
+        self.assertIn("canBoardVehicles == true", provider)
+        # Only soft references: type checks by full name, never a using of Vehicles/Exosuit.
+        self.assertNotIn("using Vehicles;", provider)
+        self.assertNotIn("using Exosuit;", provider)
+
+        patch = (source / "Patches" / "Patch_VehiclesRoleHandler.cs").read_text()
+        self.assertIn('AccessTools.TypeByName("Vehicles.VehicleRoleHandler")', patch)
+        self.assertIn("canBoardVehicles != true", patch)
+        # The postfix must only flip false->true, and only when every other condition holds
+        # (so the sole failing condition can be the IsColonyMech exclusion).
+        self.assertIn("if (__result", patch)
+        self.assertIn("pawn.IsPrisoner", patch)
+        self.assertIn("CapableOf(PawnCapacityDefOf.Manipulation)", patch)
+
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
+        agent = ghost.find(".//li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWIndependentAgent']")
+        self.assertEqual("true", agent.findtext("canBoardVehicles"))
+
+        comp = (source / "Comps" / "CompEWIndependentAgent.cs").read_text()
+        self.assertIn("public bool canBoardVehicles;", comp)
+
+    def test_ghost_can_pilot_dragoons_with_native_compat_layer(self):
+        # 2026-11-30 final scope (user decision): piloting must depend ONLY on DMS core +
+        # Synthetic + MobileDragoon/Exosuit framework - no AssemblyMaster, no other compat mods.
+        # The marker-only patch is gated on MobileDragoon's own frame def; the earlier attempt to
+        # also attach AssemblyMaster's growth comp broke the Ghost def in a live game because its
+        # hediff gate was falsely satisfied by FairyWing (onese.dmsfairywing ships the same
+        # DMS_DragoonTrainingActive) while the comp type only exists in AssemblyMaster's DLL.
+        patch = ET.parse(ROOT / "Patches" / "EW_GhostDragoonPilot.xml").getroot()
+        conditional = patch.find("Operation")
+        self.assertEqual("PatchOperationConditional", conditional.get("Class"))
+        self.assertEqual(
+            'Defs/ThingDef[defName="DMS_Apparel_PF3_Core"]', conditional.findtext("xpath")
+        )
+        add = conditional.find("match")
+        self.assertEqual("PatchOperationAdd", add.get("Class"))
+        self.assertEqual('Defs/ThingDef[defName="DMS_Mech_Ghost"]/modExtensions', add.findtext("xpath"))
+        marker = add.find("value/li")
+        self.assertEqual("DMS.ElectronicWarfare.Comps.ExosuitPilotMarker", marker.get("Class"))
+        self.assertEqual("true", marker.findtext("canPilot"))
+
+        # Nothing may reference foreign compat-mod types anywhere in the patch - the previous
+        # DMS_Exosuit_Patch.CompProperties_DragoonTraining li killed the whole Ghost def.
+        patch_text = (ROOT / "Patches" / "EW_GhostDragoonPilot.xml").read_text(encoding="utf-8")
+        self.assertNotIn('Class="DMS_Exosuit_Patch', patch_text)
+
+        # Gate delivery: the marker unlocks the bay through our Harmony patch and the boarding
+        # provider - all soft references, no Exosuit using/import anywhere.
+        source = ROOT / "Source" / "DMS.ElectronicWarfare"
+        bay_patch = (source / "Patches" / "Patch_ExosuitMaintenanceBay.cs").read_text()
+        self.assertIn('AccessTools.TypeByName("Exosuit.Building_MaintenanceBay")', bay_patch)
+        self.assertIn("GetModExtension<ExosuitPilotMarker>()?.canPilot != true", bay_patch)
+        provider = (source / "Menus" / "FloatMenuOptionProvider_EWIndependentAgentBoarding.cs").read_text()
+        self.assertIn("GetModExtension<ExosuitPilotMarker>()?.canPilot == true", provider)
+
+        # Every operation type in every patch file must be a vanilla PatchOperation subtype -
+        # "PatchOperationFind" silently killed this whole patch at load time ("Could not find type
+        # named PatchOperationFind", Player.log 2026-11-30) while local dry-runs only ever
+        # validated the xpaths. Guard all patch files against unknown Class names.
+        vanilla_ops = {
+            "PatchOperationAdd", "PatchOperationInsert", "PatchOperationRemove",
+            "PatchOperationReplace", "PatchOperationSequence", "PatchOperationConditional",
+        }
+        for patch_file in (ROOT / "Patches").glob("*.xml"):
+            classes = {op.get("Class") for op in ET.parse(patch_file).getroot().iter("Operation")}
+            classes |= {li.get("Class") for li in ET.parse(patch_file).getroot().iter("li")
+                        if str(li.get("Class", "")).startswith("PatchOperation")}
+            unknown = classes - vanilla_ops
+            self.assertFalse(unknown, f"{patch_file.name}: {unknown}")
+
     def test_ghost_can_hack_or_lockpick_doors_without_breaking_cloak(self):
         # The 3 seconds are a vanilla warmup (scaled by AimingDelayFactor, so synergy stages speed it up) delivered
         # through the vanilla touch-cast job (Bloodfeed / Coagulate use the same range -1 + warmupTime + jobDef).

@@ -6,7 +6,7 @@ Nara Heavy Industries' after-action reviews kept reaching the same conclusion: h
 [h1]Features[/h1]
 
 [h2]Tactical drone belts (5)[/h2]
-Launch a hovering drone to any cell within 45 cells. Each drone projects a 12-cell aura, lasts 45 seconds and has 100 HP - only melee and explosions can bring it down. A belt holds 3 charges, and each reload charge uses up 1 beacon drone, crafted at the machining table. A unit can be under several different auras at once, but never under the same aura twice.
+Launch a hovering drone to any cell within 45 cells. Each drone projects a 12-cell aura, lasts 45 seconds and has 100 HP - only melee and explosions can bring it down. A belt holds 3 charges, and each reload charge uses up 1 beacon drone, crafted at the machining table. Mechanoid wearers reload on their own when idle (or on right-click of a drone stack). A unit can be under several different auras at once, but never under the same aura twice.
 [list]
 [*][b]Fire-control drone belt[/b] - buff: aiming time ×0.7, ranged cooldown ×0.75, shooting accuracy +3.
 [*][b]Spectrum jamming drone belt[/b] - debuff: aiming time ×1.5, ranged cooldown ×1.5, shooting accuracy -5.
@@ -35,7 +35,7 @@ An infiltration and decapitation specialist of Nara Heavy Industries' MG line, g
 [*][b]Active camouflage[/b] - invisible for 15 seconds (4-hour cooldown). Close in for a lance strike, or get out.
 [*][b]Tactical longjump[/b] - leap up to 22 cells across terrain and cover. 2 charges.
 [*][b]Hack/lockpick[/b] - unlock doors that cannot be hacked: sealed doors and hostile-faction doors. Walk up, work for 3 seconds (shorter with the aiming time factor, so the synergy speeds it up), and the door opens and is held open. No cooldown. The Ghost can also right-click any hackable building to hack it.
-[*][b]Independent operator[/b] - forms caravans on its own, pilots shuttles (to visit friendly settlements or to land at hostile sites and settlements) and flies the gravship from the pilot console.
+[*][b]Independent operator[/b] - forms caravans on its own, pilots shuttles (to visit friendly settlements or to land at hostile sites and settlements), flies the gravship from the pilot console, boards Vehicle Framework vehicles, and - with Mobile Dragoon (and its Exosuit framework) installed - pilots dragoon powered frames.
 [*][b]Electronic tactical synergy[/b] - while wearing the tactical stealth cloak the Ghost grows through six stages, one per 5 days of cumulative wear (twice as fast while drafted; 30 days to max). From the second stage on, each stage cuts energy usage by a further 10% and repair energy cost by a further 20%. The final stage grants +50% moving and consciousness, +200% hacking speed, -50% aiming time and ranged cooldown, -70% stagger duration, +10 shooting accuracy and melee hit, -50% energy usage, no repair energy cost, and -1 bandwidth cost.
 [/list]
 

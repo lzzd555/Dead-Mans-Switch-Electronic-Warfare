@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+	<!-- 人形机兵自动补充可充能装备（2026-11-30 用户问询「腰带没满会自动去填充吗」）。
+	     原版 JobGiver_Reload 没有种族闸门（只要求操作能力），但只挂在 MainColonistBehaviorCore
+	     （人类殖民者行为树）里；DMS 全系人形机兵用的 DMS_HumanlikeMech 树没有该节点，因此
+	     机兵不会自动装填——此前只有右键手动装填（FloatMenuOptionProvider_EWDroneBeltReload）。
+	     本补丁把 JobGiver_Reload 插进该树的三个落点：
+	       ① 工作模式分支：充电之后、接活之前（优先补充，再去干活）；
+	       ② 玩家机械体待机分支：巡逻游走之前；
+	       ③ 树尾通用待机分支：WanderAnywhere 之前。
+	     征召状态不受影响（征召分支在树上更靠前，本补丁的三个落点都在其后）。
+	     JobGiver_Reload 自身条件：有操作能力、穿着 NeedsReload（我们的腰带无 ammoCountToRefill，
+	     「未满即需补充」）、搬运空间足够、找得到足够弹药——穿着非充能装备的机兵完全不受影响。
+	     目标树属于 DMS Core（本模组硬依赖），无需 IfModActive 门控。三条 xpath 已对
+	     3819799478/1.7 的 ThinkTree_Lady.xml 用 lxml 逐一验证唯一命中并模拟插入核对邻位。 -->
+
+	<Operation Class="PatchOperationInsert">
+		<xpath>Defs/ThinkTreeDef[defName="DMS_HumanlikeMech"]/thinkRoot/subNodes/li[@Class="ThinkNode_ConditionalPlayerControlledMech"][1]/subNodes/li[@Class="ThinkNode_ConditionalNotFormingCaravan"]/subNodes/li[@Class="ThinkNode_ConditionalWorkMode"][workMode="Work"]/subNodes/li[@Class="JobGiver_Work"][1]</xpath>
+		<value>
+			<li Class="JobGiver_Reload" />
+		</value>
+	</Operation>
+
+	<Operation Class="PatchOperationInsert">
+		<xpath>Defs/ThinkTreeDef[defName="DMS_HumanlikeMech"]/thinkRoot/subNodes/li[@Class="ThinkNode_ConditionalPlayerControlledMech"][2]/subNodes/li[@Class="ThinkNode_Tagger"]/subNodes/li[@Class="JobGiver_WanderColony"]</xpath>
+		<value>
+			<li Class="JobGiver_Reload" />
+		</value>
+	</Operation>
+
+	<Operation Class="PatchOperationInsert">
+		<xpath>Defs/ThinkTreeDef[defName="DMS_HumanlikeMech"]/thinkRoot/subNodes/li[@Class="ThinkNode_Tagger"][tagToGive="Idle"]/subNodes/li[@Class="JobGiver_WanderAnywhere"]</xpath>
+		<value>
+			<li Class="JobGiver_Reload" />
+		</value>
+	</Operation>
+
+</Patch>

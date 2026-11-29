@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+	<!-- 幽灵驾驶机动龙骑兵（2026-11-30；需求收敛：只依赖 DMS 本体 + Synthetic + MobileDragoon/Exosuit 框架）。
+	     「龙骑兵」是 Exosuit 框架的服装型动力框架（Exosuit.Exosuit_Core，如 DMS_Apparel_PF3_Core），
+	     穿着入口是维护台（整备龙门架）的「进入」作业。资格判定 Building_MaintenanceBay.AcceptablePawnKind
+	     要求 RaceProps.Humanlike，而 DMS 全系人形机兵的 intelligence 均为 ToolUser、Humanlike 恒为 false。
+	     本模组自有钥匙（无需任何第三方兼容模组）：
+	       • ExosuitPilotMarker（本模组 DLL 中的 DefModExtension，canPilot=true）
+	       • Patch_ExosuitMaintenanceBay 对 AcceptablePawnKind 的 Harmony 放行（反射定位，未装框架时 Prepare=false）
+	       • FloatMenuOptionProvider_EWIndependentAgentBoarding 转发维护台右键「进入」选项
+	     曾试挂 AssemblyMaster 的「龙骑兵战术链接」成长组件（DMS_Exosuit_Patch.CompProperties_DragoonTraining），
+	     但其类型只存在于 AssemblyMaster 的 DLL，且 hediff 门控会被妖精联队（onese.dmsfairywing，自带同名
+	     DMS_DragoonTrainingActive）误触发——2026-11-30 实机导致幽灵 Def 加载失败（存档引用断链）。
+	     按用户需求移除该组件：不依赖 AssemblyMaster / 妖精联队等任何额外模组。
+
+	     门控：机动龙骑兵在场（DMS_Apparel_PF3_Core 存在；其前置 Exosuit framework 由它连带保证）。
+	     缺席时整个补丁静默跳过。 -->
+
+	<Operation Class="PatchOperationConditional">
+		<xpath>Defs/ThingDef[defName="DMS_Apparel_PF3_Core"]</xpath>
+		<match Class="PatchOperationAdd">
+			<xpath>Defs/ThingDef[defName="DMS_Mech_Ghost"]/modExtensions</xpath>
+			<value>
+				<li Class="DMS.ElectronicWarfare.Comps.ExosuitPilotMarker">
+					<canPilot>true</canPilot>
+				</li>
+			</value>
+		</match>
+	</Operation>
+
+</Patch>

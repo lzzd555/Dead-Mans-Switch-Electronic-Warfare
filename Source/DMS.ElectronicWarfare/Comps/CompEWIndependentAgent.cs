@@ -36,6 +36,13 @@ public class CompProperties_EWIndependentAgent : CompProperties
     /// </summary>
     public bool canAssaultByTransporter;
 
+    /// <summary>
+    /// 可登上 Vehicle Framework 载具：右键「登上」选项由 Boarding 提供器转发（原版把建筑 /
+    /// 载具自带右键选项对全部机械体隐藏），岗位资格由 Patch_VehiclesRoleHandler 放行
+    /// （CanOperateRole 排除 IsColonyMech）。软依赖，未装 VF 时无副作用。
+    /// </summary>
+    public bool canBoardVehicles;
+
     public CompProperties_EWIndependentAgent()
     {
         compClass = typeof(CompEWIndependentAgent);

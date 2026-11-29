@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+	<!-- 幽灵驾驶龙骑兵的渲染支持（2026-11-30；复刻 AssemblyMaster 的 ExosuitRenderTree.xml，自有版）。
+	     HumanlikeMech（Fortified 的人形机兵渲染树）缺少 Exosuit 框架需要的偏移 subworker 与
+	     「隐藏驾驶员」处理——人类殖民者的默认渲染树自带这些挂点，机兵树没有。
+	     注入（与 AssemblyMaster 给其机兵打的完全同构）：
+	       • root ← Exosuit.PawnRenderSubWorker_OffsetRoot（框架自带类型：框架根节点整体偏移）
+	       • Head ← Exosuit.PawnRenderSubWorker_Offset + 本模组 PawnRenderSubWorker_EWHidePilot
+	       • Body ← 本模组 PawnRenderSubWorker_EWHidePilot（驾驶员身体/头部缩放归零，只画框架）
+	     节点创建与放行由 Patch_ExosuitRenderNodes（C#）承担。门控：机动龙骑兵在场
+	     （DMS_Apparel_PF3_Core；连带保证 Exosuit 框架与其类型可用）+ HumanlikeMech 树存在。 -->
+
+	<Operation Class="PatchOperationConditional">
+		<xpath>Defs/ThingDef[defName="DMS_Apparel_PF3_Core"]</xpath>
+		<match Class="PatchOperationConditional">
+			<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]</xpath>
+			<match Class="PatchOperationSequence">
+				<operations>
+
+					<!-- 1. root subworkerClasses：不存在则建空，再注入 OffsetRoot。 -->
+					<li Class="PatchOperationConditional">
+						<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]/root/subworkerClasses</xpath>
+						<nomatch Class="PatchOperationAdd">
+							<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]/root</xpath>
+							<value>
+								<subworkerClasses />
+							</value>
+						</nomatch>
+					</li>
+					<li Class="PatchOperationAdd">
+						<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]/root/subworkerClasses</xpath>
+						<value>
+							<li>Exosuit.PawnRenderSubWorker_OffsetRoot</li>
+						</value>
+					</li>
+
+					<!-- 2. Head subworkerClasses：Offset（框架）+ 隐藏驾驶员（本模组）。 -->
+					<li Class="PatchOperationConditional">
+						<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]/root/children/li[tagDef="Head"]/subworkerClasses</xpath>
+						<nomatch Class="PatchOperationAdd">
+							<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]/root/children/li[tagDef="Head"]</xpath>
+							<value>
+								<subworkerClasses />
+							</value>
+						</nomatch>
+					</li>
+					<li Class="PatchOperationAdd">
+						<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]/root/children/li[tagDef="Head"]/subworkerClasses</xpath>
+						<value>
+							<li>Exosuit.PawnRenderSubWorker_Offset</li>
+							<li>DMS.ElectronicWarfare.Patches.PawnRenderSubWorker_EWHidePilot</li>
+						</value>
+					</li>
+
+					<!-- 3. Body subworkerClasses：隐藏驾驶员。 -->
+					<li Class="PatchOperationConditional">
+						<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]/root/children/li[tagDef="Body"]/subworkerClasses</xpath>
+						<nomatch Class="PatchOperationAdd">
+							<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]/root/children/li[tagDef="Body"]</xpath>
+							<value>
+								<subworkerClasses />
+							</value>
+						</nomatch>
+					</li>
+					<li Class="PatchOperationAdd">
+						<xpath>Defs/PawnRenderTreeDef[defName="HumanlikeMech"]/root/children/li[tagDef="Body"]/subworkerClasses</xpath>
+						<value>
+							<li>DMS.ElectronicWarfare.Patches.PawnRenderSubWorker_EWHidePilot</li>
+						</value>
+					</li>
+
+				</operations>
+			</match>
+		</match>
+	</Operation>
+
+</Patch>

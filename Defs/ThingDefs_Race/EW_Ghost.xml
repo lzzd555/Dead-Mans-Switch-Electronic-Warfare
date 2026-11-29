@@ -111,6 +111,9 @@
 				<canLaunchGravship>true</canLaunchGravship>
 				<canPilotShuttle>true</canPilotShuttle>
 				<canAssaultByTransporter>true</canAssaultByTransporter>
+				<!-- 可登上 Vehicle Framework 载具（右键登上 + 岗位资格放行）；龙骑兵维护台 / 弹射台的
+				     「进入」选项由同一提供器按 EW_GhostDragoonPilot.xml 的钥匙条件转发。 -->
+				<canBoardVehicles>true</canBoardVehicles>
 			</li>
 			<!-- 骇入/开锁：PawnKindDef 的 abilities 只在生成时发放，旧存档里的 Ghost 由本 comp 在登场（含读档）时补发；
 			     右键骇入提供器也以本 comp 识别可用单位。 -->
