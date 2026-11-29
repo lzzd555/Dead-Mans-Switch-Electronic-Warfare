@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 战术隐身斗篷：Shell 层、防护极低。进度条模型——
+	<!-- 战术隐身斗篷：Shell 层、轻量防护。进度条模型——
 	     未征召无任何 Hediff；征召挂「光学重构」（Severity=进度，满 100% 施加光学隐形）；
-	     敌入警戒圈（7 格，Ghost 4 格）或攻击/工作动作清零重积累；选中穿戴者画警戒圈。
+	     敌入警戒圈（7 格，Ghost 4 格）或攻击/工作动作（静默骇入除外）清零重积累；选中穿戴者画警戒圈。
+	     不可制料，护甲直接写在 statBases：锐 40% / 钝 10% / 热 60%（2026-11-28 由 0 提升；普通品质，
+	     参照 DMS 塑钢纤维驻军大衣的 28 / 2 / 50 与超织物风衣的 60 / 16 / 86 之间），受 ArmorRatingBase 的品质系数影响。
 	     数值与配方来源：docs/design/design-doc.md §3.4 / §4.1。 -->
 
 	<ThingDef ParentName="ApparelBase">
 		<defName>DMS_EW_Apparel_StealthCloak</defName>
 		<label>Tactical stealth cloak</label>
-		<description>An adaptive optical camouflage cloak on a plasfiber weave. While drafted, the wearer enters a 10-second optical reconstitution cycle and stays permanently cloaked once it completes — as long as they only move or hold position, with no hostiles within 7 cells. Opening fire, using abilities or attachments, performing other work, or an enemy entering the alert ring breaks cloak instantly and restarts the cycle.\n\nMG-KM "Ghost"'s low heat signature and optical sync rate shrink the alert ring to 4 cells.</description>
+		<description>An adaptive optical camouflage cloak on a plasfiber weave. While drafted, the wearer enters a 10-second optical reconstitution cycle and stays permanently cloaked once it completes — as long as they only move or hold position, with no hostiles within 7 cells. Opening fire, using abilities or attachments, performing other work, or an enemy entering the alert ring breaks cloak instantly and restarts the cycle.\n\nMG-KM "Ghost"'s low heat signature and optical sync rate shrink the alert ring to 4 cells.\n\nThe weave also protects the torso when stealth fails: 40% sharp, 10% blunt and 60% heat armor.</description>
 		<techLevel>Spacer</techLevel>
 		<graphicData>
 			<texPath>Things/Apparel/StealthCloak/icon</texPath>
@@ -21,9 +23,12 @@
 		<statBases>
 			<Mass>1</Mass>
 			<MarketValue>950</MarketValue>
-			<MaxHitPoints>80</MaxHitPoints>
+			<MaxHitPoints>200</MaxHitPoints>
 			<WorkToMake>18000</WorkToMake>
 			<EquipDelay>3</EquipDelay>
+			<ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+			<ArmorRating_Blunt>0.10</ArmorRating_Blunt>
+			<ArmorRating_Heat>0.60</ArmorRating_Heat>
 		</statBases>
 		<costList>
 			<Polyester>100</Polyester>

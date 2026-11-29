@@ -524,6 +524,17 @@ class RuntimeContractTests(unittest.TestCase):
             [li.text for li in ghost.findall("race/mechEnabledWorkTypes/li")],
         )
 
+    def test_stealth_cloak_has_light_armor(self):
+        # 2026-11-28: the author asked for more protection, with DMS's plasfiber garrison coat as the reference
+        # (28 / 2 / 50% in vanilla). The cloak is not made from stuff, so its armor has to be written directly;
+        # vanilla's StatPart_Quality on ArmorRatingBase then scales it with quality.
+        cloak = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_StealthCloak.xml").find("ThingDef[defName='DMS_EW_Apparel_StealthCloak']")
+        self.assertEqual({"Sharp": "0.40", "Blunt": "0.10", "Heat": "0.60"},
+                         {k: cloak.findtext(f"statBases/ArmorRating_{k}") for k in ("Sharp", "Blunt", "Heat")})
+        self.assertEqual(200, int(cloak.findtext("statBases/MaxHitPoints")))
+        self.assertIsNone(cloak.find("stuffCategories"), "Armor is written directly, so the cloak must stay non-stuffable")
+        self.assertIsNone(cloak.find("statBases/StuffEffectMultiplierArmor"))
+
     def test_ghost_can_hack_or_lockpick_doors_without_breaking_cloak(self):
         # The 3 seconds are a vanilla warmup (scaled by AimingDelayFactor, so synergy stages speed it up) delivered
         # through the vanilla touch-cast job (Bloodfeed / Coagulate use the same range -1 + warmupTime + jobDef).
