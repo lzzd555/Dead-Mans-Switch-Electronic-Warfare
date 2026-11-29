@@ -514,6 +514,16 @@ class RuntimeContractTests(unittest.TestCase):
             r"if \(pawn != null && pawn\.relations == null\)\s*\{\s*pawn\.relations = new Pawn_RelationsTracker\(pawn\);",
         )
 
+    def test_ghost_work_types_include_mining(self):
+        # Fortified's HumanlikeMechUtility.ApplyWorkTypeRestrictions zeroes every work type that is not listed in
+        # race.mechEnabledWorkTypes, so a work type the Ghost should do has to be listed explicitly (2026-11-28:
+        # the author asked for mining; DMS's Frogman synthroid lists Mining the same way).
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").find("ThingDef[defName='DMS_Mech_Ghost']")
+        self.assertEqual(
+            ["Hauling", "Hunting", "Firefighter", "Doctor", "Research", "Crafting", "Mining"],
+            [li.text for li in ghost.findall("race/mechEnabledWorkTypes/li")],
+        )
+
     def test_ghost_can_hack_or_lockpick_doors_without_breaking_cloak(self):
         # The 3 seconds are a vanilla warmup (scaled by AimingDelayFactor, so synergy stages speed it up) delivered
         # through the vanilla touch-cast job (Bloodfeed / Coagulate use the same range -1 + warmupTime + jobDef).

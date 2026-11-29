@@ -81,6 +81,7 @@
 				<li>Doctor</li>
 				<li>Research</li>
 				<li>Crafting</li>
+				<li>Mining</li>
 			</mechEnabledWorkTypes>
 			<lifeStageAges Inherit="False">
 				<li>
