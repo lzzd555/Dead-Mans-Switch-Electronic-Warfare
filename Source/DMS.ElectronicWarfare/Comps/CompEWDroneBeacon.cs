@@ -23,7 +23,7 @@ public class CompProperties_EWDroneBeacon : CompProperties
     public bool isBuff;
     public bool detonateOnArrival;
     public DamageDef pulseDamageDef;
-    public int fearDurationTicks = 180;
+    public int fearDurationTicks = 600;
     public bool isDecoy;
     public bool allowRangedDamage;
 
@@ -47,10 +47,13 @@ public static class EWBeaconBarMaterials
 
 /// <summary>
 /// 悬浮无人机信标：存续期满自动报废；周期性扫描光环范围内的单位并施加/撤除光环 Hediff。
-/// 作用对象随研究演进：
-///   初始——无差别作用于所有机械体；
-///   DMS_EW_CooperativeIFF——增益信标仅限友方阵营，减益信标仅限敌对目标；
-///   DMS_EW_BioSignal——扩展至非机械体（人类与有机生物）。
+/// 作用对象（2026-11-29 起）：
+///   机械体门槛对增益 / 减益一视同仁——DMS_EW_BioSignal 完成前都只作用于机械体，
+///   完成后扩展至有机单位；
+///   增益信标——只认友方单位随身携带的协同应答机：仅作用于施放者阵营的友军，
+///              绝不增益敌人，也不随 IFF 变为无差别；
+///   减益信标——随研究演进：初始无差别作用于范围内所有单位（机械体），
+///              DMS_EW_CooperativeIFF 后仅限敌对目标。
 /// 同类光环不叠加（同 Def 的 Hediff 仅持有一份），异类光环可并存（不同 Def）。
 /// </summary>
 public class CompEWDroneBeacon : ThingComp
@@ -441,15 +444,25 @@ public class CompEWDroneBeacon : ThingComp
             return false;
         }
 
+        // 机械频段广播对增益 / 减益一视同仁：「生物信号识别」完成前只对机械体生效，
+        // 完成后增益扩展至有机友军、减益扩展至有机敌军。
         var isMech = pawn.RaceProps.IsMechanoid;
         if (!isMech && !ResearchDone("DMS_EW_BioSignal"))
         {
             return false;
         }
 
+        if (isBuff)
+        {
+            // 增益数据链以友方应答机为钥：只作用于施放者阵营的友军，绝不增益敌人，
+            // 也不随 IFF 变为无差别（修复前增益与减益共用研究门槛，未研发 IFF 的
+            // 无差别阶段里敌方机械体被增益）。阵营信息缺失时退回无差别（兜底）。
+            return faction == null || pawn.Faction == faction;
+        }
+
         if (!ResearchDone("DMS_EW_CooperativeIFF"))
         {
-            // 未研发 IFF：无差别影响（机械体 / BioSignal 后的一切单位）。
+            // 未研发 IFF：减益无差别影响（机械体 / BioSignal 后的一切单位）。
             return true;
         }
 
@@ -458,8 +471,6 @@ public class CompEWDroneBeacon : ThingComp
             return true;
         }
 
-        return isBuff
-            ? pawn.Faction == faction
-            : pawn.HostileTo(faction);
+        return pawn.HostileTo(faction);
     }
 }

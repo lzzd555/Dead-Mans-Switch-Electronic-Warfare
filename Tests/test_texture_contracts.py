@@ -16,21 +16,15 @@ DIRECTIONS = ("south", "east", "north")
 def waist_variants(def_file, base_name):
     defs = ET.parse(ROOT / "Defs/ThingDefs_Apparel" / def_file)
     base = defs.find(f"ThingDef[@Name='{base_name}']/apparel")
+    base_worn = base.findtext("wornGraphicPath") if base is not None else None
     for item in defs.findall(f"ThingDef[@ParentName='{base_name}']"):
-        worn = item.findtext("apparel/wornGraphicPath", base.findtext("wornGraphicPath"))
-        yield TEXTURES / worn, TEXTURES / (item.findtext("graphicData/texPath") + ".png")
+        worn = item.findtext("apparel/wornGraphicPath", base_worn)
+        if worn:
+            yield TEXTURES / worn, TEXTURES / (item.findtext("graphicData/texPath") + ".png")
 
 
 def belt_variants():
     return waist_variants("EW_DroneBelts.xml", "DMS_EW_BeltBase")
-
-
-def lance_variants():
-    return [
-        (worn, icon)
-        for worn, icon in waist_variants("EW_Lances.xml", "DMS_EW_LanceBase")
-        if all(worn_path(worn, d).is_file() for d in DIRECTIONS)
-    ]
 
 
 def worn_path(prefix, direction):
@@ -83,9 +77,10 @@ class TextureContractTests(unittest.TestCase):
     def test_apparel_assets_have_real_transparency(self):
         paths = [
             worn_path(prefix, direction)
-            for prefix, _ in (*belt_variants(), *lance_variants())
+            for prefix, _ in belt_variants()
             for direction in DIRECTIONS
         ]
+        paths.append(TEXTURES / "Things/Apparel/EW_Lance/Lance_OpticMarker_Worn_east.png")
         paths.extend((TEXTURES / "Things/Apparel/StealthCloak").glob("apparel_*.png"))
         for path in paths:
             with Image.open(path) as image:
@@ -101,15 +96,18 @@ class TextureContractTests(unittest.TestCase):
                 self.assertEqual((0, 0, 0, 0), corners, path)
 
     def test_each_waist_item_has_its_own_three_worn_sprites(self):
-        items = [*belt_variants(), *lance_variants()]
-        self.assertEqual(9, len(items))
-        self.assertEqual(9, len({prefix for prefix, _ in items}))
+        # 2026-11-29: optic-lock merged into fire-control and photonic-blind into
+        # jamming (7 -> 5 belts), and the two RightHand one-shot lances dropped their
+        # worn pawn sprites (only the 5 drone belts keep 3-direction worn sprites).
+        items = list(belt_variants())
+        self.assertEqual(5, len(items))
+        self.assertEqual(5, len({prefix for prefix, _ in items}))
         for direction in DIRECTIONS:
             sprites = set()
             for prefix, _ in items:
                 with Image.open(worn_path(prefix, direction)) as image:
                     sprites.add(image.tobytes())
-            self.assertEqual(9, len(sprites), direction)
+            self.assertEqual(5, len(sprites), direction)
 
     def test_optic_marker_uses_side_only_worn_sprite(self):
         icon = TEXTURES / "Things/Apparel/EW_Lance/Lance_OpticMarker.png"
@@ -126,7 +124,7 @@ class TextureContractTests(unittest.TestCase):
             self.assertFalse((TEXTURES / f"Things/Apparel/EW_Lance/Lance_OpticMarker_Worn_{direction}.png").exists())
 
     def test_worn_lights_match_each_items_preview(self):
-        for prefix, preview in (*belt_variants(), *lance_variants()):
+        for prefix, preview in belt_variants():
             with Image.open(preview) as icon:
                 reference = median(light_hues(icon))
             for direction in DIRECTIONS:
@@ -196,33 +194,28 @@ class TextureContractTests(unittest.TestCase):
         self.assertIsNotNone(draw_data, "Otherwise Pack mode draws south behind the pawn")
         self.assertIsNone(draw_data.find(".//layer"))
 
-    def test_lance_straps_share_the_vanilla_waist_anchor(self):
-        for prefix, _ in lance_variants():
-            holster_heights = []
-            for direction, waist_center in (("south", 127), ("east", 122), ("north", 128)):
-                path = worn_path(prefix, direction)
-                with self.subTest(path=path), Image.open(path) as image:
-                    self.assertEqual((256, 256), image.size)
-                    alpha = image.getchannel("A")
-                    left, top, right, bottom = alpha.getbbox()
-                    self.assertAlmostEqual((left + right) / 2, waist_center, delta=4)
-                    strap = alpha.crop((left, 177, right, 178))
-                    self.assertGreater(strap.histogram()[255], (right - left) * .85)
-                    self.assertEqual(0, sum(alpha.histogram()[1:255]))
-                    if direction != "north":  # The rear shows the clasp, not the full holster.
-                        holster_heights.append(bottom - top)
-                        self.assertLessEqual(bottom - top, 76)
-            self.assertEqual(2, len(holster_heights))
-            self.assertAlmostEqual(*holster_heights, delta=6)
-
-    def test_lance_rear_clasp_has_comparable_visible_area_to_the_holster(self):
-        for prefix, _ in lance_variants():
-            areas = {}
+    def test_right_hand_lances_have_no_worn_sprites(self):
+        # 2026-11-29: after moving the two one-shot lances to RightHand, they are not
+        # rendered on the pawn; only their ground/inventory icons and OpticMarker's
+        # side-only worn sprite remain.
+        defs = ET.parse(ROOT / "Defs/ThingDefs_Apparel/EW_Lances.xml")
+        for def_name, stem in (
+            ("DMS_EW_Lance_ServoFuser", "Lance_ServoFuser"),
+            ("DMS_EW_Lance_ProtocolOverrider", "Lance_ProtocolOverrider"),
+        ):
+            item = defs.find(f"ThingDef[defName='{def_name}']")
+            self.assertIsNotNone(item, def_name)
+            self.assertIsNone(item.find("apparel/wornGraphicPath"), def_name)
             for direction in DIRECTIONS:
-                with Image.open(worn_path(prefix, direction)) as image:
-                    areas[direction] = image.getchannel("A").histogram()[255]
-            self.assertGreaterEqual(areas["north"], .8 * min(areas["south"], areas["east"]), prefix)
-            self.assertLessEqual(areas["north"], max(areas["south"], areas["east"]), prefix)
+                self.assertFalse(
+                    (TEXTURES / f"Things/Apparel/EW_Lance/{stem}_Worn_{direction}.png").exists(),
+                    f"{stem}_Worn_{direction}.png",
+                )
+            icon_path = TEXTURES / (item.findtext("graphicData/texPath") + ".png")
+            self.assertTrue(icon_path.is_file(), icon_path)
+            with Image.open(icon_path) as image:
+                self.assertEqual("RGBA", image.mode, icon_path)
+                self.assertIsNotNone(image.getchannel("A").getbbox(), icon_path)
 
     def test_cloak_icon_uses_the_same_front_view_as_south_overlay(self):
         icon = TEXTURES / "Things/Apparel/StealthCloak/icon.png"
@@ -267,6 +260,30 @@ class TextureContractTests(unittest.TestCase):
             with self.subTest(belt=belt.findtext("defName")), Image.open(belt_icon) as b_img, Image.open(beacons[beacon_def]) as d_img:
                 delta = abs(median(light_hues(b_img)) - median(light_hues(d_img)))
                 self.assertLess(min(delta, 1 - delta), .015, belt_icon)
+
+    def test_optic_marker_effect_textures_are_valid_rgba_glow_masks(self):
+        expected = {
+            "EW_OpticMarkReticle.png": (256, 256),
+            "EW_OpticMarkNode.png": (128, 128),
+        }
+        for filename, size in expected.items():
+            path = TEXTURES / "Things/Mote" / filename
+            self.assertTrue(path.is_file(), path)
+            with Image.open(path) as image:
+                self.assertEqual("RGBA", image.mode, path)
+                self.assertEqual(size, image.size, path)
+                alpha = image.getchannel("A")
+                self.assertIsNotNone(alpha.getbbox(), path)
+                corners = (
+                    alpha.getpixel((0, 0)),
+                    alpha.getpixel((image.width - 1, 0)),
+                    alpha.getpixel((0, image.height - 1)),
+                    alpha.getpixel((image.width - 1, image.height - 1)),
+                )
+                self.assertEqual((0, 0, 0, 0), corners, path)
+                for red, green, blue, px_alpha in iter_unpack("4B", image.tobytes()):
+                    if px_alpha > 0:
+                        self.assertEqual((255, 255, 255), (red, green, blue), path)
 
 
 if __name__ == "__main__":

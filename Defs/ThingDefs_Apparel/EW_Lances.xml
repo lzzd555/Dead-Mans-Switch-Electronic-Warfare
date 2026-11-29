@@ -87,7 +87,12 @@
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
 		<apparel>
-			<wornGraphicPath>Things/Apparel/EW_Lance/Lance_ServoFuser_Worn</wornGraphicPath>
+			<!-- 设计上穿戴时不显示在单位身上：已移至右手部位组，不设 wornGraphicPath 以跳过渲染节点创建。 -->
+			<!-- 2026-11-29：占用右手（含手指）部位组——与腰部（无人机腰带）、左手（手环）互不重叠，
+			     三件 Belt 层装备可同穿；继承列表默认追加，须 Inherit="False" 才能替换基类的 Waist。 -->
+			<bodyPartGroups Inherit="False">
+				<li>RightHand</li>
+			</bodyPartGroups>
 		</apparel>
 		<statBases>
 			<MarketValue>550</MarketValue>
@@ -142,7 +147,11 @@
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
 		<apparel>
-			<wornGraphicPath>Things/Apparel/EW_Lance/Lance_ProtocolOverrider_Worn</wornGraphicPath>
+			<!-- 设计上穿戴时不显示在单位身上：已移至右手部位组，不设 wornGraphicPath 以跳过渲染节点创建。 -->
+			<!-- 同伺服熔断器：右手部位组（Inherit="False" 替换基类 Waist），与腰带 / 手环同穿。 -->
+			<bodyPartGroups Inherit="False">
+				<li>RightHand</li>
+			</bodyPartGroups>
 		</apparel>
 		<statBases>
 			<MarketValue>700</MarketValue>

@@ -14,6 +14,8 @@
 
 ## 环境事实(2026-11-25 验证)
 
+- **2026-11-29 起本任务在 Windows 工作站执行**（工作区 `D:\rimworld_mods_station\Dead-Mans-Switch-Electronic-Warfare`）：Steam RimWorld 在 `D:/Steam/steamapps/common/RimWorld`（Version.txt 1.7.5021 rev1365），工坊内容在 `D:/Steam/steamapps/workshop/content/294100`（Harmony 2009463077、Fortified 3498575851 的 1.7 程序集齐备）；dotnet SDK 10.0.402 可用。csproj 的 GameDir/HarmonyDir/FortifiedDir 默认值仍是下方 macOS 路径，Windows 构建用属性覆盖：`dotnet build -c Release "-p:GameDir=D:/Steam/steamapps/common/RimWorld" "-p:HarmonyDir=D:/Steam/steamapps/workshop/content/294100/2009463077/1.7/Assemblies" "-p:FortifiedDir=D:/Steam/steamapps/workshop/content/294100/3498575851/1.7/Assemblies"`（2026-11-29 实测 0 警 0 错）。以下 macOS 记录为另一台机器的历史环境，程序集哈希等证据仍以它为准。
+
 - 本机 Steam RimWorld:游戏目录 `/Users/lzzd/Library/Application Support/Steam/steamapps/common/RimWorld`,分支 `unstable`(用户保留)。**2026-11-12 已更新到 1.7。**
 - **实际安装构建:1.7.5014 rev1195**(Version.txt),与画像 `rimworld-1.7.4977-rev1248` 同属 1.7 大版本但更新——涉及精确签名或新 API 时只以当前程序集为准。
 - **1.7 macOS 布局**:程序集在 `RimWorld.app/Contents/MacOS/`(等价 Windows 游戏根):

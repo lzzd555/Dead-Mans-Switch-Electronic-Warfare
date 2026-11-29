@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 机械指挥同步手环：Belt 层（原版中文「配件」）/ 右手部位，可与无人机腰带同时穿戴。
+	<!-- 机械指挥同步手环：Belt 层（原版中文「配件」）/ 左手部位（2026-11-29 由右手移来，给一次性配件让位），
+	     可与无人机腰带（腰部）同时穿戴。
 	     穿戴者周围 25 格内的机械体可接受征召指令，对所有御械师的机械体生效（Fortified 控制中继，
 	     与 Fortifications - Industrial 信号塔同款组件 CompProperties_SubRelay）。无技能、无充能；
 	     穿戴时不显示在单位身上（设计如此）。
@@ -49,9 +50,9 @@
 			<careIfDamaged>false</careIfDamaged>
 			<careIfWornByCorpse>false</careIfWornByCorpse>
 			<wearPerDay>0</wearPerDay>
-			<!-- 原版没有「右臂」身体组，取右手（含手指）；与 Waist 不重叠，不占用腰带位。 -->
+			<!-- 原版没有「左臂」身体组，取左手（含手指）；与 Waist（腰带）/ RightHand（一次性配件）不重叠。 -->
 			<bodyPartGroups>
-				<li>RightHand</li>
+				<li>LeftHand</li>
 			</bodyPartGroups>
 			<layers>
 				<li>Belt</li>

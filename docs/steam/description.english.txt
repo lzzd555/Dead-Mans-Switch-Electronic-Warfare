@@ -5,22 +5,20 @@ Nara Heavy Industries' after-action reviews kept reaching the same conclusion: h
 
 [h1]Features[/h1]
 
-[h2]Tactical drone belts (7)[/h2]
+[h2]Tactical drone belts (5)[/h2]
 Launch a hovering drone to any cell within 45 cells. Each drone projects a 12-cell aura, lasts 45 seconds and has 100 HP - only melee and explosions can bring it down. A belt holds 3 charges, and each reload charge uses up 1 beacon drone, crafted at the machining table. A unit can be under several different auras at once, but never under the same aura twice.
 [list]
-[*][b]Fire-control drone belt[/b] - buff: aiming time ×0.7, ranged cooldown ×0.75.
-[*][b]Spectrum jamming drone belt[/b] - debuff: aiming time ×1.5, ranged cooldown ×1.5.
-[*][b]Optic-lock drone belt[/b] - buff: shooting accuracy +3.
-[*][b]Photonic-blind drone belt[/b] - debuff: shooting accuracy -5.
+[*][b]Fire-control drone belt[/b] - buff: aiming time ×0.7, ranged cooldown ×0.75, shooting accuracy +3.
+[*][b]Spectrum jamming drone belt[/b] - debuff: aiming time ×1.5, ranged cooldown ×1.5, shooting accuracy -5.
 [*][b]Servo-lock drone belt[/b] - debuff: melee cooldown ×2, consciousness and moving capped at 40%.
-[*][b]Electro-fear drone belt[/b] - control: on arrival the drone detonates a 7-cell fear pulse, driving affected units to flee in terror for 3 seconds, then destroys itself.
+[*][b]Electro-fear drone belt[/b] - control: on arrival the drone detonates a 7-cell fear pulse, driving affected units to flee in terror for 10 seconds, then destroys itself.
 [*][b]Decoy drone belt[/b] - support: an armored decoy hovers for 45 seconds with 300 HP, taunting eligible units within 15 cells into attacking it.
 [/list]
-The last two carry no standing aura (a one-shot pulse and a taunt field instead) and are unlocked by the Advanced EW Lances project rather than Tactical Drone Basics.
-[i]At first every aura is indiscriminate and only affects mechanoids, so mind where you deploy.[/i] Research [b]Cooperative IFF[/b] to restrict buffs to friendlies and debuffs to hostiles, and [b]Bio-Signal Recognition[/b] to extend every aura to humans, animals and other organic units.
+The last two carry no standing aura (a one-shot pulse and a taunt field instead) and are unlocked by the Advanced EW Lances project rather than Tactical Drone Basics. The fire-control belt, too, comes later: it is unlocked by the sealed Cooperative IFF project, since its datalink keys on friendly transponders.
+[i]Every drone starts mechanoid-only; [b]Bio-Signal Recognition[/b] extends the auras to humans, animals and other organic units - buffs on organic friendlies, debuffs on organic hostiles.[/i] Buff drones key on friendly transponders and only ever assist your own side, never hostiles. Debuff fields are indiscriminate until [b]Cooperative IFF[/b] restricts them to hostile targets.
 
 [h2]One-shot EW lances (3)[/h2]
-Belt-slot consumables, destroyed when empty. The two melee lances are used on a single adjacent mechanoid; a hit stuns the target for 1 second and cancels whatever it was doing. The marker gun works at range.
+Belt-slot consumables, destroyed when empty. The two melee lances are used on a single adjacent mechanoid; a hit stuns the target for 1 second and cancels whatever it was doing. The marker gun works at range. The two melee lances sit on the right hand and stack with a drone belt (waist) and the command wristband (left hand); the marker gun takes the waist slot instead.
 [list]
 [*][b]Progressive paralysis spike (servo fuser)[/b] - injects an irreversible servo down-clocking virus. Movement and sight decay linearly until the mechanoid collapses: within 1 minute, or 3 minutes on ultraheavy mechanoids. Repeated injections stack.
 [*][b]Protocol override pulser (logic berserker)[/b] - the target keeps its faction but instantly goes indiscriminately berserk on the nearest unit in sight, allies included, with overclocked fire control (aiming time and ranged cooldown ×0.8). Permanent on regular mechanoids; ultraheavy mechs shake it off after 1 minute.
@@ -28,7 +26,7 @@ Belt-slot consumables, destroyed when empty. The two melee lances are used on a 
 [/list]
 
 [h2]Mech command sync wristband[/h2]
-A Belt-layer wristband worn on the right hand; by design it is not drawn on the wearer. Every mechanoid can take draft orders anywhere within 25 cells of the wearer, whichever mechanitor owns them. Unlocked by Advanced EW Lances and crafted at the fabrication bench from 30 plasteel and 1 advanced component.
+A Belt-layer wristband worn on the left hand; by design it is not drawn on the wearer. Every mechanoid can take draft orders anywhere within 25 cells of the wearer, whichever mechanitor owns them. Unlocked by Advanced EW Lances and crafted at the fabrication bench from 30 plasteel and 1 advanced component.
 
 [h2]MG-KM "Ghost" special-ops synthroid[/h2]
 An infiltration and decapitation specialist of Nara Heavy Industries' MG line, gestated over 4 cycles in the Synthetic Constructor.
@@ -42,10 +40,10 @@ An infiltration and decapitation specialist of Nara Heavy Industries' MG line, g
 [/list]
 
 [h2]Tactical stealth cloak[/h2]
-A Shell-layer cloak with light armor: 40% sharp, 10% blunt and 60% heat on the torso. While drafted, the wearer completes a 10-second optical reconstitution and then stays cloaked as long as they only move or hold position and no hostile is within 7 cells - 4 cells on the Ghost. The alert ring is drawn while the wearer is selected. Opening fire, using abilities or attachments, doing other work, or a hostile entering the ring breaks cloak instantly and restarts the cycle. Hacking is the exception: hacking work and the Ghost's hack/lockpick are silent and never break cloak.
+A Shell-layer cloak with solid armor: 70% sharp, 40% blunt and 100% heat over the torso, legs, hands and neck. While drafted, the wearer completes a 10-second optical reconstitution and then stays cloaked as long as they only move or hold position and no hostile is within 7 cells - 4 cells on the Ghost. The alert ring is drawn while the wearer is selected. Opening fire, using abilities or attachments, doing other work, or a hostile entering the ring breaks cloak instantly and restarts the cycle. Hacking is the exception: hacking work and the Ghost's hack/lockpick are silent and never break cloak.
 
 [h2]Research and crafting[/h2]
-Five projects. Tactical Drone Basics sits on the DMS research tab and needs Mecha Gear and Microelectronics Basics; Advanced EW Lances follows it and Fabrication, and unlocks the three one-shot lances, the electro-fear and decoy belts and the mech command sync wristband; the two drone upgrades, Cooperative IFF and Bio-Signal Recognition, are sealed Occultech files; the restricted "Ghost" Special Project unlocks the cloak and the Ghost's gestation recipe. Beacon drones and belts are crafted at the machining table; lances, the wristband and the cloak at the fabrication bench.
+Five projects. Tactical Drone Basics sits on the DMS research tab and needs Mecha Gear and Microelectronics Basics; Advanced EW Lances follows it and Fabrication, and unlocks the three one-shot lances, the electro-fear and decoy belts and the mech command sync wristband; the sealed Occultech file Cooperative IFF unlocks the fire-control drone belt and sharpens drone targeting, while Bio-Signal Recognition extends drone debuffs to organic units; the restricted "Ghost" Special Project unlocks the cloak and the Ghost's gestation recipe. Beacon drones and belts are crafted at the machining table; lances, the wristband and the cloak at the fabrication bench.
 
 [h1]Info[/h1]
 [list]

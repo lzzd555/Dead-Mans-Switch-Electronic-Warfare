@@ -15,15 +15,16 @@
 		<soundExplosion>Explosion_EMP</soundExplosion>
 	</DamageDef>
 
-	<!-- 电子惊惧精神状态（虚空之拥同款恐惧逃散逻辑，由 Hediff 精确控制 3 秒时长）。 -->
+	<!-- 电子惊惧精神状态（虚空之拥同款恐惧逃散逻辑，由 Hediff 精确控制 10 秒时长；
+	     自身的恢复区间只是 Hediff 失控时的兜底，随主时长同步上调）。 -->
 	<MentalStateDef ParentName="BaseMentalState">
 		<defName>DMS_EW_ElectroFear</defName>
 		<label>electro-fear</label>
 		<stateClass>MentalState</stateClass>
 		<category>Misc</category>
 		<nameColor>(0.45, 0.75, 1.0)</nameColor>
-		<minTicksBeforeRecovery>180</minTicksBeforeRecovery>
-		<maxTicksBeforeRecovery>240</maxTicksBeforeRecovery>
+		<minTicksBeforeRecovery>600</minTicksBeforeRecovery>
+		<maxTicksBeforeRecovery>660</maxTicksBeforeRecovery>
 		<recoveryMtbDays>0.001</recoveryMtbDays>
 		<blockNormalThoughts>true</blockNormalThoughts>
 		<baseInspectLine>Mental state: Electro-fear</baseInspectLine>

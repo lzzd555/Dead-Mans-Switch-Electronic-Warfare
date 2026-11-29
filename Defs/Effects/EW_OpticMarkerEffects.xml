@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 光学弱点标记枪（DMS_EW_H_OpticWeaknessMark）GPU 实例化粒子特效：
+	     全部走 FleckSystemThrown + Graphic_Fleck + renderInstanced=true（DrawBatch.Flush -> Graphics.DrawMeshInstanced），
+	     不使用 MoteDef（CPU Thing 实体）或 Graphic_FleckPulse（AllowInstancing=false 会回退 CPU 逐个绘制）。
+	     子发射器统一 spawnLocType=OnTarget 以正确绑定 FleckAttachLink 跟随移动目标；
+	     FleckDef 保持默认白色，由 SubEffecterDef.color 提供实例色以合并 GPU 批次并避免颜色二次相乘。 -->
+
+	<FleckDef ParentName="FleckBase_Thrown">
+		<defName>DMS_EW_Fleck_OpticMarkReticle</defName>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<useAttachLink>true</useAttachLink>
+		<fadeInTime>0.18</fadeInTime>
+		<solidTime>0.55</solidTime>
+		<fadeOutTime>0.42</fadeOutTime>
+		<growthRate>-0.16</growthRate>
+		<graphicData>
+			<graphicClass>Graphic_Fleck</graphicClass>
+			<texPath>Things/Mote/EW_OpticMarkReticle</texPath>
+			<shaderType>MoteGlow</shaderType>
+			<renderInstanced>true</renderInstanced>
+			<drawSize>(1.25, 1.25)</drawSize>
+		</graphicData>
+	</FleckDef>
+
+	<FleckDef ParentName="FleckBase_Thrown">
+		<defName>DMS_EW_Fleck_OpticMarkNode</defName>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<useAttachLink>true</useAttachLink>
+		<fadeInTime>0.12</fadeInTime>
+		<solidTime>0.58</solidTime>
+		<fadeOutTime>0.38</fadeOutTime>
+		<growthRate>-0.12</growthRate>
+		<graphicData>
+			<graphicClass>Graphic_Fleck</graphicClass>
+			<texPath>Things/Mote/EW_OpticMarkNode</texPath>
+			<shaderType>MoteGlow</shaderType>
+			<renderInstanced>true</renderInstanced>
+			<drawSize>(0.55, 0.55)</drawSize>
+		</graphicData>
+	</FleckDef>
+
+	<EffecterDef>
+		<defName>DMS_EW_Effecter_OpticWeaknessMark</defName>
+		<children>
+			<!-- 1. 脉冲锁定准星框：周期性刷新并轻微收缩，包裹受标记单位 -->
+			<li>
+				<subEffecterClass>SubEffecter_SprayerContinuous</subEffecterClass>
+				<spawnLocType>OnTarget</spawnLocType>
+				<fleckDef>DMS_EW_Fleck_OpticMarkReticle</fleckDef>
+				<ticksBetweenMotes>50</ticksBetweenMotes>
+				<burstCount>1~1</burstCount>
+				<scale>0.95~1.05</scale>
+				<rotation>0~0</rotation>
+				<rotationRate>0~0</rotationRate>
+				<speed>0~0</speed>
+				<color>(1.0, 0.22, 0.18, 0.90)</color>
+			</li>
+			<!-- 2. 环绕激光弱点信标点：与第 3 层共享 DMS_EW_Fleck_OpticMarkNode 合并单次 GPU Instanced 绘制 -->
+			<li>
+				<subEffecterClass>SubEffecter_SprayerContinuous</subEffecterClass>
+				<spawnLocType>OnTarget</spawnLocType>
+				<fleckDef>DMS_EW_Fleck_OpticMarkNode</fleckDef>
+				<ticksBetweenMotes>18</ticksBetweenMotes>
+				<burstCount>1~1</burstCount>
+				<positionRadiusMin>0.32</positionRadiusMin>
+				<positionRadius>0.55</positionRadius>
+				<orbitOrigin>true</orbitOrigin>
+				<orbitSpeed>1.5~2.3</orbitSpeed>
+				<orbitSnapStrength>0.22</orbitSnapStrength>
+				<scale>0.55~0.80</scale>
+				<rotation>0~360</rotation>
+				<rotationRate>-90~90</rotationRate>
+				<speed>0.3~0.5</speed>
+				<color>(1.0, 0.30, 0.22, 0.95)</color>
+			</li>
+			<!-- 3. 上升光学扫描微粒：带垂直漂移与微弱旋转 -->
+			<li>
+				<subEffecterClass>SubEffecter_SprayerContinuous</subEffecterClass>
+				<spawnLocType>OnTarget</spawnLocType>
+				<fleckDef>DMS_EW_Fleck_OpticMarkNode</fleckDef>
+				<ticksBetweenMotes>14</ticksBetweenMotes>
+				<burstCount>1~1</burstCount>
+				<positionRadiusMin>0.08</positionRadiusMin>
+				<positionRadius>0.42</positionRadius>
+				<fleckUsesAngleForVelocity>true</fleckUsesAngleForVelocity>
+				<absoluteAngle>true</absoluteAngle>
+				<angle>-20~20</angle>
+				<speed>0.55~1.05</speed>
+				<scale>0.30~0.50</scale>
+				<rotation>0~360</rotation>
+				<rotationRate>-120~120</rotationRate>
+				<color>(1.0, 0.55, 0.32, 0.85)</color>
+			</li>
+		</children>
+	</EffecterDef>
+
+</Defs>

@@ -188,7 +188,7 @@ class RuntimeContractTests(unittest.TestCase):
         cloak = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_StealthCloak.xml")
         self.assertEqual("DMS_EW_GhostProject", cloak.findtext(".//recipeMaker/researchPrerequisite"))
         self.assertEqual(
-            {"Polyester": "100", "Hyperweave": "50", "ComponentStamped": "2", "ComponentSpacer": "2"},
+            {"Plasfiber": "100", "Hyperweave": "50", "ComponentStamped": "2", "ComponentSpacer": "2"},
             {child.tag: child.text for child in cloak.find(".//ThingDef[defName='DMS_EW_Apparel_StealthCloak']/costList")},
         )
         ghost_recipe = ET.parse(ROOT / "Defs" / "RecipeDefs" / "EW_GhostRecipes.xml")
@@ -323,6 +323,85 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("carriedAgeTicks++", flyer_src)
         self.assertIn("RestoreRelocatedState", flyer_src)
 
+    def test_aura_belts_merged_and_buffs_only_key_on_friendlies(self):
+        # 2026-11-29: optic-lock folded into fire-control and photonic-blind into
+        # jamming - one buff drone and one fire-suppression drone, 7 belts down to 5.
+        # Buff auras also stopped sharing the debuff research gates: they key on
+        # friendly transponders instead, so friendlies (mech or organic) always
+        # qualify and enemies never do - previously enemy mechanoids got the buff
+        # while human colonists did not, because the mech-only + pre-IFF gates ran
+        # on both aura kinds.
+        belts = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_DroneBelts.xml")
+        self.assertEqual(
+            {
+                "DMS_EW_Belt_FireControl",
+                "DMS_EW_Belt_Jamming",
+                "DMS_EW_Belt_ServoLock",
+                "DMS_EW_Belt_ElectroFear",
+                "DMS_EW_Belt_Decoy",
+            },
+            {b.findtext("defName") for b in belts.findall("ThingDef[@ParentName='DMS_EW_BeltBase']")},
+        )
+        beacons = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_DroneBeacons.xml")
+        self.assertEqual(
+            {
+                "DMS_EW_Beacon_FireControl",
+                "DMS_EW_Beacon_Jamming",
+                "DMS_EW_Beacon_ServoLock",
+                "DMS_EW_Beacon_ElectroFear",
+                "DMS_EW_Beacon_Decoy",
+            },
+            {b.findtext("defName") for b in beacons.findall("ThingDef[@ParentName='DMS_EW_BeaconBase']")},
+        )
+
+        # Merged aura numbers: fire-control carries the old optic-lock accuracy
+        # bonus, jamming the old photonic-blind accuracy penalty.
+        auras = ET.parse(ROOT / "Defs" / "HediffDefs" / "EW_AuraEffects.xml")
+        fire = auras.find("HediffDef[defName='DMS_EW_H_FireControl']/stages/li")
+        self.assertEqual("0.7", fire.findtext("statFactors/AimingDelayFactor"))
+        self.assertEqual("0.75", fire.findtext("statFactors/RangedCooldownFactor"))
+        self.assertEqual("3", fire.findtext("statOffsets/ShootingAccuracyPawn"))
+        jam = auras.find("HediffDef[defName='DMS_EW_H_Jamming']/stages/li")
+        self.assertEqual("1.5", jam.findtext("statFactors/AimingDelayFactor"))
+        self.assertEqual("1.5", jam.findtext("statFactors/RangedCooldownFactor"))
+        self.assertEqual("-5", jam.findtext("statOffsets/ShootingAccuracyPawn"))
+
+        # Eligibility: the organic (Bio-Signal) gate runs for both aura kinds - without
+        # that research even buffs only reach mechanoid friendlies (2026-11-29 second
+        # correction: they had briefly hit organic friendlies too). The buff branch then
+        # returns on faction alone (never hostiles, never indiscriminate), and the
+        # pre-IFF indiscriminate return stays debuff-only.
+        src = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWDroneBeacon.cs"
+        ).read_text()
+        method = src[src.index("public static bool IsEligibleForBeacon"):]
+        self.assertIn('if (!isMech && !ResearchDone("DMS_EW_BioSignal"))', method)
+        self.assertIn("faction == null || pawn.Faction == faction", method)
+        self.assertLess(method.index('ResearchDone("DMS_EW_BioSignal")'), method.index("if (isBuff)"))
+        self.assertLess(method.index("if (isBuff)"), method.index('ResearchDone("DMS_EW_CooperativeIFF")'))
+
+    def test_fire_control_belt_unlocks_with_cooperative_iff(self):
+        # 2026-11-29 follow-up: the fire-control belt moved from Tactical Drone Basics to
+        # Cooperative IFF - its buff datalink keys on friendly transponders, so the belt
+        # arrives together with the transponder tech. Jamming and servo-lock keep
+        # inheriting the Basis prerequisite from the belt base.
+        belts = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_DroneBelts.xml")
+        fire = belts.find("ThingDef[defName='DMS_EW_Belt_FireControl']")
+        self.assertEqual(
+            "DMS_EW_CooperativeIFF",
+            fire.findtext("recipeMaker/researchPrerequisite"),
+        )
+        for still_basic in ("DMS_EW_Belt_Jamming", "DMS_EW_Belt_ServoLock"):
+            belt = belts.find(f"ThingDef[defName='{still_basic}']")
+            self.assertIsNone(belt.find("recipeMaker"), still_basic)
+
+        research = ET.parse(ROOT / "Defs" / "ResearchProjectDefs" / "EW_Research.xml")
+        iff = research.find("ResearchProjectDef[defName='DMS_EW_CooperativeIFF']")
+        self.assertIn(
+            "DMS_EW_Belt_FireControl",
+            [li.text for li in iff.findall("descriptionHyperlinks/ThingDef")],
+        )
+
     def test_advanced_ew_additions_contracts(self):
         # Electro-Fear & Decoy belts unlocked by DMS_EW_AdvancedLances
         belts = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_DroneBelts.xml")
@@ -335,13 +414,45 @@ class RuntimeContractTests(unittest.TestCase):
             self.assertEqual("DMS_EW_AdvancedLances", belt.findtext("recipeMaker/researchPrerequisite"))
             self.assertEqual(beacon_name, belt.findtext("comps/li/beaconDef"))
 
-        # Electro-Fear pulse beacon: radius 7, detonateOnArrival, 180 ticks (3s), EMP visual DamageDef
-        beacons = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_DroneBeacons.xml")
+        # Electro-Fear pulse beacon: radius 7, detonateOnArrival, 600 ticks (10s, raised
+        # from 3s on 2026-11-29), EMP visual DamageDef
+        beacons = ET.parse(ROOT / "Defs/ThingDefs_Misc/EW_DroneBeacons.xml")
         fear_beacon = beacons.find("ThingDef[defName='DMS_EW_Beacon_ElectroFear']/comps/li")
         self.assertEqual("true", fear_beacon.findtext("detonateOnArrival"))
         self.assertEqual(7.0, float(fear_beacon.findtext("radius")))
-        self.assertEqual(180, int(fear_beacon.findtext("fearDurationTicks")))
+        self.assertEqual(600, int(fear_beacon.findtext("fearDurationTicks")))
         self.assertEqual("DMS_EW_ElectroFearPulse", fear_beacon.findtext("pulseDamageDef"))
+
+        # The fear hediff's own default and the mental state's fallback recovery window
+        # must both track the 600-tick duration.
+        fear_hediff = ET.parse(ROOT / "Defs/HediffDefs/EW_LanceEffects.xml").find(
+            "HediffDef[defName='DMS_EW_H_ElectroFear']"
+        )
+        self.assertEqual(600, int(fear_hediff.findtext("comps/li/disappearsAfterTicks")))
+        fear_state = ET.parse(ROOT / "Defs/Misc/EW_ElectroFearDefs.xml").find(
+            "MentalStateDef[defName='DMS_EW_ElectroFear']"
+        )
+        self.assertEqual(600, int(fear_state.findtext("minTicksBeforeRecovery")))
+        self.assertGreater(int(fear_state.findtext("maxTicksBeforeRecovery")), 600)
+
+        # 2026-11-29: the two one-shot lances moved to the right-hand group so a belt-layer
+        # loadout works (drone belt on Waist, wristband on LeftHand, lance on RightHand).
+        # XML inheritance appends list entries, so the override needs Inherit="False" to
+        # actually replace the base's Waist; the marker gun keeps inheriting Waist.
+        lance_defs = ET.parse(ROOT / "Defs/ThingDefs_Apparel/EW_Lances.xml")
+        for one_shot in ("DMS_EW_Lance_ServoFuser", "DMS_EW_Lance_ProtocolOverrider"):
+            item = lance_defs.find(f"ThingDef[defName='{one_shot}']")
+            groups = item.find("apparel/bodyPartGroups")
+            self.assertEqual(["RightHand"], [li.text for li in groups.findall("li")], one_shot)
+            self.assertEqual("False", groups.get("Inherit"), one_shot)
+            self.assertIsNone(item.find("apparel/wornGraphicPath"), one_shot)
+        self.assertEqual(
+            "Waist",
+            lance_defs.find("ThingDef[@Name='DMS_EW_LanceBase']/apparel/bodyPartGroups/li").text,
+        )
+        self.assertIsNone(
+            lance_defs.find("ThingDef[defName='DMS_EW_Lance_OpticMarker']/apparel/bodyPartGroups")
+        )
 
         # Decoy beacon: EWDecoyBeacon, radius 15, isDecoy, allowRangedDamage
         decoy_beacon = beacons.find("ThingDef[defName='DMS_EW_Beacon_Decoy']")
@@ -404,9 +515,10 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertEqual("Normal", item.findtext("tickerType"))
         relay = item.find("comps/li[@Class='Fortified.CompProperties_SubRelay']")
         self.assertEqual(25.0, float(relay.findtext("relayRange")))
-        # Belt (the vanilla "accessory" layer) on the right hand only, so it stacks with a drone belt.
+        # Belt (the vanilla "accessory" layer) on the left hand only (2026-11-29: moved off the
+        # right hand for the one-shot lances), so it stacks with a drone belt and a lance.
         self.assertEqual(["Belt"], [li.text for li in item.findall("apparel/layers/li")])
-        self.assertEqual(["RightHand"], [li.text for li in item.findall("apparel/bodyPartGroups/li")])
+        self.assertEqual(["LeftHand"], [li.text for li in item.findall("apparel/bodyPartGroups/li")])
 
         self.assertEqual("DMS_EW_AdvancedLances", item.findtext("recipeMaker/researchPrerequisite"))
         self.assertEqual(["FabricationBench"], [li.text for li in item.findall("recipeMaker/recipeUsers/li")])
@@ -524,13 +636,18 @@ class RuntimeContractTests(unittest.TestCase):
             [li.text for li in ghost.findall("race/mechEnabledWorkTypes/li")],
         )
 
-    def test_stealth_cloak_has_light_armor(self):
-        # 2026-11-28: the author asked for more protection, with DMS's plasfiber garrison coat as the reference
-        # (28 / 2 / 50% in vanilla). The cloak is not made from stuff, so its armor has to be written directly;
-        # vanilla's StatPart_Quality on ArmorRatingBase then scales it with quality.
-        cloak = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_StealthCloak.xml").find("ThingDef[defName='DMS_EW_Apparel_StealthCloak']")
-        self.assertEqual({"Sharp": "0.40", "Blunt": "0.10", "Heat": "0.60"},
+    def test_stealth_cloak_armor_and_coverage_contract(self):
+        # 2026-11-29: 70/40/100 armor across torso, legs, hands and neck (raised from the
+        # 40/10/60 torso-only of 2026-11-28), and the recipe swapped polyester for plasfiber
+        # to match the description's weave. The cloak is not made from stuff, so its armor has
+        # to be written directly; vanilla's StatPart_Quality on ArmorRatingBase scales it with quality.
+        cloak = ET.parse(ROOT / "Defs/ThingDefs_Apparel/EW_StealthCloak.xml").find("ThingDef[defName='DMS_EW_Apparel_StealthCloak']")
+        self.assertEqual({"Sharp": "0.70", "Blunt": "0.40", "Heat": "1.00"},
                          {k: cloak.findtext(f"statBases/ArmorRating_{k}") for k in ("Sharp", "Blunt", "Heat")})
+        self.assertEqual(
+            ["Torso", "Legs", "Hands", "Neck"],
+            [li.text for li in cloak.findall("apparel/bodyPartGroups/li")],
+        )
         self.assertEqual(200, int(cloak.findtext("statBases/MaxHitPoints")))
         self.assertIsNone(cloak.find("stuffCategories"), "Armor is written directly, so the cloak must stay non-stuffable")
         self.assertIsNone(cloak.find("statBases/StuffEffectMultiplierArmor"))
@@ -629,6 +746,39 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("hackable.CanHackNow(pawn)", provider)
         self.assertIn("JobMaker.MakeJob(JobDefOf.Hack, clickedThing)", provider)
         self.assertNotIn("CompHackable.Hack(", provider)
+
+    def test_optic_weakness_mark_uses_gpu_instanced_fleck_effecter(self):
+        hediffs = ET.parse(ROOT / "Defs" / "HediffDefs" / "EW_LanceEffects.xml")
+        mark = hediffs.find("HediffDef[defName='DMS_EW_H_OpticWeaknessMark']")
+        self.assertIsNotNone(mark)
+        self.assertIsNotNone(mark.find("comps/li[@Class='HediffCompProperties_DisappearsOnDeath']"))
+        effecter_comp = mark.find("comps/li[@Class='HediffCompProperties_Effecter']")
+        self.assertIsNotNone(effecter_comp)
+        self.assertEqual("DMS_EW_Effecter_OpticWeaknessMark", effecter_comp.findtext("stateEffecter"))
+
+        effects = ET.parse(ROOT / "Defs" / "Effects" / "EW_OpticMarkerEffects.xml")
+        effecter = effects.find("EffecterDef[defName='DMS_EW_Effecter_OpticWeaknessMark']")
+        self.assertIsNotNone(effecter)
+        children = effecter.findall("children/li")
+        self.assertEqual(3, len(children))
+
+        flecks = {f.findtext("defName"): f for f in effects.findall("FleckDef")}
+        for child in children:
+            self.assertIsNone(child.find("moteDef"), "Motes spawn CPU Thing entities and do not batch via GPU instancing")
+            self.assertEqual("OnTarget", child.findtext("spawnLocType"))
+            fleck_name = child.findtext("fleckDef")
+            self.assertIn(fleck_name, flecks)
+
+            fleck = flecks[fleck_name]
+            self.assertEqual("FleckBase_Thrown", fleck.get("ParentName"))
+            self.assertEqual("MoteOverhead", fleck.findtext("altitudeLayer"))
+            self.assertEqual("true", fleck.findtext("useAttachLink"))
+            self.assertIsNone(fleck.find("attachedDrawOffset"))
+
+            graphic = fleck.find("graphicData")
+            self.assertEqual("Graphic_Fleck", graphic.findtext("graphicClass"))
+            self.assertEqual("true", graphic.findtext("renderInstanced"))
+            self.assertEqual("MoteGlow", graphic.findtext("shaderType"))
 
 
 if __name__ == "__main__":

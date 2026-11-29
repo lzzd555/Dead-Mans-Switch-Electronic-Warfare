@@ -3,12 +3,13 @@
 
 	<!-- 无人机光环效果 Hediff：由信标 CompEWDroneBeacon 施加，离开覆盖范围后由
 	     HediffComp_EWAuraTracker 自动移除。同类光环（同 Def）不叠加，异类可并存。
+	     2026-11-29 合并：光学标定并入火控协同、光电致盲并入频谱阻塞（各留一种无人机）。
 	     数值来源：docs/design/design-doc.md §3.1。 -->
 
 	<HediffDef>
 		<defName>DMS_EW_H_FireControl</defName>
 		<label>Fire-control link (drone aura)</label>
-		<description>A tactical drone's fire-control datalink is wired into this unit's weapon systems: aiming time ×0.7, ranged cooldown ×0.75. Ends immediately upon leaving drone coverage.</description>
+		<description>A tactical drone's fire-control datalink is wired into this unit's weapon systems: aiming time ×0.7, ranged cooldown ×0.75, shooting accuracy +3. Ends immediately upon leaving drone coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -26,6 +27,9 @@
 					<AimingDelayFactor>0.7</AimingDelayFactor>
 					<RangedCooldownFactor>0.75</RangedCooldownFactor>
 				</statFactors>
+				<statOffsets>
+					<ShootingAccuracyPawn>3</ShootingAccuracyPawn>
+				</statOffsets>
 			</li>
 		</stages>
 	</HediffDef>
@@ -33,7 +37,7 @@
 	<HediffDef>
 		<defName>DMS_EW_H_Jamming</defName>
 		<label>Spectrum jamming field (drone aura)</label>
-		<description>Broad-spectrum jamming from the jammer drone fills this unit's fire-control radar with noise: aiming time ×1.5, ranged cooldown ×1.5. Ends immediately upon leaving drone coverage.</description>
+		<description>Broad-spectrum jamming from the jammer drone fills this unit's fire-control radar with noise and dazzles its optics: aiming time ×1.5, ranged cooldown ×1.5, shooting accuracy -5. Ends immediately upon leaving drone coverage.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -51,51 +55,6 @@
 					<AimingDelayFactor>1.5</AimingDelayFactor>
 					<RangedCooldownFactor>1.5</RangedCooldownFactor>
 				</statFactors>
-			</li>
-		</stages>
-	</HediffDef>
-
-	<HediffDef>
-		<defName>DMS_EW_H_OpticLock</defName>
-		<label>Optical lock field (drone aura)</label>
-		<description>The optic-lock drone keeps feeding ballistic correction data to this unit: shooting accuracy +3. Ends immediately upon leaving drone coverage.</description>
-		<hediffClass>HediffWithComps</hediffClass>
-		<initialSeverity>1</initialSeverity>
-		<maxSeverity>1</maxSeverity>
-		<isBad>false</isBad>
-		<comps>
-			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
-				<beaconDef>DMS_EW_Beacon_OpticLock</beaconDef>
-				<radius>12</radius>
-				<checkIntervalTicks>60</checkIntervalTicks>
-			</li>
-		</comps>
-		<stages>
-			<li>
-				<statOffsets>
-					<ShootingAccuracyPawn>3</ShootingAccuracyPawn>
-				</statOffsets>
-			</li>
-		</stages>
-	</HediffDef>
-
-	<HediffDef>
-		<defName>DMS_EW_H_PhotonicBlind</defName>
-		<label>Photonic blind field (drone aura)</label>
-		<description>Directed radiation from the photonic-blind drone washes out this unit's optics: shooting accuracy -5. Ends immediately upon leaving drone coverage.</description>
-		<hediffClass>HediffWithComps</hediffClass>
-		<initialSeverity>1</initialSeverity>
-		<maxSeverity>1</maxSeverity>
-		<isBad>true</isBad>
-		<comps>
-			<li Class="DMS.ElectronicWarfare.HediffComps.HediffCompProperties_EWAuraTracker">
-				<beaconDef>DMS_EW_Beacon_PhotonicBlind</beaconDef>
-				<radius>12</radius>
-				<checkIntervalTicks>60</checkIntervalTicks>
-			</li>
-		</comps>
-		<stages>
-			<li>
 				<statOffsets>
 					<ShootingAccuracyPawn>-5</ShootingAccuracyPawn>
 				</statOffsets>

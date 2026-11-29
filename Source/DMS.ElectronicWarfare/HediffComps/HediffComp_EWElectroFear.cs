@@ -4,7 +4,7 @@ using Verse.AI;
 namespace DMS.ElectronicWarfare.HediffComps;
 
 /// <summary>
-/// 电子惊惧脉冲效果：在 Hediff 存续期间（默认 3 秒 / 180 ticks）强制目标进入
+/// 电子惊惧脉冲效果：在 Hediff 存续期间（默认 10 秒 / 600 ticks）强制目标进入
 /// DMS_EW_ElectroFear（虚空之拥同款恐惧逃散）精神状态，到期移除时立即解除。
 /// </summary>
 public class HediffCompProperties_EWElectroFear : HediffCompProperties

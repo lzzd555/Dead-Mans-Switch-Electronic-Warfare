@@ -3,24 +3,14 @@
      为解析后 def 的嵌套路径（DefInjectionData 支持列表索引）。 -->
 <LanguageData>
 	<DMS_EW_Belt_FireControl.label>火控协同无人机腰带</DMS_EW_Belt_FireControl.label>
-	<DMS_EW_Belt_FireControl.description>向 45 格内指定位置部署一架火控协同无人机，在其 12 格半径光环内为受影响单位提供火控数据链：瞄准时间 ×0.7，远程武器冷却 ×0.75。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效——切勿在敌方远程机械体附近部署。</DMS_EW_Belt_FireControl.description>
+	<DMS_EW_Belt_FireControl.description>向 45 格内指定位置部署一架火控协同无人机，在其 12 格半径光环内为友军单位提供火控数据链与弹道修正：瞄准时间 ×0.7，远程武器冷却 ×0.75，射击精度 +3。\n\n数据链以友方应答机为钥，光环只增益己方单位，绝不会强化敌人。与其他无人机一样，初期仅对机械体生效；研究「生物信号识别」后扩展至有机友军。</DMS_EW_Belt_FireControl.description>
 	<DMS_EW_Belt_FireControl.verbs.0.label>部署无人机</DMS_EW_Belt_FireControl.verbs.0.label>
 	<DMS_EW_Belt_FireControl.comps.2.chargeNoun>充能</DMS_EW_Belt_FireControl.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_Jamming.label>频谱阻塞无人机腰带</DMS_EW_Belt_Jamming.label>
-	<DMS_EW_Belt_Jamming.description>向 45 格内指定位置部署一架频谱阻塞无人机，在其 12 格半径光环内压制受影响单位的射控系统：瞄准时间 ×1.5，远程武器冷却 ×1.5。适合部署至敌方重火力集群附近（如蜈蚣、狙击机兵）压制其射速。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，己方机械体进入同样会受阻。</DMS_EW_Belt_Jamming.description>
+	<DMS_EW_Belt_Jamming.description>向 45 格内指定位置部署一架频谱阻塞无人机，在其 12 格半径光环内压制受影响单位的射控与观瞄系统：瞄准时间 ×1.5，远程武器冷却 ×1.5，射击精度 -5。适合部署至敌方重火力集群附近（如蜈蚣、狙击机兵）压制其射速与命中率。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我且仅对机械体生效，己方机械体进入同样会受阻；研究「生物信号识别」后可扩展至有机单位。</DMS_EW_Belt_Jamming.description>
 	<DMS_EW_Belt_Jamming.verbs.0.label>部署无人机</DMS_EW_Belt_Jamming.verbs.0.label>
 	<DMS_EW_Belt_Jamming.comps.2.chargeNoun>充能</DMS_EW_Belt_Jamming.comps.2.chargeNoun>
-
-	<DMS_EW_Belt_OpticLock.label>光学标定无人机腰带</DMS_EW_Belt_OpticLock.label>
-	<DMS_EW_Belt_OpticLock.description>向 45 格内指定位置部署一架光学标定无人机，在其 12 格半径光环内为受影响单位提供弹道修正：射击精度 +3，强化中远距离精确打击能力。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</DMS_EW_Belt_OpticLock.description>
-	<DMS_EW_Belt_OpticLock.verbs.0.label>部署无人机</DMS_EW_Belt_OpticLock.verbs.0.label>
-	<DMS_EW_Belt_OpticLock.comps.2.chargeNoun>充能</DMS_EW_Belt_OpticLock.comps.2.chargeNoun>
-
-	<DMS_EW_Belt_PhotonicBlind.label>光电致盲无人机腰带</DMS_EW_Belt_PhotonicBlind.label>
-	<DMS_EW_Belt_PhotonicBlind.description>向 45 格内指定位置部署一架光电致盲无人机，在其 12 格半径光环内干扰受影响单位的观瞄系统：射击精度 -5。适合掩护步兵突进。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我，仅对机械体生效。</DMS_EW_Belt_PhotonicBlind.description>
-	<DMS_EW_Belt_PhotonicBlind.verbs.0.label>部署无人机</DMS_EW_Belt_PhotonicBlind.verbs.0.label>
-	<DMS_EW_Belt_PhotonicBlind.comps.2.chargeNoun>充能</DMS_EW_Belt_PhotonicBlind.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_ServoLock.label>伺服锁死无人机腰带</DMS_EW_Belt_ServoLock.label>
 	<DMS_EW_Belt_ServoLock.description>向 45 格内指定位置部署一架伺服锁死无人机，在其 12 格半径光环内让受影响单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。强力的反冲锋控场领域。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我——严禁在己方近战机械体交战区部署，否则己方单位同样会被锁死。</DMS_EW_Belt_ServoLock.description>
@@ -28,7 +18,7 @@
 	<DMS_EW_Belt_ServoLock.comps.2.chargeNoun>充能</DMS_EW_Belt_ServoLock.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_ElectroFear.label>电子惊惧无人机腰带</DMS_EW_Belt_ElectroFear.label>
-	<DMS_EW_Belt_ElectroFear.description>向 45 格内指定位置发射一架电子惊惧脉冲无人机。抵达目标位置后立即释放 7 格半径的电磁惊惧波，使受影响的机械单位陷入 3 秒的恐惧逃散状态（虚空之拥同款效果）。\n\n可被两项封存科技强化：研究「协同式识别（IFF）」后仅对敌对目标生效；研究「生物信号识别」后可扩展至有机生物。</DMS_EW_Belt_ElectroFear.description>
+	<DMS_EW_Belt_ElectroFear.description>向 45 格内指定位置发射一架电子惊惧脉冲无人机。抵达目标位置后立即释放 7 格半径的电磁惊惧波，使受影响的机械单位陷入 10 秒的恐惧逃散状态（虚空之拥同款效果）。\n\n可被两项封存科技强化：研究「协同式识别（IFF）」后仅对敌对目标生效；研究「生物信号识别」后可扩展至有机生物。</DMS_EW_Belt_ElectroFear.description>
 	<DMS_EW_Belt_ElectroFear.verbs.0.label>部署无人机</DMS_EW_Belt_ElectroFear.verbs.0.label>
 	<DMS_EW_Belt_ElectroFear.comps.2.chargeNoun>充能</DMS_EW_Belt_ElectroFear.comps.2.chargeNoun>
 
@@ -53,7 +43,7 @@
 	<DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>充能</DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>
 
 	<DMS_EW_Apparel_StealthCloak.label>战术隐身斗篷</DMS_EW_Apparel_StealthCloak.label>
-	<DMS_EW_Apparel_StealthCloak.description>以塑钢纤维为基底的自适应光学迷彩斗篷。穿戴者处于征召状态时进入 10 秒光学重构周期，完成后保持常驻隐身——前提是仅移动或原地待命，且周围 7 格内没有敌对单位。开火、使用技能或配件、执行其他工作，或有敌人踏入警戒圈，立即破隐并重新开始周期。\n\nMG-KM "Ghost" 特种合成人凭借低热信号与光学同步率，警戒圈缩小至 4 格。\n\n隐身失效时，这层织物也能保护躯干：锐器护甲 40%、钝器护甲 10%、热能护甲 60%。</DMS_EW_Apparel_StealthCloak.description>
+	<DMS_EW_Apparel_StealthCloak.description>以塑钢纤维为基底的自适应光学迷彩斗篷。穿戴者处于征召状态时进入 10 秒光学重构周期，完成后保持常驻隐身——前提是仅移动或原地待命，且周围 7 格内没有敌对单位。开火、使用技能或配件、执行其他工作，或有敌人踏入警戒圈，立即破隐并重新开始周期。\n\nMG-KM "Ghost" 特种合成人凭借低热信号与光学同步率，警戒圈缩小至 4 格。\n\n隐身失效时，这层织物也能保护躯干、双腿、双手与颈部：锐器护甲 70%、钝器护甲 40%、热能护甲 100%。</DMS_EW_Apparel_StealthCloak.description>
 
 	<DMS_EW_Apparel_MechSyncWristband.label>机械指挥同步手环</DMS_EW_Apparel_MechSyncWristband.label>
 	<DMS_EW_Apparel_MechSyncWristband.description>腕戴式指挥同步器。由己方单位穿戴时，机械体可以在穿戴者周围 25 格内接受指令——对所有御械师的机械体生效，不限于某一位。\n\n注意：它只扩大机械体接受指令的范围，不能替代御械师；御械师无法指挥机械体时，机械体仍然无法被征召。</DMS_EW_Apparel_MechSyncWristband.description>

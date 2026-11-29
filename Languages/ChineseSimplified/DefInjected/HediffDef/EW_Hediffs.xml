@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 全部 Hediff 中文化：光环 ×5、配件效果 ×4（含 11 阶段）、Ghost ×2（协同含 6 阶段）、斗篷 ×2。 -->
+<!-- 全部 Hediff 中文化：光环 ×3、配件效果 ×4（含 11 阶段）、Ghost ×2（协同含 6 阶段）、斗篷 ×2。 -->
 <LanguageData>
 	<DMS_EW_H_FireControl.label>火控协同链路（无人机光环）</DMS_EW_H_FireControl.label>
-	<DMS_EW_H_FireControl.description>战术无人机的火控数据链已接入该单位的武器系统：瞄准时间 ×0.7，远程武器冷却 ×0.75。离开无人机覆盖范围后立即失效。</DMS_EW_H_FireControl.description>
+	<DMS_EW_H_FireControl.description>战术无人机的火控数据链已接入该单位的武器系统：瞄准时间 ×0.7，远程武器冷却 ×0.75，射击精度 +3。离开无人机覆盖范围后立即失效。</DMS_EW_H_FireControl.description>
 	<DMS_EW_H_Jamming.label>频谱阻塞场（无人机光环）</DMS_EW_H_Jamming.label>
-	<DMS_EW_H_Jamming.description>频谱阻塞无人机的广域干扰使该单位的火控雷达充满噪声：瞄准时间 ×1.5，远程武器冷却 ×1.5。离开无人机覆盖范围后立即失效。</DMS_EW_H_Jamming.description>
-	<DMS_EW_H_OpticLock.label>光学标定场（无人机光环）</DMS_EW_H_OpticLock.label>
-	<DMS_EW_H_OpticLock.description>光学标定无人机持续为该单位提供弹道修正数据：射击精度 +3。离开无人机覆盖范围后立即失效。</DMS_EW_H_OpticLock.description>
-	<DMS_EW_H_PhotonicBlind.label>光电致盲场（无人机光环）</DMS_EW_H_PhotonicBlind.label>
-	<DMS_EW_H_PhotonicBlind.description>光电致盲无人机的定向辐射糊住了该单位的观瞄系统：射击精度 -5。离开无人机覆盖范围后立即失效。</DMS_EW_H_PhotonicBlind.description>
+	<DMS_EW_H_Jamming.description>频谱阻塞无人机的广域干扰使该单位的火控雷达充满噪声、观瞄系统失准：瞄准时间 ×1.5，远程武器冷却 ×1.5，射击精度 -5。离开无人机覆盖范围后立即失效。</DMS_EW_H_Jamming.description>
 	<DMS_EW_H_ServoLock.label>伺服锁死场（无人机光环）</DMS_EW_H_ServoLock.label>
 	<DMS_EW_H_ServoLock.description>伺服锁死无人机的谐波干扰使该单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。离开无人机覆盖范围后立即失效。</DMS_EW_H_ServoLock.description>
 
@@ -19,7 +15,7 @@
 	<DMS_EW_H_ProtocolOverride.description>该机械体的行为协议已被覆写：阵营保持不变，但立即陷入无差别狂暴，攻击视野内最近的单位（包括其原本的友军）；与此同时火控系统被超频至危险功率，瞄准时间与远程冷却均 ×0.8。</DMS_EW_H_ProtocolOverride.description>
 
 	<DMS_EW_H_ElectroFear.label>电子惊惧</DMS_EW_H_ElectroFear.label>
-	<DMS_EW_H_ElectroFear.description>电子惊惧脉冲扰乱了该单位的威胁评估模块，迫使其在 3 秒内惊恐逃散。</DMS_EW_H_ElectroFear.description>
+	<DMS_EW_H_ElectroFear.description>电子惊惧脉冲扰乱了该单位的威胁评估模块，迫使其在 10 秒内惊恐逃散。</DMS_EW_H_ElectroFear.description>
 
 	<DMS_EW_H_OpticWeaknessMark.label>光学弱点标记</DMS_EW_H_OpticWeaknessMark.label>
 	<DMS_EW_H_OpticWeaknessMark.description>战术光学指示器正在高亮标记该单位的结构弱点：承伤率 +50%。</DMS_EW_H_OpticWeaknessMark.description>

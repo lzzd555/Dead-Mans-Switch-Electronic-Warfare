@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- 战术无人机发射腰带 ×5：腰带槽位，3 充能（1 信标无人机/充能），向 45 格内目标位置
-	     部署悬浮无人机（基础瞄准 0.5 秒、45 秒存续、12 格光环，部署后可选中在 25 格内转移，冷却 10 秒）。
-	     释放动作基于原版 CompApparelReloadable（样板：Apparel_SmokepopBelt）+ 自定义 Verb。 -->
+	<!-- 战术无人机发射腰带（基础 ×3 + 进阶 ×2）：腰带槽位，3 充能（1 信标无人机/充能），向 45 格内目标位置
+             部署悬浮无人机（基础瞄准 0.5 秒、45 秒存续、12 格光环，部署后可选中在 25 格内转移，冷却 10 秒）。
+             释放动作基于原版 CompApparelReloadable（样板：Apparel_SmokepopBelt）+ 自定义 Verb。
+             2026-11-29 合并：光学标定并入火控协同、光电致盲并入频谱阻塞（各留一种无人机）。 -->
 
 	<!-- ApparelNoQualityBase：无人机腰带无品质（去除 ApparelBase 的 CompQuality/Styleable）。 -->
 	<ThingDef Name="DMS_EW_BeltBase" ParentName="ApparelNoQualityBase" Abstract="True">
@@ -121,7 +122,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_FireControl</defName>
 		<label>Fire-control drone belt</label>
-		<description>Deploys a fire-control drone at a location within 45 cells, feeding a fire-control datalink to units within its 12-cell aura: aiming time ×0.7, ranged weapon cooldown ×0.75.\n\nNote: before researching Cooperative IFF, the aura is indiscriminate and only affects mechanoids — never deploy it near hostile ranged mechs.</description>
+		<description>Deploys a fire-control drone at a location within 45 cells, feeding a fire-control datalink and ballistic corrections to friendly units within its 12-cell aura: aiming time ×0.7, ranged weapon cooldown ×0.75, shooting accuracy +3.\n\nThe datalink keys on friendly transponders, so the aura only ever assists your own side and never boosts hostiles. Like every drone it starts mechanoid-only; Bio-Signal Recognition extends it to organic friendlies.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_FireControl</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -130,6 +131,12 @@
 		<apparel>
 			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_FireControl_Worn</wornGraphicPath>
 		</apparel>
+		<!-- 2026-11-29（用户要求）：移到「协同式识别（IFF）」下解锁——增益数据链以友方应答机
+		     为钥，与应答机技术同期到来；其余继承 BeltBase（机械加工台 / DMS_EW_Basis 的默认前置
+		     被此处覆写）。 -->
+		<recipeMaker>
+			<researchPrerequisite>DMS_EW_CooperativeIFF</researchPrerequisite>
+		</recipeMaker>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_FireControl</beaconDef>
@@ -140,7 +147,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_Jamming</defName>
 		<label>Spectrum jamming drone belt</label>
-		<description>Deploys a spectrum-jamming drone within 45 cells, suppressing fire control of units inside its 12-cell aura: aiming time ×1.5, ranged cooldown ×1.5. Best deployed near enemy fire clusters (centipedes, snipers) to cut their rate of fire.\n\nNote: before Cooperative IFF, the aura is indiscriminate and your own mechs will be jammed too.</description>
+		<description>Deploys a spectrum-jamming drone within 45 cells, suppressing the fire control and optics of units inside its 12-cell aura: aiming time ×1.5, ranged cooldown ×1.5, shooting accuracy -5. Best deployed near enemy fire clusters (centipedes, snipers) to cut their rate of fire and hit chance.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids, so your own mechs will be caught too; Bio-Signal Recognition extends it to organic units.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_Jammer</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -152,44 +159,6 @@
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
 				<beaconDef>DMS_EW_Beacon_Jamming</beaconDef>
-			</li>
-		</comps>
-	</ThingDef>
-
-	<ThingDef ParentName="DMS_EW_BeltBase">
-		<defName>DMS_EW_Belt_OpticLock</defName>
-		<label>Optic-lock drone belt</label>
-		<description>Deploys an optic-lock drone within 45 cells, providing ballistic correction to units inside its 12-cell aura: shooting accuracy +3, strengthening mid-to-long-range precision fire.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids.</description>
-		<graphicData>
-			<texPath>Things/Apparel/DroneBelt_EW/Belt_OpticTarget</texPath>
-			<graphicClass>Graphic_Single</graphicClass>
-			<drawSize>(1.1, 1.1)</drawSize>
-		</graphicData>
-		<apparel>
-			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_OpticTarget_Worn</wornGraphicPath>
-		</apparel>
-		<comps>
-			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
-				<beaconDef>DMS_EW_Beacon_OpticLock</beaconDef>
-			</li>
-		</comps>
-	</ThingDef>
-
-	<ThingDef ParentName="DMS_EW_BeltBase">
-		<defName>DMS_EW_Belt_PhotonicBlind</defName>
-		<label>Photonic-blind drone belt</label>
-		<description>Deploys a photonic-blind drone within 45 cells, disrupting the optics of units inside its 12-cell aura: shooting accuracy -5. Ideal for covering infantry advances.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids.</description>
-		<graphicData>
-			<texPath>Things/Apparel/DroneBelt_EW/Belt_PhotoBlind</texPath>
-			<graphicClass>Graphic_Single</graphicClass>
-			<drawSize>(1.1, 1.1)</drawSize>
-		</graphicData>
-		<apparel>
-			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_PhotoBlind_Worn</wornGraphicPath>
-		</apparel>
-		<comps>
-			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
-				<beaconDef>DMS_EW_Beacon_PhotonicBlind</beaconDef>
 			</li>
 		</comps>
 	</ThingDef>
@@ -217,7 +186,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_ElectroFear</defName>
 		<label>Electro-fear drone belt</label>
-		<description>Deploys a specialized pulse drone within 45 cells. Upon arrival, it detonates a 7-cell electromagnetic fear pulse that drives affected mechanoids into 3 seconds of panic-fleeing terror (same effect as Void Terror).\n\nUpgraded by both sealed EW technologies: Cooperative IFF restricts the pulse to hostile targets, and Bio-Signal Recognition extends it to organic units.</description>
+		<description>Deploys a specialized pulse drone within 45 cells. Upon arrival, it detonates a 7-cell electromagnetic fear pulse that drives affected mechanoids into 10 seconds of panic-fleeing terror (same effect as Void Terror).\n\nUpgraded by both sealed EW technologies: Cooperative IFF restricts the pulse to hostile targets, and Bio-Signal Recognition extends it to organic units.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_ElectroFear</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
