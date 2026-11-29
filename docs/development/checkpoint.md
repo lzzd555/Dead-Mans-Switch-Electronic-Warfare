@@ -1,6 +1,6 @@
 # 当前检查点
 
-更新:2026-11-28(手环、幽灵远行队 / 驾驶、协同数值调整、静默骇入尚未进游戏复核;骇入/开锁的敌方门部分已有实机日志证据;契约测试 40 项全绿;游戏现为 1.7.5021 rev1365;本地 main 领先远端 8 个提交未推送;本页与 content-index.md 已对齐现状)
+更新:2026-11-29(手环、幽灵远行队 / 驾驶、协同数值调整、静默骇入、开采与斗篷防护尚未进游戏复核;骇入/开锁的敌方门部分已有实机日志证据;契约测试 42 项全绿;游戏现为 1.7.5021 rev1365;本地 main 与远端同步(2026-11-29 推送);工坊物品已于 11-28 更新到 `2476a7f` 的内容与重写的双语文案,仍私密;开采与斗篷防护(含对应文案)尚未重新上传;本页与 content-index.md 已对齐现状)
 
 ## 已完成
 
@@ -49,6 +49,9 @@
 - 2026-11-28 纠正既有错误（随 `6ba4ffc` 提交）：骇入在 1.7 属于 Core——`HackingSpeed` / `HackingStealth` StatDef、WorkGiver 与 JobDef `Hack`、`EffecterDef Hacking`、`Hacking_Started` / `Completed` / `Suspended` 都在 `Data/Core`，`StatDefOf.HackingSpeed` 没有 DLC 标注（Odyssey 的古代防爆门不依赖 Ideology 却要靠骇入打开），只有持续音 `Hacking_InProgress` 在 Ideology。此前（我方的错误判断）把协同的 6 处骇入速度加成标成 `MayRequire="Ludeon.Rimworld.Ideology"`、文档与工坊文案写「骇入需 Ideology」——没装 Ideology 的玩家会白丢这项加成。已去掉这 6 处标记并同步设计文档 / 内容索引 / 工坊文案，测试新增「骇入速度不带 MayRequire」断言。
 - 2026-11-28 骇入/开锁的实机证据（12:48–13:00 会话日志，已载入本批 DLL）：`lockpick: door 钢铁门 (faction 第960特遣师 → PlayerColony) opened and held by 矛头 柒-贰` 共 5 次——敌方门开锁、归属转换、保持敞开与无冷却生效；斗篷有 `cloaked` 记录；本模组无报错。未见记录：密封门开锁、右键骇入、隐形骇入是否全程不破隐。
 - 2026-11-28 两项实测 bug 修复（用户报告，提交 `a88826a` / `adb12fc`，**未进游戏复核**；DLL 已重建 59392 字节，0 警告 0 错误）：① **幽灵单独驾驶穿梭机飞到据点没有任何选项**——日志无报错；反编译查实目的地选项由 `CompLaunchable.ChoseWorldTarget` 汇总，据点「空降」（`TransportersArrivalAction_VisitSite`）、无地图定居点「进攻」（`_AttackSettlement`）、轨道「前往」（`_VisitSpace`）都先过 `TransportersArrivalActionUtility.AnyNonDownedColonist`，它只认机上的 `IsColonist` 殖民者；选项为空时原版不带到达动作直接起飞，到站只能退化成就地组队（最坏情况放逐机上单位）。修复：`CompProperties_EWIndependentAgent.canAssaultByTransporter` + Harmony postfix `Patch_IndependentAgentTransportArrival`（按位置注入 `__0`），把机上未倒地的幽灵算作可作战的殖民者。② **按 Fortified 的 DEV「觉醒」按钮报错**——日志 12:50:05 `NullReferenceException at Fortified.CompDeadManSwitch.Wake()`（经 `CompGetGizmosExtra` 的 `SyncWake`），对照 IL 偏移 +0x4f 是 `val.relations.GetFirstDirectRelationPawn(Overseer)`；原版只给血肉单位与被玩家机械师监管中的机械体建关系追踪器，没被接管过的机械体 `relations` 为 null，Fortified 的 `Overseer` 属性判了空而 `Wake()` 没有（任何这类机械体按该按钮都会报，不限幽灵；报错前 `woken = true` 与随机改名已执行，信件与闲聊组件没创建）。修复：`CompEWIndependentAgent.PostSpawnSetup`（含读档）里 `EnsureRelations()` 补建空的 `Pawn_RelationsTracker`，与原版对受控机械体的做法一致。新增契约测试 `test_ghost_counts_as_an_able_colonist_for_transport_arrival` 与 `test_ghost_gets_a_relations_tracker_for_fortified_wake`（40 项全绿，8 项变异全杀）。
+- 2026-11-28 第五次工坊更新（内容 + 重写的双语描述，仍私密）：发行包 `.local/releases/20261128T064317Z-f3d7f6bb`（121 文件，package PASS），journal `.local/publish/20261128T-description-update.json`。内容与两个语言槽都是 `done`，`inspect` 读回中英描述与仓库正文逐字一致；依赖步骤 `failed`——这次服务端保留了 DMS、Synthetic 与 Biotech DLC，只拒绝了 Harmony。用户授权：接受未验证项随本次发布、不带截图、保持私密。文案按用户三点要求重写：补齐现有内容（机械指挥同步手环、骇入/开锁、独立作战、协同六阶段与能耗 / 维修成本）、开头新增「为什么是电子战」（重装火力养不起，改用更聪明的电子战）、幽灵一节强调「天生觉醒的机兵」；并去掉手写的「必需 / 加载顺序」两节——发布工具会按 About.xml 自动生成前置段追加到末尾，此前页面因此出现两遍必需项。DLL 先经临时重建 + ILSpy 比对（仅版本戳不同），再更新 `.local/artifacts/1.7/adopted.json` 的 sha256 为 `0bf2adc0…`。**未验证项**：骇入/开锁的密封门与右键骇入、隐形状态下骇入不破隐、幽灵单独驾驶穿梭机时的目的地选项、DEV 觉醒按钮修复、协同的能耗 / 维修成本数值。
+- 2026-11-28 幽灵追加「开采」（用户要求，提交 `92fe225`，2026-11-29 推送，未进游戏复核）：`EW_Ghost.xml` 的 `mechEnabledWorkTypes` 加 `Mining`（Fortified 的 `HumanlikeMechUtility.ApplyWorkTypeRestrictions` 会把表外的工作类型全部置 0，DMS 蛙人合成人同样在此列出 Mining）。仅改 XML，无需重编 DLL；契约测试新增 `test_ghost_work_types_include_mining`（去掉 Mining 即失败）；设计文档 §3.3、内容索引、工坊文案（幽灵职业列表）已同步，工坊页面仍是追加前的文案。
+- 2026-11-28 战术隐身斗篷防护增强（用户要求「增强一下，先看塑钢纤维驻军大衣的防护（原版和 CE）」，提交 `c0f9d79`，2026-11-29 推送，未进游戏复核）：调研结论——原版护甲 = 衣物 `StuffEffectMultiplierArmor` × 材料 `StuffPower_Armor_*` × 品质系数；塑钢纤维驻军大衣原版 28 / 2 / 50%（耐久 320、0.9 kg），CE 下经 DMS 自带补丁（`3819799478/1.7/CE/Patches/`：材料改 0.5 / 0.07 / 0.03、衣物乘数 0.2 → 4、加手脚覆盖）为 200 / 28 / 12%，CE 是「护甲 vs 穿透」阈值模型（9mm 穿透 400%、5.56 600%、7.62×51 700%），锐器防护相当于防弹背心。本机 CE（2890901044）是 1.6 版且未启用，CE 数据为静态推算。改动：`EW_StealthCloak.xml` 的 statBases 加 ArmorRating_Sharp 0.40 / Blunt 0.10 / Heat 0.60，MaxHitPoints 80 → 200；档位是助手在用户未作答（AskUserQuestion 被跳过）时按推荐值选定的，CE 专用补丁未做（待用户决定）。契约测试新增 `test_stealth_cloak_has_light_armor`（42 项全绿，改护甲或耐久即失败）。游戏内描述（英 / 中）、工坊文案、设计文档 §3.3 / §3.4、内容索引已同步；工坊页面仍是增强前的文案。
 
 ## 已验证工具链
 
@@ -62,8 +65,8 @@
 ## 下一动作
 
 1. **游戏内复核 2026-11-25 以来的配方 / 工作台 / 科技线 / 新内容改动**（已符号链接安装，重启游戏即生效）：机械加工台出现信标无人机与 7 条腰带的账单且材料正确；科技页显示「基础战术无人机」（前置：机甲齿轮 + 微电子基础）与「进阶电子战配件」（前置：基础战术无人机 + 精密装配，4000 点），三款配件与惊惧/诱饵腰带只在后者完成后出现；斗篷接受超织物、幽灵培育接受人格核心；惊惧脉冲 / 诱饵嘲讽 / 标记枪承伤加成实际表现。
-2. **工坊网页手动添加 Required Items**：Harmony（2009463077）、DMS（3819799478）、DMS Synthetic（3374615241）；Biotech DLC（AppID 1826140）网页端能否添加未确认。接口路径已确认走不通。
-3. 复核发现问题后按需再次打包上传（最近一次上传：2026-11-26，见上条记录）。
+2. **工坊网页手动添加 Required Items：只剩 Harmony（2009463077）**。2026-11-28 的上传里 DMS（3819799478）、DMS Synthetic（3374615241）与 Biotech DLC（AppID 1826140）已由接口写入并读回一致，仅 Harmony 被服务端拒绝（`Steam did not keep the required dependencies: 2009463077`）；同一份计划不要重试依赖步骤。
+3. 复核发现问题后按需再次打包上传（最近一次上传：2026-11-28，见上条记录）。
 4. **游戏内复核 2026-11-27～28 的新内容**：电子惊惧对 DMS 机兵生效；机械指挥同步手环戴上后征召机械体可在 25 格内接受指令；幽灵可在「组建远行队」中单独成队、右键穿梭机「进入穿梭机」并起飞、右键重力飞船驾驶台「发射逆重飞船」；协同各阶段的能耗系数与维修成本。并决定幽灵被机械师接管后的处理方式（不可被接管 / 可被接管但状态一致）。
 5. **游戏内复核「骇入/开锁」与静默骇入**（须完全退出游戏再启动）：DEV「测试：在鼠标处生成敌方门、密封门与可骇入门」后，① 选中幽灵出现「骇入/开锁」按钮，点密封门 / 敌方门后走到门边、前摇约 3 秒（协同越高越短），门开且不再关闭，敌方门变为我方且「保持敞开」已开启，连开第二扇无冷却；② 可骇入门上使用技能提示「无法开锁」，右键则出现「骇入」；③ 征召 + 斗篷隐形时做骇入/开锁与右键骇入全程不破隐（`Player.log` 无 cloak 重置行），有 `lockpick:` 诊断行且无 error；④ 读旧存档后已有的幽灵登场即带新技能（日志 `gained DMS_EW_Ability_Lockpick`）。未装 Ideology 时协同的骇入速度加成仍然生效。
 6. **游戏内复核 2026-11-28 的两项 bug 修复**（须完全退出游戏再启动）：① 只有幽灵在机上时，穿梭机点敌方据点出现「在边缘空降 / 在中心空降」、点无地图的敌方定居点出现「进攻」及确认框，选后降落在生成的地图上并卸下幽灵；② 登录后日志出现 `relations tracker created`，Fortified 的「Debug: Wake」不再空引用。

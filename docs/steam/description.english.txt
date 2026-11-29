@@ -1,4 +1,7 @@
-Colonial Fleet electronic warfare extension for [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478]The Dead Man's Switch II[/url]: tactical drone belts, one-shot EW lances, the MG-KM "Ghost" special-ops synthroid and the tactical stealth cloak.
+Colonial Fleet electronic warfare extension for [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478]The Dead Man's Switch II[/url]: tactical drone belts, one-shot EW lances, the mech command sync wristband, the MG-KM "Ghost" special-ops synthroid and the tactical stealth cloak.
+
+[h1]Why electronic warfare[/h1]
+Nara Heavy Industries' after-action reviews kept reaching the same conclusion: heavy firepower wins battles but bankrupts the colonies that field it. Every sortie of a heavy mech burns enough alloy, fuel, components and bandwidth to break a colonial supply line. So the MG line took a smarter route and chose electronic warfare instead. One drone, one one-shot lance and one infiltrator now do what used to take a whole squad of heavy mechs. Everything in this mod serves that idea: spend less, and make the enemy's firepower count for less.
 
 [h1]Features[/h1]
 
@@ -24,31 +27,25 @@ Belt-slot consumables, destroyed when empty. The two melee lances are used on a 
 [*][b]Optical weakness marker gun[/b] - locks onto any unit in line of sight within 50 cells and marks it for 60 seconds: incoming damage +50%. 2 charges.
 [/list]
 
+[h2]Mech command sync wristband[/h2]
+A Belt-layer wristband worn on the right hand; by design it is not drawn on the wearer. Every mechanoid can take draft orders anywhere within 25 cells of the wearer, whichever mechanitor owns them. Unlocked by Advanced EW Lances and crafted at the fabrication bench from 30 plasteel and 1 advanced component.
+
 [h2]MG-KM "Ghost" special-ops synthroid[/h2]
-An infiltration and decapitation specialist of Nara Heavy Industries' MG line, gestated over 4 cycles in the Synthetic Constructor. Its wetware neurocomputer and AI persona core free it from the mechanitor command chain, so it can be drafted and micro-managed on its own. It costs 2 bandwidth, has all skills fixed at level 20, and works as a researcher, hunter, doctor, crafter, hauler and firefighter.
+An infiltration and decapitation specialist of Nara Heavy Industries' MG line, gestated over 4 cycles in the Synthetic Constructor.
+[b]A mech born awakened.[/b] In The Dead Man's Switch a mech only breaks free of its mechanitor when the switch fails to reset - the rare "awakened" state. The Ghost is born that way: its wetware neurocomputer and AI persona core keep it outside the mechanitor command chain from the very start. It needs no overseer, is not bound by command range, and can be drafted and micro-managed on its own at any time. All skills are fixed at level 20; it works as a researcher, hunter, doctor, crafter, miner, hauler and firefighter.
 [list]
 [*][b]Active camouflage[/b] - invisible for 15 seconds (4-hour cooldown). Close in for a lance strike, or get out.
 [*][b]Tactical longjump[/b] - leap up to 22 cells across terrain and cover. 2 charges.
 [*][b]Hack/lockpick[/b] - unlock doors that cannot be hacked: sealed doors and hostile-faction doors. Walk up, work for 3 seconds (shorter with the aiming time factor, so the synergy speeds it up), and the door opens and is held open. No cooldown. The Ghost can also right-click any hackable building to hack it.
+[*][b]Independent operator[/b] - forms caravans on its own, pilots shuttles (to visit friendly settlements or to land at hostile sites and settlements) and flies the gravship from the pilot console.
 [*][b]Electronic tactical synergy[/b] - while wearing the tactical stealth cloak the Ghost grows through six stages, one per 5 days of cumulative wear (twice as fast while drafted; 30 days to max). From the second stage on, each stage cuts energy usage by a further 10% and repair energy cost by a further 20%. The final stage grants +50% moving and consciousness, +200% hacking speed, -50% aiming time and ranged cooldown, -70% stagger duration, +10 shooting accuracy and melee hit, -50% energy usage, no repair energy cost, and -1 bandwidth cost.
 [/list]
 
 [h2]Tactical stealth cloak[/h2]
-A Shell-layer cloak with minimal armor. While drafted, the wearer completes a 10-second optical reconstitution and then stays cloaked as long as they only move or hold position and no hostile is within 7 cells - 4 cells on the Ghost. The alert ring is drawn while the wearer is selected. Opening fire, using abilities or attachments, doing other work, or a hostile entering the ring breaks cloak instantly and restarts the cycle. Hacking is the exception: hacking work and the Ghost's hack/lockpick are silent and never break cloak.
+A Shell-layer cloak with light armor: 40% sharp, 10% blunt and 60% heat on the torso. While drafted, the wearer completes a 10-second optical reconstitution and then stays cloaked as long as they only move or hold position and no hostile is within 7 cells - 4 cells on the Ghost. The alert ring is drawn while the wearer is selected. Opening fire, using abilities or attachments, doing other work, or a hostile entering the ring breaks cloak instantly and restarts the cycle. Hacking is the exception: hacking work and the Ghost's hack/lockpick are silent and never break cloak.
 
 [h2]Research and crafting[/h2]
-Five projects. Tactical Drone Basics sits on the DMS research tab and needs Mecha Gear and Microelectronics Basics; Advanced EW Lances follows it and Fabrication, and unlocks the three one-shot lances plus the electro-fear and decoy belts; the two drone upgrades, Cooperative IFF and Bio-Signal Recognition, are sealed Occultech files; the restricted "Ghost" Special Project unlocks the cloak and the Ghost's gestation recipe. Beacon drones and belts are crafted at the machining table; lances and the cloak at the fabrication bench.
-
-[hr]
-[h1]Required[/h1]
-[list]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478]The Dead Man's Switch II[/url]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3374615241]The Dead Man's Switch - Synthetic[/url]
-[*]RimWorld - Biotech (DLC)
-[/list]
-[h1]Load order[/h1]
-Harmony, then [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3498575851]Fortified Features Framework[/url] (a dependency of DMS), then The Dead Man's Switch II, then The Dead Man's Switch - Synthetic, then [b]The Dead Man's Switch - Electronic Warfare[/b].
+Five projects. Tactical Drone Basics sits on the DMS research tab and needs Mecha Gear and Microelectronics Basics; Advanced EW Lances follows it and Fabrication, and unlocks the three one-shot lances, the electro-fear and decoy belts and the mech command sync wristband; the two drone upgrades, Cooperative IFF and Bio-Signal Recognition, are sealed Occultech files; the restricted "Ghost" Special Project unlocks the cloak and the Ghost's gestation recipe. Beacon drones and belts are crafted at the machining table; lances, the wristband and the cloak at the fabrication bench.
 
 [h1]Info[/h1]
 [list]
