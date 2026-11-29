@@ -1,6 +1,6 @@
 # 当前检查点
 
-更新:2026-11-29(第五次更新:惊惧 10 秒、斗篷三防 70/40/100 与四区覆盖+塑钢纤维、手环左手、一次性配件右手,未进游戏复核,未提交;第四次更新:增益光环的机械体门槛修正——生物信号研究前增益仅及机械体友军;第三次:火控协同腰带移到「协同式识别(IFF)」下解锁;第二次:无人机腰带合并改版 + 增益光环目标修复;此前同日的开采与斗篷防护、以及手环 / 远行队 / 驾驶 / 协同数值 / 静默骇入也尚未进游戏复核;骇入/开锁的敌方门部分已有实机日志证据;契约测试 46 项全绿;游戏现为 1.7.5021 rev1365;本地 main 领先远端 1 个提交(38d55d0)且斗篷施放无人机不破隐的改动在工作区未提交、未推送;工坊物品已于 11-29 第六次更新到 `4629a57` 的内容与双语描述(见当日记录),仍私密;11-30 起工作区新增幽灵驾驶龙骑兵补丁、登乘修复、腰带补充修复与机兵自动装填(未提交、未上传);本页与 content-index.md 已对齐现状)
+更新:2026-11-29(第五次更新:惊惧 10 秒、斗篷三防 70/40/100 与四区覆盖+塑钢纤维、手环左手、一次性配件右手,未进游戏复核,未提交;第四次更新:增益光环的机械体门槛修正——生物信号研究前增益仅及机械体友军;第三次:火控协同腰带移到「协同式识别(IFF)」下解锁;第二次:无人机腰带合并改版 + 增益光环目标修复;此前同日的开采与斗篷防护、以及手环 / 远行队 / 驾驶 / 协同数值 / 静默骇入也尚未进游戏复核;骇入/开锁的敌方门部分已有实机日志证据;契约测试 46 项全绿;游戏现为 1.7.5021 rev1365;本地 main 领先远端 1 个提交(38d55d0)且斗篷施放无人机不破隐的改动在工作区未提交、未推送;工坊物品已于 11-30 第七次更新到 `7e51a77` 的内容+双语描述+更新说明(见当日记录),仍私密;渲染补丁注解修正经用户实机确认渲染正常;本页与 content-index.md 已对齐现状)
 
 ## 已完成
 
@@ -83,6 +83,8 @@
 - 2026-11-30 渲染补丁未应用之谜 + 防透明兜底（用户实测「什么都不显示了」，日志驱动，工作区未提交）：新会话（01:42 加载 01:24 的 DLL）确认——① 右键进入已通（`bay offered "进入整备龙门架"`）；② 同样的 dynamic nodes NRE 仍在，且其 Harmony 上下文清单里 `SetupDynamicNodes` 的 postfix 只有 Fortified / 妖精联队 / ExosuitMod，**我方 `Patch_ExosuitRenderNodes` 不在目标方法上**（无任何补丁应用报错，PatchAll 静默完成）；③「什么都不显示」的机理：XML 注入的 HidePilot subworker 生效（藏了幽灵身体/头），C# 节点注入却没跑（框架没画）——两头落空。应对（均未实证根因）：Mod 启动日志新增补丁应用验证（`harmony.GetPatchedMethods` 统计 + 点名 SetupDynamicNodes / ShouldAddNodeToTree 是否打上）；HidePilot 改为**树里确有 WGApparelBody 节点才隐藏**（注入失败时幽灵保持可见，不再透明）；SetupDynamicNodes 注入加运行时日志（`exosuit render: injected N WG nodes for …`）。待用户重启取三类日志行定位：patched methods 数、render SetupDynamicNodes True/False、injected N。
 
 - 2026-11-30 渲染补丁注解形式修正（启动验证日志实锤，工作区未提交）：`patched methods=11; render SetupDynamicNodes=False, ShouldAddNodeToTree=False`——方法级 `[HarmonyPatch]+[HarmonyPostfix]`（同类两个同名 Postfix 重载）被 PatchAll 静默跳过，而本项目类级注解补丁（如 DrawExtraSelectionOverlays / AcceptablePawnKind / CanOperateRole）全部正常应用。已重写为项目惯用形式：`Patch_ExosuitRenderNodes`（类级 `[HarmonyPatch(typeof(PawnRenderTree), "SetupDynamicNodes")]`）+ 独立 `Patch_ExosuitRenderNodes_ShouldAdd`（类级 ShouldAddNodeToTree），CanPilot/WgTags 改 internal 供共享。DLL 重建 0 警 0 错。待重启验证启动行两个 False 变 True，再进框架看渲染与 injected 计数日志。
+
+- 2026-11-30 渲染修复实机确认 + 第七次工坊更新（内容 + 双语描述 + 更新说明，仍私密）：用户确认注解形式修正后渲染正常（启动行两个 True）。提交 `7e51a77`（11-30 全部工作：龙骑兵驾驶/渲染、VF 登乘、腰带补充与自动装填、斗篷静默施放等，含此前 amend 换清洁可复现 DLL——sha256 `06f21e99…`）。发行包 `.local/releases/20261129T181254Z-7e51a77`（121 文件，树摘要 `1a82bcb8…`，含真实 ZIP）；`publish.py plan/upload` 完成——content 与 schinese 均 done、journal complete；**本次起携带 changelog 更新说明**（用户指出此前数次更新缺失；本次说明涵盖自 11-29 内容更新以来的全部改动）。工坊文案补机兵自动补充一句。journal `.local/publish/20261130T-dragoon-boarding.json`。
 
 ## 已验证工具链
 
