@@ -717,6 +717,27 @@ class RuntimeContractTests(unittest.TestCase):
         zh = ET.parse(ROOT / "Languages" / "ChineseSimplified" / "DefInjected" / "AbilityDef" / "EW_Abilities.xml")
         self.assertEqual("骇入/开锁", zh.findtext("DMS_EW_Ability_Lockpick.label"))
 
+    def test_drone_deployment_keeps_the_cloak(self):
+        # 2026-11-29: launching drones from a belt is a silent cast. The whole DMS_EW_DeployDrone
+        # job - walk-up, the 0.5s verb warmup (a Stance_Warmup, like the lockpick warmup) and the
+        # launch itself - must skip both cloak-break dimensions, so the exemption needs the same
+        # early-return placement as the quiet-hack one: before the job whitelist and the stance check.
+        comp = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWStealthCloak.cs").read_text()
+        self.assertIn("public List<string> quietCastJobs", comp)
+        self.assertIn('"DMS_EW_DeployDrone"', comp)
+        self.assertIn("GetNamedSilentFail", comp)
+        self.assertRegex(comp, r"if \(IsQuietCastJob\(job\)\)\s*\{\s*return false;\s*\}")
+        self.assertLess(comp.index("IsQuietCastJob(job)"), comp.index("jobDef != JobDefOf.Goto"))
+        self.assertLess(comp.index("IsQuietCastJob(job)"), comp.index("stance is Stance_Warmup"))
+
+        # The exemption targets the belt's two-target deployment job, and the belt verb still
+        # exists unchanged on the belt base.
+        job = ET.parse(ROOT / "Defs" / "JobDefs" / "EW_Jobs.xml")
+        self.assertEqual(
+            "DMS.ElectronicWarfare.Jobs.JobDriver_EWDeployDrone",
+            job.findtext(".//JobDef[defName='DMS_EW_DeployDrone']/driverClass"),
+        )
+
     def test_hacking_jobs_keep_the_cloak_and_ghost_gets_a_hack_option(self):
         source = ROOT / "Source" / "DMS.ElectronicWarfare"
         # Every vanilla hackable target runs the single Hack job; matching on its driver class also covers subclasses

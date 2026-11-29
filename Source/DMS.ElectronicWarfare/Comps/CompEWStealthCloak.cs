@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DMS.ElectronicWarfare.Abilities;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace DMS.ElectronicWarfare.Comps;
 
@@ -28,6 +29,16 @@ public class CompProperties_EWStealthCloak : CompProperties
         "FFF_LockdownOverride",
     };
 
+    /// <summary>
+    /// 静默施放作业（按 JobDef 的 defName 配置，解析不到只记一次日志）：整段作业——走位、
+    /// 前摇与施放——都不破隐，进度照常累积。默认放行无人机腰带的双目标部署作业：
+    /// 无人机由腰带弹射升空、自行飞往目标，穿戴者原地遥控，全程保持隐身。
+    /// </summary>
+    public List<string> quietCastJobs = new List<string>
+    {
+        "DMS_EW_DeployDrone",
+    };
+
     public CompProperties_EWStealthCloak()
     {
         compClass = typeof(CompEWStealthCloak);
@@ -43,6 +54,9 @@ public class CompProperties_EWStealthCloak : CompProperties
 ///           进度清零、撤除隐形，继续重新积累；
 ///   静默骇入——骇入相关作业（原版骇入、Fortified 的机械舱/停机机械体骇入与封锁覆盖、
 ///           Ghost 的「骇入/开锁」）全程不破隐，进度照常累积；
+///   静默施放——无人机腰带的部署作业（DMS_EW_DeployDrone，2026-11-29 起默认放行，
+///           Props.quietCastJobs 可按作业名追加）同样全程不破隐：无人机由腰带弹射升空
+///           自行飞往目标，穿戴者原地遥控；
 ///   解除征召/脱下——Hediff 全部移除，进度归零。
 /// 警戒圈显示见 Patch_Pawn_CloakAlertRadius（选中穿戴者时以 DMS 次声波发射器同款方式画圈）。
 /// </summary>
@@ -55,6 +69,7 @@ public class CompEWStealthCloak : ThingComp
     public CompProperties_EWStealthCloak Props => (CompProperties_EWStealthCloak)props;
 
     private HashSet<JobDef> quietHackJobDefs;
+    private HashSet<JobDef> quietCastJobDefs;
 
     /// <summary>Props.quietHackJobs 解析出的 JobDef；首次用到时解析，之后沿用。</summary>
     private HashSet<JobDef> QuietHackJobDefs
@@ -79,6 +94,31 @@ public class CompEWStealthCloak : ThingComp
                 }
             }
             return quietHackJobDefs;
+        }
+    }
+
+    /// <summary>Props.quietCastJobs 解析出的 JobDef；首次用到时解析，之后沿用。</summary>
+    private HashSet<JobDef> QuietCastJobDefs
+    {
+        get
+        {
+            if (quietCastJobDefs == null)
+            {
+                quietCastJobDefs = new HashSet<JobDef>();
+                foreach (var defName in Props.quietCastJobs)
+                {
+                    var def = DefDatabase<JobDef>.GetNamedSilentFail(defName);
+                    if (def != null)
+                    {
+                        quietCastJobDefs.Add(def);
+                    }
+                    else
+                    {
+                        ElectronicWarfareMod.Log($"cloak: quiet cast job \"{defName}\" not found, skipped");
+                    }
+                }
+            }
+            return quietCastJobDefs;
         }
     }
 
@@ -176,13 +216,18 @@ public class CompEWStealthCloak : ThingComp
     /// ① job 白名单（Goto/Wait/Wait_Combat）——主动下令的 AttackStatic、装填、工作等会换 job；
     /// ② 姿态 Stance——待命（Wait_Combat）自动开火不换 job，须以 Stance_Warmup（瞄准前摇）/
     ///    Stance_Busy（射击/施法中）识别，施放技能（跳跃等带前摇）同样覆盖。
-    /// 两个维度之前先放行静默骇入作业（EWHackUtility.IsQuietHackJob）：整段作业——走位、骇入/开锁的
-    /// 前摇与施放——都不破隐。「骇入/开锁」的前摇同样是 Stance_Warmup，豁免必须排在姿态判定之前。
+    /// 两个维度之前先放行静默作业：静默骇入（EWHackUtility.IsQuietHackJob）与静默施放
+    /// （IsQuietCastJob，默认含无人机部署）——整段作业的走位、前摇与施放都不破隐。
+    /// 「骇入/开锁」与「部署无人机」的前摇同样是 Stance_Warmup，豁免必须排在姿态判定之前。
     /// </summary>
     private bool WearerActionBlocked(Pawn wearer)
     {
         var job = wearer.CurJob;
         if (EWHackUtility.IsQuietHackJob(job, QuietHackJobDefs))
+        {
+            return false;
+        }
+        if (IsQuietCastJob(job))
         {
             return false;
         }
@@ -193,6 +238,12 @@ public class CompEWStealthCloak : ThingComp
         }
         var stance = wearer.stances?.curStance;
         return stance is Stance_Warmup || stance is Stance_Busy;
+    }
+
+    /// <summary>作业是否为配置的静默施放作业（Props.quietCastJobs，默认含无人机部署）。</summary>
+    private bool IsQuietCastJob(Job job)
+    {
+        return job?.def != null && QuietCastJobDefs.Contains(job.def);
     }
 
     private static Hediff GetHediff(Pawn pawn, HediffDef def)

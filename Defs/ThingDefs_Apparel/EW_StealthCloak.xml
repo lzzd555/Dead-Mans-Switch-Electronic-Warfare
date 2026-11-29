@@ -11,7 +11,7 @@
 	<ThingDef ParentName="ApparelBase">
 		<defName>DMS_EW_Apparel_StealthCloak</defName>
 		<label>Tactical stealth cloak</label>
-		<description>An adaptive optical camouflage cloak on a plasfiber weave. While drafted, the wearer enters a 10-second optical reconstitution cycle and stays permanently cloaked once it completes — as long as they only move or hold position, with no hostiles within 7 cells. Opening fire, using abilities or attachments, performing other work, or an enemy entering the alert ring breaks cloak instantly and restarts the cycle.\n\nMG-KM "Ghost"'s low heat signature and optical sync rate shrink the alert ring to 4 cells.\n\nThe weave also protects the torso, legs, hands and neck when stealth fails: 70% sharp, 40% blunt and 100% heat armor.</description>
+		<description>An adaptive optical camouflage cloak on a plasfiber weave. While drafted, the wearer enters a 10-second optical reconstitution cycle and stays permanently cloaked once it completes — as long as they only move or hold position, with no hostiles within 7 cells. Opening fire, using abilities or attachments, performing other work, or an enemy entering the alert ring breaks cloak instantly and restarts the cycle.\n\nMG-KM "Ghost"'s low heat signature and optical sync rate shrink the alert ring to 4 cells.\n\nHacking and drone deployment are the exceptions: hacking work, the Ghost's hack/lockpick and launching drones from a belt are all silent and never break cloak.\n\nThe weave also shields the torso, legs, hands and neck with solid armor when stealth fails.</description>
 		<techLevel>Spacer</techLevel>
 		<graphicData>
 			<texPath>Things/Apparel/StealthCloak/icon</texPath>
