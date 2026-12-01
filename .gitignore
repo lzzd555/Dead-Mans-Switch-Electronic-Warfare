@@ -11,3 +11,10 @@ Source/**/bin/
 # Python 字节码缓存
 __pycache__/
 *.pyc
+
+# 补丁验证工具的构建产物（bin 内含复制的游戏/依赖 DLL，不入库）
+Tools/**/bin/
+Tools/**/obj/
+
+# ZCode IDE 的计划缓存
+.zcode/
