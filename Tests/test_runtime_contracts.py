@@ -626,15 +626,159 @@ class RuntimeContractTests(unittest.TestCase):
             r"if \(pawn != null && pawn\.relations == null\)\s*\{\s*pawn\.relations = new Pawn_RelationsTracker\(pawn\);",
         )
 
-    def test_ghost_work_types_include_mining(self):
+    def test_ghost_work_types_all(self):
         # Fortified's HumanlikeMechUtility.ApplyWorkTypeRestrictions zeroes every work type that is not listed in
-        # race.mechEnabledWorkTypes, so a work type the Ghost should do has to be listed explicitly (2026-11-28:
-        # the author asked for mining; DMS's Frogman synthroid lists Mining the same way).
+        # race.mechEnabledWorkTypes, so a work type the Ghost should do has to be listed explicitly.
+        # 2026-12-01: the author asked for omnicompetent work (colonist-parity request)——full core list
+        # plus DLC-conditional DarkStudy/Fishing, replacing the earlier 7-type list.
         ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").find("ThingDef[defName='DMS_Mech_Ghost']")
         self.assertEqual(
-            ["Hauling", "Hunting", "Firefighter", "Doctor", "Research", "Crafting", "Mining"],
+            ["Firefighter", "Patient", "Doctor", "PatientBedRest", "BasicWorker", "Warden", "Handling",
+             "Cooking", "Hunting", "Construction", "Growing", "Mining", "PlantCutting", "Smithing",
+             "Tailoring", "Art", "Crafting", "Hauling", "Cleaning", "Research", "Childcare",
+             "DarkStudy", "Fishing"],
             [li.text for li in ghost.findall("race/mechEnabledWorkTypes/li")],
         )
+        # DLC 条目必须带 MayRequire，无 DLC 环境不炸载入。
+        dlc_entries = {li.text: li.get("MayRequire") for li in ghost.findall("race/mechEnabledWorkTypes/li[@MayRequire]")}
+        self.assertEqual({"DarkStudy": "Ludeon.RimWorld.Anomaly", "Fishing": "Ludeon.RimWorld.Odyssey"}, dlc_entries)
+
+    def test_ghost_colonist_parity_markers(self):
+        # 2026-12-01 colonist parity: XML side of the contract——Character/Social tabs registered,
+        # the CompProperties_EWColonistParity marker comp, and fixedGender=Female so vanilla
+        # orientation rules (male-straight/lesbian may romance, female-straight may not) hold.
+        root = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").getroot()
+        thing = root.find("ThingDef[defName='DMS_Mech_Ghost']")
+        tabs = [li.text for li in thing.findall("inspectorTabs/li")]
+        self.assertIn("ITab_Pawn_Character", tabs)
+        self.assertIn("ITab_Pawn_Social", tabs)
+        comps = [li.get("Class") for li in thing.findall("comps/li")]
+        self.assertIn("DMS.ElectronicWarfare.Colonist.CompProperties_EWColonistParity", comps)
+        self.assertEqual("Female", root.find("PawnKindDef[defName='DMS_Mech_Ghost']/fixedGender").text)
+
+    def test_mod_entry_patches_class_by_class(self):
+        # 2026-12-01 实机事故：整包 harmony.PatchAll(assembly) 是原子的——一个补丁类标到不存在的签名
+        # （HarmonyException: Undefined target method）就让 Mod 构造函数抛异常，本模组**全部**补丁
+        # （含早已实机验证过的旧补丁）一个都打不上，游戏内表现为"什么功能都没有"。
+        # 入口必须逐类打补丁并捕获单个类的失败。同时守住两个过滤条件：
+        # static class 的 IsAbstract 恒为 true，用 !IsAbstract 过滤会把所有补丁类静默跳过。
+        entry = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Mod.cs").read_text(encoding="utf-8")
+        self.assertNotRegex(entry, r"harmony\.PatchAll\(\s*typeof")
+        self.assertIn("harmony.CreateClassProcessor(type)", entry)
+        self.assertIn("patchClassesFailed++", entry)
+        self.assertNotIn("type.IsAbstract", entry.split("PatchAllSafely")[1])
+        # 失败的类要记进日志，否则同类问题只能靠进游戏撞。
+        self.assertIn("patch class skipped:", entry)
+
+    def test_ritual_spectator_patch_resolves_target_explicitly(self):
+        # 同一起事故的直接肇因：PawnNotAssignableReason 有三个重载，含观众种族门的是 public static
+        # 六参数那个；实例重载 (Pawn, RitualRole, out bool) 只是转发壳。out 参数的 ParameterType 是
+        # Boolean&，AccessTools.Method 传 typeof(bool) 匹配不上，故按 名字 + static + 参数个数 定位。
+        patch = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWIdeology.cs").read_text(encoding="utf-8")
+        self.assertIn("m.IsStatic && m.GetParameters().Length == 6", patch)
+        self.assertIn("[HarmonyPatch]\n    public static class Patch_PawnNotAssignableReason_Spectator", patch)
+
+    def test_parity_registration_marks_colonist_bar_dirty(self):
+        # 2026-12-01 第二次实机：补丁全部打上、幽灵也登记了，殖民者栏却一直空着。
+        # 根因：ColonistBar.CheckRecacheEntries 只在 entriesDirty 时重建条目，而原版的标脏时机是 MapPawns
+        # 的 pawn 增删通知——那一刻幽灵尚未登记（登记要等到 comp tick 或转阵营之后），之后没人再通知栏。
+        # 名单每次变化都必须主动标脏，并且转阵营要当帧登记（不等 tick）。
+        registry = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Colonist" / "GameComponent_EWColonistParity.cs").read_text(encoding="utf-8")
+        self.assertIn("Find.ColonistBar?.MarkColonistsDirty();", registry)
+        self.assertIn("MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();", registry)
+        # 只在游戏进行中标脏：读档过程中 Find.ColonistBar 可能尚未就绪。
+        self.assertIn("Current.ProgramState != ProgramState.Playing", registry)
+        # 标脏必须挂在「登记状态发生变化」的路径上，而不是无条件每次调用都标（那样每帧重建栏）。
+        notify = registry.index("NotifyColonistDisplaysDirty();")
+        early_return = registry.index("if (shouldActive == wasActive)")
+        self.assertLess(early_return, notify)
+        set_faction = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWSetFaction_RegisterParity.cs").read_text(encoding="utf-8")
+        self.assertIn('[HarmonyPatch(typeof(Pawn), "SetFaction")]', set_faction)
+        self.assertIn("NotifyParityPawnTouched(__instance)", set_faction)
+
+    def test_race_property_transpilers_are_coexistence_aware(self):
+        # 与 [MAP]机械族机械师 抢同一批方法（OpinionOf / SelectedPawnValid / ColonistBar / 社交卡 / 仪式观众）：
+        # 若另一模组先改写了方法体，原版锚点会一处不剩。此时 Transpiler 不能判为失败、也不能盲改，
+        # 而要识别「已有吃 Pawn 出 bool 的他方替换调用」并让位。所有同类 Transpiler 必须走公共逻辑。
+        helper = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "RacePropertyGateTranspiler.cs").read_text(encoding="utf-8")
+        self.assertIn("AlreadyReplaced(codes, replacement)", helper)
+        self.assertIn('"MAP_MechanoidMechanitor."', helper)
+        patches_dir = ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches"
+        for name in ("Patch_EWOpinionOf.cs", "Patch_EWSocialGates.cs", "Patch_EWIdeology.cs", "Patch_FloatMenu_SelectedPawnValid.cs"):
+            text = (patches_dir / name).read_text(encoding="utf-8")
+            self.assertIn("RacePropertyGateTranspiler.Replace(", text, f"{name} must route through the shared coexistence-aware helper")
+        # ColonistBar 用的是不同的锚点（IsColonist+Subhuman 双特征），自带同款让位逻辑。
+        bar = (patches_dir / "Patch_ColonistBar_CheckRecacheEntries.cs").read_text(encoding="utf-8")
+        self.assertIn("AlreadyReplacedByOtherMod(codes, subhumanGetter, replacement)", bar)
+
+    def test_inspect_tab_patches_run_last_and_read_sel_thing(self):
+        # 2026-12-01 第三次实机：殖民者栏通了，但角色/社交页签不出现。两个根因：
+        # ① Harmony 的 Postfix 按 priority 降序、再按 index 升序执行——同优先级(默认 400)时谁后打补丁谁后执行、
+        #    后者覆盖前者。Fortified 的 Patch_ITab_Pawn_Character_IsVisible 把人形机兵的角色页签设为 false，
+        #    而本模组与它无加载顺序约束，实测本模组先加载时 Fortified 的 false 成为最终值。
+        #    修法：[HarmonyPriority(Priority.Last)]（=0，降序排到末尾），实测两种加载顺序下本模组都最后执行。
+        # ② 旧社交页补丁用 AccessTools.Field(typeof(ITab), "selectedThing") 取选中对象——该字段不存在
+        #    （1.7 是 protected 属性 SelThing = Find.Selector.SingleSelectedThing），反射恒返回 null，补丁从未生效。
+        tabs = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWTabVisibility.cs").read_text(encoding="utf-8")
+        self.assertEqual(2, tabs.count("[HarmonyPriority(Priority.Last)]"), "both tab patches must run after Fortified's hiding postfix")
+        self.assertIn('AccessTools.Property(typeof(ITab), "SelThing")', tabs)
+        self.assertNotIn('"selectedThing"', tabs)
+        self.assertIn('typeof(ITab_Pawn_Character), "IsVisible", MethodType.Getter', tabs)
+        self.assertIn('typeof(ITab_Pawn_Social), "IsVisible", MethodType.Getter', tabs)
+        # 旧的独立角色页补丁与社交页补丁块已合并进上面这个文件，不能留下双份（双份会互相抢 __result）。
+        self.assertFalse((ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_ITab_Pawn_Character_Visible.cs").exists())
+        social = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWSocialGates.cs").read_text(encoding="utf-8")
+        self.assertNotIn("ITab_Pawn_Social_IsVisible", social)
+
+    def test_colonist_identity_is_scoped_to_social_context(self):
+        # 2026-12-01 第四次实机：没有「选择职位」也没有「求爱」。两者都被 Pawn.IsColonist 链挡住
+        # （CanDrawTryRomance→IsFreeColonist；DrawPawnRoleSelection / RitualRoleIdeoRoleChanger→IsFreeNonSlaveColonist；
+        #  三者都汇聚到 IsColonist，它要求 Humanlike）。原版有 230+ 处读 IsColonist，全局翻 true 不可取，
+        # 故采用「调用上下文放行」：只在列出的入口方法内，IsColonist 的 postfix 才对登记的幽灵返回 true。
+        src = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWColonistContext.cs").read_text(encoding="utf-8")
+        # 入口清单：缺任何一个对应功能就失效。ValidatePawn 尤其关键——仪式成功后 Assign 走它，
+        # 且 Precept_RoleSingle 在读档时反复复核，不放行则读一次档职位就被清掉。
+        for entry in ('typeof(SocialCardUtility), "CanDrawTryRomance"',
+                      'typeof(SocialCardUtility), "DrawPawnRoleSelection"',
+                      'typeof(FloatMenuOptionProvider_Romance), "GetSingleOptionFor"',
+                      'typeof(RitualRoleIdeoRoleChanger), "AppliesToPawn"',
+                      'typeof(Precept_Role), "ValidatePawn"'):
+            self.assertIn(entry, src, f"missing colonist-context entry {entry}")
+        # 标记用 TargetMethods（Harmony 3 对堆叠在同一个类上的多个 [HarmonyPatch] 只取一个目标，另一个被静默丢弃）。
+        self.assertIn("public static IEnumerable<MethodBase> TargetMethods()", src)
+        # 进入/退出成对，且退出必须是 Finalizer（已实测 Harmony 在正常返回时也执行 finalizer；用 Postfix 则异常路径会卡死标志）。
+        self.assertIn("[HarmonyPrefix]", src)
+        self.assertIn("[HarmonyFinalizer]", src)
+        self.assertIn("ColonistContextScope.Exit();", src)
+        # IsColonist 的 postfix 必须受上下文约束，不能无条件放行。
+        self.assertIn("ColonistContextScope.ShouldCountAsColonist(__instance)", src)
+        self.assertIn('if (!__result && !__instance.IsSubhuman &&', src)
+        # IsColonist 的 postfix 里，唯一的 __result = true 必须出现在上下文守卫之后（不能无条件放行）。
+        postfix = src[src.index('public static class Patch_EWIsColonist_InSocialContext'):]
+        self.assertEqual(1, postfix.count("__result = true;"), "exactly one assignment in the IsColonist postfix")
+        self.assertLess(postfix.index("ShouldCountAsColonist(__instance)"), postfix.index("__result = true;"))
+        # 一个入口都解析不到时整套机制不启用，避免半套放行。
+        self.assertIn("return ColonistContextTargets.List.Count > 0;", src)
+
+    def test_ghost_gets_an_ideology_for_role_ui(self):
+        # 社交页的职位区（信念/职位/选择职位）以 pawn.Ideo != null 为前提，任命仪式同样要求有信仰。
+        # 幽灵是机械体，没有与生俱来的信仰，基建里必须赋殖民地主流信仰。SetIdeo 对 Baby 直接 return，
+        # 幽灵的生命阶段 MechanoidFullyFormed 未指定 developmentalStage，默认 Adult，不受影响。
+        util = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Colonist" / "ColonistParityUtility.cs").read_text(encoding="utf-8")
+        self.assertIn("pawn.ideo.SetIdeo(primary);", util)
+        self.assertIn("assigned colony ideology", util)
+
+    def test_ghost_age_is_raised_past_the_romance_gate(self):
+        # 2026-12-01 第五次实机：职位按钮已出现，但求爱按钮没有。截图里幽灵「14 岁」——原版给机械体随机
+        # 0～2500 岁（PawnGenerator: Rand.Range(0f, 2500f)），而求爱按钮 CanDrawTryRomance 的第一个条件是
+        # AgeBiologicalYearsFloat >= 16，不满足时连 IsFreeColonist（本模组放行的那段）都不会执行到；
+        # RomanceEligible 与 LovinAgeFactor 同样以 16 岁为硬门槛。
+        util = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Colonist" / "ColonistParityUtility.cs").read_text(encoding="utf-8")
+        self.assertIn("EnsureAdultAge(pawn);", util)
+        self.assertIn("private const float RomanceAgeGate = 16f;", util)
+        # 只抬高、不改小：已成年者与读档都不受影响；且只在玩家阵营（IsEligible）内生效，敌方幽灵保持随机年龄。
+        self.assertIn("AgeBiologicalYearsFloat >= RomanceAgeGate)", util)
+        self.assertIn("pawn.ageTracker.AgeChronologicalTicks < ticks", util)
 
     def test_stealth_cloak_armor_and_coverage_contract(self):
         # 2026-11-29: 70/40/100 armor across torso, legs, hands and neck (raised from the

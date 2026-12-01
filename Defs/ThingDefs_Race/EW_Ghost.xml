@@ -24,8 +24,10 @@
 			<ArmorRating_Heat>1.0</ArmorRating_Heat>
 		</statBases>
 		<inspectorTabs Inherit="False">
+			<li>ITab_Pawn_Character</li>
 			<li>ITab_Pawn_Health</li>
 			<li>ITab_Pawn_Needs</li>
+			<li>ITab_Pawn_Social</li>
 			<li>ITab_Pawn_FormingCaravan</li>
 			<li>ITab_Pawn_Gear</li>
 			<li>ITab_Pawn_Log</li>
@@ -74,14 +76,32 @@
 			<makesFootprints>true</makesFootprints>
 			<body>DMS_Synthroid</body>
 			<mechFixedSkillLevel>20</mechFixedSkillLevel>
+			<!-- 工作全能（应用户要求）：全核心工作类型 + DLC 条件项；Fortified.ApplyWorkTypeRestrictions 按本表限制，
+			     workSettings 默认优先级由 CompEWColonistParity 基建同步（ColonistParityUtility.SyncWorkPrioritiesToEnabledTypes）。 -->
 			<mechEnabledWorkTypes>
-				<li>Hauling</li>
-				<li>Hunting</li>
 				<li>Firefighter</li>
+				<li>Patient</li>
 				<li>Doctor</li>
-				<li>Research</li>
-				<li>Crafting</li>
+				<li>PatientBedRest</li>
+				<li>BasicWorker</li>
+				<li>Warden</li>
+				<li>Handling</li>
+				<li>Cooking</li>
+				<li>Hunting</li>
+				<li>Construction</li>
+				<li>Growing</li>
 				<li>Mining</li>
+				<li>PlantCutting</li>
+				<li>Smithing</li>
+				<li>Tailoring</li>
+				<li>Art</li>
+				<li>Crafting</li>
+				<li>Hauling</li>
+				<li>Cleaning</li>
+				<li>Research</li>
+				<li>Childcare</li>
+				<li MayRequire="Ludeon.RimWorld.Anomaly">DarkStudy</li>
+				<li MayRequire="Ludeon.RimWorld.Odyssey">Fishing</li>
 			</mechEnabledWorkTypes>
 			<lifeStageAges Inherit="False">
 				<li>
@@ -115,6 +135,9 @@
 				     「进入」选项由同一提供器按 EW_GhostDragoonPilot.xml 的钥匙条件转发。 -->
 				<canBoardVehicles>true</canBoardVehicles>
 			</li>
+			<!-- 殖民者化（应用户要求）：入玩家阵营后进顶部殖民者栏（含头像）、社交/看法/恋爱、
+			     右键交互与殖民者一致、工作页全类型；基建补建与放行补丁见 Source/Colonist/ 与 Source/Patches/。 -->
+			<li Class="DMS.ElectronicWarfare.Colonist.CompProperties_EWColonistParity" />
 			<!-- 骇入/开锁：PawnKindDef 的 abilities 只在生成时发放，旧存档里的 Ghost 由本 comp 在登场（含读档）时补发；
 			     右键骇入提供器也以本 comp 识别可用单位。 -->
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWLockpick">
@@ -163,6 +186,9 @@
 		<race>DMS_Mech_Ghost</race>
 		<combatPower>200</combatPower>
 		<canStrip>true</canStrip>
+		<!-- 女性设定：机械体默认无性别（Gender.None），会被任意取向的殖民者视为"异性"而错误吸引。
+		     固定为 Female 后取向过滤走原版规则（男直/女同可恋，女直不恋），与幽灵全女性设定一致。 -->
+		<fixedGender>Female</fixedGender>
 		<lifeStages>
 			<li>
 				<bodyGraphicData>
