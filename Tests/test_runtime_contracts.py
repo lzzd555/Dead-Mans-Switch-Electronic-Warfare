@@ -1099,6 +1099,231 @@ class RuntimeContractTests(unittest.TestCase):
             self.assertEqual("true", graphic.findtext("renderInstanced"))
             self.assertEqual("MoteGlow", graphic.findtext("shaderType"))
 
+    # ------------------------------------------------------------------
+    # 「弃子」开局 + 幽灵「救援」技能（2026-12-02）
+    # ------------------------------------------------------------------
+
+    def source(self, *parts):
+        return (ROOT / "Source" / "DMS.ElectronicWarfare" / Path(*parts)).read_text(encoding="utf-8")
+
+    def test_rescue_is_a_quiet_cast_job_that_carries_without_a_downed_check(self):
+        # 2026-12-02：「救援」走原版贴身施放驱动，只换 JobDef 名——斗篷按 JobDef 名豁免静默施放。
+        jobs = ET.parse(ROOT / "Defs" / "JobDefs" / "EW_Jobs.xml").getroot()
+        job = jobs.find("JobDef[defName='DMS_EW_Rescue']")
+        self.assertIsNotNone(job)
+        self.assertEqual("Verse.AI.JobDriver_CastAbilityMelee", job.findtext("driverClass"))
+
+        ability = ET.parse(ROOT / "Defs" / "AbilityDefs" / "EW_GhostAbilities.xml").getroot().find(
+            "AbilityDef[defName='DMS_EW_Ability_Rescue']"
+        )
+        self.assertIsNotNone(ability)
+        self.assertEqual("DMS_EW_Rescue", ability.findtext("jobDef"))
+        self.assertEqual("false", ability.findtext("hostile"))
+        self.assertEqual("false", ability.findtext("aiCanUse"))
+        self.assertEqual("true", ability.findtext("verbProperties/targetParams/canTargetPawns"))
+        for other in ("canTargetBuildings", "canTargetItems", "canTargetLocations", "canTargetSelf"):
+            self.assertEqual("false", ability.findtext(f"verbProperties/targetParams/{other}"), other)
+        self.assertIsNotNone(ability.find("comps/li[@Class='DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWRescue']"))
+
+        # 斗篷的静默施放默认列表必须含救援作业，否则背人时会清零隐身进度。
+        cloak = self.source("Comps", "CompEWStealthCloak.cs")
+        quiet = cloak.split("quietCastJobs = new List<string>", 1)[1].split("};", 1)[0]
+        self.assertIn('"DMS_EW_Rescue"', quiet)
+        self.assertIn('"DMS_EW_DeployDrone"', quiet)
+
+        # 技能挂到 Ghost 上，并由标记 comp 给旧存档补发。
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").getroot()
+        self.assertIn("DMS_EW_Ability_Rescue", [li.text for li in ghost.findall("PawnKindDef/abilities/li")])
+        marker = ghost.find("ThingDef/comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWRescue']")
+        self.assertIsNotNone(marker)
+        self.assertEqual("DMS_EW_Ability_Rescue", marker.findtext("ability"))
+        marker_source = self.source("Comps", "CompEWRescue.cs")
+        self.assertIn("public override void PostSpawnSetup(bool respawningAfterLoad)", marker_source)
+        self.assertIn("pawn.abilities.GainAbility(ability)", marker_source)
+
+        # 资格判定只看体型与友军，不看倒地：原版「搬运单位」的入口只收倒地者，搬运槽本身不限制。
+        utility = self.source("Abilities", "EWRescueUtility.cs")
+        self.assertNotIn("Downed", utility)
+        self.assertIn("public const float MaxBodySize = 1f;", utility)
+        self.assertIn("carried.Faction != carrier.Faction", utility)
+        self.assertIn("carried.BodySize > MaxBodySize", utility)
+
+        effect = self.source("Abilities", "CompAbilityEffect_EWRescue.cs")
+        for override in (
+            "public override bool Valid(LocalTargetInfo target, bool throwMessages = false)",
+            "public override bool CanApplyOn(LocalTargetInfo target, LocalTargetInfo dest)",
+            "public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)",
+        ):
+            self.assertIn(override, effect)
+        self.assertIn("carrier.carryTracker.TryStartCarry(carried)", effect)
+
+    def test_carried_rendering_patches_are_class_level_and_only_touch_carriers(self):
+        # 隐形时隐藏背上的单位、被携带者画成躺卧。两个补丁都用类级注解（方法级注解会被静默跳过，见 2026-11-30 事故）。
+        source = self.source("Patches", "Patch_EWCarriedRendering.cs")
+        self.assertEqual(2, source.count("[HarmonyPatch(typeof("))
+        self.assertIn('[HarmonyPatch(typeof(PawnRenderNodeWorker_Carried), nameof(PawnRenderNodeWorker_Carried.PostDraw))]', source)
+        self.assertIn('[HarmonyPatch(typeof(PawnUtility), nameof(PawnUtility.GetPosture))]', source)
+        for method_level in ("[HarmonyPrefix", "[HarmonyPostfix", "[HarmonyTranspiler"):
+            self.assertNotIn(method_level, source)
+        # 只拦「隐形且背着东西」：空手时该节点画的是武器，维持原版表现。
+        prefix = source.split("Patch_EWCarriedNodeInvisible", 1)[1]
+        self.assertIn("parms.pawn.carryTracker?.CarriedThing != null", prefix)
+        self.assertIn("parms.flags.FlagSet(PawnRenderFlags.Invisible)", prefix)
+        self.assertIn("&&", prefix.split("return !(", 1)[1].split(");", 1)[0])
+        posture = source.split("Patch_EWCarriedPosture", 1)[1]
+        self.assertIn("__result == PawnPosture.Standing && p.CarriedBy != null", posture)
+        self.assertIn("PawnPosture.LayingOnGroundNormal", posture)
+
+    def test_ghost_can_hand_a_carried_pawn_to_vanilla_containers(self):
+        # 原版 CarryingPawn 提供器（放进穿梭机 / 床 / 休眠舱）对机械体隐藏；只对独立作战单元放开。
+        provider = self.source("Menus", "FloatMenuOptionProvider_EWIndependentAgentCarrying.cs")
+        self.assertIn(": FloatMenuOptionProvider_CarryingPawn", provider)
+        self.assertIn("protected override bool MechanoidCanDo => true;", provider)
+        self.assertIn("context.FirstSelectedPawn?.GetComp<CompEWIndependentAgent>() != null", provider)
+        self.assertIn("base.AppliesInt(context)", provider)
+        self.assertNotIn("JobMaker.MakeJob", provider)  # 作业与资格判定全部沿用原版
+
+        # 装货判定：原版只对 IsColonist 检查「能不能接装运输舱作业」，佣兵入舱后幽灵搬运会误报无法装货。
+        patch = self.source("Patches", "Patch_TransporterGhostLoader.cs")
+        self.assertIn('[HarmonyPatch(typeof(CompTransporter), nameof(CompTransporter.AnyPawnCanLoadAnythingNow), MethodType.Getter)]', patch)
+        self.assertIn("ref bool __result", patch)
+        self.assertIn("if (__result || !__instance.parent.Spawned || !__instance.AnythingLeftToLoad)", patch)
+        self.assertIn("LoadTransportersJobUtility.HasJobOnTransporter(pawn, transporter)", patch)
+
+    def test_stasis_capsule_is_a_locked_hackable_casket(self):
+        capsule = ET.parse(ROOT / "Defs" / "ThingDefs_Buildings" / "EW_StasisCapsule.xml").getroot().find(
+            "ThingDef[defName='DMS_EW_StasisCapsule']"
+        )
+        self.assertIsNotNone(capsule)
+        self.assertEqual("DMS.ElectronicWarfare.Buildings.Building_EWStasisCapsule", capsule.findtext("thingClass"))
+        hackable = capsule.find("comps/li[@Class='CompProperties_Hackable']")
+        self.assertIsNotNone(hackable)
+        self.assertGreater(float(hackable.findtext("defence")), 0)
+        self.assertIsNone(capsule.find("designationCategory"), "the capsule is scenario-only and must not be buildable")
+
+        source = self.source("Buildings", "Building_EWStasisCapsule.cs")
+        self.assertIn(": Building_CryptosleepCasket, IHackable", source)
+        # 骇入前锁死原版「打开」入口（FloatMenuOptionProvider_OpenThing 只认 CanOpen）。
+        self.assertIn("public override bool CanOpen => Hacked && base.CanOpen;", source)
+        self.assertIn("this.TryGetComp<CompHackable>()?.IsHacked == true", source)
+        self.assertIn("public void OnHacked(Pawn hacker)", source)
+        self.assertIn("public void OnLockedOut(Pawn pawn)", source)
+        # 先转阵营再弹舱：弹出时的 SpawnSetup 走玩家阵营的现有链路。
+        self.assertLess(source.index("pawn.SetFaction(Faction.OfPlayer)"), source.index("base.Open()"))
+        self.assertIn("pawn.needs.energy.CurLevel = pawn.needs.energy.MaxLevel", source)
+        self.assertIn("capsule.Seal(occupant)", self.source("Scenario", "EWLeftBehindUtility.cs"))
+
+    def test_left_behind_scenario_wires_map_site_and_capsule(self):
+        # 剧本以 Odyssey 为前提（穿梭机）：MayRequire 写在 Def 根节点上，未启用时整条 Def 不加载。
+        scenario_root = ET.parse(ROOT / "Defs" / "Scenario" / "EW_Scenario_LeftBehind.xml").getroot()
+        scenario = scenario_root.find("ScenarioDef[defName='DMS_EW_Scenario_LeftBehind']")
+        self.assertIsNotNone(scenario)
+        self.assertEqual("Ludeon.RimWorld.Odyssey", scenario.get("MayRequire"))
+        self.assertEqual("DMS_Colony", scenario.findtext("scenario/playerFaction/factionDef"))
+        parts = {li.get("Class"): li for li in scenario.findall("scenario/parts/li")}
+        self.assertEqual("DMS_EW_MapGenerator_LeftBehind", parts["ScenPart_ForcedMap"].findtext("mapGenerator"))
+        self.assertEqual("Surface", parts["ScenPart_ForcedMap"].findtext("layerDef"))
+        self.assertEqual("DMS_EW_ScenPart_LeftBehind", parts["DMS.ElectronicWarfare.Scenario.ScenPart_EWLeftBehind"].findtext("def"))
+        self.assertIn("ScenPart_GameStartDialog", parts)
+        self.assertNotIn("ScenPart_PlayerPawnsArriveMethod", parts)  # 到达方式由自定义部件负责（室内站位）
+        self.assertNotIn("ScenPart_StartingResearch", parts)  # 用户决定：不给初始研究
+        self.assertEqual(
+            "DMS.ElectronicWarfare.Scenario.ScenPart_EWLeftBehind",
+            scenario_root.findtext("ScenPartDef[defName='DMS_EW_ScenPart_LeftBehind']/scenPartClass"),
+        )
+
+        map_root = ET.parse(ROOT / "Defs" / "MapGeneration" / "EW_MapGeneration.xml").getroot()
+        generator = map_root.find("MapGeneratorDef[defName='DMS_EW_MapGenerator_LeftBehind']")
+        self.assertEqual("Base_Player", generator.get("ParentName"))
+        self.assertEqual("true", generator.findtext("validScenarioMap"))
+        self.assertEqual("DMS_EW_GenStep_LeftBehindBase", generator.findtext("genSteps/li"))
+
+        # 基地按标签原样复用 DMS 前进基地；forcedFaction 不写就会回落到玩家派系。
+        step = map_root.find("GenStepDef[defName='DMS_EW_GenStep_LeftBehindBase']/genStep")
+        self.assertEqual("DMS.ElectronicWarfare.Scenario.GenStep_EWLeftBehindBase", step.get("Class"))
+        self.assertEqual("DMS_OperationBase", step.findtext("useTag"))
+        self.assertEqual("DMS_Legacy", step.findtext("forcedFaction"))
+        self.assertEqual("0~0", step.findtext("randomOffset"), "the base must be centred for the local offsets")
+        self.assertEqual("false", step.findtext("spawnDefenders"))  # 守军由子类按固定点数生成
+        self.assertGreater(float(step.findtext("garrisonPoints")), 0)
+        self.assertEqual("DMS_SiteStruct", step.findtext("satelliteScatter/li/tag"))  # 中型废墟
+        for field in ("shuttleCell", "capsuleCell", "startCell", "mealCell", "componentCell"):
+            self.assertIsNotNone(step.find(field), field)
+        self.assertEqual(2, len(step.findall("chemfuelCells/li")), "chemfuel is the mandatory haul")
+        self.assertGreater(len(step.findall("corpseCells/li")), 0, "teammate corpses")
+
+        site = ET.parse(ROOT / "Defs" / "Sites" / "EW_Sites.xml").getroot().find(
+            "SitePartDef[defName='DMS_EW_SitePart_LeftBehindBase']"
+        )
+        self.assertIsNotNone(site)
+        # 最基础的 SitePartWorker：玩家离开后据点随地图一起消失（用户决定：飞走后一起消失）。
+        self.assertEqual("SitePartWorker", site.findtext("workerClass"))
+
+        gen_step = self.source("Scenario", "GenStep_EWLeftBehindBase.cs")
+        self.assertIn(": GenStep_FFFGarrisonedStructure", gen_step)
+        self.assertIn("base.Generate(map, parms)", gen_step)
+        self.assertIn("if (!hasLastStructure)", gen_step)
+        self.assertIn("MapGenerator.PlayerStartSpot = startPos;", gen_step)  # 原版出生点会避开已占用矩形
+        self.assertIn("fuelled: false", gen_step)  # 空箱，必须加注
+
+        # GenerateIntoMap / PostMapGenerate 对之后生成的每张图都会调用，必须只处理开局图。
+        part = self.source("Scenario", "ScenPart_EWLeftBehind.cs")
+        self.assertIn('public const string SitePartDefName = "DMS_EW_SitePart_LeftBehindBase";', part)
+        self.assertIn("if (mapDone || Find.GameInitData == null || !map.IsStartingMap)", part)
+        self.assertIn("if (!map.IsStartingMap)", part)
+        self.assertIn("EWLeftBehindUtility.Wound(pawn)", part)
+        # 开局即非家园：先改挂据点、后销毁定居点（顺序反了会把地图一起销毁）。
+        self.assertLess(part.index("map.info.parent = site;"), part.index("settlement.Destroy();"))
+        self.assertIn("map?.Parent is not Settlement settlement", part)
+
+    def test_left_behind_def_references_resolve_inside_the_mod(self):
+        def_names = set()
+        for path in (ROOT / "Defs").rglob("*.xml"):
+            for node in ET.parse(path).getroot().iter():
+                if node.tag == "defName":
+                    def_names.add(node.text)
+        for def_name in (
+            "DMS_EW_Scenario_LeftBehind",
+            "DMS_EW_ScenPart_LeftBehind",
+            "DMS_EW_MapGenerator_LeftBehind",
+            "DMS_EW_GenStep_LeftBehindBase",
+            "DMS_EW_SitePart_LeftBehindBase",
+            "DMS_EW_StasisCapsule",
+            "DMS_EW_Ability_Rescue",
+            "DMS_EW_Rescue",
+        ):
+            self.assertIn(def_name, def_names, def_name)
+
+    def test_left_behind_text_has_english_and_chinese(self):
+        zh = ROOT / "Languages" / "ChineseSimplified" / "DefInjected"
+        expectations = {
+            ("AbilityDef", "EW_Abilities.xml"): ("DMS_EW_Ability_Rescue.label", "DMS_EW_Ability_Rescue.description"),
+            ("JobDef", "EW_Jobs.xml"): ("DMS_EW_Rescue.reportString",),
+            ("ThingDef", "EW_Buildings.xml"): (
+                "DMS_EW_StasisCapsule.label",
+                "DMS_EW_StasisCapsule.description",
+                "DMS_EW_StasisCapsule.comps.0.hackedMessage",
+            ),
+            ("SitePartDef", "EW_Sites.xml"): ("DMS_EW_SitePart_LeftBehindBase.label",),
+            ("ScenarioDef", "EW_Scenarios.xml"): (
+                "DMS_EW_Scenario_LeftBehind.label",
+                "DMS_EW_Scenario_LeftBehind.description",
+                "DMS_EW_Scenario_LeftBehind.scenario.parts.GameStartDialog.text",
+            ),
+            ("ScenPartDef", "EW_ScenParts.xml"): ("DMS_EW_ScenPart_LeftBehind.label",),
+        }
+        for (folder, file_name), keys in expectations.items():
+            root = ET.parse(zh / folder / file_name).getroot()
+            for key in keys:
+                self.assertTrue(root.findtext(key), f"{folder}/{file_name}: {key}")
+
+        def keyed_keys(language):
+            root = ET.parse(ROOT / "Languages" / language / "Keyed" / "DMS-EW.xml").getroot()
+            return {node.tag for node in root if node.tag.startswith(("DMS.EW.Rescue", "DMS.EW.Stasis", "DMS.EW.DevLeftBehind", "DMS.EW.DevWounded"))}
+
+        self.assertEqual(8, len(keyed_keys("English")))
+        self.assertEqual(keyed_keys("English"), keyed_keys("ChineseSimplified"))
+
 
 if __name__ == "__main__":
     unittest.main()

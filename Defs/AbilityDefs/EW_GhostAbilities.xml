@@ -100,10 +100,50 @@
 				<mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
 			</targetParams>
 		</verbProperties>
+			<comps>
+				<li Class="DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWLockpick">
+					<sound>Hacking_Completed</sound>
+				</li>
+			</comps>
+		</AbilityDef>
+
+	<!-- 救援：走到一名体型不大于 1 的友方单位身旁把它背起来——倒地与否均可；原版「搬运单位」的入口只收倒地者，
+	     而搬运槽本身不限制被携带者的状态（有意识被携带者有原版先例：新生儿）。作业用独立的 JobDef
+	     （DMS_EW_Rescue，驱动仍是原版贴身施放），斗篷的静默施放列表据此豁免：走位、前摇、拾取全程不破隐；
+	     背起之后只要走动或待命，隐身照常保持。放下走原版「放下」按钮（征召态，瞬时、无作业），
+	     也可右键床 / 穿梭机 / 休眠舱放置。0.5 秒前摇随瞄准时间系数缩短。图标暂借原版「放下被携带者」。 -->
+	<AbilityDef>
+		<defName>DMS_EW_Ability_Rescue</defName>
+		<label>rescue carry</label>
+			<description>Walk up to a friendly unit of body size 1 or smaller and carry it — wounded, downed or on its feet. Carrying is silent: it never breaks the tactical stealth cloak, and the carried unit is hidden with you. Set it down with the "drop" button, or right-click a bed, a shuttle or a casket to place it there.</description>
+		<iconPath>UI/Commands/DropCarriedPawn</iconPath>
+		<jobDef>DMS_EW_Rescue</jobDef>
+		<showPsycastEffects>false</showPsycastEffects>
+		<showGizmoOnWorldView>false</showGizmoOnWorldView>
+		<aiCanUse>false</aiCanUse>
+		<hostile>false</hostile>
+		<casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
+		<displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+		<disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+		<verbProperties>
+			<verbClass>Verb_CastAbility</verbClass>
+			<label>rescue carry</label>
+			<drawAimPie>false</drawAimPie>
+			<violent>false</violent>
+			<warmupTime>0.5</warmupTime>
+			<range>-1</range>
+			<requireLineOfSight>false</requireLineOfSight>
+			<targetParams>
+				<canTargetPawns>true</canTargetPawns>
+				<canTargetBuildings>false</canTargetBuildings>
+				<canTargetItems>false</canTargetItems>
+				<canTargetLocations>false</canTargetLocations>
+				<canTargetSelf>false</canTargetSelf>
+				<mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+			</targetParams>
+		</verbProperties>
 		<comps>
-			<li Class="DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWLockpick">
-				<sound>Hacking_Completed</sound>
-			</li>
+			<li Class="DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWRescue" />
 		</comps>
 	</AbilityDef>
 

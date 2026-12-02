@@ -11,4 +11,12 @@
 	<DMS.EW.LockpickUnlocked>{0} is already open.</DMS.EW.LockpickUnlocked>
 	<DMS.EW.LockpickImmune>{0} cannot be lockpicked.</DMS.EW.LockpickImmune>
 	<DMS.EW.LockpickScaling>Actual time follows the aiming time factor: about {0}s right now.</DMS.EW.LockpickScaling>
+	<DMS.EW.RescueHandsFull>Hands are already full.</DMS.EW.RescueHandsFull>
+	<DMS.EW.RescueAlreadyCarried>{0} is already being carried.</DMS.EW.RescueAlreadyCarried>
+	<DMS.EW.RescueNotFriendly>{0} is not friendly.</DMS.EW.RescueNotFriendly>
+	<DMS.EW.RescueTooLarge>{0} is too big to carry.</DMS.EW.RescueTooLarge>
+	<DMS.EW.RescuePickup>{1} picked up {0}.</DMS.EW.RescuePickup>
+	<DMS.EW.StasisReleased>The stasis capsule opens. {0} is under your command.</DMS.EW.StasisReleased>
+	<DMS.EW.DevLeftBehindProps>[DMS-EW] Left Behind props spawned at the mouse cell (see log)</DMS.EW.DevLeftBehindProps>
+	<DMS.EW.DevWoundedMerc>[DMS-EW] Spawned {0} (player faction, wounded, moving {1})</DMS.EW.DevWoundedMerc>
 </LanguageData>

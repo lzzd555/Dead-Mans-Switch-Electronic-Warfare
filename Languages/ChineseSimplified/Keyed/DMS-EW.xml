@@ -11,4 +11,12 @@
 	<DMS.EW.LockpickUnlocked>{0}已经敞开。</DMS.EW.LockpickUnlocked>
 	<DMS.EW.LockpickImmune>无法对{0}开锁。</DMS.EW.LockpickImmune>
 	<DMS.EW.LockpickScaling>实际用时随瞄准时间系数变化：当前约 {0} 秒。</DMS.EW.LockpickScaling>
+	<DMS.EW.RescueHandsFull>手上已经有东西了。</DMS.EW.RescueHandsFull>
+	<DMS.EW.RescueAlreadyCarried>{0}已经被人背着了。</DMS.EW.RescueAlreadyCarried>
+	<DMS.EW.RescueNotFriendly>{0}不是友方单位。</DMS.EW.RescueNotFriendly>
+	<DMS.EW.RescueTooLarge>{0}体型太大，背不动。</DMS.EW.RescueTooLarge>
+	<DMS.EW.RescuePickup>{1}背起了{0}。</DMS.EW.RescuePickup>
+	<DMS.EW.StasisReleased>封存舱开启，{0}归你指挥。</DMS.EW.StasisReleased>
+	<DMS.EW.DevLeftBehindProps>[DMS-EW] 已在鼠标处生成「弃子」剧本道具（详见日志）</DMS.EW.DevLeftBehindProps>
+	<DMS.EW.DevWoundedMerc>[DMS-EW] 已生成 {0}（玩家阵营·受伤，移动能力 {1}）</DMS.EW.DevWoundedMerc>
 </LanguageData>

@@ -24,4 +24,20 @@
 		<reportString>marking optical weakness on TargetA.</reportString>
 		<allowOpportunisticPrefix>false</allowOpportunisticPrefix>
 	</JobDef>
+
+	<!-- 救援：背起一名体型不大于 1 的友方单位（倒地与否均可）。走位与前摇复用原版贴身施放驱动
+	     （JobDriver_CastAbilityMelee，字段照抄原版 CastAbilityOnThingMelee），只换一个 JobDef 名——
+	     斗篷的静默施放列表按 JobDef 名豁免，整段作业（走位、前摇、拾取）都不清零隐身进度。
+	     拾取本身在效果组件里完成：原版「搬运单位」的入口只收倒地者，而搬运槽并不限制被携带者的状态。 -->
+	<JobDef>
+		<defName>DMS_EW_Rescue</defName>
+		<driverClass>Verse.AI.JobDriver_CastAbilityMelee</driverClass>
+		<reportString>carrying TargetA.</reportString>
+		<allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+		<casualInterruptible>false</casualInterruptible>
+		<collideWithPawns>true</collideWithPawns>
+		<neverShowWeapon>true</neverShowWeapon>
+		<tryStartFlying>true</tryStartFlying>
+		<overrideFlyChance>1</overrideFlyChance>
+	</JobDef>
 </Defs>

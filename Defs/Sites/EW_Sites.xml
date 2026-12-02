@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 「弃子」开局地图改挂的据点部件（2026-12-02）。
+	     原版 Game.InitNewGame 必须有一座玩家定居点才肯出图，但这个剧本的开局图不该是家园：
+	     ScenPart_EWLeftBehind 在开局后把地图的归属换成本据点、销毁玩家定居点（原版在定居点被摧毁时
+	     就是这么改挂的，见 SettlementDefeatUtility）。之后这张图按原版据点地图的规则运作——不算家园、
+	     不吃叙事者事件；玩家全部离开后由 Site.ShouldRemoveMapNow 自动销毁，普通 SitePartWorker 下
+	     据点随之消失（「飞走后一起消失」）。
+	     workerClass 用最基础的 SitePartWorker：不计时、不呼叫支援、不主动派兵。
+	     图标复用 DMS Core 的遗民图标路径（硬依赖）。 -->
+	<SitePartDef>
+		<defName>DMS_EW_SitePart_LeftBehindBase</defName>
+		<label>remnant forward base</label>
+		<description>A Legacy remnant forward operating base. Razor wire, sandbags and a supply dump on the surface, and a garrison that answers to no one.</description>
+		<workerClass>SitePartWorker</workerClass>
+		<siteTexture>UI/Faction/LegacyIcon</siteTexture>
+		<expandingIconTexture>UI/Faction/LegacyIcon</expandingIconTexture>
+		<applyFactionColorToSiteTexture>true</applyFactionColorToSiteTexture>
+		<showFactionInInspectString>true</showFactionInInspectString>
+		<requiresFaction>true</requiresFaction>
+		<wantsThreatPoints>true</wantsThreatPoints>
+		<gravShipsCanLandOn>true</gravShipsCanLandOn>
+		<approachOrderString>Assault {0}</approachOrderString>
+		<approachingReportString>Assaulting {0}.</approachingReportString>
+		<arrivedLetter>You have arrived at a remnant forward base. A line garrison holds the wire.</arrivedLetter>
+		<arrivedLetterDef>NegativeEvent</arrivedLetterDef>
+	</SitePartDef>
+
+</Defs>

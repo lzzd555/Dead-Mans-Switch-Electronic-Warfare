@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 「弃子」开局地图（2026-12-02）：原版玩家地表（Base_Player：地形 / 山体 / 道路 / 植被 / 迷雾照常生成）
+	     + 遗民前进基地。基地由 Fortified 的结构生成器按标签原样复用（DMS Core 的 DMS_OperationBase，54×53，
+	     不复制 DMS 的布局数据），自定义子类 GenStep_EWLeftBehindBase 在其后摆放穿梭机、物资、封存舱、
+	     队友尸体与守军，并指定开局站位。
+	     forcedFaction 必须写：没有据点上下文时 Fortified 会把结构判给地图所属派系（开局图上就是玩家）。
+	     validScenarioMap 只影响剧本编辑器的下拉框。 -->
+
+	<MapGeneratorDef ParentName="Base_Player">
+		<defName>DMS_EW_MapGenerator_LeftBehind</defName>
+		<label>remnant forward base</label>
+		<genSteps>
+			<li>DMS_EW_GenStep_LeftBehindBase</li>
+		</genSteps>
+		<validScenarioMap>true</validScenarioMap>
+	</MapGeneratorDef>
+
+	<!-- order 400：与原版「定居点」生成步骤同序——地形与山体已就位，出生点（850）与剧本部件（875）尚未运行。
+	     下列本地坐标以「基地矩形左下角」为原点（x 向东、z 向北，布局不旋转），来自对 DMS 布局的解析，
+	     首次进游戏后可按日志微调；每个期望格都会在附近找可用格兜底。 -->
+	<GenStepDef>
+		<defName>DMS_EW_GenStep_LeftBehindBase</defName>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.Scenario.GenStep_EWLeftBehindBase">
+			<useTag>DMS_OperationBase</useTag>
+			<forcedFaction>DMS_Legacy</forcedFaction>
+			<!-- 基地居中，本地坐标才成立。 -->
+			<randomOffset>0~0</randomOffset>
+			<!-- 守军由子类按固定点数生成：原版按站点威胁点数生成，开局时几乎为零。 -->
+			<spawnDefenders>false</spawnDefenders>
+			<filthTypes>
+				<li>Filth_RubbleBuilding</li>
+				<li>Filth_MachineBits</li>
+				<li>Filth_Ash</li>
+			</filthTypes>
+			<!-- 中型废墟：与 DMS 自己的前进基地站点同款散布，挂在 forcedFaction 上（里面的摄像机 / 无人机巢才会运作）。 -->
+			<satelliteScatter>
+				<li>
+					<tag>DMS_SiteStruct</tag>
+					<count>2~3</count>
+					<radiusPct>0.26</radiusPct>
+					<minRadius>44</minRadius>
+					<minSpacing>6</minSpacing>
+				</li>
+			</satelliteScatter>
+
+			<!-- 守军：600 点的遗民战斗组，围绕基地中心 16 格驻防（与 DMS 站点的最低威胁点数持平）。 -->
+			<garrisonPoints>600</garrisonPoints>
+			<defendRadius>16</defendRadius>
+
+			<!-- 穿梭机：院子西侧停机坪，朝东（占地 5×3）。 -->
+			<shuttleCell>(15,16)</shuttleCell>
+			<!-- 化合燃料（必搬）：穿梭机南侧，两堆各 100。 -->
+			<chemfuelCells>
+				<li>(12,13)</li>
+				<li>(13,13)</li>
+			</chemfuelCells>
+			<!-- 封存舱与开局站位：东侧仓库东南角。 -->
+			<capsuleCell>(44,19)</capsuleCell>
+			<startCell>(43,19)</startCell>
+			<!-- 可选战利品：封存舱旁（钢铁两堆各 75 / 包装食物 20 / 零部件 10）。 -->
+			<steelCells>
+				<li>(41,17)</li>
+				<li>(42,17)</li>
+			</steelCells>
+			<mealCell>(43,17)</mealCell>
+			<componentCell>(44,17)</componentCell>
+			<!-- 队友尸体：西门到仓库的突入路线上。 -->
+			<corpseCells>
+				<li>(8,12)</li>
+				<li>(14,12)</li>
+				<li>(24,12)</li>
+				<li>(36,12)</li>
+			</corpseCells>
+		</genStep>
+	</GenStepDef>
+
+</Defs>

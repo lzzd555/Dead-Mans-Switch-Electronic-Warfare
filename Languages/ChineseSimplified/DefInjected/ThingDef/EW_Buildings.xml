@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 建筑中文化（「弃子」开局）。 -->
+<LanguageData>
+	<DMS_EW_StasisCapsule.label>封存舱</DMS_EW_StasisCapsule.label>
+	<DMS_EW_StasisCapsule.description>一具密封的封存舱，里面的人处于悬浮停滞状态。舱门由一道安防锁把守：骇入封存舱，把沉睡在里面的「东西」放出来。</DMS_EW_StasisCapsule.description>
+	<DMS_EW_StasisCapsule.comps.0.notHackedInspectString>已锁闭。骇入后才能放出舱内单位。</DMS_EW_StasisCapsule.comps.0.notHackedInspectString>
+	<DMS_EW_StasisCapsule.comps.0.hackedInspectString>已解锁。</DMS_EW_StasisCapsule.comps.0.hackedInspectString>
+	<DMS_EW_StasisCapsule.comps.0.hackedMessage>{HACKER}破解了{SUBJECT}。</DMS_EW_StasisCapsule.comps.0.hackedMessage>
+</LanguageData>

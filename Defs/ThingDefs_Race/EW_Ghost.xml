@@ -143,6 +143,10 @@
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWLockpick">
 				<ability>DMS_EW_Ability_Lockpick</ability>
 			</li>
+			<!-- 救援（背起友方单位）：与骇入/开锁同理，由本 comp 在登场（含读档）时给旧存档的 Ghost 补发技能。 -->
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWRescue">
+				<ability>DMS_EW_Ability_Rescue</ability>
+			</li>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWTacticalSynergy">
 				<synergyHediff>DMS_EW_H_TacticalSynergy</synergyHediff>
 				<cloakDef>DMS_EW_Apparel_StealthCloak</cloakDef>
@@ -218,11 +222,12 @@
 		<techHediffsChance>1</techHediffsChance>
 		<techHediffsMoney>9999~9999</techHediffsMoney>
 		<controlGroupPortraitZoom>1.2</controlGroupPortraitZoom>
-		<abilities>
-			<li>DMS_EW_Ability_Camouflage</li>
-			<li>DMS_EW_Ability_LongJump</li>
-			<li>DMS_EW_Ability_Lockpick</li>
-		</abilities>
+			<abilities>
+				<li>DMS_EW_Ability_Camouflage</li>
+				<li>DMS_EW_Ability_LongJump</li>
+				<li>DMS_EW_Ability_Lockpick</li>
+				<li>DMS_EW_Ability_Rescue</li>
+			</abilities>
 	</PawnKindDef>
 
 </Defs>

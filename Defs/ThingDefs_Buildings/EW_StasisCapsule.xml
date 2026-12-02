@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 封存舱：「弃子」开局里封存幽灵的容器（2026-12-02）。外观、尺寸与容器逻辑沿用原版休眠舱
+	     （thingClass 继承 Building_CryptosleepCasket），舱门改由原版骇入组件解锁——右键「骇入」、骇入进度、
+	     骇入速度全是原版流程；完成时由 Building_EWStasisCapsule 把舱内单位转为玩家阵营并弹舱。
+	     defence 是「骇入速度为 1 时需要的 tick 数」（1200 = 20 秒；原版古代终端 180～5000）。
+	     不进建造菜单，只由剧本生成。 -->
+	<ThingDef ParentName="BuildingBase">
+		<defName>DMS_EW_StasisCapsule</defName>
+		<label>stasis capsule</label>
+		<description>A sealed stasis capsule holding its occupant in suspended animation. The lid answers to a security lock: hack the capsule to release whoever — or whatever — is sleeping inside.</description>
+		<thingClass>DMS.ElectronicWarfare.Buildings.Building_EWStasisCapsule</thingClass>
+		<containedPawnsSelectable>true</containedPawnsSelectable>
+		<drawerType>RealtimeOnly</drawerType>
+		<graphicData>
+			<texPath>Things/Building/Ship/ShipCryptosleepCasket</texPath>
+			<graphicClass>Graphic_Multi</graphicClass>
+			<drawSize>(1, 2)</drawSize>
+			<shadowData>
+				<volume>(0.83, 0.3, 1.7)</volume>
+			</shadowData>
+		</graphicData>
+		<altitudeLayer>Building</altitudeLayer>
+		<passability>PassThroughOnly</passability>
+		<pathCost>42</pathCost>
+		<blockWind>true</blockWind>
+		<fillPercent>0.5</fillPercent>
+		<canOverlapZones>false</canOverlapZones>
+		<statBases>
+			<MaxHitPoints>250</MaxHitPoints>
+			<Flammability>0.5</Flammability>
+		</statBases>
+		<tickerType>Normal</tickerType>
+		<size>(1,2)</size>
+		<hasInteractionCell>true</hasInteractionCell>
+		<interactionCellOffset>(1,0,0)</interactionCellOffset>
+		<defaultPlacingRot>South</defaultPlacingRot>
+		<building>
+			<ai_chillDestination>false</ai_chillDestination>
+			<destroySound>BuildingDestroyed_Metal_Small</destroySound>
+			<deconstructible>false</deconstructible>
+		</building>
+		<comps>
+			<li Class="CompProperties_Hackable">
+				<defence>1200</defence>
+				<notHackedInspectString>Locked. Hack to release the occupant.</notHackedInspectString>
+				<hackedInspectString>Unlocked.</hackedInspectString>
+				<hackedMessage>{HACKER} cracked {SUBJECT} open.</hackedMessage>
+			</li>
+		</comps>
+	</ThingDef>
+
+</Defs>

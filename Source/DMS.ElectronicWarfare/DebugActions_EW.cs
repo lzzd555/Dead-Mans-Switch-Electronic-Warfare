@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using DMS.ElectronicWarfare.Scenario;
 using LudeonTK;
 using RimWorld;
 using Verse;
@@ -118,5 +119,88 @@ public static class DebugActions_EW
         }
 
         Messages.Message("[DEV] spawned: " + (spawned.Count == 0 ? "nothing (no hostile faction?)" : string.Join(", ", spawned)), new LookTargets(root, map), MessageTypeDefOf.NeutralEvent, false);
+    }
+
+    /// <summary>
+    /// 「弃子」开局与「救援」技能的实机测试场景（2026-12-02）：免开新局，在鼠标格附近摆出
+    /// 封存着幽灵的封存舱、空箱穿梭机、化合燃料、三样战利品与两具队友尸体——道具走与真实开局
+    /// 同一套生成逻辑（EWLeftBehindUtility），可以直接验证骇入开舱、救援背人、装舱与起飞。
+    /// 穿梭机需要露天，放在鼠标格东侧；其余道具围绕鼠标格。
+    /// </summary>
+    [DebugAction("DMS-EW", "测试：在鼠标处生成「弃子」剧本道具（封存舱·幽灵 / 空箱穿梭机 / 燃料 / 物资 / 尸体）", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+    private static void SpawnLeftBehindProps()
+    {
+        var map = Find.CurrentMap;
+        var root = UI.MouseCell();
+        if (map == null || !root.InBounds(map))
+        {
+            return;
+        }
+
+        var lines = new List<string>();
+
+        // 先放占地最大的穿梭机（须露天），再放其余道具。
+        var shuttleDef = EWLeftBehindUtility.ShuttleDef;
+        var shuttleCell = EWLeftBehindUtility.FindCellNear(map, root + new IntVec3(6, 0, 0), 8,
+            c => EWLeftBehindUtility.IsFreeFootprint(map, c, Rot4.East, shuttleDef.Size, requireOpenSky: true));
+        if (shuttleCell.IsValid)
+        {
+            EWLeftBehindUtility.SpawnShuttle(shuttleCell, map, Rot4.East, fuelled: false);
+            lines.Add($"shuttle @ {shuttleCell}");
+        }
+        else
+        {
+            lines.Add("shuttle: no open-sky spot near the mouse cell");
+        }
+
+        var capsuleCell = EWLeftBehindUtility.FindCellNear(map, root, 6,
+            c => EWLeftBehindUtility.IsFreeFootprint(map, c, Rot4.South, EWLeftBehindUtility.CapsuleDef?.Size ?? new IntVec2(1, 2), requireOpenSky: false));
+        if (capsuleCell.IsValid)
+        {
+            EWLeftBehindUtility.SpawnSealedCapsule(EWLeftBehindUtility.MakeSealedGhost(map), capsuleCell, map, Rot4.South);
+            lines.Add($"stasis capsule (sealed Ghost) @ {capsuleCell}");
+        }
+
+        EWLeftBehindUtility.SpawnStack(ThingDefOf.Chemfuel, 100, root + new IntVec3(-2, 0, 0), map);
+        EWLeftBehindUtility.SpawnStack(ThingDefOf.Chemfuel, 100, root + new IntVec3(-2, 0, 1), map);
+        EWLeftBehindUtility.SpawnStack(ThingDefOf.Steel, 75, root + new IntVec3(-2, 0, -1), map);
+        EWLeftBehindUtility.SpawnStack(ThingDefOf.Steel, 75, root + new IntVec3(-2, 0, -2), map);
+        EWLeftBehindUtility.SpawnStack(ThingDefOf.MealSurvivalPack, 20, root + new IntVec3(2, 0, 0), map);
+        EWLeftBehindUtility.SpawnStack(ThingDefOf.ComponentIndustrial, 10, root + new IntVec3(2, 0, -1), map);
+        lines.Add("chemfuel 2x100, steel 2x75, meals 20, components 10");
+
+        var kinds = EWLeftBehindUtility.TeammateCorpseKinds;
+        for (var i = 0; i < 2; i++)
+        {
+            EWLeftBehindUtility.SpawnCorpse(DefDatabase<PawnKindDef>.GetNamedSilentFail(kinds[i]), root + new IntVec3(3, 0, i == 0 ? 2 : -2), map);
+        }
+
+        lines.Add("teammate corpses x2");
+        ElectronicWarfareMod.Log("left behind DEV props: " + string.Join("; ", lines));
+        Messages.Message("DMS.EW.DevLeftBehindProps".Translate(), new LookTargets(root, map), MessageTypeDefOf.NeutralEvent, false);
+    }
+
+    /// <summary>「弃子」开局的受伤佣兵（玩家阵营的雇佣枪手，双腿骨裂 + 淤伤），落点 = 鼠标格。</summary>
+    [DebugAction("DMS-EW", "测试：生成受伤的雇佣枪手（玩家阵营）", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+    private static void SpawnWoundedMercenary()
+    {
+        var map = Find.CurrentMap;
+        var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Mercenary_Gunner");
+        if (map == null || kind == null)
+        {
+            return;
+        }
+
+        var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfPlayer, PawnGenerationContext.NonPlayer, map.Tile,
+            forceGenerateNewPawn: true, allowDead: false, allowDowned: false, canGeneratePawnRelations: false));
+        EWLeftBehindUtility.Wound(pawn);
+        if (!GenPlace.TryPlaceThing(pawn, UI.MouseCell(), map, ThingPlaceMode.Near))
+        {
+            pawn.Destroy();
+            return;
+        }
+
+        CameraJumper.TryJumpAndSelect(pawn);
+        Messages.Message("DMS.EW.DevWoundedMerc".Translate(pawn.LabelShortCap, pawn.health.capacities.GetLevel(PawnCapacityDefOf.Moving).ToStringPercent()), pawn, MessageTypeDefOf.PositiveEvent, false);
     }
 }

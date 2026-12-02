@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 「弃子」开局（2026-12-02）：受伤落单的雇佣兵被队友抛在遗民前进基地里，身边是一具封存着幽灵
+	     （已穿战术隐身斗篷 + 电子惊惧腰带）的封存舱。骇开封存舱，幽灵背着佣兵、搬上燃料与物资，
+	     驾驶小队来时乘坐的穿梭机逃出去。
+	     地图由 DMS_EW_MapGenerator_LeftBehind 生成（原版地表 + DMS 前进基地）；开局图不是家园——
+	     ScenPart_EWLeftBehind 在开局后把它改挂为敌对据点并在玩家离开后让它消失。
+	     整个剧本以 Odyssey 为前提（穿梭机），未启用时整条 Def 不加载。 -->
+
+	<ScenPartDef>
+		<defName>DMS_EW_ScenPart_LeftBehind</defName>
+		<label>left behind</label>
+		<category>Misc</category>
+		<scenPartClass>DMS.ElectronicWarfare.Scenario.ScenPart_EWLeftBehind</scenPartClass>
+		<canBeRandomlyAdded>false</canBeRandomlyAdded>
+		<canBePlayerAddedRemoved>false</canBePlayerAddedRemoved>
+		<summaryPriority>400</summaryPriority>
+	</ScenPartDef>
+
+	<ScenarioDef MayRequire="Ludeon.RimWorld.Odyssey" ParentName="ScenarioBase">
+		<defName>DMS_EW_Scenario_LeftBehind</defName>
+		<label>Left Behind</label>
+		<description>The job was simple on paper: hit the remnant forward base, crack the stasis capsule in their depot, and exfiltrate with the MG-KM "Ghost" sealed inside. It went wrong at the wire. The survivors pulled out and left you where you fell - a cracked leg, a dead radio, and a garrison that has no idea anyone is still breathing.\n\nThe capsule is still here. So is the shuttle your team came in on, sitting dry in the courtyard.\n\nHack the capsule open. Stay out of the garrison's sight. Fuel the shuttle, take what you can carry, and get out.\n\nNote: This is a stealth scenario. You start with one wounded colonist inside a hostile base, and there is no colony to fall back on.</description>
+		<scenario>
+			<name>Left Behind</name>
+			<summary>A wounded mercenary left behind in a hostile base, and a Ghost in a stasis capsule. Escape.</summary>
+			<playerFaction>
+				<factionDef>DMS_Colony</factionDef>
+			</playerFaction>
+			<parts>
+
+				<!-- 开场白：顺手把玩法要点告诉玩家。 -->
+				<li Class="ScenPart_GameStartDialog">
+					<def>GameStartDialog</def>
+					<text>Comms: dead.\n\nTeam: gone.\n\nLeg: cracked.\n\n...But the capsule still has power, and the garrison does not know you are here.\n\n"Wake up, Ghost. We're going home."\n\n- Hack the stasis capsule to release the Ghost.\n- Draft the Ghost. Its tactical stealth cloak needs 10 quiet seconds to engage, and holds while it only moves or stays put.\n- Use rescue carry to pick your colonist up. Carrying is silent; hauling and other work are not.\n- Carry your colonist to the shuttle and place them inside, then board.\n- The shuttle needs chemfuel. Haul it over, or load it as cargo and refuel from cargo.</text>
+					<closeSound>GameStartSting</closeSound>
+				</li>
+
+				<!-- 开局单位：一名雇佣枪手。伤势由 ScenPart_EWLeftBehind 在生成时加上。 -->
+				<li Class="ScenPart_ConfigPage_ConfigureStartingPawns_KindDefs">
+					<def>ConfigurePawnsKindDefs</def>
+					<pawnChoiceCount>8</pawnChoiceCount>
+					<leftBehindPawnKind>Mercenary_Gunner</leftBehindPawnKind>
+					<kindCounts>
+						<li>
+							<kindDef>Mercenary_Gunner</kindDef>
+							<count>1</count>
+							<requiredAtStart>true</requiredAtStart>
+						</li>
+					</kindCounts>
+				</li>
+
+				<!-- 地图：原版地表 + DMS 前进基地。layerDef 必须写，原版会读它。 -->
+				<li Class="ScenPart_ForcedMap">
+					<def>ForcedMap</def>
+					<mapGenerator>DMS_EW_MapGenerator_LeftBehind</mapGenerator>
+					<layerDef>Surface</layerDef>
+				</li>
+
+				<!-- 到达方式 / 伤势 / 揭雾 / 改挂据点，全部在这里；不另加原版的到达方式部件。 -->
+				<li Class="DMS.ElectronicWarfare.Scenario.ScenPart_EWLeftBehind">
+					<def>DMS_EW_ScenPart_LeftBehind</def>
+				</li>
+
+			</parts>
+		</scenario>
+	</ScenarioDef>
+
+</Defs>
