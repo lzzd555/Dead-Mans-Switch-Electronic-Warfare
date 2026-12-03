@@ -102,38 +102,58 @@ public class GameComponent_EWColonistParity : GameComponent
 
     public override void GameComponentTick()
     {
-        // 读档后延迟补建：Scribe.mode 回到 NoSide 且 pawn 已 Spawn 再执行，避免对象图未就绪。
-        if (PendingInfrastructure.Count > 0 && (int)Scribe.mode == 0 && Current.ProgramState == ProgramState.Playing)
-        {
-            List<Pawn> ready = null;
-            foreach (Pawn pawn in PendingInfrastructure)
-            {
-                if (pawn.Destroyed)
-                {
-                    continue;
-                }
-                if (pawn.Spawned || pawn.CarriedBy != null || pawn.IsCaravanMember())
-                {
-                    (ready ??= new List<Pawn>()).Add(pawn);
-                }
-            }
-            if (ready != null)
-            {
-                foreach (Pawn pawn in ready)
-                {
-                    if (ColonistParityUtility.IsEligible(pawn))
-                    {
-                        ColonistParityUtility.EnsureInfrastructure(pawn);
-                    }
-                    PendingInfrastructure.Remove(pawn);
-                }
-            }
-        }
+        DrainPendingInfrastructure();
 
         // 低频对账（每 ~3.3 秒一次）：捕捉转阵营、复活等未走 comp 钩子的状态变化。
         if (Find.TickManager != null && Find.TickManager.TicksGame % 200 == 0)
         {
             Reconcile();
+        }
+    }
+
+    /// <summary>
+    /// 2026-12-03 实机教训（用户报告「幽灵仍然无法任职」+ 日志 Alert_NeedMeditationSpot NRE ×3）：
+    /// 队列只在 Tick 里排空，而读档后游戏默认**暂停**——Tick 冻结，基建（timetable / 信仰）迟迟不建。
+    /// 死窗里社交卡整个职位区块因 pawn.Ideo == null 不画（任职无从谈起），警报每帧读空 timetable 报 NRE
+    /// （警报走 UIRootUpdate，暂停时照跑）。修法：Update 每帧也排空（Game.UpdatePlay 暂停时仍执行，
+    /// 且先于本组件创建的补丁无关的 UI 更新），死窗从「直到解除暂停」缩到一帧以内。
+    /// </summary>
+    public override void GameComponentUpdate()
+    {
+        DrainPendingInfrastructure();
+    }
+
+    private static void DrainPendingInfrastructure()
+    {
+        // 读档后延迟补建：Scribe.mode 回到 NoSide 且 pawn 已 Spawn 再执行，避免对象图未就绪。
+        if (PendingInfrastructure.Count == 0 || (int)Scribe.mode != 0 || Current.ProgramState != ProgramState.Playing)
+        {
+            return;
+        }
+
+        List<Pawn> ready = null;
+        foreach (Pawn pawn in PendingInfrastructure)
+        {
+            if (pawn.Destroyed)
+            {
+                continue;
+            }
+            if (pawn.Spawned || pawn.CarriedBy != null || pawn.IsCaravanMember())
+            {
+                (ready ??= new List<Pawn>()).Add(pawn);
+            }
+        }
+        if (ready == null)
+        {
+            return;
+        }
+        foreach (Pawn pawn in ready)
+        {
+            if (ColonistParityUtility.IsEligible(pawn))
+            {
+                ColonistParityUtility.EnsureInfrastructure(pawn);
+            }
+            PendingInfrastructure.Remove(pawn);
         }
     }
 
