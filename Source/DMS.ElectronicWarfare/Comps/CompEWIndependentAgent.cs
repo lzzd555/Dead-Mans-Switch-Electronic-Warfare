@@ -19,13 +19,10 @@ public class CompProperties_EWIndependentAgent : CompProperties
     public bool canFormCaravan;
 
     /// <summary>
-    /// 可操作重力飞船驾驶台（「发射逆重飞船」）。原版把建筑自带的右键选项对全部机械体隐藏，
-    /// 由 FloatMenuOptionProvider_EWIndependentAgentVehicle 把驾驶台自己的选项补出来；资格与任务沿用原版。
-    /// </summary>
-    public bool canLaunchGravship;
-
-    /// <summary>
     /// 可作为穿梭机驾驶员。原版只认「自由殖民者」（人类），由 Patch_IndependentAgentShuttlePilot 补认。
+    /// 「进入穿梭机」/「发射逆重飞船」等建筑自带的右键选项自 2026-12-03 起走原版 FromThing
+    /// （Patch_FloatMenu_SelectedPawnValid 的总闸对独立作战单元放行，原先的载具转发提供器已删——
+    /// 它只会原样转发同样的选项，造成右键菜单双份）。
     /// </summary>
     public bool canPilotShuttle;
 
@@ -37,8 +34,8 @@ public class CompProperties_EWIndependentAgent : CompProperties
     public bool canAssaultByTransporter;
 
     /// <summary>
-    /// 可登上 Vehicle Framework 载具：右键「登上」选项由 Boarding 提供器转发（原版把建筑 /
-    /// 载具自带右键选项对全部机械体隐藏），岗位资格由 Patch_VehiclesRoleHandler 放行
+    /// 可登上 Vehicle Framework 载具：右键「登上」选项自 2026-12-03 起走原版 FromThing（总闸放行，
+    /// 原先的登乘转发提供器已删），岗位资格由 Patch_VehiclesRoleHandler 放行
     /// （CanOperateRole 排除 IsColonyMech）。软依赖，未装 VF 时无副作用。
     /// </summary>
     public bool canBoardVehicles;
@@ -65,6 +62,13 @@ public class CompEWIndependentAgent : ThingComp
         base.PostSpawnSetup(respawningAfterLoad);
 
         EnsureRelations();
+
+        // 登场即补一次信仰（幂等）：原版驾驶台的起航任务读操作者的信仰，此前由已删除的
+        // 载具转发提供器在右键时补，现在提前到登场时机；仅玩家阵营，敌对单位不沾玩家信仰。
+        if ((parent as Pawn)?.Faction == Faction.OfPlayer)
+        {
+            EnsureIdeology();
+        }
 
         if (!respawningAfterLoad)
         {
