@@ -120,7 +120,7 @@ public class ScenPart_EWLeftBehind : ScenPart
     public override void PostGameStart()
     {
         // PostGameStart 只在新开局流程末尾被调用一次；关闭判定需要的「游戏已启动」条件由
-        // Find.ProgramState == Playing 给出，部件不必（也不能，见类注释三）自己记状态。
+        // Current.ProgramState == Playing 给出，部件不必（也不能，见类注释三）自己记状态。
         var map = Find.CurrentMap;
         if (map != null)
         {
@@ -179,7 +179,7 @@ public class ScenPart_EWLeftBehind : ScenPart
 
     public override void Tick()
     {
-        if (Root.Current.ProgramState != ProgramState.Playing || Find.TickManager.TicksGame % CloseCheckIntervalTicks != 0)
+        if (Current.ProgramState != ProgramState.Playing || Find.TickManager.TicksGame % CloseCheckIntervalTicks != 0)
         {
             return;
         }

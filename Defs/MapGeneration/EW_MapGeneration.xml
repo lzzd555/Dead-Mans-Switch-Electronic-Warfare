@@ -65,7 +65,7 @@
 			<!-- 穿梭机：院子西侧停机坪，朝东（占地 5×3），开局无派系中立（骇开舱时自动接管）。 -->
 			<shuttleCell>(15,16)</shuttleCell>
 			<!-- 物资散落（用户设计 2026-12-03）：不是整齐的几摞，而是锚点附近散成小堆。 -->
-			<scatterRadius>5</scatterRadius>
+			<supplyScatterRadius>5</supplyScatterRadius>
 			<chemfuelPerPile>50</chemfuelPerPile>
 			<steelPerPile>25</steelPerPile>
 			<mealPerPile>5</mealPerPile>

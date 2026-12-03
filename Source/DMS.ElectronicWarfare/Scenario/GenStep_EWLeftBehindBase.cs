@@ -31,8 +31,12 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
     public int hangarWallFromZ = 15;
     public int hangarWallToZ = 32;
 
-    /// <summary>散落半径（格）：燃料 / 钢铁 / 食物按小堆散在锚点附近，不再是整齐的两三摞。</summary>
-    public int scatterRadius = 5;
+    /// <summary>
+    /// 物资散落半径（格）：燃料 / 钢铁 / 食物按小堆散在锚点附近，不再是整齐的两三摞。
+    /// 故意不叫 scatterRadius——基类 GenStep_FFFGarrisonedStructure 有同名字段（float，默认 24，
+    /// 守军刷新圈与战利品仓库矩形在用），XML 加载按名绑定，同名隐藏会让两处配置互相踩。
+    /// </summary>
+    public int supplyScatterRadius = 5;
 
     /// <summary>每小堆的数量：化合燃料 2×2 堆（共 200）、钢铁 2 锚点×3 堆（共 150）、食物屋里 2 堆 + 停机坪 2 堆（共 20）。</summary>
     public int chemfuelPerPile = 50;
@@ -116,18 +120,18 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
         // ② 化合燃料（必搬）：穿梭机旁散落成 4 小堆（2 锚点 × 2 堆 × 50，共 200——起飞至少 50，够飞约 25 格）。
         foreach (var local in chemfuelCells)
         {
-            EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.Chemfuel, chemfuelPerPile, 2, Local(local), map, scatterRadius);
+            EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.Chemfuel, chemfuelPerPile, 2, Local(local), map, supplyScatterRadius);
         }
 
         // ③ 可选战利品：钢铁在机库里散落成 6 小堆（2 锚点 × 3 堆 × 25，共 150）；
         //    包装食物屋里一半、停机坪一半（各 2 堆 × 5，共 20）；零部件一小堆。
         foreach (var local in steelCells)
         {
-            EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.Steel, steelPerPile, 3, Local(local), map, scatterRadius);
+            EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.Steel, steelPerPile, 3, Local(local), map, supplyScatterRadius);
         }
 
-        EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, mealPerPile, 2, Local(mealCell), map, scatterRadius);
-        EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, mealPerPile, 2, Local(shuttleMealCell), map, scatterRadius);
+        EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, mealPerPile, 2, Local(mealCell), map, supplyScatterRadius);
+        EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, mealPerPile, 2, Local(shuttleMealCell), map, supplyScatterRadius);
         EWLeftBehindUtility.SpawnStack(ThingDefOf.ComponentIndustrial, 10, PlaceNear(map, Local(componentCell), inside), map);
 
         // ④ 封存舱与开局站位：东侧仓库东南角。站位写入 PlayerStartSpot——原版 850 步会避开已占用矩形，
