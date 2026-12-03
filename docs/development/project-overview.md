@@ -44,6 +44,6 @@
 3. `.local/lookup/defs-v1-*.sqlite3` 可打开,但其中仅有 `installed game data`,没有项目或工坊 mod 数据;不得视作完整运行时 Def 集。
 4. 工坊「depends on」未能经接口写入(2026-11-24 试过三次),待在网页手动添加 Required Items。
 5. RimSage 在线/RimSearcher/DecompilerServer 未接入(可选,按需)。
-6. **2026-12-02 的「弃子」开局剧本、幽灵「救援」技能、封存舱与三个新补丁全部未实机**（静态检查齐备：构建 0 警 0 错、契约测试 67 项、VerifyPatches failed=0）。实机步骤见 [checkpoint.md](checkpoint.md)「下一动作」第 12 项。最大不确定项是「开局即非家园地图」（把开局图改挂为敌对据点）——没有原版剧本先例；其次是幽灵「进入穿梭机」的现有提供器从未实机复核，以及被携带的有意识单位（搬运容量、渲染、读档）无实机先例。
+6. **2026-12-02 的「弃子」开局剧本、幽灵「救援」技能、封存舱与三个新补丁尚未完整实机**：首轮实机（20:31 会话）确认加载 / 地图生成 / 伤势全部正常，但「开局即非家园」的改挂方案被原版击穿（`GameComponent_Anomaly.StartedNewGame` 解引用 `Find.AnyPlayerHomeMap` 空引用；`HistoryAutoRecorder.Tick` 在无家园时对开局空 `records` 取 `Last()`，每 tick 报错，单会话 3476 个），已改为开局保持玩家定居点、全员离开时 `settlement.Destroy()`；修复版待复测，步骤见 checkpoint「下一动作」第 12 项（**旧存档含坏状态，复测须开新局**）。其余风险：幽灵「进入穿梭机」的现有提供器从未实机复核；未征召幽灵跑「装运输舱」「加注燃料」需实测；被携带的有意识单位无实机先例。
 7. 剧本摆放坐标（穿梭机 / 封存舱 / 站位 / 物资 / 尸体）来自对 DMS 前进基地布局的静态解析，首次进游戏后须按日志 `left behind: …` 微调 `Defs/MapGeneration/EW_MapGeneration.xml`。
 8. 「救援」技能图标暂借原版 `UI/Commands/DropCarriedPawn`；`Ghost_Lockpick.png` 仍是占位图（见内容索引），两张都待作者替换。

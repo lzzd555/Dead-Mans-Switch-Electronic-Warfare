@@ -989,10 +989,15 @@ class RuntimeContractTests(unittest.TestCase):
 
         source = ROOT / "Source" / "DMS.ElectronicWarfare"
         utility = (source / "Abilities" / "EWHackUtility.cs").read_text()
-        # Scope agreed with the author: sealed doors and hostile-faction doors; jammed and hackable doors stay out.
+        # Scope（2026-12-03 用户放宽）：密封门 + 一切非我方门户（敌对/中立/友方皆可）；卡死门与
+        # 带骇入组件的门仍走原版骇入。自家门直接拒绝（没有开的必要）。
         self.assertIn("door is Building_RollingDoor_AccessLink link", utility)
         self.assertIn("door is Building_JammedDoor || door.TryGetComp<CompHackable>() != null", utility)
-        self.assertIn("door.Faction.HostileTo(Faction.OfPlayer)", utility)
+        self.assertIn("door.Faction == Faction.OfPlayer", utility)  # 只拒自家门
+        self.assertNotIn("!door.Faction.HostileTo(Faction.OfPlayer)", utility)  # 不再要求敌对
+        # 归属处理：敌对与无派系（中立）门接管 + 保持敞开；友方门只开门不窃取归属。
+        self.assertIn("door.Faction == null || door.Faction.HostileTo(picker.Faction)", utility)
+        self.assertIn("claimed = true", utility)
         # Sealed doors: Fortified's own release path. Other doors: capture, hold open, open.
         self.assertIn("link.activated = true;", utility)
         self.assertIn('AccessTools.FieldRefAccess<Building_Door, bool>("holdOpenInt")', utility)
@@ -1112,6 +1117,11 @@ class RuntimeContractTests(unittest.TestCase):
         job = jobs.find("JobDef[defName='DMS_EW_Rescue']")
         self.assertIsNotNone(job)
         self.assertEqual("Verse.AI.JobDriver_CastAbilityMelee", job.findtext("driverClass"))
+        # 2026-12-03 实机教训：EndCurrentJob 默认把携带物当场丢下（carryThingAfterJob=false）——
+        # 背起殖民者下一秒就落地。置 true 后施放完继续背着；后续 Wait/Goto/Wander 等原版作业的
+        # dropThingBeforeJob 全为 false，不会再丢——被背的人直到放下/入舱/幽灵倒下才重新行动。
+        self.assertEqual("true", job.findtext("carryThingAfterJob"))
+        self.assertEqual("false", job.findtext("dropThingBeforeJob"))
 
         ability = ET.parse(ROOT / "Defs" / "AbilityDefs" / "EW_GhostAbilities.xml").getroot().find(
             "AbilityDef[defName='DMS_EW_Ability_Rescue']"
@@ -1155,7 +1165,11 @@ class RuntimeContractTests(unittest.TestCase):
             "public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)",
         ):
             self.assertIn(override, effect)
-        self.assertIn("carrier.carryTracker.TryStartCarry(carried)", effect)
+        # 2026-12-03 实机教训：布尔重载 TryStartCarry 对「仍在场上」的目标一律失败（地图容器持有，
+        # 日志「already in another container」），表现为背不起未倒地的小人；必须走整数重载（SplitOff
+        # 先下架），与原版搬运作业 Toils_Haul.StartCarryThing 同款。
+        self.assertIn("carrier.carryTracker.TryStartCarry(carried, 1, reserve: false)", effect)
+        self.assertNotIn("carrier.carryTracker.TryStartCarry(carried)", effect)
 
     def test_carried_rendering_patches_are_class_level_and_only_touch_carriers(self):
         # 隐形时隐藏背上的单位、被携带者画成躺卧。两个补丁都用类级注解（方法级注解会被静默跳过，见 2026-11-30 事故）。
@@ -1211,6 +1225,11 @@ class RuntimeContractTests(unittest.TestCase):
         # 先转阵营再弹舱：弹出时的 SpawnSetup 走玩家阵营的现有链路。
         self.assertLess(source.index("pawn.SetFaction(Faction.OfPlayer)"), source.index("base.Open()"))
         self.assertIn("pawn.needs.energy.CurLevel = pawn.needs.energy.MaxLevel", source)
+        # 2026-12-03 用户设计：骇开舱（幽灵苏醒）时才把穿梭机的自动加注打开——转移工作从此开始。
+        self.assertIn("PowerUpScenarioShuttle();", source)
+        self.assertLess(source.index("PowerUpScenarioShuttle();"), source.index("private void PowerUpScenarioShuttle"))
+        self.assertIn("refuelable.allowAutoRefuel = true", source)
+        self.assertIn("thing.SetFaction(Faction.OfPlayer)", source)  # 骇开舱时接管中立的穿梭机
         self.assertIn("capsule.Seal(occupant)", self.source("Scenario", "EWLeftBehindUtility.cs"))
 
     def test_left_behind_scenario_wires_map_site_and_capsule(self):
@@ -1246,18 +1265,20 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertEqual("0~0", step.findtext("randomOffset"), "the base must be centred for the local offsets")
         self.assertEqual("false", step.findtext("spawnDefenders"))  # 守军由子类按固定点数生成
         self.assertGreater(float(step.findtext("garrisonPoints")), 0)
+        # 2026-12-02 第二次实机教训：驻巡半径 16 罩进东侧机库（其西面原本大半敞开），守军视线锁定
+        # 未隐形的开局佣兵，一开场就围攻。巡逻圈收紧到够不着机库（基地中心到开局点约 17.5 格），
+        # 刷新点另须避开开局站位（TryFindRandomCellNear 纯随机落点、不查墙与视线）。
+        self.assertLessEqual(float(step.findtext("defendRadius")), 12)
+        self.assertGreaterEqual(float(step.findtext("minDistanceFromStart")), 15)
+        for field in ("hangarWallX", "hangarWallFromZ", "hangarWallToZ"):
+            self.assertIsNotNone(step.find(field), field)  # 机库西墙补墙列
+        self.assertLess(int(step.findtext("hangarWallFromZ")), int(step.findtext("hangarWallToZ")))
         self.assertEqual("DMS_SiteStruct", step.findtext("satelliteScatter/li/tag"))  # 中型废墟
-        for field in ("shuttleCell", "capsuleCell", "startCell", "mealCell", "componentCell"):
+        for field in ("shuttleCell", "capsuleCell", "startCell", "mealCell", "shuttleMealCell", "componentCell",
+                      "scatterRadius", "chemfuelPerPile", "steelPerPile", "mealPerPile"):
             self.assertIsNotNone(step.find(field), field)
         self.assertEqual(2, len(step.findall("chemfuelCells/li")), "chemfuel is the mandatory haul")
         self.assertGreater(len(step.findall("corpseCells/li")), 0, "teammate corpses")
-
-        site = ET.parse(ROOT / "Defs" / "Sites" / "EW_Sites.xml").getroot().find(
-            "SitePartDef[defName='DMS_EW_SitePart_LeftBehindBase']"
-        )
-        self.assertIsNotNone(site)
-        # 最基础的 SitePartWorker：玩家离开后据点随地图一起消失（用户决定：飞走后一起消失）。
-        self.assertEqual("SitePartWorker", site.findtext("workerClass"))
 
         gen_step = self.source("Scenario", "GenStep_EWLeftBehindBase.cs")
         self.assertIn(": GenStep_FFFGarrisonedStructure", gen_step)
@@ -1265,16 +1286,106 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("if (!hasLastStructure)", gen_step)
         self.assertIn("MapGenerator.PlayerStartSpot = startPos;", gen_step)  # 原版出生点会避开已占用矩形
         self.assertIn("fuelled: false", gen_step)  # 空箱，必须加注
+        # 机库西面补墙 + 保底门：开局点对守军必须是视线盲区；整列无门时要补门，不能把人封死。
+        self.assertIn("SealHangarWestFace(map, origin);", gen_step)
+        # 2026-12-03 用户定稿（纠正上一轮）：小屋不需要门——卷帘门全部拆除、原位换与周围相同的钢墙；
+        # 整个小屋（含墙体与家什）转无派系中立。出路 = 认领（claimable 默认 true）+ 拆墙，时机由玩家掌握。
+        self.assertIn("door.Destroy();\n            foreach (var cell in footprint)", gen_step)
+        # 只拆卷帘门（Fortified 滚动门一系）；钢制人员门保留并随整屋转中立（玩家的正式出口）。
+        self.assertIn("door is Fortified.Building_RollingDoor", gen_step)
+        self.assertIn("ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.Steel)", gen_step)
+        self.assertIn("edifice.SetFaction(null)", gen_step)
+        self.assertNotIn("SetFaction(Faction.OfPlayer)", gen_step, "小屋是中立而非玩家所有")
+        # 允许区域矩形含墙线（拆墙目标格不能被区域拦下）。
+        self.assertIn("origin.x + hangarWallX, origin.z + hangarWallFromZ - 1", gen_step)
+        # 穿梭机开局无派系中立（不是玩家资产、不挂自动加注需求），骇开舱时接管并打开。
+        self.assertIn("refuelable.allowAutoRefuel = false", self.source("Scenario", "EWLeftBehindUtility.cs"))
+        self.assertNotIn("shuttle.SetFaction(Faction.OfPlayer)", self.source("Scenario", "EWLeftBehindUtility.cs"))
+        # 守军：刷新避开开局站位，巡逻半径用 defendRadius（照抄 Fortified 传参会把 defendRadius 传成
+        # wanderRadius，巡逻范围落到默认 28，一圈罩回机库）。
+        self.assertIn("SpawnGarrison(map, startPos);", gen_step)
+        self.assertIn("c.DistanceTo(avoidStart) >= minDistanceFromStart", gen_step)
+        self.assertIn("new LordJob_DefendPoint(center, null, defendRadius", gen_step)
+        self.assertNotIn("new LordJob_DefendPoint(center, defendRadius", gen_step)
 
         # GenerateIntoMap / PostMapGenerate 对之后生成的每张图都会调用，必须只处理开局图。
         part = self.source("Scenario", "ScenPart_EWLeftBehind.cs")
-        self.assertIn('public const string SitePartDefName = "DMS_EW_SitePart_LeftBehindBase";', part)
-        self.assertIn("if (mapDone || Find.GameInitData == null || !map.IsStartingMap)", part)
+        # 2026-12-03 第五次实机教训：ScenPart 实例挂在 Def 上、整个进程会话只加载一次——同一会话
+        # 开第二局会复用上一局的实例，任何实例状态都会污染下一局（上一局残留的 mapDone 让第二局
+        # 封存舱/幽灵/佣兵全没生成）。部件必须彻底无状态：守卫只看实时条件，跨调用数据（机库矩形）
+        # 存 MapComponent_EWLeftBehind。
+        self.assertIn("if (Find.GameInitData == null || !map.IsStartingMap)", part)
+        for banned in ("bool mapDone", "mapDone =", "mapDone ||", "bool started", "bool closed", "Scribe_Values.Look"):
+            self.assertNotIn(banned, part, f"ScenPart 不得持有实例状态：{banned}")
+        self.assertIn("MapComponent_EWLeftBehind>().hangarRect", part)
+        self.assertIn("Root.Current.ProgramState != ProgramState.Playing", part)
         self.assertIn("if (!map.IsStartingMap)", part)
         self.assertIn("EWLeftBehindUtility.Wound(pawn)", part)
-        # 开局即非家园：先改挂据点、后销毁定居点（顺序反了会把地图一起销毁）。
-        self.assertLess(part.index("map.info.parent = site;"), part.index("settlement.Destroy();"))
-        self.assertIn("map?.Parent is not Settlement settlement", part)
+        # 2026-12-02 首次实机教训：开局图必须先是玩家家园（GameComponent_Anomaly.StartedNewGame 与
+        # HistoryAutoRecorder.Tick 都硬性假设开局存在 AnyPlayerHomeMap，开局即改挂据点会让后者每 tick
+        # 报「空序列」）。改为全员离开时销毁定居点与地图（settlement.Destroy()，不留残迹）。
+        self.assertNotIn("map.info.parent", part)
+        self.assertNotIn("SiteMaker", part)
+        tick_body = part.split("public override void Tick()", 1)[1].split("private static bool AnyPlayerPawnOnMap", 1)[0]
+        self.assertIn("settlement.Destroy();", tick_body)
+        self.assertIn("if (AnyPlayerPawnOnMap(map))", tick_body)
+        self.assertIn("map.Parent is not Settlement settlement", tick_body)
+        # 判定口径：场上 + 容器/背负中的玩家单位；幽灵按独立作战组件识别，封存中的无派系幽灵不算。
+        self.assertIn("pawn.SpawnedOrAnyParentSpawned && IsPlayerUnit(pawn)", part)
+        self.assertIn(
+            "pawn.IsColonist || pawn.GetComp<CompEWIndependentAgent>() != null",
+            part,
+        )
+        # 2026-12-02 第三次实机教训：未征召的开局佣兵会自己闲逛 / 接加注工作走出封闭机库撞上守军
+        # （「门开了一下」）——开局把他限制在只覆盖机库内部的玩家允许区域里（原版逆重飞船开局同款
+        # 手法）。MapGenerator 的变量在生成结束后即被 ClearWorkingData 清空，机库矩形必须在生成
+        # 期间（GenerateIntoMap）存进实例字段，PostGameStart 才读得到。
+        self.assertIn("HangarRectVar", self.source("Scenario", "EWLeftBehindUtility.cs"))
+        self.assertIn("MapGenerator.SetVar(EWLeftBehindUtility.HangarRectVar", gen_step)
+        self.assertIn(
+            "MapComponent_EWLeftBehind>().hangarRect =\n            MapGenerator.GetVar<CellRect>(EWLeftBehindUtility.HangarRectVar);", part
+        )
+        self.assertIn("RestrictStartersToHangar(map.GetComponent<MapComponent_EWLeftBehind>().hangarRect);", part)
+        restrict_body = part.split("private static void RestrictStartersToHangar", 1)[1]
+        self.assertIn("TryMakeNewAllowed", restrict_body)
+        self.assertIn(
+            "foreach (var cell in rect.ClipInsideMap(map))\n        {\n            // 墙格也照划：区域既拦「站过去」也拦「对墙作业」，墙不在区域内的话拆墙出不去。\n            area[cell] = true;", 
+            restrict_body,
+        )
+        self.assertIn("AreaRestrictionInPawnCurrentMap = area", restrict_body)
+        self.assertIn("GetComp<CompEWIndependentAgent>() != null", restrict_body)  # 幽灵绝不能被限制
+        self.assertIn('"DMS.EW.StarterConfined".Translate', restrict_body)  # 告知玩家如何解除
+        for language in ("English", "ChineseSimplified"):
+            keyed = ET.parse(ROOT / "Languages" / language / "Keyed" / "DMS-EW.xml")
+            for key in ("DMS.EW.HangarAreaLabel", "DMS.EW.StarterConfined"):
+                self.assertTrue(keyed.findtext(key), f"{language}: {key}")
+
+    def test_left_behind_starter_wound_is_a_fixed_two_day_cap(self):
+        # 2026-12-02 用户反馈改版：随机 Crack/Bruise 叠加疼痛不可控（首次实机日志里 Katten 差点疼倒），
+        # 改为固定 hediff——意识与移动上限各 50%、2 天（120000 ticks）消退、无疼痛不可治疗，必然不倒地。
+        hediff = ET.parse(ROOT / "Defs" / "HediffDefs" / "EW_Scenario.xml").getroot().find(
+            "HediffDef[defName='DMS_EW_H_GraveInjury']"
+        )
+        self.assertIsNotNone(hediff)
+        self.assertEqual("HediffWithComps", hediff.findtext("hediffClass"))  # 带 comps 必须可 tick
+        disappears = hediff.find("comps/li[@Class='HediffCompProperties_Disappears']")
+        self.assertIsNotNone(disappears)
+        self.assertEqual("120000", disappears.findtext("disappearsAfterTicks"))
+        self.assertEqual("true", disappears.findtext("showRemainingTime"))
+        caps = {li.findtext("capacity"): li.findtext("setMax") for li in hediff.findall("stages/li/capMods/li")}
+        self.assertEqual({"Consciousness": "0.5", "Moving": "0.5"}, caps)
+        # 固定压制型：不是伤口，不产生疼痛，也不需要倒地兜底。
+        self.assertIsNone(hediff.find("injuryProps"))
+        self.assertNotEqual("true", hediff.findtext("tendable"))
+        self.assertIsNone(hediff.find("stages/li/painOffset"))
+
+        utility = self.source("Scenario", "EWLeftBehindUtility.cs")
+        self.assertIn('public const string GraveInjuryHediffDefName = "DMS_EW_H_GraveInjury";', utility)
+        self.assertIn("HediffMaker.MakeHediff(def, pawn)", utility)
+        self.assertIn("pawn.health.AddHediff(hediff)", utility)
+        # 旧随机伤口模型（按名取原版伤口 + 倒地时撤伤兜底）应彻底移除；注释里的历史说明不算。
+        for gone in ('GetNamedSilentFail("Crack")', 'GetNamedSilentFail("Bruise")', "RemoveHediff", "BodyPartDefOf.Leg"):
+            self.assertNotIn(gone, utility, gone)
 
     def test_left_behind_def_references_resolve_inside_the_mod(self):
         def_names = set()
@@ -1287,10 +1398,10 @@ class RuntimeContractTests(unittest.TestCase):
             "DMS_EW_ScenPart_LeftBehind",
             "DMS_EW_MapGenerator_LeftBehind",
             "DMS_EW_GenStep_LeftBehindBase",
-            "DMS_EW_SitePart_LeftBehindBase",
             "DMS_EW_StasisCapsule",
             "DMS_EW_Ability_Rescue",
             "DMS_EW_Rescue",
+            "DMS_EW_H_GraveInjury",
         ):
             self.assertIn(def_name, def_names, def_name)
 
@@ -1304,10 +1415,11 @@ class RuntimeContractTests(unittest.TestCase):
                 "DMS_EW_StasisCapsule.description",
                 "DMS_EW_StasisCapsule.comps.0.hackedMessage",
             ),
-            ("SitePartDef", "EW_Sites.xml"): ("DMS_EW_SitePart_LeftBehindBase.label",),
             ("ScenarioDef", "EW_Scenarios.xml"): (
                 "DMS_EW_Scenario_LeftBehind.label",
                 "DMS_EW_Scenario_LeftBehind.description",
+                # 详情面板读 Scenario.description（由 def.description 在解析期拷贝），zh 必须单独给这条键。
+                "DMS_EW_Scenario_LeftBehind.scenario.description",
                 "DMS_EW_Scenario_LeftBehind.scenario.parts.GameStartDialog.text",
             ),
             ("ScenPartDef", "EW_ScenParts.xml"): ("DMS_EW_ScenPart_LeftBehind.label",),
@@ -1319,9 +1431,11 @@ class RuntimeContractTests(unittest.TestCase):
 
         def keyed_keys(language):
             root = ET.parse(ROOT / "Languages" / language / "Keyed" / "DMS-EW.xml").getroot()
-            return {node.tag for node in root if node.tag.startswith(("DMS.EW.Rescue", "DMS.EW.Stasis", "DMS.EW.DevLeftBehind", "DMS.EW.DevWounded"))}
+            return {node.tag for node in root if node.tag.startswith((
+                "DMS.EW.Rescue", "DMS.EW.Stasis", "DMS.EW.DevLeftBehind", "DMS.EW.DevWounded", "DMS.EW.EscapeMapClosed",
+            ))}
 
-        self.assertEqual(8, len(keyed_keys("English")))
+        self.assertEqual(9, len(keyed_keys("English")))
         self.assertEqual(keyed_keys("English"), keyed_keys("ChineseSimplified"))
 
 
