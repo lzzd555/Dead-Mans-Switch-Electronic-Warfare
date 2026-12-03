@@ -73,7 +73,7 @@
 	<AbilityDef>
 		<defName>DMS_EW_Ability_Lockpick</defName>
 		<label>hack/lockpick</label>
-			<description>Override the electronic lock of a sealed door or a hostile faction's door. Walk up to the door and work for 3 seconds (shortened by the aiming time factor); no cooldown. The door is then captured and held open. This quiet intrusion does not break the tactical stealth cloak.</description>
+			<description>Override the electronic lock of a sealed door or any door not your own - hostile, neutral or allied. Walk up to the door and work for 3 seconds (shortened by the aiming time factor); no cooldown. Hostile and neutral doors are captured and held open; allied doors are simply opened for you. This quiet intrusion does not break the tactical stealth cloak.</description>
 		<iconPath>UI/Ability/Ghost_Lockpick</iconPath>
 		<jobDef>CastAbilityOnThingMelee</jobDef>
 		<showCastingProgressBar>true</showCastingProgressBar>

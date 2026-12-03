@@ -47,10 +47,11 @@ public static class EWHackUtility
             return false;
         }
 
-        // 敌方阵营的门。
-        if (door.Faction == null || !door.Faction.HostileTo(Faction.OfPlayer))
+        // 2026-12-03 用户要求：中立、友方的门也可以开（无派系门同样），只有自己家的门没有开的必要。
+        // 开了以后对非友方门会顺手接管归属（见 Unlock）。
+        if (door.Faction == Faction.OfPlayer)
         {
-            reason = "DMS.EW.LockpickImmune".Translate(door.LabelCap);
+            reason = "DMS.EW.LockpickUnlocked".Translate(door.LabelCap);
             return false;
         }
         return true;
@@ -58,7 +59,9 @@ public static class EWHackUtility
 
     /// <summary>
     /// 开锁：密封门复刻 Fortified.Notify_AccessKeyUsed 的放行路径（激活 → 归属 → 开门），
-    /// AlwaysOpen 自此为真，永不自动关闭；敌方门归我方所有并打开「保持敞开」。
+    /// AlwaysOpen 自此为真，永不自动关闭。归属处理（2026-12-03 用户要求放开阵营限制后细分）：
+    /// 敌对与无派系（中立）的门接管为我方并「保持敞开」——中立门本来就是可认领的；**友方的门只
+    /// 帮忙打开，不窃取归属**。
     /// </summary>
     public static bool Unlock(Thing target, Pawn picker)
     {
@@ -70,7 +73,11 @@ public static class EWHackUtility
         if (target is Building_RollingDoor_AccessLink link)
         {
             link.activated = true;
-            link.SetFaction(picker.Faction);
+            if (link.Faction == null || link.Faction.HostileTo(picker.Faction))
+            {
+                link.SetFaction(picker.Faction);
+            }
+
             link.StartManualOpenBy(picker);
             ElectronicWarfareMod.Log($"lockpick: sealed door {link.LabelCap} activated by {picker.LabelShort}");
             return true;
@@ -79,10 +86,17 @@ public static class EWHackUtility
         if (target is Building_Door door)
         {
             var was = door.Faction;
-            door.SetFaction(picker.Faction);
-            HoldOpen(door);
+            var claimed = false;
+            if (door.Faction == null || door.Faction.HostileTo(picker.Faction))
+            {
+                door.SetFaction(picker.Faction);
+                HoldOpen(door);
+                claimed = true;
+            }
+
             door.StartManualOpenBy(picker);
-            ElectronicWarfareMod.Log($"lockpick: door {door.LabelCap} (faction {was?.ToStringSafe() ?? "none"} → {door.Faction?.ToStringSafe() ?? "none"}) opened and held by {picker.LabelShort}");
+            ElectronicWarfareMod.Log(
+                $"lockpick: door {door.LabelCap} (faction {was?.ToStringSafe() ?? "none"}{(claimed ? $" → {door.Faction?.ToStringSafe() ?? "none"}" : ", kept")} ) opened by {picker.LabelShort}");
             return true;
         }
 

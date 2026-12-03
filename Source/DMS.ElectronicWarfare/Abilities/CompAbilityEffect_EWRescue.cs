@@ -58,9 +58,12 @@ public class CompAbilityEffect_EWRescue : CompAbilityEffect
             return;
         }
 
-        if (!carrier.carryTracker.TryStartCarry(carried))
+        // 2026-12-03 实机教训：必须走整数重载（原版搬运作业 Toils_Haul.StartCarryThing 同款）——
+        // 它内部的 SplitOff 会把还「在场」的目标先下架再入容器；布尔重载直接 TryAdd，对一切仍在场上的
+        // 东西都会被地图容器拦下（日志实证：「already in another container … Map-0-PlayerHome」），
+        // 表现为只能背起倒地后被放下的单位、背不起还在场上的单位。
+        if (carrier.carryTracker.TryStartCarry(carried, 1, reserve: false) == 0)
         {
-            // 搬运槽拒收（理论上只发生在容器状态异常时）；不补日志以外的处理。
             ElectronicWarfareMod.Log($"rescue: {carrier.LabelShort} could not start carrying {carried.LabelShort}");
             return;
         }

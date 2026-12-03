@@ -6,7 +6,7 @@
 	<DMS_EW_Ability_LongJump.label>战术长跳</DMS_EW_Ability_LongJump.label>
 	<DMS_EW_Ability_LongJump.description>以高功率人工肌群进行远距离战术跳跃，可跨越地形与掩体切入敌阵或快速脱离。</DMS_EW_Ability_LongJump.description>
 	<DMS_EW_Ability_Lockpick.label>骇入/开锁</DMS_EW_Ability_Lockpick.label>
-	<DMS_EW_Ability_Lockpick.description>破解密封门或敌方阵营门的电子门锁。走到门边骇入 3 秒（随瞄准时间系数缩短），无冷却；完成后门归我方所有并保持敞开。静默作业，不会打断战术隐身斗篷的隐身。</DMS_EW_Ability_Lockpick.description>
+	<DMS_EW_Ability_Lockpick.description>破解密封门或任何非我方门户的电子门锁——敌对、中立、友方皆可。走到门边骇入 3 秒（随瞄准时间系数缩短），无冷却；敌对与中立的门完成后归我方所有并保持敞开，友方的门只是替你打开。静默作业，不会打断战术隐身斗篷的隐身。</DMS_EW_Ability_Lockpick.description>
 	<DMS_EW_Ability_Rescue.label>救援</DMS_EW_Ability_Rescue.label>
 	<DMS_EW_Ability_Rescue.description>走到一名体型不大于 1 的友方单位身旁把它背起来——受伤、倒地或站着都行。背人是静默动作：不会打断战术隐身斗篷的隐身，背上的单位也随你一起隐形。用「放下」按钮把它放下来，也可以右键床、穿梭机或休眠舱把它放进去。</DMS_EW_Ability_Rescue.description>
 </LanguageData>

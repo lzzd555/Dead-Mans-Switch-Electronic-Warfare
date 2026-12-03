@@ -39,5 +39,11 @@
 		<neverShowWeapon>true</neverShowWeapon>
 		<tryStartFlying>true</tryStartFlying>
 		<overrideFlyChance>1</overrideFlyChance>
+		<!-- 2026-12-03 实机教训：作业结束时 Pawn_JobTracker.EndCurrentJob 默认把携带物当场丢下
+		     （carryThingAfterJob 默认 false）——背起殖民者下一秒就落地。置 true 后施放完继续背着；
+		     后续的待命/移动等原版作业（Wait/Goto/Wander 的 dropThingBeforeJob 全为 false）都不会再丢，
+		     背上的人直到玩家下令放下 / 放进穿梭机或病床、或幽灵倒下才会重新落地行动。 -->
+		<carryThingAfterJob>true</carryThingAfterJob>
+		<dropThingBeforeJob>false</dropThingBeforeJob>
 	</JobDef>
 </Defs>
