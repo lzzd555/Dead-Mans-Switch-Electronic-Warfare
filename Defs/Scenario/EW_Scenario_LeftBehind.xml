@@ -21,7 +21,7 @@
 	<ScenarioDef MayRequire="Ludeon.RimWorld.Odyssey" ParentName="ScenarioBase">
 		<defName>DMS_EW_Scenario_LeftBehind</defName>
 		<label>Left Behind</label>
-		<description>The job was simple on paper: hit the remnant forward base, crack the stasis capsule in their depot, and exfiltrate with the MG-KM "Ghost" sealed inside. It went wrong at the wire. The survivors pulled out and left you where you fell - a cracked leg, a dead radio, and a garrison that has no idea anyone is still breathing.\n\nThe capsule is still here. So is the shuttle your team came in on, sitting dry in the courtyard.\n\nHack the capsule open. Stay out of the garrison's sight. Fuel the shuttle, take what you can carry, and get out.\n\nNote: This is a stealth scenario. You start with one wounded colonist inside a hostile base, and there is no colony to fall back on.</description>
+		<description>The job was simple on paper: hit the remnant forward base and crack the stasis capsule in their depot. It went wrong at the wire. The survivors pulled out and left you where you fell - gravely wounded, radio dead, and a garrison that will finish you the moment it finds you.\n\nThere is no plan left. There is one mad bet: the sealed capsule in this hangar still has power, and something military is sleeping inside it. Crack it open, and you are gambling your last breath that whatever climbs out sides with you.\n\nThe shuttle your team came in on is still parked in the courtyard, dry and unclaimed. If the bet pays, fuel it, take what you can carry, and get out.\n\nNote: Your starting colonist is badly hurt - consciousness and moving capped at half for two days - and there is no colony to fall back on. This is a stealth scenario.</description>
 		<scenario>
 			<name>Left Behind</name>
 			<summary>A wounded mercenary left behind in a hostile base, and a Ghost in a stasis capsule. Escape.</summary>
@@ -33,7 +33,7 @@
 				<!-- 开场白：顺手把玩法要点告诉玩家。 -->
 				<li Class="ScenPart_GameStartDialog">
 					<def>GameStartDialog</def>
-					<text>Comms: dead.\n\nTeam: gone.\n\nLeg: cracked.\n\n...But the capsule still has power, and the garrison does not know you are here.\n\n"Wake up, Ghost. We're going home."\n\n- Hack the stasis capsule to release the Ghost.\n- Draft the Ghost. Its tactical stealth cloak needs 10 quiet seconds to engage, and holds while it only moves or stays put.\n- Use rescue carry to pick your colonist up. Carrying is silent; hauling and other work are not.\n- Carry your colonist to the shuttle and place them inside, then board.\n- The shuttle needs chemfuel. Haul it over, or load it as cargo and refuel from cargo.</text>
+					<text>Comms: dead.\n\nTeam: gone.\n\nBlood: leaving.\n\nOne card left to play. The capsule in this hangar still has power, and something military is sealed inside. Savior or executioner - nobody knows. It is the only bet left on the table.\n\nAll in.\n\n- Hack the stasis capsule and pray. Only once it wakes does the Ghost claim the shuttle and open the way out.\n- The hangar is neutral ground: its steel doors open for you, and its walls can be claimed and torn down if you want a private exit.\n- The Ghost's tactical stealth cloak needs 10 quiet seconds to engage, and holds while it only moves or stays put.\n- Rescue-carry your colonist - standing or downed. Carrying is silent; hauling and other work are not.\n- The shuttle needs chemfuel, scattered around the pad. Fuel up and fly.</text>
 					<closeSound>GameStartSting</closeSound>
 				</li>
 

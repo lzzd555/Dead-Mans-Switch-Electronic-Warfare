@@ -46,21 +46,40 @@
 				</li>
 			</satelliteScatter>
 
-			<!-- 守军：600 点的遗民战斗组，围绕基地中心 16 格驻防（与 DMS 站点的最低威胁点数持平）。 -->
+			<!-- 守军：600 点的遗民战斗组（与 DMS 站点的最低威胁点数持平），围绕基地中心驻巡。
+			     2026-12-02 第二次实机教训：半径 16 的刷点 / 巡逻圈罩进东侧机库（机库西面原本大半敞开），
+			     守军直接视线锁定未隐形的开局佣兵，一开场就围攻。收到 11 只覆盖中院：机库门口与停机坪
+			     都不巡，穿院子的逃脱路线仍要躲着他们走。 -->
 			<garrisonPoints>600</garrisonPoints>
-			<defendRadius>16</defendRadius>
+			<defendRadius>11</defendRadius>
+			<!-- 守军刷新点再离开局站位至少 18 格（刷新是纯随机落点、不查墙与视线）。 -->
+			<minDistanceFromStart>18</minDistanceFromStart>
 
-			<!-- 穿梭机：院子西侧停机坪，朝东（占地 5×3）。 -->
+			<!-- 机库西墙补墙列（基地本地坐标，z 含两端）：DMS 布局这列只有零星墙段与卷帘门，其余十余格
+			     敞开。卷帘门（Fortified 滚动门一系）拆除换成同款钢墙、空缺格补齐；原有钢制人员门保留并
+			     随整屋转无派系中立，是玩家的正式出口（2026-12-03 用户定稿：卷帘门不要、钢铁门保留且中立）。 -->
+			<hangarWallX>38</hangarWallX>
+			<hangarWallFromZ>15</hangarWallFromZ>
+			<hangarWallToZ>32</hangarWallToZ>
+
+			<!-- 穿梭机：院子西侧停机坪，朝东（占地 5×3），开局无派系中立（骇开舱时自动接管）。 -->
 			<shuttleCell>(15,16)</shuttleCell>
-			<!-- 化合燃料（必搬）：穿梭机南侧，两堆各 100。 -->
+			<!-- 物资散落（用户设计 2026-12-03）：不是整齐的几摞，而是锚点附近散成小堆。 -->
+			<scatterRadius>5</scatterRadius>
+			<chemfuelPerPile>50</chemfuelPerPile>
+			<steelPerPile>25</steelPerPile>
+			<mealPerPile>5</mealPerPile>
+			<!-- 化合燃料（必搬）：穿梭机旁散成 4 小堆（2 锚点 × 2 堆，共 200）。 -->
 			<chemfuelCells>
 				<li>(12,13)</li>
 				<li>(13,13)</li>
 			</chemfuelCells>
+			<!-- 包装食物：屋里一半、停机坪一半（各 2 小堆）。 -->
+			<shuttleMealCell>(13,15)</shuttleMealCell>
 			<!-- 封存舱与开局站位：东侧仓库东南角。 -->
 			<capsuleCell>(44,19)</capsuleCell>
 			<startCell>(43,19)</startCell>
-			<!-- 可选战利品：封存舱旁（钢铁两堆各 75 / 包装食物 20 / 零部件 10）。 -->
+			<!-- 可选战利品：钢铁在机库里散成 6 小堆（2 锚点 × 3 堆 × 25，共 150）；零部件一小堆。 -->
 			<steelCells>
 				<li>(41,17)</li>
 				<li>(42,17)</li>

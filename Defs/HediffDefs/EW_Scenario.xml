@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 「弃子」开局的固定伤势（2026-12-02，应用户要求取代随机伤口：随机 Crack/Bruise 叠加疼痛不可控，
+	     容易把开局单位直接疼倒）。单阶段、无疼痛、不可治疗：意识与移动上限各 50%（setMax 封顶，
+	     原版麻醉剂同款写法），2 天（120000 ticks）后随 HediffComp_Disappears 自行消退——
+	     意识 0.5 远高于倒地阈值，开局单位必然站得住、但只能半速挪动。 -->
+	<HediffDef>
+		<defName>DMS_EW_H_GraveInjury</defName>
+		<label>gravely wounded</label>
+		<labelNoun>a grave wounding</labelNoun>
+		<description>Untreated internal trauma from the firefight. Until it heals on its own, this pawn cannot stay fully conscious or move faster than half pace.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<isBad>true</isBad>
+		<tendable>false</tendable>
+		<initialSeverity>1</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<comps>
+			<li Class="HediffCompProperties_Disappears">
+				<disappearsAfterTicks>120000</disappearsAfterTicks>
+				<showRemainingTime>true</showRemainingTime>
+			</li>
+		</comps>
+		<stages>
+			<li>
+				<capMods>
+					<li>
+						<capacity>Consciousness</capacity>
+						<setMax>0.5</setMax>
+					</li>
+					<li>
+						<capacity>Moving</capacity>
+						<setMax>0.5</setMax>
+					</li>
+				</capMods>
+			</li>
+		</stages>
+	</HediffDef>
+
+</Defs>

@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using DMS.ElectronicWarfare.Buildings;
 using RimWorld;
 using RimWorld.Planet;
@@ -26,10 +24,14 @@ public static class EWLeftBehindUtility
     public const string CloakDefName = "DMS_EW_Apparel_StealthCloak";
     public const string BeltDefName = "DMS_EW_Belt_ElectroFear";
 
+    /// <summary>开局佣兵的固定伤势（意识 / 移动上限 50%，2 天消退）。</summary>
+    public const string GraveInjuryHediffDefName = "DMS_EW_H_GraveInjury";
+
     /// <summary>MapGenerator 变量名：生成步骤写入，剧本部件读取。</summary>
     public const string StartCellVar = "DMS_EW_LeftBehind_StartCell";
     public const string CapsuleCellVar = "DMS_EW_LeftBehind_CapsuleCell";
     public const string ShuttleCenterVar = "DMS_EW_LeftBehind_ShuttleCenter";
+    public const string HangarRectVar = "DMS_EW_LeftBehind_HangarRect";
 
     /// <summary>封存舱里幽灵的穿戴（先腰带后斗篷，层位不重叠）。</summary>
     public static readonly string[] SealedGhostApparel = { BeltDefName, CloakDefName };
@@ -102,8 +104,10 @@ public static class EWLeftBehindUtility
     }
 
     /// <summary>
-    /// 生成玩家阵营的穿梭机。空箱时把出厂燃料放干——原版 CompRefuelable 在登场时按目标油位加满，
-    /// 这里放光后 ShouldAutoRefuelNow 成立，未征召的搬运工会自动去加注（加注本身没有单位种类门槛）。
+    /// 生成穿梭机（用户设计 2026-12-03 定稿）：开局**无派系中立**——不属于玩家，没有任何「占用」：
+    /// 不挂加注需求（空箱放干出厂燃料 + 关自动加注），也不进殖民者建筑清单。玩家可以随时用「认领」
+    /// 设计器接管（def 未关 claimable）；骇开封存舱（幽灵苏醒）时 Building_EWStasisCapsule.
+    /// OnHacked 也会自动接管并打开自动加注，转移工作从那一刻开始。
     /// </summary>
     public static Building SpawnShuttle(IntVec3 center, Map map, Rot4 rot, bool fuelled)
     {
@@ -116,7 +120,6 @@ public static class EWLeftBehindUtility
 
         var shuttle = (Building)ThingMaker.MakeThing(def);
         GenSpawn.Spawn(shuttle, center, map, rot);
-        shuttle.SetFaction(Faction.OfPlayer);
 
         if (!fuelled)
         {
@@ -124,6 +127,7 @@ public static class EWLeftBehindUtility
             if (refuelable != null)
             {
                 refuelable.ConsumeFuel(refuelable.Fuel);
+                refuelable.allowAutoRefuel = false;
             }
         }
 
@@ -141,6 +145,29 @@ public static class EWLeftBehindUtility
         var thing = ThingMaker.MakeThing(def);
         thing.stackCount = Mathf.Min(count, def.stackLimit);
         return GenPlace.TryPlaceThing(thing, near, map, ThingPlaceMode.Near) ? thing : null;
+    }
+
+    /// <summary>
+    /// 把物资散落成若干小堆（用户设计 2026-12-03）：不再是整齐的一两摞，而是逃跑时慌乱丢下的样子——
+    /// 每堆在锚点 radius 格内随机落点，SpawnStack 自己还会再 Near 兜底。
+    /// </summary>
+    public static void SpawnScatteredStacks(ThingDef def, int perPile, int piles, IntVec3 near, Map map, int radius)
+    {
+        if (def == null)
+        {
+            return;
+        }
+
+        for (var i = 0; i < piles; i++)
+        {
+            var cell = CellFinder.RandomClosewalkCellNear(near, map, radius, null);
+            if (!cell.IsValid)
+            {
+                cell = near;
+            }
+
+            SpawnStack(def, perPile, cell, map);
+        }
     }
 
     /// <summary>
@@ -178,60 +205,29 @@ public static class EWLeftBehindUtility
     }
 
     /// <summary>
-    /// 开局佣兵的伤势：双腿骨裂（Crack）+ 躯干与一臂淤伤（Bruise）。两种伤都不出血（InjuryBase 没有 bleedRate），
-    /// 所以开局稳定、不会流血致死，也不会感染；骨裂按部位生命的 55% 给严重度，移速与意识都被压下来但不会倒地。
-    /// 伤完若仍倒地（体型/健康缩放导致），撤掉一条腿的骨裂——单人倒地既没法启动封存舱，原版也直接判负。
+    /// 开局佣兵的伤势（2026-12-02 改版，应用户要求）：挂固定 hediff「身受重伤」——意识与移动上限各 50%，
+    /// 2 天（120000 ticks）后自行消退；无疼痛、不可治疗。取代初版的随机 Crack/Bruise：随机伤口叠加
+    /// 疼痛不可控，容易把开局单位直接疼倒（首次实机日志里就有候选者差点倒地）；意识 0.5 远高于倒地
+    /// 阈值，本方案下开局单位必然站得住。
     /// </summary>
     public static void Wound(Pawn pawn)
     {
-        if (pawn?.health == null || pawn.RaceProps?.body == null)
+        if (pawn?.health == null)
         {
             return;
         }
 
-        var crack = DefDatabase<HediffDef>.GetNamedSilentFail("Crack");
-        var bruise = DefDatabase<HediffDef>.GetNamedSilentFail("Bruise");
-        if (crack == null || bruise == null)
+        var def = DefDatabase<HediffDef>.GetNamedSilentFail(GraveInjuryHediffDefName);
+        if (def == null)
         {
+            ElectronicWarfareMod.Log($"left behind: hediff {GraveInjuryHediffDefName} is missing, the starter goes unwounded");
             return;
         }
 
-        var parts = pawn.RaceProps.body.AllParts;
-        var legs = parts.Where(p => p.def == BodyPartDefOf.Leg).ToList();
-        var legInjuries = new List<Hediff>();
-        foreach (var leg in legs)
-        {
-            var injury = AddInjury(pawn, crack, leg, 0.55f);
-            if (injury != null)
-            {
-                legInjuries.Add(injury);
-            }
-        }
-
-        AddInjury(pawn, bruise, parts.FirstOrDefault(p => p.def == BodyPartDefOf.Torso), 0.2f);
-        AddInjury(pawn, bruise, parts.FirstOrDefault(p => p.def == BodyPartDefOf.Arm), 0.2f);
-
-        if (pawn.Downed && legInjuries.Count > 0)
-        {
-            // 兜底：撤掉最后一条腿的骨裂，保证开局单位站得起来。
-            pawn.health.RemoveHediff(legInjuries[legInjuries.Count - 1]);
-            legInjuries.RemoveAt(legInjuries.Count - 1);
-        }
-
-        ElectronicWarfareMod.Log($"left behind: {pawn.LabelShort} wounded (leg cracks kept {legInjuries.Count}/{legs.Count}, downed={pawn.Downed}, moving={pawn.health.capacities.GetLevel(PawnCapacityDefOf.Moving):F2})");
-    }
-
-    private static Hediff AddInjury(Pawn pawn, HediffDef def, BodyPartRecord part, float healthFraction)
-    {
-        if (part == null || pawn.health.hediffSet.PartIsMissing(part))
-        {
-            return null;
-        }
-
-        var hediff = HediffMaker.MakeHediff(def, pawn, part);
-        hediff.Severity = part.def.GetMaxHealth(pawn) * healthFraction;
-        pawn.health.AddHediff(hediff, part);
-        return hediff;
+        var hediff = HediffMaker.MakeHediff(def, pawn);
+        hediff.Severity = 1f;
+        pawn.health.AddHediff(hediff);
+        ElectronicWarfareMod.Log($"left behind: {pawn.LabelShort} gravely wounded (consciousness/moving capped at 50%, 2 days, downed={pawn.Downed})");
     }
 
     /// <summary>在期望格附近按方环向外找第一个满足条件的格；找不到返回 Invalid。</summary>

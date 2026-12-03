@@ -19,4 +19,7 @@
 	<DMS.EW.StasisReleased>The stasis capsule opens. {0} is under your command.</DMS.EW.StasisReleased>
 	<DMS.EW.DevLeftBehindProps>[DMS-EW] Left Behind props spawned at the mouse cell (see log)</DMS.EW.DevLeftBehindProps>
 	<DMS.EW.DevWoundedMerc>[DMS-EW] Spawned {0} (player faction, wounded, moving {1})</DMS.EW.DevWoundedMerc>
+	<DMS.EW.EscapeMapClosed>The last of you has left the forward base. Nothing keeps it on the map anymore.</DMS.EW.EscapeMapClosed>
+	<DMS.EW.HangarAreaLabel>hangar</DMS.EW.HangarAreaLabel>
+	<DMS.EW.StarterConfined>The wounded are sealed inside the neutral hangar, out of the garrison's sight. Its steel doors open for you (walls can be claimed and torn down too); lift the area restriction in the Restrict tab when they are free to move.</DMS.EW.StarterConfined>
 </LanguageData>

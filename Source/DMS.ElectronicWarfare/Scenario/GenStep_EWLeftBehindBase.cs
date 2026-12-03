@@ -21,6 +21,27 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
     /// <summary>守军的战斗组点数；≤0 表示不生成。原版按站点威胁点数生成，开局时几乎为零。</summary>
     public float garrisonPoints = 600f;
 
+    /// <summary>守军刷新点距开局站位的最小距离：机库虽然补墙封闭，也别把人刷在机库门口。</summary>
+    public float minDistanceFromStart = 18f;
+
+    /// <summary>机库（开局点所在）西墙的 x 列（基地本地坐标）。DMS 布局里这列只有零星墙段与滚动门。</summary>
+    public int hangarWallX = 38;
+
+    /// <summary>补墙列的 z 范围（含两端），对应机库南北墙之间。</summary>
+    public int hangarWallFromZ = 15;
+    public int hangarWallToZ = 32;
+
+    /// <summary>散落半径（格）：燃料 / 钢铁 / 食物按小堆散在锚点附近，不再是整齐的两三摞。</summary>
+    public int scatterRadius = 5;
+
+    /// <summary>每小堆的数量：化合燃料 2×2 堆（共 200）、钢铁 2 锚点×3 堆（共 150）、食物屋里 2 堆 + 停机坪 2 堆（共 20）。</summary>
+    public int chemfuelPerPile = 50;
+    public int steelPerPile = 25;
+    public int mealPerPile = 5;
+
+    /// <summary>停机坪侧的包装食物锚点（屋里那一半用 mealCell）。</summary>
+    public IntVec2 shuttleMealCell = new IntVec2(13, 15);
+
     /// <summary>穿梭机中心（朝东，占地 5×3），须露天。</summary>
     public IntVec2 shuttleCell = new IntVec2(15, 16);
 
@@ -63,6 +84,15 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
         // （外扩 1 格）内的天然岩壁、矿脉与山顶清掉，基地建筑（钢墙等）不是天然岩石，不受影响。
         ClearNaturalRock(map, inside.ExpandedBy(1));
 
+        // ⓪ 机库西面补墙：开局点必须对守军是盲区（详见 SealHangarWestFace）。
+        SealHangarWestFace(map, origin);
+
+        // 机库整屋矩形（含四面墙线）传给剧本部件：开局佣兵的允许区域。墙格也要划进去——
+        // 出屋的正道是认领 + 拆墙，拆墙作业的目标格不能被允许区域拦下。
+        MapGenerator.SetVar(EWLeftBehindUtility.HangarRectVar, CellRect.FromLimits(
+            origin.x + hangarWallX, origin.z + hangarWallFromZ - 1,
+            origin.x + hangarWallX + 8, origin.z + hangarWallToZ + 1));
+
         // ① 穿梭机：空箱，玩家阵营。
         var shuttleDef = EWLeftBehindUtility.ShuttleDef;
         IntVec3 shuttleCenter = IntVec3.Invalid;
@@ -83,19 +113,21 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
             ElectronicWarfareMod.Log($"left behind: shuttle at base-local {Rel(shuttleCenter)} (wanted ({shuttleCell.x},{shuttleCell.z}))");
         }
 
-        // ② 化合燃料：穿梭机南侧。起飞至少要 50，两堆 200 够飞约 25 格。
+        // ② 化合燃料（必搬）：穿梭机旁散落成 4 小堆（2 锚点 × 2 堆 × 50，共 200——起飞至少 50，够飞约 25 格）。
         foreach (var local in chemfuelCells)
         {
-            EWLeftBehindUtility.SpawnStack(ThingDefOf.Chemfuel, 100, PlaceNear(map, Local(local), inside), map);
+            EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.Chemfuel, chemfuelPerPile, 2, Local(local), map, scatterRadius);
         }
 
-        // ③ 可选战利品。
+        // ③ 可选战利品：钢铁在机库里散落成 6 小堆（2 锚点 × 3 堆 × 25，共 150）；
+        //    包装食物屋里一半、停机坪一半（各 2 堆 × 5，共 20）；零部件一小堆。
         foreach (var local in steelCells)
         {
-            EWLeftBehindUtility.SpawnStack(ThingDefOf.Steel, 75, PlaceNear(map, Local(local), inside), map);
+            EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.Steel, steelPerPile, 3, Local(local), map, scatterRadius);
         }
 
-        EWLeftBehindUtility.SpawnStack(ThingDefOf.MealSurvivalPack, 20, PlaceNear(map, Local(mealCell), inside), map);
+        EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, mealPerPile, 2, Local(mealCell), map, scatterRadius);
+        EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, mealPerPile, 2, Local(shuttleMealCell), map, scatterRadius);
         EWLeftBehindUtility.SpawnStack(ThingDefOf.ComponentIndustrial, 10, PlaceNear(map, Local(componentCell), inside), map);
 
         // ④ 封存舱与开局站位：东侧仓库东南角。站位写入 PlayerStartSpot——原版 850 步会避开已占用矩形，
@@ -128,7 +160,78 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
         }
 
         // ⑥ 守军。
-        SpawnGarrison(map);
+        SpawnGarrison(map, startPos);
+    }
+
+    /// <summary>
+    /// 2026-12-03 用户定稿：开局小屋（机库）不做成敌对基地的一部分——
+    ///   ① 小屋不留卷帘门：范围内的滚动门（Fortified 卷帘门一系）全部拆除，原位换上与周围相同的
+    ///      钢墙，西面空缺格补齐——守军没有可以寻路穿行的大开口。原有的钢制人员门保留，由②转中立，
+    ///      作为玩家随时可以打开的正式出口（守军理论上也能开中立门，但他们不巡到机库门口）；
+    ///   ② 整个小屋中立：范围内所有建筑（含墙体、人员门与布局自带的家什）转无派系。原版无派系建筑
+    ///      默认可「认领」（BuildingProperties.claimable=true），玩家也可以认领一段墙后拆除开辟出路。
+    /// 沿革：2026-12-02 曾按「补墙封库只留滚动门」处理，但门会被任何一方寻路打开（佣兵闲逛 / 加注
+    /// 都会自己穿门出去送死），遂有本定稿。
+    /// </summary>
+    private void SealHangarWestFace(Map map, IntVec3 origin)
+    {
+        var roomRect = CellRect.FromLimits(
+            origin.x + hangarWallX, origin.z + hangarWallFromZ - 1,
+            origin.x + hangarWallX + 8, origin.z + hangarWallToZ + 1).ClipInsideMap(map);
+
+        // ① 拆卷帘门换墙（只拆滚动门；钢制人员门留给②转中立，是玩家的正式出口）。
+        var doorsReplaced = 0;
+        var doors = new List<Building_Door>();
+        foreach (var cell in roomRect)
+        {
+            if (cell.GetEdifice(map) is Building_Door door && door is Fortified.Building_RollingDoor && !doors.Contains(door))
+            {
+                doors.Add(door);
+            }
+        }
+        foreach (var door in doors)
+        {
+            var footprint = door.OccupiedRect();
+            door.Destroy();
+            foreach (var cell in footprint)
+            {
+                if (cell.InBounds(map) && roomRect.Contains(cell) && cell.GetEdifice(map) == null)
+                {
+                    GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.Steel), cell, map);
+                }
+            }
+
+            doorsReplaced++;
+        }
+
+        // 西面墙列的空缺格兜底补墙（布局本来就有缺口）。
+        var wallsAdded = 0;
+        for (var z = hangarWallFromZ - 1; z <= hangarWallToZ + 1; z++)
+        {
+            var cell = new IntVec3(origin.x + hangarWallX, 0, origin.z + z);
+            if (!cell.InBounds(map) || cell.GetEdifice(map) != null)
+            {
+                continue;
+            }
+
+            GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.Steel), cell, map);
+            wallsAdded++;
+        }
+
+        // ② 整屋中立：范围内所有建筑转无派系（我们补的墙本就无派系，此处主要处理布局的遗民墙与家什）。
+        var neutralized = 0;
+        foreach (var cell in roomRect)
+        {
+            var edifice = cell.GetEdifice(map);
+            if (edifice != null && edifice.Faction != null)
+            {
+                edifice.SetFaction(null);
+                neutralized++;
+            }
+        }
+
+        ElectronicWarfareMod.Log(
+            $"left behind: hangar sealed ({doorsReplaced} rolling door(s) replaced by walls, {wallsAdded} gap wall(s) added), {neutralized} structure cell(s) neutralized");
     }
 
     /// <summary>期望格不可站立时在基地矩形内就近找一格；找不到就用期望格本身（SpawnStack / SpawnCorpse 自己会 Near 落点）。</summary>
@@ -139,7 +242,7 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
         return cell.IsValid ? cell : preferred;
     }
 
-    private void SpawnGarrison(Map map)
+    private void SpawnGarrison(Map map, IntVec3 avoidStart)
     {
         if (garrisonPoints <= 0f)
         {
@@ -172,7 +275,11 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
         var center = lastStructureCenter;
         foreach (var pawn in pawns)
         {
-            if (!CellFinder.TryFindRandomCellNear(center, map, radius, c => GenGrid.Standable(c, map), out var cell))
+            // 刷新点只在驻巡圈内找，且离开局站位至少 minDistanceFromStart（TryFindRandomCellNear 不查墙、
+            // 不查视线，纯随机——不排除的话守军可能直接刷在机库门口甚至（补墙前）机库里面）。
+            if (!CellFinder.TryFindRandomCellNear(center, map, radius, c =>
+                    GenGrid.Standable(c, map)
+                    && (!avoidStart.IsValid || c.DistanceTo(avoidStart) >= minDistanceFromStart), out var cell))
             {
                 cell = CellFinder.RandomClosewalkCellNear(center, map, radius, null);
             }
@@ -180,9 +287,11 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
             GenSpawn.Spawn(pawn, cell, map, Rot4.South, WipeMode.VanishOrMoveAside);
         }
 
-        // 与 Fortified 的 SpawnDefenders 同款：驻防点 + 游走半径。
-        LordMaker.MakeNewLord(faction, new LordJob_DefendPoint(center, defendRadius, null, false, true), map, pawns);
-        ElectronicWarfareMod.Log($"left behind: garrison {pawns.Count} x {faction.Name} ({points:F0} pts) defending base center with radius {radius}");
+        // 驻防 + 巡逻半径都用 defendRadius。此前照抄 Fortified 的 SpawnDefenders 把 defendRadius 传成了
+        // wanderRadius，巡逻范围反而落到默认的 28——一圈罩进机库与停机坪，守军贴脸开局点。
+        LordMaker.MakeNewLord(faction, new LordJob_DefendPoint(center, null, defendRadius, false, true), map, pawns);
+        ElectronicWarfareMod.Log(
+            $"left behind: garrison {pawns.Count} x {faction.Name} ({points:F0} pts) patrolling base center with radius {radius}, kept {minDistanceFromStart:F0}+ from the start cell");
     }
 
     private static void ClearNaturalRock(Map map, CellRect rect)

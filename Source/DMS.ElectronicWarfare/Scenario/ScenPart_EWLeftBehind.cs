@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using DMS.ElectronicWarfare.Comps;
 using RimWorld;
 using RimWorld.Planet;
-using UnityEngine;
 using Verse;
 
 namespace DMS.ElectronicWarfare.Scenario;
@@ -12,26 +12,27 @@ namespace DMS.ElectronicWarfare.Scenario;
 ///   ① 开局单位的伤势（Notify_PawnGenerated，重掷的每个新单位都会带上）；
 ///   ② 把封存着幽灵的封存舱放进地图，并把开局单位直接落到站位（GenerateIntoMap）——原版「站立」到达
 ///      仍是空投舱落地，会砸穿屋顶并随机散落，不适合室内开局；
-///  ③ 出生点与穿梭机周围揭雾（PostMapGenerate）；
-///   ④ 开局后把这张图改挂为敌对据点、销毁玩家定居点（PostGameStart）：原版 Game.InitNewGame 必须有
-///      一座玩家定居点才肯出图，而本剧本的开局图不该是家园。改挂手法与原版定居点被摧毁时一致
-///      （SettlementDefeatUtility：先改 info.parent，再 Destroy 旧对象）。之后这张图按原版据点地图运作：
-///      不算家园、不吃叙事者事件，玩家全部离开后由 Site.ShouldRemoveMapNow 自动销毁，据点随之消失。
-/// 注意：GenerateIntoMap / PostMapGenerate 对之后生成的每张图都会调用，一律只处理开局图。
+///   ③ 出生点与穿梭机周围揭雾（PostMapGenerate）；
+///   ④ 玩家全员离开开局图后销毁定居点与整张地图（Tick）——「飞走后一起消失」，settlement.Destroy()
+///      不留 AbandonedSettlement 之类的残迹；
+///   ⑤ 开局把佣兵限制在机库允许区域内（PostGameStart）——未征召的殖民者会自己闲逛 / 接加注工作
+///      走出机库撞上守军，详见 RestrictStartersToHangar。
+/// 注意一：GenerateIntoMap / PostMapGenerate 对之后生成的每张图都会调用，一律只处理开局图。
+/// 注意二（2026-12-02 首次实机的教训）：开局图必须先是玩家家园地图。原版有两处硬性假设「开局存在
+/// AnyPlayerHomeMap」——GameComponent_Anomaly.StartedNewGame 直接解引用它（空引用），HistoryAutoRecorder.Tick
+/// 在无家园时对开局仍为空的 records 列表取 Last()（每 tick 报「空序列」，一次实机刷了 3476 个错）。
+/// Odyssey 的逆重飞船开局同样以玩家定居点开局、起飞时才弃置，本部件照此办理：开局保持家园，
+/// 全员离开时再整体销毁；历史记录器在「中途短暂无家园」时 records 已非空，不受影响。
+/// 注意三（2026-12-03 第五次实机的教训）：**本部件不得持有任何实例状态**。Scenario/ScenPart 实例
+/// 挂在 Def 上、整个进程会话只加载一次，同一会话里开第二局会原样复用——上一局残留的 mapDone 让
+/// 第二局的封存舱 / 幽灵 / 开局佣兵全部没生成，且零殖民者的开局让殖民者栏保留了上一局的死条目
+/// （阵营属于已销毁的旧世界），每帧画标签报「Faction has null relation with DMS_Colony」。原版部件
+/// 全都无状态，所以这个坑只有自定义部件会踩。跨调用的临时数据（机库矩形）存 MapComponent_EWLeftBehind。
 /// </summary>
 public class ScenPart_EWLeftBehind : ScenPart
 {
-    public const string SitePartDefName = "DMS_EW_SitePart_LeftBehindBase";
-
-    private bool mapDone;
-    private bool reparented;
-
-    public override void ExposeData()
-    {
-        base.ExposeData();
-        Scribe_Values.Look(ref mapDone, "mapDone", false);
-        Scribe_Values.Look(ref reparented, "reparented", false);
-    }
+    /// <summary>全员离开判定的检查间隔（tick）。</summary>
+    private const int CloseCheckIntervalTicks = 60;
 
     public override void Notify_PawnGenerated(Pawn pawn, PawnGenerationContext context, bool redressed = false)
     {
@@ -43,12 +44,16 @@ public class ScenPart_EWLeftBehind : ScenPart
 
     public override void GenerateIntoMap(Map map)
     {
-        if (mapDone || Find.GameInitData == null || !map.IsStartingMap)
+        // 无状态守卫：GenerateIntoMap 每张图只会被 GenStep_ScenParts 调用一次，GameInitData 非空
+        // 即「本次新开局」（之后生成的任何地图都拿不到），不需要完成标记。
+        if (Find.GameInitData == null || !map.IsStartingMap)
         {
             return;
         }
 
-        mapDone = true;
+        // 机库矩形存进地图组件：MapGenerator 变量生成结束即清空，部件字段又会跨局残留。
+        map.GetComponent<MapComponent_EWLeftBehind>().hangarRect =
+            MapGenerator.GetVar<CellRect>(EWLeftBehindUtility.HangarRectVar);
 
         // ① 封存舱与舱里的幽灵。
         var capsuleCell = MapGenerator.GetVar<IntVec3>(EWLeftBehindUtility.CapsuleCellVar);
@@ -114,34 +119,123 @@ public class ScenPart_EWLeftBehind : ScenPart
 
     public override void PostGameStart()
     {
-        if (reparented)
+        // PostGameStart 只在新开局流程末尾被调用一次；关闭判定需要的「游戏已启动」条件由
+        // Find.ProgramState == Playing 给出，部件不必（也不能，见类注释三）自己记状态。
+        var map = Find.CurrentMap;
+        if (map != null)
+        {
+            RestrictStartersToHangar(map.GetComponent<MapComponent_EWLeftBehind>().hangarRect);
+        }
+    }
+
+    /// <summary>
+    /// 2026-12-02 第三次实机教训：开局佣兵是个未征召的殖民者——闲逛根的兜底就是自己身边、目标
+    /// 半径 7，落在墙外的闲逛目标照样让寻路寻出去；空箱穿梭机的自动加注更会直接派他去搬燃料
+    /// （WanderUtility.GetColonyWanderRoot 与加注工作都不理会墙外的敌人）。修法与原版逆重飞船
+    /// 开局同款（GravshipPlacementUtility 也把船员限制到船体区域）：开局建一个覆盖机库整屋
+    /// （含墙线——出屋的正道是认领 + 拆墙，目标格不能被区域拦下）的玩家允许区域，把开局单位
+    /// 限制进去——这是玩家自己的「限制」页签工具，看得见、随时可解除；幽灵不受限，机库外的活
+    /// 全归它，正是剧本想要的分工。
+    /// </summary>
+    private static void RestrictStartersToHangar(CellRect rect)
+    {
+        var map = Find.CurrentMap;
+        if (map == null || rect.IsEmpty)
+        {
+            return;
+        }
+
+        if (!map.areaManager.TryMakeNewAllowed(out var area))
+        {
+            return;
+        }
+
+        foreach (var cell in rect.ClipInsideMap(map))
+        {
+            // 墙格也照划：区域既拦「站过去」也拦「对墙作业」，墙不在区域内的话拆墙出不去。
+            area[cell] = true;
+        }
+
+        area.RenamableLabel = "DMS.EW.HangarAreaLabel".Translate();
+        var restricted = 0;
+        foreach (var pawn in map.mapPawns.FreeColonistsSpawned)
+        {
+            if (pawn.GetComp<CompEWIndependentAgent>() != null)
+            {
+                continue; // 幽灵要在外面干活，绝不能限制。
+            }
+
+            pawn.playerSettings.AreaRestrictionInPawnCurrentMap = area;
+            restricted++;
+        }
+
+        if (restricted > 0)
+        {
+            Messages.Message("DMS.EW.StarterConfined".Translate(area.RenamableLabel), MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        ElectronicWarfareMod.Log($"left behind: {restricted} starter(s) restricted to the hangar allowed area ({area.TrueCount} cells)");
+    }
+
+    public override void Tick()
+    {
+        if (Root.Current.ProgramState != ProgramState.Playing || Find.TickManager.TicksGame % CloseCheckIntervalTicks != 0)
         {
             return;
         }
 
         var map = Find.Maps.FirstOrDefault(m => m.IsStartingMap);
-        if (map?.Parent is not Settlement settlement || settlement.Faction != Faction.OfPlayer)
+        if (map == null)
         {
-            Log.Warning("[DMS-EW] left behind: the starting map is not held by a player settlement; it stays as is.");
+            return; // 开局图已消失（玩家起飞 / DEV 清图）——没有状态可记，直接没有下次。
+        }
+
+        if (map.Parent is not Settlement settlement || settlement.Faction != Faction.OfPlayer)
+        {
+            return; // 已经不是玩家定居点（旧存档/玩家自行处理过），交给原版。
+        }
+
+        if (AnyPlayerPawnOnMap(map))
+        {
             return;
         }
 
-        var faction = EWLeftBehindUtility.FindLegacyFaction();
-        var sitePart = DefDatabase<SitePartDef>.GetNamedSilentFail(SitePartDefName);
-        if (faction == null || sitePart == null)
-        {
-            Log.Warning("[DMS-EW] left behind: Legacy faction or site part missing; the starting map stays a player settlement.");
-            return;
-        }
-
-        var site = SiteMaker.MakeSite(sitePart, settlement.Tile, faction);
-        Find.WorldObjects.Add(site);
-
-        // 先改挂、后销毁：MapParent.PostRemove 只在「自己还挂着地图」时才会把地图一起销毁。
-        map.info.parent = site;
         settlement.Destroy();
-        reparented = true;
-        ElectronicWarfareMod.Log($"left behind: starting map re-parented to a {faction.Name} site; player settlement removed");
+        ElectronicWarfareMod.Log("left behind: every player pawn has left the forward base; settlement and map removed");
+        Messages.Message("DMS.EW.EscapeMapClosed".Translate(), MessageTypeDefOf.NeutralEvent, false);
+    }
+
+    /// <summary>
+    /// 地图上是否还有玩家单位：在场者、被背着者（carryTracker 持有、未登场）与停在穿梭机等容器里的单位
+    /// 都算——参照原版 MapPawns.AnyPawnBlockingMapRemoval 的口径（场上的 + AllPawnsUnspawned 里
+    /// SpawnedOrAnyParentSpawned 的）。幽灵不是 IsColonist（机械体），按独立作战组件识别；
+    /// 封存中的幽灵是无派系的，天然不算——只要佣兵还在，地图就不会被误关。
+    /// </summary>
+    private static bool AnyPlayerPawnOnMap(Map map)
+    {
+        foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
+        {
+            if (IsPlayerUnit(pawn))
+            {
+                return true;
+            }
+        }
+
+        foreach (Pawn pawn in map.mapPawns.AllPawnsUnspawned)
+        {
+            if (pawn.SpawnedOrAnyParentSpawned && IsPlayerUnit(pawn))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsPlayerUnit(Pawn pawn)
+    {
+        return pawn.Faction == Faction.OfPlayer && !pawn.Dead
+            && (pawn.IsColonist || pawn.GetComp<CompEWIndependentAgent>() != null);
     }
 
     private static void UnfogAround(Map map, IntVec3 center, float radius)

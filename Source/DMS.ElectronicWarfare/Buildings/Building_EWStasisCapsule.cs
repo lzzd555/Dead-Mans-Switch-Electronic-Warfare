@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DMS.ElectronicWarfare.Scenario;
 using RimWorld;
 using Verse;
 
@@ -48,6 +49,38 @@ public class Building_EWStasisCapsule : Building_CryptosleepCasket, IHackable
     public void OnHacked(Pawn hacker)
     {
         ReleaseOccupant();
+        PowerUpScenarioShuttle();
+    }
+
+    /// <summary>
+    /// 穿梭机「接管 + 开机」（用户设计 2026-12-03 定稿）：开局穿梭机是无派系中立的空箱、不挂加注
+    /// 需求；骇开舱、幽灵苏醒时把它转给玩家并打开自动加注——转移工作从这一刻开始。只动仍为无派系
+    /// 且加注仍关着的穿梭机：玩家自己造的 / 自己认领过或手动关过加注的不会被误碰。
+    /// </summary>
+    private void PowerUpScenarioShuttle()
+    {
+        var shuttleDef = EWLeftBehindUtility.ShuttleDef;
+        if (shuttleDef == null || Map == null)
+        {
+            return;
+        }
+
+        foreach (var thing in Map.listerThings.ThingsOfDef(shuttleDef))
+        {
+            if (thing.Faction != null)
+            {
+                continue;
+            }
+
+            thing.SetFaction(Faction.OfPlayer);
+            var refuelable = thing.TryGetComp<CompRefuelable>();
+            if (refuelable != null)
+            {
+                refuelable.allowAutoRefuel = true;
+            }
+
+            ElectronicWarfareMod.Log($"stasis capsule: shuttle {thing.LabelShort} claimed for the player and now accepts auto refueling");
+        }
     }
 
     private void ReleaseOccupant()

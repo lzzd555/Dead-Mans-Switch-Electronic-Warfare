@@ -2,8 +2,9 @@
 <!-- 剧本中文化（「弃子」开局）。 -->
 <LanguageData>
 	<DMS_EW_Scenario_LeftBehind.label>弃子</DMS_EW_Scenario_LeftBehind.label>
-	<DMS_EW_Scenario_LeftBehind.description>纸面上的活儿很简单：突入遗民前进基地，撬开他们仓库里的封存舱，带着里面封存的 MG-KM「幽灵」撤离。可你们在铁丝网前就栽了。活下来的队友撤走了，把你丢在倒下的地方——一条骨裂的腿、一部哑掉的电台，还有一伙压根不知道还有人活着的守军。\n\n封存舱还在。你们小队来时乘坐的穿梭机也还在，油箱见底，停在院子里。\n\n骇开封存舱。别进守军的视线。给穿梭机加燃料，能带的都带上，然后离开。\n\n注意：这是一个潜行剧本。你只有一名受伤的殖民者，身处敌对基地之中，身后没有任何殖民地可以依靠。</DMS_EW_Scenario_LeftBehind.description>
+	<DMS_EW_Scenario_LeftBehind.description>纸面上的活儿很简单：突入遗民前进基地，撬开仓库里的封存舱。可你们在铁丝网前就栽了。活下来的队友撤走了，把你丢在倒下的地方——一身重伤、一部哑掉的电台，还有一伙随时会来补刀的守军。\n\n已经没有什么计划可言了。只剩一个疯赌注：机库这具封存舱还通着电，里面封着某台军用机械。撬开它——赌上最后一口气，赌里面爬出来的东西站在你这边。\n\n小队来时乘坐的穿梭机还停在院子里，油箱见底、无人认领。要是赌赢了，就加满燃料、带上能带的，离开。\n\n注意：这是潜行剧本。开局殖民者身受重伤——两天内意识与移动只有一半——身后没有任何殖民地可以依靠。</DMS_EW_Scenario_LeftBehind.description>
 	<DMS_EW_Scenario_LeftBehind.scenario.name>弃子</DMS_EW_Scenario_LeftBehind.scenario.name>
+	<DMS_EW_Scenario_LeftBehind.scenario.description>纸面上的活儿很简单：突入遗民前进基地，撬开仓库里的封存舱。可你们在铁丝网前就栽了。活下来的队友撤走了，把你丢在倒下的地方——一身重伤、一部哑掉的电台，还有一伙随时会来补刀的守军。\n\n已经没有什么计划可言了。只剩一个疯赌注：机库这具封存舱还通着电，里面封着某台军用机械。撬开它——赌上最后一口气，赌里面爬出来的东西站在你这边。\n\n小队来时乘坐的穿梭机还停在院子里，油箱见底、无人认领。要是赌赢了，就加满燃料、带上能带的，离开。\n\n注意：这是潜行剧本。开局殖民者身受重伤——两天内意识与移动只有一半——身后没有任何殖民地可以依靠。</DMS_EW_Scenario_LeftBehind.scenario.description>
 	<DMS_EW_Scenario_LeftBehind.scenario.summary>一名受伤的雇佣兵被抛在敌对基地里，身边是一具封存着幽灵的封存舱。逃出去。</DMS_EW_Scenario_LeftBehind.scenario.summary>
-	<DMS_EW_Scenario_LeftBehind.scenario.parts.GameStartDialog.text>通讯：断。\n\n队友：走光了。\n\n腿：裂了。\n\n……不过封存舱还有电，守军也不知道你在这儿。\n\n「醒醒，幽灵。我们回家。」\n\n- 骇开封存舱，放出幽灵。\n- 征召幽灵。战术隐身斗篷需要 10 秒安静的蓄能，只要它只在移动或原地待命，隐身就会保持。\n- 用「救援」把你的殖民者背起来。背人是静默的；搬运和别的工作不是。\n- 把殖民者背到穿梭机旁放进去，然后自己登机。\n- 穿梭机需要化合燃料：搬过去加注，或先装进机舱再用「从货物加注」。</DMS_EW_Scenario_LeftBehind.scenario.parts.GameStartDialog.text>
+	<DMS_EW_Scenario_LeftBehind.scenario.parts.GameStartDialog.text>通讯：断。\n\n队友：走光了。\n\n血：快流干了。\n\n手里只剩一张牌：机库这具封存舱还通着电，里面封着的东西是救命稻草还是补刀的刀子，没人知道。这是桌上最后一注。\n\n全押了。\n\n- 骇开封存舱，赌一把。幽灵醒来后才会接管穿梭机、打开出路。\n- 机库是中立地界：钢门随时打得开，墙也可以认领后拆掉另开出口。\n- 幽灵的战术隐身斗篷要 10 秒安静蓄能；只要它只在移动或原地待命，隐身保持。\n- 用「救援」背起你的殖民者——倒没倒地都行。背人是静默的；搬运和别的工作不是。\n- 穿梭机要化合燃料，散在停机坪四周。加满，起飞。</DMS_EW_Scenario_LeftBehind.scenario.parts.GameStartDialog.text>
 </LanguageData>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 据点部件中文化（「弃子」开局图改挂的据点）。 -->
-<LanguageData>
-	<DMS_EW_SitePart_LeftBehindBase.label>遗民前进基地</DMS_EW_SitePart_LeftBehindBase.label>
-	<DMS_EW_SitePart_LeftBehindBase.description>一处遗民的前进作战基地。地表上是铁丝网、沙袋和物资堆场，还有一支不听任何人号令的驻军。</DMS_EW_SitePart_LeftBehindBase.description>
-	<DMS_EW_SitePart_LeftBehindBase.approachOrderString>突入{0}</DMS_EW_SitePart_LeftBehindBase.approachOrderString>
-	<DMS_EW_SitePart_LeftBehindBase.approachingReportString>正在突入{0}。</DMS_EW_SitePart_LeftBehindBase.approachingReportString>
-	<DMS_EW_SitePart_LeftBehindBase.arrivedLetter>你抵达了一处遗民前进基地。一支线列步兵驻军守着铁丝网。</DMS_EW_SitePart_LeftBehindBase.arrivedLetter>
-</LanguageData>

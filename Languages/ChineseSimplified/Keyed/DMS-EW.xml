@@ -19,4 +19,7 @@
 	<DMS.EW.StasisReleased>封存舱开启，{0}归你指挥。</DMS.EW.StasisReleased>
 	<DMS.EW.DevLeftBehindProps>[DMS-EW] 已在鼠标处生成「弃子」剧本道具（详见日志）</DMS.EW.DevLeftBehindProps>
 	<DMS.EW.DevWoundedMerc>[DMS-EW] 已生成 {0}（玩家阵营·受伤，移动能力 {1}）</DMS.EW.DevWoundedMerc>
+	<DMS.EW.EscapeMapClosed>最后一个人也离开了前进基地。这里不再有任何理由留在地图上。</DMS.EW.EscapeMapClosed>
+	<DMS.EW.HangarAreaLabel>机库</DMS.EW.HangarAreaLabel>
+	<DMS.EW.StarterConfined>伤员们被封在中立的小屋里，守军看不见他们。钢门随时可以打开（墙也可以认领后拆掉另开出口）；允许伤员自由走动时，在「限制」页签解除活动限制。</DMS.EW.StarterConfined>
 </LanguageData>
