@@ -565,28 +565,19 @@ class RuntimeContractTests(unittest.TestCase):
     def test_ghost_can_pilot_gravship_and_shuttle_as_an_independent_agent(self):
         # Vanilla hides building-provided right-click options from every mechanoid
         # (FloatMenuOptionProvider.MechanoidCanDo defaults to false and the FromThing provider does not
-        # override it), which is where the pilot console's launch option lives; and CompShuttle.HasPilot
-        # only accepts free colonists (humanlike). Both are opened for the Ghost through its comp flags.
+        # override it), which is where the shuttle's "enter" and the pilot console's launch option live;
+        # CompShuttle.HasPilot only accepts free colonists (humanlike). Since 2026-12-03 the menu side is
+        # opened wholesale by the single-gate patch (Patch_FloatMenu_SelectedPawnValid) - the old
+        # forwarding provider merely duplicated those same vanilla options and was deleted. What stays
+        # ours: the pilot eligibility patch and the spawn-time ideology fallback.
         ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").find("ThingDef[defName='DMS_Mech_Ghost']")
         agent = ghost.find("comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWIndependentAgent']")
-        self.assertEqual("true", agent.findtext("canLaunchGravship"))
         self.assertEqual("true", agent.findtext("canPilotShuttle"))
+        # canLaunchGravship died with the forwarding provider (the gate patch opens the console option
+        # for every parity pawn regardless); the def must not keep dead config around.
+        self.assertIsNone(agent.find("canLaunchGravship"))
 
         source = ROOT / "Source" / "DMS.ElectronicWarfare"
-        provider = (source / "Menus" / "FloatMenuOptionProvider_EWIndependentAgentVehicle.cs").read_text()
-        self.assertIn("protected override bool MechanoidCanDo => true;", provider)
-        # Only the shuttle's and the pilot console's own options are forwarded; other buildings stay
-        # hidden for the Ghost. Boarding a shuttle ("EnterShuttle") is a building-provided option too.
-        self.assertIn("thing.GetComp<CompShuttle>() is CompShuttle shuttle", provider)
-        self.assertIn("shuttle.CompFloatMenuOptions(pawn)", provider)
-        self.assertIn("thing.GetComp<CompPilotConsole>() is CompPilotConsole console", provider)
-        self.assertIn("console.CompFloatMenuOptions(pawn)", provider)
-        self.assertNotIn("GetFloatMenuOptions(", provider)
-        # The vanilla FromThing provider asks for no manipulation; do not add a restriction vanilla lacks.
-        self.assertNotIn("RequiresManipulation => true", provider)
-        # The vanilla pilot job reads the launch ritual off the operator's ideology; mechs have none.
-        self.assertIn("EnsureIdeology();", provider)
-
         patch = (source / "Patches" / "Patch_IndependentAgentShuttlePilot.cs").read_text()
         self.assertIn("nameof(CompShuttle.HasPilot), MethodType.Getter", patch)
         self.assertIn("Props.canPilotShuttle", patch)
@@ -594,6 +585,24 @@ class RuntimeContractTests(unittest.TestCase):
 
         comp = (source / "Comps" / "CompEWIndependentAgent.cs").read_text()
         self.assertIn("pawn.ideo.SetIdeo(primary);", comp)
+        # The vanilla pilot job reads the launch ritual off the operator's ideology; mechs have none.
+        # The deleted provider patched this lazily on right-click; now it happens on spawn, player
+        # faction only, inside PostSpawnSetup.
+        self.assertIn("if ((parent as Pawn)?.Faction == Faction.OfPlayer)", comp)
+
+    def test_no_forwarding_float_menu_providers(self):
+        # 2026-12-03: the single gate (Patch_FloatMenu_SelectedPawnValid replacing get_IsMechanoid with
+        # ShouldBlockMechMenu) opens every colonist float-menu provider for parity pawns. Custom
+        # providers that merely forwarded vanilla options (Vehicle / Boarding / Carrying, deleted this
+        # day) then duplicated every entry in the right-click menu. Menus/ may only hold providers with
+        # genuinely custom behavior (ghost hack, drone belt reload).
+        menus = ROOT / "Source" / "DMS.ElectronicWarfare" / "Menus"
+        self.assertEqual(
+            {"FloatMenuOptionProvider_EWGhostHack.cs", "FloatMenuOptionProvider_EWDroneBeltReload.cs"},
+            {p.name for p in menus.glob("*.cs")},
+        )
+        gate = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_FloatMenu_SelectedPawnValid.cs").read_text()
+        self.assertIn("ShouldBlockMechMenu", gate)
 
     def test_ghost_counts_as_an_able_colonist_for_transport_arrival(self):
         # Vanilla gates the site / settlement-attack / orbit arrival options on
@@ -710,6 +719,43 @@ class RuntimeContractTests(unittest.TestCase):
         # ColonistBar 用的是不同的锚点（IsColonist+Subhuman 双特征），自带同款让位逻辑。
         bar = (patches_dir / "Patch_ColonistBar_CheckRecacheEntries.cs").read_text(encoding="utf-8")
         self.assertIn("AlreadyReplacedByOtherMod(codes, subhumanGetter, replacement)", bar)
+
+    def test_ghost_can_take_ideo_roles(self):
+        # 2026-12-03 user report "幽灵仍然无法任职" (ideo roles: leader / moral guide / specialist).
+        # Post-mortem: the three vanilla IsFreeNonSlaveColonist gates on the role chain (the social
+        # tab's choose-role button, the ritual's role_changer slot, Precept_Role.ValidatePawn) are
+        # ALREADY covered by the 2026-12-01 call-context release (Patch_EWColonistContext marks all
+        # three as entries and flips IsColonist inside) - do NOT add duplicate transpilers for them.
+        # The real blockers were elsewhere:
+        #  1. The infrastructure queue only drained in GameComponentTick, which is frozen while the
+        #     game is PAUSED after loading a save - for up to minutes the ghost had no ideo (the
+        #     whole role section of the social tab requires pawn.Ideo != null to even draw) and no
+        #     timetable (Alert_NeedMeditationSpot NRE'd every frame on it, log-verified x3).
+        #     Fix: drain in GameComponentUpdate too (runs every frame even while paused).
+        #  2. Precept_RoleSingle.Assign dereferences ChosenPawnValue.needs.mood.thoughts.memories
+        #     when replacing a holder - a mechanoid holder has no mood -> NRE on being replaced or
+        #     unassigned. Fix: flip addThoughts off for moodless holders, keep the role-lost letter.
+        component = self.source("Colonist", "GameComponent_EWColonistParity.cs")
+        self.assertIn("public override void GameComponentUpdate()", component)
+        self.assertIn("DrainPendingInfrastructure();", component)
+        # Both entry points route through the same drain; the Scribe/ProgramState guards live there.
+        self.assertEqual(2, component.count("DrainPendingInfrastructure();"))
+        self.assertIn("(int)Scribe.mode != 0 || Current.ProgramState != ProgramState.Playing", component)
+        # The context release must keep covering the three role-chain gates - if the target list
+        # loses one, the role UI silently breaks again.
+        markers = self.source("Patches", "Patch_EWColonistContext.cs")
+        for entry in ('"DrawPawnRoleSelection"', "RitualRoleIdeoRoleChanger", '"ValidatePawn"'):
+            self.assertIn(entry, markers)
+        patch = self.source("Patches", "Patch_EWIdeoRoleAssignment.cs")
+        # Exactly one patch: the moodless-holder guard. No duplicate gate transpilers.
+        self.assertEqual(1, patch.count("[HarmonyPatch("))
+        self.assertIn("[HarmonyPatch(typeof(Precept_RoleSingle), nameof(Precept_RoleSingle.Assign))]", patch)
+        self.assertIn("ref bool addThoughts", patch)
+        self.assertIn("old.needs?.mood != null", patch)
+        self.assertIn("addThoughts = false;", patch)
+        self.assertIn('"LetterLabelRoleLost"', patch)
+        # Skip when the vanilla early-return would fire anyway (p == current holder).
+        self.assertIn("old == p ||", patch)
 
     def test_inspect_tab_patches_run_last_and_read_sel_thing(self):
         # 2026-12-01 第三次实机：殖民者栏通了，但角色/社交页签不出现。两个根因：
@@ -866,25 +912,13 @@ class RuntimeContractTests(unittest.TestCase):
         # 2026-11-30 in-game feedback: even with the pilot key installed, the pawn-side right-click
         # never showed. Root cause: vanilla forwards thing-provided GetFloatMenuOptions through
         # FloatMenuOptionProvider_FromThing whose MechanoidCanDo defaults false - hidden for every
-        # mechanoid (the Iron Pilot works around it with the bay-side pick-pawn gizmo). The same
-        # gate hides Vehicle Framework boarding, and VF's VehicleRoleHandler.CanOperateRole
-        # additionally rejects pawn.IsColonyMech. Fixes: a boarding provider forwarding the
-        # maintenance/ejector bay and VehiclePawn options, plus a reflection patch on the static
-        # CanOperateRole gated on the new canBoardVehicles flag.
+        # mechanoid (the Iron Pilot works around it with the bay-side pick-pawn gizmo). Since 2026-12-03
+        # the single-gate patch opens FromThing for parity pawns, so the maintenance/ejector bay and
+        # VehiclePawn options appear on their own (the deleted boarding provider used to forward the
+        # very same options). What stays ours: VF's VehicleRoleHandler.CanOperateRole still rejects
+        # pawn.IsColonyMech - the reflection postfix on the static CanOperateRole, gated on the
+        # canBoardVehicles flag.
         source = ROOT / "Source" / "DMS.ElectronicWarfare"
-        provider = (source / "Menus" / "FloatMenuOptionProvider_EWIndependentAgentBoarding.cs").read_text()
-        self.assertIn("protected override bool MechanoidCanDo => true;", provider)
-        self.assertIn('"Exosuit.Building_MaintenanceBay"', provider)
-        self.assertIn('"Exosuit.Building_EjectorBay"', provider)
-        self.assertIn('"Vehicles.VehiclePawn"', provider)
-        self.assertIn("GetModExtension<ExosuitPilotMarker>()?.canPilot == true", provider)
-        # Bay options must be gated on the pilot key, vehicle options on the comp flag.
-        self.assertIn("CanPilotDragoonFrames(pawn)", provider)
-        self.assertIn("canBoardVehicles == true", provider)
-        # Only soft references: type checks by full name, never a using of Vehicles/Exosuit.
-        self.assertNotIn("using Vehicles;", provider)
-        self.assertNotIn("using Exosuit;", provider)
-
         patch = (source / "Patches" / "Patch_VehiclesRoleHandler.cs").read_text()
         self.assertIn('AccessTools.TypeByName("Vehicles.VehicleRoleHandler")', patch)
         self.assertIn("canBoardVehicles != true", patch)
@@ -926,14 +960,13 @@ class RuntimeContractTests(unittest.TestCase):
         patch_text = (ROOT / "Patches" / "EW_GhostDragoonPilot.xml").read_text(encoding="utf-8")
         self.assertNotIn('Class="DMS_Exosuit_Patch', patch_text)
 
-        # Gate delivery: the marker unlocks the bay through our Harmony patch and the boarding
-        # provider - all soft references, no Exosuit using/import anywhere.
+        # Gate delivery: the marker unlocks the bay through our Harmony patch - soft references only,
+        # no Exosuit using/import anywhere. The right-click option itself comes from vanilla FromThing
+        # since the single-gate patch; without the marker it still shows but the bay rejects the Ghost.
         source = ROOT / "Source" / "DMS.ElectronicWarfare"
         bay_patch = (source / "Patches" / "Patch_ExosuitMaintenanceBay.cs").read_text()
         self.assertIn('AccessTools.TypeByName("Exosuit.Building_MaintenanceBay")', bay_patch)
         self.assertIn("GetModExtension<ExosuitPilotMarker>()?.canPilot != true", bay_patch)
-        provider = (source / "Menus" / "FloatMenuOptionProvider_EWIndependentAgentBoarding.cs").read_text()
-        self.assertIn("GetModExtension<ExosuitPilotMarker>()?.canPilot == true", provider)
 
         # Every operation type in every patch file must be a vanilla PatchOperation subtype -
         # "PatchOperationFind" silently killed this whole patch at load time ("Could not find type
@@ -1189,13 +1222,8 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("PawnPosture.LayingOnGroundNormal", posture)
 
     def test_ghost_can_hand_a_carried_pawn_to_vanilla_containers(self):
-        # 原版 CarryingPawn 提供器（放进穿梭机 / 床 / 休眠舱）对机械体隐藏；只对独立作战单元放开。
-        provider = self.source("Menus", "FloatMenuOptionProvider_EWIndependentAgentCarrying.cs")
-        self.assertIn(": FloatMenuOptionProvider_CarryingPawn", provider)
-        self.assertIn("protected override bool MechanoidCanDo => true;", provider)
-        self.assertIn("context.FirstSelectedPawn?.GetComp<CompEWIndependentAgent>() != null", provider)
-        self.assertIn("base.AppliesInt(context)", provider)
-        self.assertNotIn("JobMaker.MakeJob", provider)  # 作业与资格判定全部沿用原版
+        # 原版 CarryingPawn 提供器（放进穿梭机 / 床 / 休眠舱）对机械体隐藏；自 2026-12-03 总闸放行后
+        # 原版提供器已自己覆盖幽灵，原先只翻 MechanoidCanDo 的转发子类已删（右键菜单会双份）。
 
         # 装货判定：原版只对 IsColonist 检查「能不能接装运输舱作业」，佣兵入舱后幽灵搬运会误报无法装货。
         patch = self.source("Patches", "Patch_TransporterGhostLoader.cs")
@@ -1275,13 +1303,16 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertLess(int(step.findtext("hangarWallFromZ")), int(step.findtext("hangarWallToZ")))
         self.assertEqual("DMS_SiteStruct", step.findtext("satelliteScatter/li/tag"))  # 中型废墟
         for field in ("shuttleCell", "capsuleCell", "startCell", "mealCell", "shuttleMealCell", "componentCell",
-                      "scatterRadius", "chemfuelPerPile", "steelPerPile", "mealPerPile"):
+                      "supplyScatterRadius", "chemfuelPerPile", "steelPerPile", "mealPerPile"):
             self.assertIsNotNone(step.find(field), field)
         self.assertEqual(2, len(step.findall("chemfuelCells/li")), "chemfuel is the mandatory haul")
         self.assertGreater(len(step.findall("corpseCells/li")), 0, "teammate corpses")
 
         gen_step = self.source("Scenario", "GenStep_EWLeftBehindBase.cs")
         self.assertIn(": GenStep_FFFGarrisonedStructure", gen_step)
+        # 源码侧必须用新名：基类有同名 float scatterRadius（默认 24，守军刷新圈在用），
+        # XML 按名绑定，源码改回旧名会让 <supplyScatterRadius> 绑空、物资散落半径静默失效。
+        self.assertIn("public int supplyScatterRadius = 5;", gen_step)
         self.assertIn("base.Generate(map, parms)", gen_step)
         self.assertIn("if (!hasLastStructure)", gen_step)
         self.assertIn("MapGenerator.PlayerStartSpot = startPos;", gen_step)  # 原版出生点会避开已占用矩形
@@ -1318,7 +1349,7 @@ class RuntimeContractTests(unittest.TestCase):
         for banned in ("bool mapDone", "mapDone =", "mapDone ||", "bool started", "bool closed", "Scribe_Values.Look"):
             self.assertNotIn(banned, part, f"ScenPart 不得持有实例状态：{banned}")
         self.assertIn("MapComponent_EWLeftBehind>().hangarRect", part)
-        self.assertIn("Root.Current.ProgramState != ProgramState.Playing", part)
+        self.assertIn("Current.ProgramState != ProgramState.Playing", part)
         self.assertIn("if (!map.IsStartingMap)", part)
         self.assertIn("EWLeftBehindUtility.Wound(pawn)", part)
         # 2026-12-02 首次实机教训：开局图必须先是玩家家园（GameComponent_Anomaly.StartedNewGame 与

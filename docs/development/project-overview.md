@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 复核 | 2026-12-02（macOS 工作站）：游戏已自动更新到 1.7.5026 rev1164（macOS `Assembly-CSharp.dll` sha256 `0481706feb44b74e10ab6ebfb24539666177cdf34f431a3e91a9203b3facc7f2`，`.local/source-cache` 指纹仍是 1.7.5014 的、未重建）；契约测试 67 项全绿；「弃子」开局剧本 + 救援技能 + 封存舱已落地、**未实机**。上一次 Windows 工作站复核：2026-11-26 对齐现状，配方 / 工作台 / 科技线 / 进阶配件新内容待游戏内复核 |
+| 复核 | 2026-12-03（macOS 工作站）：游戏已自动更新到 1.7.5028.48；删三个只转发原版选项的右键提供器（总闸放行后的双份冗余），并发现 / 纠正了 cd92f2a 里陈旧的有状态 DLL（第五轮无状态化的 `Root.Current` 编译错误被漏看——修复后重建 0 警 0 错）；随后用户复验「幽灵仍无法任职」——根因是暂停期间基建队列冻结（信仰 / timetable 迟迟不建，另有警报 NRE），改为 Update 每帧排空并补 Assign 无心情守卫；契约测试 70 项全绿（7 变异全杀）；VerifyPatches 35 类 failed=0；「弃子」开局六轮修复 + 菜单去重 + 任职修复**均未再实机**。上一次：2026-12-02（macOS）游戏 1.7.5026 rev1164、契约测试 67 项全绿、剧本落地未实机；再上一次 Windows 工作站复核：2026-11-26 对齐现状 |
 | 位置 | `/Users/lzzd/project/Dead-Mans-Switch-Electronic-Warfare/`（2026-11-16 由 `...Electroic-Warfare` 更名，修正笔误） |
 | 远端仓库 | https://github.com/lzzd555/Dead-Mans-Switch-Electronic-Warfare （私有,main,2026-11-16 初始提交 c1d1845） |
 | 身份 | RimWorld mod(新工程,2026-11-12 由 rimworld-setup 初始化记录) |
