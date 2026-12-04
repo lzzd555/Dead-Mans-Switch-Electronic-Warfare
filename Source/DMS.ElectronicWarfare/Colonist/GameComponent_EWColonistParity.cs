@@ -64,13 +64,13 @@ public class GameComponent_EWColonistParity : GameComponent
             ActiveParityPawns.Add(pawn);
             RebuildCache();
             QueueEnsureInfrastructure(pawn);
-            ElectronicWarfareMod.Log($"colonist parity: {pawn.LabelShort} registered");
+            ElectronicWarfareMod.Log($"colonist parity: {ParityLogName(pawn)} registered");
         }
         else
         {
             ActiveParityPawns.Remove(pawn);
             RebuildCache();
-            ElectronicWarfareMod.Log($"colonist parity: {pawn.LabelShort} unregistered");
+            ElectronicWarfareMod.Log($"colonist parity: {ParityLogName(pawn)} unregistered");
         }
         NotifyColonistDisplaysDirty();
     }
@@ -90,6 +90,16 @@ public class GameComponent_EWColonistParity : GameComponent
         }
         Find.ColonistBar?.MarkColonistsDirty();
         MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
+    }
+
+    /// <summary>
+    /// 注册日志用的名字：读档暴露阶段（LoadingVars / ResolvingCrossRefs）对象图未完成，
+    /// LabelShort 会沿 KindLabel 读到未加载的字段直接 NRE——2026-12-04 实证其击穿整只 pawn 的
+    /// 反序列化（暴露中途中止，pawn 以残废状态登场并连锁炸警报）。此时退回 ThingID。
+    /// </summary>
+    private static string ParityLogName(Pawn pawn)
+    {
+        return Scribe.mode == LoadSaveMode.Inactive ? pawn.LabelShort : pawn.ThingID;
     }
 
     public static void QueueEnsureInfrastructure(Pawn pawn)

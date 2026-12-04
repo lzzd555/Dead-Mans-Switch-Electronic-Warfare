@@ -44,6 +44,11 @@ public class CompEWColonistParity : ThingComp
         base.PostExposeData();
         // 读档（ResolvingCrossRefs）阶段对象图尚未稳定，交给 GameComponent 的延迟队列统一补建。
         GameComponent_EWColonistParity.QueueEnsureInfrastructure(parent as Pawn);
+        // 2026-12-04 实证：读档时世界段（含职位持有者校验）先于地图段初始化，注册只靠 Spawn/Tick
+        // 会晚一拍——暴露阶段就尝试登记（LoadingVars 时派系未解析会自动无操作，幂等），
+        // 尽量缩小注册表在读档期间为空的窗口。职位校验那一路已改为无状态判定（见
+        // Patch_EWIdeoRoleAssignment），不依赖这里；此处惠及其它潜在的读档期消费者。
+        GameComponent_EWColonistParity.NotifyParityPawnTouched(parent as Pawn);
     }
 
     public override void CompTick()
