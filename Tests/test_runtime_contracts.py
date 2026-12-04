@@ -648,6 +648,8 @@ class RuntimeContractTests(unittest.TestCase):
              "DarkStudy", "Fishing"],
             [li.text for li in ghost.findall("race/mechEnabledWorkTypes/li")],
         )
+        # 全局工作速度 150%（2026-12-03 用户定稿）——全能工作配 1.5 倍基础效率。
+        self.assertEqual("1.5", ghost.findtext("statBases/WorkSpeedGlobal"))
         # DLC 条目必须带 MayRequire，无 DLC 环境不炸载入。
         dlc_entries = {li.text: li.get("MayRequire") for li in ghost.findall("race/mechEnabledWorkTypes/li[@MayRequire]")}
         self.assertEqual({"DarkStudy": "Ludeon.RimWorld.Anomaly", "Fishing": "Ludeon.RimWorld.Odyssey"}, dlc_entries)
@@ -704,6 +706,21 @@ class RuntimeContractTests(unittest.TestCase):
         set_faction = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWSetFaction_RegisterParity.cs").read_text(encoding="utf-8")
         self.assertIn('[HarmonyPatch(typeof(Pawn), "SetFaction")]', set_faction)
         self.assertIn("NotifyParityPawnTouched(__instance)", set_faction)
+        # 2026-12-04: the comp also registers from PostExposeData - the world section's load-time
+        # init (ideology role checks) completes before the map section, so spawn/tick-only
+        # registration is provably one beat too late for any load-time registry consumer.
+        comp = self.source("Colonist", "CompEWColonistParity.cs")
+        expose = comp.index("public override void PostExposeData()")
+        first_call = comp.index("NotifyParityPawnTouched(parent as Pawn);", expose)
+        comp_tick = comp.index("public override void CompTick()")
+        # The call must live INSIDE PostExposeData (before CompTick's own call site).
+        self.assertLess(first_call, comp_tick)
+        # 2026-12-04 crash lesson: the registration log must not call LabelShort during load -
+        # mid-expose it NREs inside GenLabel.BestKindLabel and kills the whole pawn's
+        # deserialization. Only LabelShort when Scribe.mode == NoSide, else ThingID.
+        registry = self.source("Colonist", "GameComponent_EWColonistParity.cs")
+        self.assertIn("{ParityLogName(pawn)} registered", registry)
+        self.assertIn("Scribe.mode == LoadSaveMode.Inactive ? pawn.LabelShort : pawn.ThingID", registry)
 
     def test_race_property_transpilers_are_coexistence_aware(self):
         # 与 [MAP]机械族机械师 抢同一批方法（OpinionOf / SelectedPawnValid / ColonistBar / 社交卡 / 仪式观众）：
@@ -746,9 +763,22 @@ class RuntimeContractTests(unittest.TestCase):
         markers = self.source("Patches", "Patch_EWColonistContext.cs")
         for entry in ('"DrawPawnRoleSelection"', "RitualRoleIdeoRoleChanger", '"ValidatePawn"'):
             self.assertIn(entry, markers)
+        #  3. (2026-12-04, log-proven) Precept_Role.ValidatePawn runs during the WORLD section's
+        #     PostLoadInit, which completes BEFORE the map section loads the ghost - the parity
+        #     registry is provably empty at that moment (parityActive=False while faction/ideo/
+        #     requirements all passed -> silent unassign). Gate #3 therefore MUST be a stateless
+        #     transpile: comp-in-hand + player faction + no host faction + not slave, and must NOT
+        #     consult GameComponent_EWColonistParity (registry). Gates #1/#2 run at UI time where
+        #     the registry is populated - the context release keeps covering them.
         patch = self.source("Patches", "Patch_EWIdeoRoleAssignment.cs")
-        # Exactly one patch: the moodless-holder guard. No duplicate gate transpilers.
-        self.assertEqual(1, patch.count("[HarmonyPatch("))
+        self.assertEqual(2, patch.count("[HarmonyPatch("))
+        self.assertIn('[HarmonyPatch(typeof(Precept_Role), "ValidatePawn")]', patch)
+        self.assertIn("errorKey: 87910080", patch)
+        # Stateless check: comp + faction/prisoner/slave - the registry is deliberately absent.
+        self.assertIn("pawn.GetComp<CompEWColonistParity>() != null", patch)
+        self.assertIn("pawn.Faction != null && pawn.Faction.IsPlayer", patch)
+        self.assertIn("pawn.HostFaction == null && !pawn.IsSlave", patch)
+        self.assertNotIn("IsParityPawn", patch)
         self.assertIn("[HarmonyPatch(typeof(Precept_RoleSingle), nameof(Precept_RoleSingle.Assign))]", patch)
         self.assertIn("ref bool addThoughts", patch)
         self.assertIn("old.needs?.mood != null", patch)
