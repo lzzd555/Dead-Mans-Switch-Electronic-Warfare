@@ -16,6 +16,8 @@
 		<statBases>
 			<MarketValue>2600</MarketValue>
 			<MoveSpeed>6.5</MoveSpeed>
+			<!-- 全局工作速度 150%（2026-12-03 用户定稿）：高阶神经计算机的作业效率。 -->
+			<WorkSpeedGlobal>1.5</WorkSpeedGlobal>
 			<ArmorRating_Blunt>0.2</ArmorRating_Blunt>
 			<ArmorRating_Sharp>0.2</ArmorRating_Sharp>
 			<EMPResistance MayRequire="Ludeon.Rimworld.Biotech">3</EMPResistance>

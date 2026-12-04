@@ -91,7 +91,7 @@
 - **型号编号**：`MG-KM "Ghost"`（归属奈良重工 `MG` 仿生合成人序列，电子战与渗透特化机）。
 - **基础框架**：基于《Dead Man's Switch - Synthetic》（`3374615241`）的 `Fortified.HumanlikeMech`（`BaseAutomatroidHumanRace`）合成人架构。
 - **基础属性与装备兼容**：
-  - **基础面板**：移动速度 **`6.5`**，健康倍率 **`1.1`**，锐/钝抗性 **`0.20`**（高机动轻甲渗透定位），**基础带宽需求 `2`（`BandwidthCost = 2`）**，**固定技能等级 `20`（`mechFixedSkillLevel = 20`）**。
+  - **基础面板**：移动速度 **`6.5`**，健康倍率 **`1.1`**，锐/钝抗性 **`0.20`**（高机动轻甲渗透定位），**基础带宽需求 `2`（`BandwidthCost = 2`）**，**固定技能等级 `20`（`mechFixedSkillLevel = 20`）**，**全局工作速度 `150%`（`WorkSpeedGlobal = 1.5`，2026-12-03 定稿）**。
   - **装备与武器兼容性**：与 `DMS_Mech_Lady` 完全一致——配备 `CompProperties_MechApparel` 可穿戴人类常规服装与披风（含战术隐身斗篷），武器支持 `Medieval` / `Industrial` / `Spacer` 科技等级武器。
 - **核心设定与能力**：
   1. **高智能独立作战单元**：
