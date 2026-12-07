@@ -287,30 +287,27 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIsNotNone(root.find(".//Fortified.FFF_InfoDef[defName='DMS_EW_Info_BiosyntheticBrain']"))
 
     def test_ghost_is_an_uncontrolled_overseer_with_twenty_bandwidth(self):
-        # 2026-12-04 用户定稿：幽灵参考 DMS_Mech_Sergeant 挂 HumanlikeOverseerMech + CompOverseer，
-        # 带宽 20、控制组 1；不挂 OverseerSubject——自身保持不受控（woken 定位不变）。
+        # 2026-12-07 用户定稿：御械统一真 tracker 路线（FairyWing 领航员模式）——thingClass 保持
+        # 基类 HumanlikeMech，tracker 由 Patch_LegacyGhostOverseerMechanitor 动态补挂、
+        # 身份闸门由 Patch_EWMechanitorGate 放行；带宽 20、控制组 1 读自身 statBases。
+        # 不挂 OverseerSubject——自身保持不受控（woken 定位不变）；2026-12-04 的
+        # HumanlikeOverseerMech + CompOverseer dummy 方案已废弃，def 不得再残留其挂点。
         race = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
         thing = race.find(".//ThingDef[defName='DMS_Mech_Ghost']")
-        self.assertEqual("Fortified.HumanlikeOverseerMech", thing.findtext("thingClass"))
+        self.assertEqual("Fortified.HumanlikeMech", thing.findtext("thingClass"))
         stats = {child.tag: child.text for child in thing.find("statBases")}
         self.assertEqual("20", stats.get("MechBandwidth"))
         self.assertEqual("1", stats.get("MechControlGroups"))
         comps = [li.get("Class") for li in thing.findall("comps/li")]
-        self.assertIn("Fortified.CompProperties_Overseer", comps)
+        self.assertNotIn("Fortified.CompProperties_Overseer", comps)
+        self.assertNotIn("DMS.ElectronicWarfare.Comps.CompProperties_EWOverseerLegacyGizmos", comps)
         self.assertNotIn("Fortified.CompProperties_OverseerSubject", comps)
         self.assertNotIn("CompProperties_OverseerSubject", comps)
-        # 旧存档自愈：存档按保存的类名还原，旧幽灵是基类 HumanlikeMech、拿不到类级 gizmo；
-        # 本 comp 由 def 重建，替旧幽灵转发 dummy mechanitor 的控制组 UI（新幽灵不重复）。
-        self.assertIn("DMS.ElectronicWarfare.Comps.CompProperties_EWOverseerLegacyGizmos", comps)
-        self.assertLess(
-            comps.index("Fortified.CompProperties_Overseer"),
-            comps.index("DMS.ElectronicWarfare.Comps.CompProperties_EWOverseerLegacyGizmos"),
-        )
 
     def test_legacy_ghost_overseer_patches_guard_work_tab_and_assignment(self):
         # 2026-12-07 实机两修：① 工作页整页 NRE——PawnColumnWorker_Guest 直接读 pawn.guest.GetIcon()，
-        # 机械体没有 guest 追踪器，前置守卫返回 null；② 旧档幽灵指派不上机械体/划不了范围——
-        # 原版指派入口全键定 pawn.mechanitor != null，照 FairyWing 给旧类幽灵动态挂真 tracker。
+        # 机械体没有 guest 追踪器，前置守卫返回 null；② 幽灵指派不上机械体/划不了范围——
+        # 原版指派入口全键定 pawn.mechanitor != null，照 FairyWing 给幽灵动态挂真 tracker。
         guard = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWGuestColumnNullGuard.cs").read_text(encoding="utf-8")
         self.assertIn("PawnColumnWorker_Guest", guard)
         self.assertIn("GetIconFor", guard)
@@ -319,11 +316,63 @@ class RuntimeContractTests(unittest.TestCase):
         tracker = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_LegacyGhostOverseerMechanitor.cs").read_text(encoding="utf-8")
         self.assertIn("PawnComponentsUtility.AddAndRemoveDynamicComponents", tracker)
         self.assertIn("new Pawn_MechanitorTracker(pawn)", tracker)
-        # 仅旧类幽灵（新幽灵走 IOverseer 体系，不能重复挂 tracker）。
+        # tracker 供所有基类幽灵（现行 def 与既有存档皆是）；relations 兜底：机械体默认无关系追踪器，
+        # 而 Pawn_MechanitorTracker.OverseenPawns 直读 pawn.relations。
         self.assertIn('pawn.GetType() != typeof(HumanlikeMech)', tracker)
-        # legacy comp 的 gizmo 转发在真 tracker 在位时必须让位（防重复 gizmo）。
-        comp = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWOverseerLegacyGizmos.cs").read_text(encoding="utf-8")
-        self.assertIn("mechanitor != null", comp)
+        self.assertIn("pawn.relations ??= new Pawn_RelationsTracker(pawn)", tracker)
+        # 废弃的 dummy 转发组件须已删除（统一路线后无转发对象）。
+        self.assertFalse((ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWOverseerLegacyGizmos.cs").exists())
+
+    def test_ghost_gets_allowed_area_cell_in_schedule_tab(self):
+        # 2026-12-07 实机：管制页（Schedule/Restrict 表）幽灵行没有活动区——原版
+        # PawnColumnWorker_AllowedArea.DoCell 对机械体要求 GetOverseer() != null，幽灵
+        # 刻意不受控故整格留白。前置补丁按 defName 锁定幽灵、代画 AreaAllowedGUI 选择器。
+        source = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWMechAllowedAreaColumn.cs").read_text(encoding="utf-8")
+        self.assertIn("PawnColumnWorker_AllowedArea", source)
+        self.assertIn('defName != "DMS_Mech_Ghost"', source)
+        self.assertIn("DoAllowedAreaSelectors", source)
+        # 只放行绘制，执行侧靠原版通用的 RespectsAllowedArea，不得自造执行逻辑。
+        self.assertIn("SupportsAllowedAreas", source)
+
+    def test_debug_action_exists_to_damage_brain_directly(self):
+        # 2026-12-07：原版 DEV「造成伤害」即使指定大脑也会先结算在头壳上；测试用
+        # 调试选项须绕过伤害结算、直接对大脑部件挂真实损伤（GetBrain + AddHediff）。
+        source = (ROOT / "Source" / "DMS.ElectronicWarfare" / "DebugActions_EW.cs").read_text(encoding="utf-8")
+        self.assertIn("DamageBrain", source)
+        self.assertIn("GetBrain()", source)
+        self.assertIn("HediffMaker.MakeHediff", source)
+        self.assertIn("ToolMapForPawns", source)
+
+    def test_biosynthetic_brain_hit_points_do_not_require_ebf(self):
+        # 2026-12-07 用户定稿：20 耐久不应强制依赖 EBF。原版部件最大生命=hitPoints×HealthScale
+        # （无任何 hediff 输入点，原版义体抬不了部件血量），未装 EBF 时 def 里的 MaxHPAdjust
+        # comp 静默缺席，须由本模组补丁兜底 ×2；EBF 在位时让位防双重叠加。
+        source = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWBiosyntheticBrainHitPoints.cs").read_text(encoding="utf-8")
+        self.assertIn("BodyPartDef.GetMaxHealth", source)
+        self.assertIn('defName == "DMS_EW_BiosyntheticBrain"', source)
+        self.assertIn("__result *= 2f", source)
+        self.assertIn('ModsConfig.IsActive("V1024.EBFramework")', source)
+
+    def test_ghost_passes_mechanitor_gate_without_mechlink(self):
+        # 2026-12-07 实机两连修：①幽灵无带宽面板/指派不上/骇不了休眠机兵——IsMechanitor 要求机械链路；
+        # ②控制封存机兵时 NRE 风暴——原版在生命周期里摘除「不该是御械师」的 tracker（空 tracker 换血，
+        # 控制组分配丢失而关系还在 → GetControlGroup null → ThinkNode/CanDraftMech 解引用炸）。
+        # 根治=放行 ShouldBeMechanitor（全游戏仅 AARDC 创建/摘除 + IsMechanitor 三个消费点）：
+        # 原版自己创建并永不摘除 tracker，IsMechanitor 自动为真。
+        source = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWMechanitorGate.cs").read_text(encoding="utf-8")
+        self.assertIn("MechanitorUtility.ShouldBeMechanitor", source)
+        self.assertIn('defName == "DMS_Mech_Ghost"', source)
+        self.assertIn("__result = true", source)
+        # 御械师侧 Overseer 关系会让 GetOverseer(幽灵) 反解出它监管的机兵（无 mechanitor）→
+        # CanDraftMech(幽灵) NRE——幽灵语义上永远不受监管，须置空（见 Patch_EWUncontrolledGhost）。
+        uncontrolled = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWUncontrolledGhost.cs").read_text(encoding="utf-8")
+        self.assertIn("MechanitorUtility.GetOverseer", uncontrolled)
+        self.assertIn('defName == "DMS_Mech_Ghost"', uncontrolled)
+        self.assertIn("__result = null", uncontrolled)
+        # 幽灵须能做研究工作——Fortified 休眠机兵骇入选项的第一道门禁。
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
+        work_types = [li.text for li in ghost.findall(".//ThingDef[defName='DMS_Mech_Ghost']/race/mechEnabledWorkTypes/li")]
+        self.assertIn("Research", work_types)
 
     def test_ghost_tactical_synergy_has_six_five_day_stages(self):
         # 六阶段 × 每阶段 5 游戏日（征召 ×2）：第 k 阶阈值 (k-1)/6，全程 30 日。
@@ -648,9 +697,9 @@ class RuntimeContractTests(unittest.TestCase):
         # reform, settling) is keyed on that flag, so the Ghost only needs it flipped for itself.
         ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").find("ThingDef[defName='DMS_Mech_Ghost']")
         # The patch targets the base getter: another thingClass would bypass it, and saves restore pawns
-        # by their saved class name anyway. HumanlikeOverseerMech (2026-12-04 用户定稿) subclasses
-        # HumanlikeMech, so the caravan getter patch still applies.
-        self.assertEqual("Fortified.HumanlikeOverseerMech", ghost.findtext("thingClass"))
+        # by their saved class name anyway. 2026-12-07 用户定稿统一真 tracker 路线，thingClass 即基类
+        # HumanlikeMech 本身，远行队 getter 补丁直接命中。
+        self.assertEqual("Fortified.HumanlikeMech", ghost.findtext("thingClass"))
         agent = ghost.find("comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWIndependentAgent']")
         self.assertIsNotNone(agent)
         self.assertEqual("true", agent.findtext("canFormCaravan"))

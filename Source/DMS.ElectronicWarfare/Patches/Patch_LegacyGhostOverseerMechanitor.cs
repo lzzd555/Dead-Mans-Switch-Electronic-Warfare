@@ -8,15 +8,13 @@ using Verse;
 namespace DMS.ElectronicWarfare.Patches;
 
 /// <summary>
-/// 旧档幽灵的御械指派链路自愈（2026-12-07 实机：控制组看得到、机械体指派不上/划不了范围）。
-/// 存档按保存的类名还原，旧幽灵运行时仍是基类 Fortified.HumanlikeMech——而原版全部指派入口
-/// （右键「控制机械体」的 FloatMenuOptionProvider_Mechanitor、框选分配的 Designator_MechControlGroup）
-/// 都键定 pawn.mechanitor != null，Fortified 自己的入口则键定 is IOverseer（类接口）：旧幽灵两头都不沾，
-/// CompOverseer 的 dummy 体系只剩 UI 没有入口。照 FairyWing 领航员的做法给旧幽灵动态挂真
-/// Pawn_MechanitorTracker（读档经 AddAndRemoveDynamicComponents 生命周期钩子自动补挂）：
-/// Pawn.GetGizmos 自带 mechanitor 分支（完整控制 UI 自动出现），带宽/控制组读幽灵自身 statBases
-/// （20/1），Overseer 关系挂幽灵本体、GetOverseer().mechanitor 链路闭合。
-/// 新幽灵（HumanlikeOverseerMech）走 Fortified 原生接口体系，不进此分支。
+/// 幽灵的御械 tracker 兜底补挂（2026-12-07 用户定稿：统一真 Pawn_MechanitorTracker 路线）。
+/// 主通道是 Patch_EWMechanitorGate 放行 ShouldBeMechanitor 后由原版自己创建并保留 tracker；
+/// 本补丁降级为兜底——万一原版创建路径未触发（加载时序边角），读档/生成的
+/// AddAndRemoveDynamicComponents 后置仍会补挂，带宽/控制组读幽灵自身 statBases（20/1）。
+/// def 的 thingClass 已回退基类 HumanlikeMech，不再用 Fortified.HumanlikeOverseerMech +
+/// CompOverseer 的 dummy 体系（2026-12-04 方案废弃）。若个别存档残留 HumanlikeOverseerMech
+/// 类幽灵（def 已无 CompOverseer 挂点、类级 GetGizmos 会空引用），属废弃中间态，重新生成即可。
 /// 注意：真 tracker 会带出原版「召唤 Boss 袭击」gizmo（Pawn_MechanitorTracker.GetGizmos 无条件
 /// 返回），属原版机械师同款行为，不滤。
 /// </summary>
@@ -30,7 +28,8 @@ public static class Patch_LegacyGhostOverseerMechanitor
         {
             return;
         }
-        // 仅旧档：新培育的幽灵是 Fortified.HumanlikeOverseerMech（IOverseer 体系），不重复挂 tracker。
+        // 只处理基类幽灵（现行 def 与既有存档皆是）；已是 HumanlikeOverseerMech 的废弃中间态
+        // 存档不碰（无 CompOverseer 挂点，类级 GetGizmos 会空引用），重新生成即可。
         if (pawn.GetType() != typeof(HumanlikeMech) || pawn.mechanitor != null)
         {
             return;

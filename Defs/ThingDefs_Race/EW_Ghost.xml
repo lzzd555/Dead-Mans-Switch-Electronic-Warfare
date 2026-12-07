@@ -10,10 +10,12 @@
 	<ThingDef ParentName="BaseAutomatroidHumanRace">
 		<defName>DMS_Mech_Ghost</defName>
 		<label>Ghost</label>
-		<description>An electronic-warfare and infiltration specialist synthroid of Nara Heavy Industries' MG line. Its dual-core wetware neurocomputer lets it run infiltration and decapitation missions entirely free of the mechanitor command chain; a low heat signature and high optical sync rate shrink its stealth cloak alert ring, and wearing the cloak builds "electronic tactical synergy" over time.</description>
-		<!-- 2026-12-04 用户定稿：改挂 HumanlikeOverseerMech（保留人形行为 + 获得御械控制界面，
-	     参考 DMS_Mech_Sergeant），带宽 20、控制组 1；不加 OverseerSubject——幽灵自身保持不受控。 -->
-	<thingClass>Fortified.HumanlikeOverseerMech</thingClass>
+		<description>MG-KM "Ghost", a humanoid special-operations synthroid of Nara Heavy Industries' MG line, specialized in electronic warfare and infiltration. Its dual-core wetware neurocomputer lets it run infiltration and decapitation missions entirely free of the mechanitor command chain; a low heat signature and high optical sync rate shrink its stealth cloak alert ring, and wearing the cloak builds "electronic tactical synergy" over time. Its development files are sealed under class-N: surviving fragments reference the ██████ neural-lace trials, a ██% attrition rate among test subjects, and a project phase deleted from every record. Long-term observation logs rate its cognition and communication at — or beyond — the human baseline.</description>
+		<!-- 2026-12-07 用户定稿：御械统一走真 Pawn_MechanitorTracker（FairyWing 领航员模式）——
+		     thingClass 保持基类 HumanlikeMech，tracker 由 Patch_LegacyGhostOverseerMechanitor 在
+		     AddAndRemoveDynamicComponents 后置补挂，身份闸门由 Patch_EWMechanitorGate 放行
+		     （IsMechanitor 无需机械链路）。带宽 20、控制组 1；不加 OverseerSubject——幽灵自身不受控。 -->
+	<thingClass>Fortified.HumanlikeMech</thingClass>
 		<uiIconPath>Things/Synthroid/Ghost/icon</uiIconPath>
 		<statBases>
 			<MarketValue>2600</MarketValue>
@@ -134,13 +136,9 @@
 		</race>
 		<comps>
 			<li Class="Fortified.CompProperties_MechApparel" />
-			<!-- 御械控制（2026-12-04 用户定稿，参考 DMS_Mech_Sergeant）：thingClass 已换
-			     HumanlikeOverseerMech，本 comp 提供控制组 UI 与 dummy mechanitor；
-			     图标用 Fortified 默认 SelectOverseer。不挂 OverseerSubject：幽灵自身不受控。 -->
-			<li Class="Fortified.CompProperties_Overseer" />
-			<!-- 旧存档自愈：存档按类名还原，旧幽灵仍是基类 HumanlikeMech、拿不到类级 gizmo；
-			     本 comp 由 def 重建，替旧幽灵转发 dummy mechanitor 的控制组 UI（新幽灵不重复）。 -->
-			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWOverseerLegacyGizmos" />
+			<!-- 御械控制（2026-12-04 挂 Fortified.CompProperties_Overseer + HumanlikeOverseerMech；
+			     2026-12-07 用户定稿改统一真 tracker 路线，两个挂点移除——御械 UI/带宽面板/右键指派/
+			     休眠机兵骇入全部走 Patch_EWMechanitorGate + Patch_LegacyGhostOverseerMechanitor）。 -->
 			<!-- 独立作战单元：玩家阵营生成即 woken，脱离御械师指挥链、可直接征召（§3.3）；
 			     canFormCaravan 让它可自行组建远行队（打开 Fortified 的 ICaravanOwner.CanCaravan）；
 			     canPilotShuttle 让它可作穿梭机驾驶员，canAssaultByTransporter 让它乘穿梭机 / 运输舱时
