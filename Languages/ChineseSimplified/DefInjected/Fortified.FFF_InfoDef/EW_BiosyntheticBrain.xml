@@ -2,5 +2,5 @@
 <!-- 生物合成脑图鉴页中文化。 -->
 <LanguageData>
 	<DMS_EW_Info_BiosyntheticBrain.label>生物合成脑</DMS_EW_Info_BiosyntheticBrain.label>
-	<DMS_EW_Info_BiosyntheticBrain.description>完整替换天然大脑的培养生物合成器官。\n\n- 部件效率 150%，意识 +50%\n- 疼痛 -10%，休息下降速率 -50%\n- 御械师带宽 +20（仅对装有机械链路者生效）\n- 部件耐久 20（需 Expanded Body Framework，否则为 10）\n\n与所有生物合成器官一样，约每 40 天引发一次仿生排异；每次发作持续 5 天，一剂神经凝胶即刻治愈。切勿截肢：脑部位缺失即当场死亡——请用「摘除植入物」手术，可完整回收物品。</DMS_EW_Info_BiosyntheticBrain.description>
+	<DMS_EW_Info_BiosyntheticBrain.description>完整替换天然大脑的完全电子脑。\n\n- 部件效率 150%，意识 +50%\n- 疼痛 -10%，休息下降速率 -50%\n- 御械师带宽 +20（仅对装有机械链路者生效）\n- 部件耐久 20\n\n与所有生物合成器官一样，约每 40 天引发一次仿生排异；每次发作持续 5 天，一剂神经凝胶即刻治愈。切勿截肢：脑部位缺失即当场死亡——请用「摘除植入物」手术，可完整回收物品。</DMS_EW_Info_BiosyntheticBrain.description>
 </LanguageData>

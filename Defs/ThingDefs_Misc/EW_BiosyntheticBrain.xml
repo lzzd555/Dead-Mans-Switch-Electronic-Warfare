@@ -4,14 +4,15 @@
 	<!-- 生物合成脑（2026-12-04 用户定稿；2026-12-07 solid 改 true）：脑机科技（DMS_EW_BioSignal）解锁的人用义体。
 	     继承 DMS_SyntheticOrganHediffBase：自动带上仿生排异 giver（MTB 40 天、落躯干）；覆盖 partEfficiency 1.5、
 	     solid:true（真「替换」语义——物品卡显示「替代部位：大脑」，脑部走人工固体件伤害模型：不出血、无永久性脑损伤）
-	     与 EBF 部件血量 +100%（脑 10→20，未装 EBF 框架时退回原版 10——与 DMS 合成器官同方案）。
+	     与部件血量 +100%（脑 10→20）：装了 EBF 框架走下方 MaxHPAdjust comp，未装由
+	     Patch_EWBiosyntheticBrainHitPoints 兜底（原版无任何义体抬部件血量的机制，2026-12-07 用户定稿不依赖 EBF）。
 	     带宽 +20 仅对御械师（装有机械链路者）生效；意识 +50% 原版无硬钳制，可超 100%。 -->
 
 	<HediffDef ParentName="DMS_SyntheticOrganHediffBase">
 		<defName>DMS_EW_BiosyntheticBrain</defName>
 		<label>biosynthetic brain</label>
 		<labelNoun>a biosynthetic brain</labelNoun>
-		<description>An installed biosynthetic brain. A cultivated hybrid organ that replaces the natural brain entirely, its neural lace grants near-total resistance to fatigue and pain while boosting consciousness far beyond biological limits. Mechanitor users gain twenty points of additional control bandwidth through its integrated datalink.\n\nLike all biosynthetic organs, it periodically triggers synthetic rejection.</description>
+		<description>An installed biosynthetic brain. A complete electronic brain replacing the natural one entirely: its all-electronic cognitive core blunts pain, halves the drain of rest, and lifts consciousness by 50%; an integrated datalink grants mechanitor users twenty extra points of control bandwidth.\n\nLike all biosynthetic organs, it periodically triggers synthetic rejection.</description>
 		<descriptionHyperlinks>
 			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
 		</descriptionHyperlinks>
@@ -54,7 +55,7 @@
 	<ThingDef ParentName="DMS_SyntheticOrganBase">
 		<defName>DMS_EW_BiosyntheticBrain</defName>
 		<label>biosynthetic brain</label>
-		<description>A cultivated biosynthetic brain, grown around two wetware computers and laced with precious-metal conductive fibers. When installed it replaces the natural brain, granting expanded mechanitor bandwidth, greatly heightened consciousness, blunted pain and a halved need for rest.\n\nLike all biosynthetic organs, it is periodically rejected by the host's immune system; treat episodes with neuroglue.</description>
+		<description>A complete electronic brain built around two wetware computers, interconnected with precious-metal conductive fibers. When installed it replaces the natural brain entirely, granting expanded mechanitor bandwidth, consciousness raised by 50%, blunted pain and a halved drain of rest.\n\nIts core architecture derives from experimental data accumulated during development of the "Ghost" platform. The surviving calibration records note that the ██ subjects who provided its baseline neural maps left their consent pages blank, and that batch numbering begins at ██ — no earlier serial appears in any ledger. The organ itself sits on the restricted register: nothing from that research has ever been cleared for release.\n\nLike all biosynthetic organs, it is periodically rejected by the host's immune system; treat episodes with neuroglue.</description>
 		<descriptionHyperlinks>
 			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
 			<RecipeDef>InstallDMS_EW_BiosyntheticBrain</RecipeDef>
@@ -118,7 +119,7 @@
 	<Fortified.FFF_InfoDef>
 		<defName>DMS_EW_Info_BiosyntheticBrain</defName>
 		<label>biosynthetic brain</label>
-		<description>A cultivated biosynthetic organ that replaces the natural brain.\n\n- Part efficiency 150%, consciousness +50%\n- Pain -10%, rest fall rate -50%\n- Mechanitor bandwidth +20 (mechlink holders only)\n- Part hit points 20 (requires Expanded Body Framework; 10 otherwise)\n\nLike all biosynthetic organs it triggers synthetic rejection about once every 40 days; each episode lasts 5 days and is cured instantly by one dose of neuroglue. Never amputate: removing the brain itself kills instantly — use the implant-removal surgery instead, which recovers the item.</description>
+		<description>A complete electronic brain that replaces the natural brain.\n\n- Part efficiency 150%, consciousness +50%\n- Pain -10%, rest fall rate -50%\n- Mechanitor bandwidth +20 (mechlink holders only)\n- Part hit points 20\n\nLike all biosynthetic organs it triggers synthetic rejection about once every 40 days; each episode lasts 5 days and is cured instantly by one dose of neuroglue. Never amputate: removing the brain itself kills instantly — use the implant-removal surgery instead, which recovers the item.</description>
 		<displayPriority>850</displayPriority>
 		<hyperlinks>
 			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>

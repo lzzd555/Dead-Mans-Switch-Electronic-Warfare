@@ -2,5 +2,5 @@
 <!-- 生物合成脑（物品）中文化。 -->
 <LanguageData>
 	<DMS_EW_BiosyntheticBrain.label>生物合成脑</DMS_EW_BiosyntheticBrain.label>
-	<DMS_EW_BiosyntheticBrain.description>以两台湿件计算机为核心培养而成的生物合成大脑，其间织入贵金属导电纤维。安装后完整替换天然大脑，可扩展御械师带宽、大幅提升意识、钝化痛觉并将休息需求减半。\n\n与所有生物合成器官一样，它会周期性引发宿主免疫系统的排异反应；发作时用神经凝胶治疗。</DMS_EW_BiosyntheticBrain.description>
+	<DMS_EW_BiosyntheticBrain.description>以两台湿件计算机为运算核心、以贵金属导电纤维互连而成的完全电子脑。安装后整体替换天然大脑，可扩展御械师带宽、意识提升 50%、钝化痛觉并将休息消耗减半。\n\n其核心架构衍生自「幽灵」平台研发期间积累的试验数据。留存的校准记录显示：为其提供基准神经图谱的 ██ 名被试，知情同意页一页都没有签；而量产批次编号自 ██ 期起才出现在账册上——更早的编号不存在任何对应记录。这件器官本身也在管制清单之列——那场研究至今没有任何成果获准公开。\n\n与所有生物合成器官一样，它会周期性引发宿主免疫系统的排异反应；发作时用神经凝胶治疗。</DMS_EW_BiosyntheticBrain.description>
 </LanguageData>
