@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生物合成脑（已安装状态）中文化。 -->
+<LanguageData>
+	<DMS_EW_BiosyntheticBrain.label>生物合成脑</DMS_EW_BiosyntheticBrain.label>
+	<DMS_EW_BiosyntheticBrain.description>培养成型的生物合成混合器官，完整替换天然大脑：神经织网几乎完全抵抗疲劳与疼痛，并将意识推高到远超生物极限的水准；集成数据链为御械师额外提供 20 点控制带宽。\n\n与所有生物合成器官一样，它会周期性引发仿生排异。</DMS_EW_BiosyntheticBrain.description>
+</LanguageData>

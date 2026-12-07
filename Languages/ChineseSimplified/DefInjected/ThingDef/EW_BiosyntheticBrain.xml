@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生物合成脑（物品）中文化。 -->
+<LanguageData>
+	<DMS_EW_BiosyntheticBrain.label>生物合成脑</DMS_EW_BiosyntheticBrain.label>
+	<DMS_EW_BiosyntheticBrain.description>以两台湿件计算机为核心培养而成的生物合成大脑，其间织入贵金属导电纤维。安装后完整替换天然大脑，可扩展御械师带宽、大幅提升意识、钝化痛觉并将休息需求减半。\n\n与所有生物合成器官一样，它会周期性引发宿主免疫系统的排异反应；发作时用神经凝胶治疗。</DMS_EW_BiosyntheticBrain.description>
+</LanguageData>

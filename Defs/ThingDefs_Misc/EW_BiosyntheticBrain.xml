@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 生物合成脑（2026-12-04 用户定稿；2026-12-07 solid 改 true）：脑机科技（DMS_EW_BioSignal）解锁的人用义体。
+	     继承 DMS_SyntheticOrganHediffBase：自动带上仿生排异 giver（MTB 40 天、落躯干）；覆盖 partEfficiency 1.5、
+	     solid:true（真「替换」语义——物品卡显示「替代部位：大脑」，脑部走人工固体件伤害模型：不出血、无永久性脑损伤）
+	     与 EBF 部件血量 +100%（脑 10→20，未装 EBF 框架时退回原版 10——与 DMS 合成器官同方案）。
+	     带宽 +20 仅对御械师（装有机械链路者）生效；意识 +50% 原版无硬钳制，可超 100%。 -->
+
+	<HediffDef ParentName="DMS_SyntheticOrganHediffBase">
+		<defName>DMS_EW_BiosyntheticBrain</defName>
+		<label>biosynthetic brain</label>
+		<labelNoun>a biosynthetic brain</labelNoun>
+		<description>An installed biosynthetic brain. A cultivated hybrid organ that replaces the natural brain entirely, its neural lace grants near-total resistance to fatigue and pain while boosting consciousness far beyond biological limits. Mechanitor users gain twenty points of additional control bandwidth through its integrated datalink.\n\nLike all biosynthetic organs, it periodically triggers synthetic rejection.</description>
+		<descriptionHyperlinks>
+			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
+		</descriptionHyperlinks>
+		<spawnThingOnRemoved>DMS_EW_BiosyntheticBrain</spawnThingOnRemoved>
+		<addedPartProps>
+			<solid>true</solid>
+			<partEfficiency>1.5</partEfficiency>
+			<betterThanNatural>true</betterThanNatural>
+		</addedPartProps>
+		<stages>
+			<li>
+				<painOffset>-0.1</painOffset>
+				<capMods>
+					<li>
+						<capacity>Consciousness</capacity>
+						<offset>0.5</offset>
+					</li>
+				</capMods>
+				<statOffsets>
+					<MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">20</MechBandwidth>
+					<RestFallRateFactor>-0.5</RestFallRateFactor>
+				</statOffsets>
+			</li>
+		</stages>
+		<comps MayRequire="V1024.EBFramework">
+			<li Class="EBF.Hediffs.HediffCompProperties_MaxHPAdjust" MayRequire="V1024.EBFramework">
+				<scaleAdjustment>1.0</scaleAdjustment>
+			</li>
+		</comps>
+		<modExtensions>
+			<li Class="Fortified.InfoDisplayExtension">
+				<infos>
+					<li>DMS_Info_SyntheticRejection</li>
+					<li>DMS_EW_Info_BiosyntheticBrain</li>
+				</infos>
+			</li>
+		</modExtensions>
+	</HediffDef>
+
+	<ThingDef ParentName="DMS_SyntheticOrganBase">
+		<defName>DMS_EW_BiosyntheticBrain</defName>
+		<label>biosynthetic brain</label>
+		<description>A cultivated biosynthetic brain, grown around two wetware computers and laced with precious-metal conductive fibers. When installed it replaces the natural brain, granting expanded mechanitor bandwidth, greatly heightened consciousness, blunted pain and a halved need for rest.\n\nLike all biosynthetic organs, it is periodically rejected by the host's immune system; treat episodes with neuroglue.</description>
+		<descriptionHyperlinks>
+			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
+			<RecipeDef>InstallDMS_EW_BiosyntheticBrain</RecipeDef>
+		</descriptionHyperlinks>
+		<costList>
+			<Neurocomputer>2</Neurocomputer>
+			<ComponentSpacer>4</ComponentSpacer>
+			<Artifuscle>20</Artifuscle>
+			<Plasfiber>100</Plasfiber>
+			<Gold>100</Gold>
+			<Neutroamine>50</Neutroamine>
+		</costList>
+		<recipeMaker>
+			<researchPrerequisite>DMS_EW_BioSignal</researchPrerequisite>
+		</recipeMaker>
+	</ThingDef>
+
+	<!-- 安装手术：挂在 Brain 部位；药品 ×2 由 SurgeryInstallImplantBase 追加。 -->
+	<RecipeDef ParentName="SurgeryInstallBodyPartArtificialBase">
+		<defName>InstallDMS_EW_BiosyntheticBrain</defName>
+		<label>install biosynthetic brain</label>
+		<description>Install a biosynthetic brain.</description>
+		<descriptionHyperlinks>
+			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
+			<HediffDef>DMS_EW_BiosyntheticBrain</HediffDef>
+		</descriptionHyperlinks>
+		<jobString>Installing biosynthetic brain.</jobString>
+		<ingredients>
+			<li>
+				<filter>
+					<thingDefs>
+						<li>DMS_EW_BiosyntheticBrain</li>
+					</thingDefs>
+				</filter>
+				<count>1</count>
+			</li>
+		</ingredients>
+		<fixedIngredientFilter>
+			<thingDefs>
+				<li>DMS_EW_BiosyntheticBrain</li>
+			</thingDefs>
+		</fixedIngredientFilter>
+		<appliedOnFixedBodyParts>
+			<li>Brain</li>
+		</appliedOnFixedBodyParts>
+		<addsHediff>DMS_EW_BiosyntheticBrain</addsHediff>
+	</RecipeDef>
+
+	<!-- 摘除手术：只撤 hediff、原脑回归、返还物品（不可截肢——脑部位 missing 即死）。 -->
+	<RecipeDef ParentName="SurgeryRemoveImplantBase">
+		<defName>RemoveDMS_EW_BiosyntheticBrain</defName>
+		<label>remove biosynthetic brain</label>
+		<description>Remove a biosynthetic brain. The natural brain resumes its function and the implant is recovered intact.</description>
+		<descriptionHyperlinks>
+			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
+		</descriptionHyperlinks>
+		<jobString>Removing biosynthetic brain.</jobString>
+		<removesHediff>DMS_EW_BiosyntheticBrain</removesHediff>
+	</RecipeDef>
+
+	<Fortified.FFF_InfoDef>
+		<defName>DMS_EW_Info_BiosyntheticBrain</defName>
+		<label>biosynthetic brain</label>
+		<description>A cultivated biosynthetic organ that replaces the natural brain.\n\n- Part efficiency 150%, consciousness +50%\n- Pain -10%, rest fall rate -50%\n- Mechanitor bandwidth +20 (mechlink holders only)\n- Part hit points 20 (requires Expanded Body Framework; 10 otherwise)\n\nLike all biosynthetic organs it triggers synthetic rejection about once every 40 days; each episode lasts 5 days and is cured instantly by one dose of neuroglue. Never amputate: removing the brain itself kills instantly — use the implant-removal surgery instead, which recovers the item.</description>
+		<displayPriority>850</displayPriority>
+		<hyperlinks>
+			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
+			<RecipeDef>InstallDMS_EW_BiosyntheticBrain</RecipeDef>
+			<ThingDef>Neuroglue</ThingDef>
+		</hyperlinks>
+	</Fortified.FFF_InfoDef>
+
+</Defs>

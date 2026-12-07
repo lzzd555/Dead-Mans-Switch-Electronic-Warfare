@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生物合成脑手术（安装/摘除）中文化。 -->
+<LanguageData>
+	<InstallDMS_EW_BiosyntheticBrain.label>安装生物合成脑</InstallDMS_EW_BiosyntheticBrain.label>
+	<InstallDMS_EW_BiosyntheticBrain.description>安装生物合成脑。</InstallDMS_EW_BiosyntheticBrain.description>
+	<InstallDMS_EW_BiosyntheticBrain.jobString>正在安装生物合成脑。</InstallDMS_EW_BiosyntheticBrain.jobString>
+
+	<RemoveDMS_EW_BiosyntheticBrain.label>摘除生物合成脑</RemoveDMS_EW_BiosyntheticBrain.label>
+	<RemoveDMS_EW_BiosyntheticBrain.description>摘除生物合成脑。天然大脑恢复功能，植入物完好取回。</RemoveDMS_EW_BiosyntheticBrain.description>
+	<RemoveDMS_EW_BiosyntheticBrain.jobString>正在摘除生物合成脑。</RemoveDMS_EW_BiosyntheticBrain.jobString>
+</LanguageData>

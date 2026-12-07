@@ -7,13 +7,14 @@
 		<xpath>Defs/ThingDef[defName="DMS_DataCache_Restricted"]/comps/li[@Class="Fortified.CompProperties_UseEffect_DiscoverResearch"]/researchProjects</xpath>
 		<value>
 			<li>DMS_EW_GhostProject</li>
+			<!-- 协同式识别 2026-12-04 用户定稿：由封存 II 移入管制。 -->
+			<li>DMS_EW_CooperativeIFF</li>
 		</value>
 	</Operation>
 
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/ThingDef[defName="DMS_DataCache_Sealed"]/comps/li[@Class="Fortified.CompProperties_UseEffect_DiscoverResearch"]/researchProjects</xpath>
 		<value>
-			<li>DMS_EW_CooperativeIFF</li>
 			<li>DMS_EW_BioSignal</li>
 		</value>
 	</Operation>

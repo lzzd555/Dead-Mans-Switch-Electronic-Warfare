@@ -2,23 +2,25 @@
 <!-- 电子战专项研究中文化。 -->
 <LanguageData>
 	<DMS_EW_Basis.label>基础战术无人机</DMS_EW_Basis.label>
-	<DMS_EW_Basis.description>以机甲齿轮与微电子技术为基础，建立战术无人机体系：解锁信标无人机与 2 种战术无人机发射腰带。\n\n注意：此阶段的无人机仅对机械体生效，减益型还不区分敌我；火控协同无人机腰带需另行研究「协同式识别（IFF）」解锁。</DMS_EW_Basis.description>
+	<DMS_EW_Basis.description>以机甲齿轮与微电子技术为基础，建立战术无人机体系：解锁信标无人机与 2 种战术无人机发射腰带。\n\n注意：此阶段的无人机仅对机械体生效，减益型还不区分敌我；火控协同无人机腰带需另行研究「协同式识别」解锁。</DMS_EW_Basis.description>
 
 	<DMS_EW_AdvancedLances.label>进阶电子战配件</DMS_EW_AdvancedLances.label>
 	<DMS_EW_AdvancedLances.description>将战术电子战技术拓展为特化突击与扰乱装备：解锁渐进瘫痪信标（伺服熔断器）、协议覆写脉冲器（逻辑狂暴器）、光学弱点标记枪、电子惊惧无人机腰带、诱饵无人机腰带与机械指挥同步手环。</DMS_EW_AdvancedLances.description>
 
-	<DMS_EW_CooperativeIFF.label>协同式识别（IFF）</DMS_EW_CooperativeIFF.label>
-	<DMS_EW_CooperativeIFF.description>为所有战术无人机搭载协同式识别应答机：减益型无人机此后仅对敌对目标生效，不再波及友方单位；同时解锁火控协同无人机腰带（机械加工台）——其数据链正是以这套友方应答机为钥。\n\n由于未经授权的战场敌我识别破译会直接威胁舰队指挥链安全，殖民舰队将该协议列为 II 级封存技术。</DMS_EW_CooperativeIFF.description>
-	<DMS_EW_CooperativeIFF.discoveredLetterTitle>封存档案 II：协同式识别（IFF）</DMS_EW_CooperativeIFF.discoveredLetterTitle>
-	<DMS_EW_CooperativeIFF.discoveredLetterText>研究员已完成了封存的协同式识别应答协议解译。\n\n所有战术无人机的减益效果现已自动具备敌我识别能力：只对敌对目标生效，绝不波及友方单位。现在可以在机械加工台制作火控协同无人机腰带。</DMS_EW_CooperativeIFF.discoveredLetterText>
+	<!-- 2026-12-04 用户定稿：脑机科技（原「生物信号识别」改名），前置改为幽灵特务计划 + 基础战术无人机，新增生物合成脑。 -->
+	<DMS_EW_BioSignal.label>脑机科技</DMS_EW_BioSignal.label>
+	<DMS_EW_BioSignal.description>通过神经电信号频段调制，使战术无人机光环对人类、动物与仿生体等有机生物同样生效——减益作用于有机敌军，增益作用于有机友军；并在机械打印机解锁生物合成脑。\n\n经 ███████ 及 ███ 之审批，将脑机科技及相关技术列为II级封存技术，依据殖民人道公约禁止将广域辐射源直接耦合至活体神经系统，现有调制频段库一律封存于舰队档案。</DMS_EW_BioSignal.description>
+	<DMS_EW_BioSignal.discoveredLetterTitle>封存档案 II：脑机科技</DMS_EW_BioSignal.discoveredLetterTitle>
+	<DMS_EW_BioSignal.discoveredLetterText>研究员已完成了封存的神经接口调制协议解译。\n\n所有战术无人机光环现已扩展至对人类、动物及其他有机生物生效——减益作用于有机敌军，增益作用于有机友军。现在可以在机械打印机制作生物合成脑。</DMS_EW_BioSignal.discoveredLetterText>
 
-	<DMS_EW_BioSignal.label>生物信号识别</DMS_EW_BioSignal.label>
-	<DMS_EW_BioSignal.description>通过神经电信号频段调制，使战术无人机光环对人类、动物与仿生体等有机生物同样生效——减益作用于有机敌军，增益作用于有机友军。\n\n将广域电子战辐射直接作用于活体神经系统违反了殖民人道公约，殖民舰队将该频段库列为 II 级封存技术。</DMS_EW_BioSignal.description>
-	<DMS_EW_BioSignal.discoveredLetterTitle>封存档案 II：生物信号识别</DMS_EW_BioSignal.discoveredLetterTitle>
-	<DMS_EW_BioSignal.discoveredLetterText>研究员已完成了封存的生物信号调制协议解译。\n\n所有战术无人机光环现已扩展至对人类、动物及其他有机生物生效——减益作用于有机敌军，增益作用于有机友军。</DMS_EW_BioSignal.discoveredLetterText>
+	<!-- 2026-12-04 用户定稿：协同式识别去括号注记，由封存 II 移入管制。 -->
+	<DMS_EW_CooperativeIFF.label>协同式识别</DMS_EW_CooperativeIFF.label>
+	<DMS_EW_CooperativeIFF.description>为所有战术无人机搭载协同式识别应答机：减益型无人机此后仅对敌对目标生效，不再波及友方单位；同时解锁火控协同无人机腰带（机械加工台）——其数据链正是以这套友方应答机为钥。\n\n经 ████ 及 ██ 之审批，将协同式识别及相关技术列为I级封存技术，禁止非舰队单位在战场上仿冒舰队应答机协议，发现的协同识别密钥一律移交舰队联络官。</DMS_EW_CooperativeIFF.description>
+	<DMS_EW_CooperativeIFF.discoveredLetterTitle>封存档案 I：协同式识别</DMS_EW_CooperativeIFF.discoveredLetterTitle>
+	<DMS_EW_CooperativeIFF.discoveredLetterText>研究员已完成了封存的协同式识别协议解译。\n\n所有战术无人机的减益效果现已自动具备敌我识别能力：只对敌对目标生效，绝不波及友方单位。现在可以在机械加工台制作火控协同无人机腰带。</DMS_EW_CooperativeIFF.discoveredLetterText>
 
 	<DMS_EW_GhostProject.label>「幽灵」特勤计划</DMS_EW_GhostProject.label>
-	<DMS_EW_GhostProject.description>融合自适应光学迷彩涂层与生物机械混合工程，同步解锁战术隐身斗篷与 MG-KM "Ghost" 幽灵特种合成人：搭载高阶神经计算机，可完全脱离御械师指挥链独立遂行渗透斩首任务。\n\n由于自主隐身型合成特工具有极高反情报风险，殖民舰队将该计划列为 I 级管制技术。</DMS_EW_GhostProject.description>
-	<DMS_EW_GhostProject.discoveredLetterTitle>管制档案 I：「幽灵」特勤计划</DMS_EW_GhostProject.discoveredLetterTitle>
-	<DMS_EW_GhostProject.discoveredLetterText>研究员已完成了管制档案「幽灵」特勤计划的解译。\n\n现在可以在精密制造台制作战术隐身斗篷，并在合成培育舱中培育 MG-KM "Ghost" 幽灵特种合成人。</DMS_EW_GhostProject.discoveredLetterText>
+	<DMS_EW_GhostProject.description>融合自适应光学迷彩涂层与生物机械混合工程，同步解锁战术隐身斗篷与 MG-KM "Ghost" 幽灵特种合成人：搭载高阶神经计算机，可完全脱离御械师指挥链独立遂行渗透斩首任务。\n\n经 ████ 及 █████ 之审批，将「幽灵」特勤计划及相关技术列为I级封存技术，禁止向殖民星球部署自主隐身型合成特工，战场上遭遇的该型单位一律上报舰队反情报部门。</DMS_EW_GhostProject.description>
+	<DMS_EW_GhostProject.discoveredLetterTitle>封存档案 I：「幽灵」特勤计划</DMS_EW_GhostProject.discoveredLetterTitle>
+	<DMS_EW_GhostProject.discoveredLetterText>研究员已完成了封存档案「幽灵」特勤计划的解译。\n\n现在可以在精密制造台制作战术隐身斗篷，并在合成培育舱中培育 MG-KM "Ghost" 幽灵特种合成人。</DMS_EW_GhostProject.discoveredLetterText>
 </LanguageData>

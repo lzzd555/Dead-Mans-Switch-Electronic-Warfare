@@ -46,56 +46,41 @@
 	</ResearchProjectDef>
 
 	<!-- ============================================================= -->
-	<!-- 封存科技（DMS_Sealed）：两项无人机升级科技，在 DMS_EW_Basis 之后探明。 -->
-	<!-- DMS Core 现有 DMS_Sealed 占用 (3, 2)、(3, 5)、(3, 7)，本模组填补正中空位 (3, 3)、(3, 4)。 -->
+	<!-- 封存科技（DMS_Sealed）：脑机科技（原生物信号识别，2026-12-04 用户定稿改名）。
+	     前置为幽灵特务计划 + 战术无人机基础；DMS Core 现有 DMS_Sealed 占用 (3, 2)、(3, 5)、(3, 7)，本项在 (3, 4)。 -->
 	<!-- ============================================================= -->
-
-	<ResearchProjectDef>
-		<defName>DMS_EW_CooperativeIFF</defName>
-		<label>Cooperative IFF</label>
-		<description>Fit all tactical drones with cooperative identification transponders: debuff drones now affect hostile targets only and no longer catch friendly units in their fields. Also unlocks the fire-control drone belt, whose datalink keys on these same friendly transponders.\n\nBecause unauthorized battlefield IFF spoofing and fleet transponder decryption undermine fleet command security, the colonial fleets sealed this protocol as class II sealed technology.</description>
-		<tab>DMS_ExpeditionalKnowledge</tab>
-		<knowledgeCategory>DMS_Sealed</knowledgeCategory>
-		<knowledgeCost>1000</knowledgeCost>
-		<techLevel>Spacer</techLevel>
-		<prerequisites>
-			<li>DMS_EW_Basis</li>
-		</prerequisites>
-		<researchViewX>3.00</researchViewX>
-		<researchViewY>3.00</researchViewY>
-		<discoveredLetterTitle>Sealed file II: cooperative IFF</discoveredLetterTitle>
-		<discoveredLetterText>Researchers have finished decoding the sealed cooperative IFF transponder protocol.\n\nAll tactical drones now automatically distinguish friend from foe: debuff drones only affect hostile targets, never friendly units. The fire-control drone belt is now craftable at the machining table.</discoveredLetterText>
-		<descriptionHyperlinks>
-			<ThingDef>DMS_EW_Belt_FireControl</ThingDef>
-		</descriptionHyperlinks>
-	</ResearchProjectDef>
 
 	<ResearchProjectDef>
 		<defName>DMS_EW_BioSignal</defName>
-		<label>Bio-Signal Recognition</label>
-		<description>Through neural bioelectric frequency modulation, tactical drone auras now also affect organic creatures such as humans, animals and bionics — buffs on organic friendlies, debuffs on organic hostiles.\n\nExtending wide-area electronic warfare emitters directly onto living nervous systems violates colonial humanitarian conventions; the fleets classified this modulation library as class II sealed technology.</description>
+		<label>Brain-Machine Interface</label>
+		<description>Through neural bioelectric frequency modulation, tactical drone auras now also affect organic creatures such as humans, animals and bionics — buffs on organic friendlies, debuffs on organic hostiles. Also unlocks the biosynthetic brain at the machine printer: a cultivated biosynthetic organ that grants expanded mechanitor bandwidth alongside greatly enhanced consciousness and rest efficiency.\n\nApproved by ███████ and ███, brain-machine interface and its related technologies are designated class II sealed technology. Direct coupling of wide-area emitters to living nervous systems is prohibited under the colonial humanitarian conventions, and existing modulation libraries are to be sealed in fleet archives.</description>
 		<tab>DMS_ExpeditionalKnowledge</tab>
 		<knowledgeCategory>DMS_Sealed</knowledgeCategory>
 		<knowledgeCost>1000</knowledgeCost>
 		<techLevel>Spacer</techLevel>
 		<prerequisites>
 			<li>DMS_EW_Basis</li>
+			<li>DMS_EW_GhostProject</li>
 		</prerequisites>
 		<researchViewX>3.00</researchViewX>
 		<researchViewY>4.00</researchViewY>
-		<discoveredLetterTitle>Sealed file II: bio-signal recognition</discoveredLetterTitle>
-		<discoveredLetterText>Researchers have finished decoding the sealed bio-signal modulation protocol.\n\nAll tactical drone auras now affect humans, animals and other organic units in addition to mechanoids — buffs on organic friendlies, debuffs on organic hostiles.</discoveredLetterText>
+		<discoveredLetterTitle>Sealed file II: brain-machine interface</discoveredLetterTitle>
+		<discoveredLetterText>Researchers have finished decoding the sealed neural interface modulation protocol.\n\nAll tactical drone auras now extend to humans, animals and other organic units in addition to mechanoids — buffs on organic friendlies, debuffs on organic hostiles. The biosynthetic brain is now craftable at the machine printer.</discoveredLetterText>
+		<descriptionHyperlinks>
+			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
+		</descriptionHyperlinks>
 	</ResearchProjectDef>
 
 	<!-- ============================================================= -->
-	<!-- 管制科技（DMS_Restricted）：幽灵特勤合成人与战术隐身斗篷同步解锁。 -->
-	<!-- 前置为 DMS_Hybrid（生物机械工程）；DMS Core 现有 DMS_Restricted 占用 (1, 2)~(1, 7)，排布在 (1, 1) 同屏可见。 -->
+	<!-- 管制科技（DMS_Restricted）：幽灵特勤合成人与战术隐身斗篷同步解锁；
+	     协同式识别（2026-12-04 用户定稿：去括号注记、由封存 II 移入管制）。
+	     前置为 DMS_Hybrid（生物机械工程）；DMS Core 现有 DMS_Restricted 占用 (1, 2)~(1, 7)，本模组排 (1, 1) 与 (1, 8)。 -->
 	<!-- ============================================================= -->
 
 	<ResearchProjectDef>
 		<defName>DMS_EW_GhostProject</defName>
 		<label>"Ghost" Special Project</label>
-		<description>Fusing adaptive optical camouflage coatings with biomechanical hybrid engineering, unlock both the tactical stealth cloak and the MG-KM "Ghost" special-ops synthroid: carrying a high-grade neurocomputer, Ghost operates infiltration and decapitation missions entirely free of the mechanitor command chain.\n\nBecause autonomous stealth-capable synthetic operatives pose severe counter-intelligence risks, the fleets placed this project under class I restriction.</description>
+		<description>Fusing adaptive optical camouflage coatings with biomechanical hybrid engineering, unlock both the tactical stealth cloak and the MG-KM "Ghost" special-ops synthroid: carrying a high-grade neurocomputer, Ghost operates infiltration and decapitation missions entirely free of the mechanitor command chain.\n\nApproved by ████ and █████, the "Ghost" special project and its related technologies are designated class I sealed technology. Deployment of autonomous stealth-capable synthetic operatives to colonial worlds is prohibited, and any such unit encountered in the field is to be reported to fleet counter-intelligence.</description>
 		<tab>DMS_ExpeditionalKnowledge</tab>
 		<knowledgeCategory>DMS_Restricted</knowledgeCategory>
 		<knowledgeCost>750</knowledgeCost>
@@ -110,6 +95,26 @@
 		<descriptionHyperlinks>
 			<ThingDef>DMS_EW_Apparel_StealthCloak</ThingDef>
 			<ThingDef>DMS_Mech_Ghost</ThingDef>
+		</descriptionHyperlinks>
+	</ResearchProjectDef>
+
+	<ResearchProjectDef>
+		<defName>DMS_EW_CooperativeIFF</defName>
+		<label>Cooperative Identification</label>
+		<description>Fit all tactical drones with cooperative identification transponders: debuff drones now affect hostile targets only and no longer catch friendly units in their fields. Also unlocks the fire-control drone belt, whose datalink keys on these same friendly transponders.\n\nApproved by ████ and ██, cooperative identification and its related technologies are designated class I sealed technology. Battlefield emulation of fleet transponder protocols by non-fleet units is prohibited, and any cooperative IFF keys recovered are to be handed over to fleet liaison officers.</description>
+		<tab>DMS_ExpeditionalKnowledge</tab>
+		<knowledgeCategory>DMS_Restricted</knowledgeCategory>
+		<knowledgeCost>1000</knowledgeCost>
+		<techLevel>Spacer</techLevel>
+		<prerequisites>
+			<li>DMS_EW_Basis</li>
+		</prerequisites>
+		<researchViewX>1.00</researchViewX>
+		<researchViewY>8.00</researchViewY>
+		<discoveredLetterTitle>Sealed file I: cooperative identification</discoveredLetterTitle>
+		<discoveredLetterText>Researchers have finished decoding the restricted cooperative identification protocol.\n\nAll tactical drones now automatically distinguish friend from foe: debuff drones only affect hostile targets, never friendly units. The fire-control drone belt is now craftable at the machining table.</discoveredLetterText>
+		<descriptionHyperlinks>
+			<ThingDef>DMS_EW_Belt_FireControl</ThingDef>
 		</descriptionHyperlinks>
 	</ResearchProjectDef>
 
