@@ -11,7 +11,9 @@
 		<defName>DMS_Mech_Ghost</defName>
 		<label>Ghost</label>
 		<description>An electronic-warfare and infiltration specialist synthroid of Nara Heavy Industries' MG line. Its dual-core wetware neurocomputer lets it run infiltration and decapitation missions entirely free of the mechanitor command chain; a low heat signature and high optical sync rate shrink its stealth cloak alert ring, and wearing the cloak builds "electronic tactical synergy" over time.</description>
-		<thingClass>Fortified.HumanlikeMech</thingClass>
+		<!-- 2026-12-04 用户定稿：改挂 HumanlikeOverseerMech（保留人形行为 + 获得御械控制界面，
+	     参考 DMS_Mech_Sergeant），带宽 20、控制组 1；不加 OverseerSubject——幽灵自身保持不受控。 -->
+	<thingClass>Fortified.HumanlikeOverseerMech</thingClass>
 		<uiIconPath>Things/Synthroid/Ghost/icon</uiIconPath>
 		<statBases>
 			<MarketValue>2600</MarketValue>
@@ -24,11 +26,19 @@
 			<BandwidthCost MayRequire="Ludeon.Rimworld.Biotech">2</BandwidthCost>
 			<ControlTakingTime MayRequire="Ludeon.Rimworld.Biotech">30</ControlTakingTime>
 			<ArmorRating_Heat>1.0</ArmorRating_Heat>
+			<!-- 御械能力（2026-12-04 用户定稿）：同军士档位的控制组数，带宽 20。 -->
+			<MechBandwidth MayRequire="Ludeon.Rimworld.Biotech">20</MechBandwidth>
+			<MechControlGroups MayRequire="Ludeon.Rimworld.Biotech">1</MechControlGroups>
 		</statBases>
 		<inspectorTabs Inherit="False">
-			<li>ITab_Pawn_Character</li>
+			<!-- 页签顺序（2026-12-07 修正）：检查面板按列表【逆序】渲染——首项在最右、逐个向左
+			     （InspectPaneUtility 每次 curTabX -= 72f）。故视觉与殖民者一致 = 照抄 BasePawn
+			     的列表顺序（原版 Human 即继承该列表），视觉左→右为：记录、装备、组建远行队、
+			     社交、角色、需求、健康。省略的 Training/Guest/Prisoner/Slave/Feeding/Genes/Entity
+			     对幽灵恒不可见、不占位，只须保持相对顺序。 -->
 			<li>ITab_Pawn_Health</li>
 			<li>ITab_Pawn_Needs</li>
+			<li>ITab_Pawn_Character</li>
 			<li>ITab_Pawn_Social</li>
 			<li>ITab_Pawn_FormingCaravan</li>
 			<li>ITab_Pawn_Gear</li>
@@ -124,6 +134,13 @@
 		</race>
 		<comps>
 			<li Class="Fortified.CompProperties_MechApparel" />
+			<!-- 御械控制（2026-12-04 用户定稿，参考 DMS_Mech_Sergeant）：thingClass 已换
+			     HumanlikeOverseerMech，本 comp 提供控制组 UI 与 dummy mechanitor；
+			     图标用 Fortified 默认 SelectOverseer。不挂 OverseerSubject：幽灵自身不受控。 -->
+			<li Class="Fortified.CompProperties_Overseer" />
+			<!-- 旧存档自愈：存档按类名还原，旧幽灵仍是基类 HumanlikeMech、拿不到类级 gizmo；
+			     本 comp 由 def 重建，替旧幽灵转发 dummy mechanitor 的控制组 UI（新幽灵不重复）。 -->
+			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWOverseerLegacyGizmos" />
 			<!-- 独立作战单元：玩家阵营生成即 woken，脱离御械师指挥链、可直接征召（§3.3）；
 			     canFormCaravan 让它可自行组建远行队（打开 Fortified 的 ICaravanOwner.CanCaravan）；
 			     canPilotShuttle 让它可作穿梭机驾驶员，canAssaultByTransporter 让它乘穿梭机 / 运输舱时

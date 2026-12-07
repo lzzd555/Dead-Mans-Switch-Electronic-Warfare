@@ -174,11 +174,20 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertEqual("DMS_EW_AdvancedLances", lance_base.findtext("recipeMaker/researchPrerequisite"))
         self.assertEqual("FabricationBench", lance_base.findtext("recipeMaker/recipeUsers/li"))
 
-        for upgrade in ("DMS_EW_CooperativeIFF", "DMS_EW_BioSignal"):
-            rp = projects[upgrade]
-            self.assertEqual("DMS_ExpeditionalKnowledge", rp.findtext("tab"))
-            self.assertEqual("DMS_Sealed", rp.findtext("knowledgeCategory"))
-            self.assertEqual(["DMS_EW_Basis"], [li.text for li in rp.findall("prerequisites/li")])
+        # 2026-12-04 用户定稿：协同式识别由封存 II 移入管制（去括号注记）；
+        # 脑机科技（BioSignal，原生物信号识别）留在封存 II，前置加幽灵特务计划。
+        iff = projects["DMS_EW_CooperativeIFF"]
+        self.assertEqual("DMS_ExpeditionalKnowledge", iff.findtext("tab"))
+        self.assertEqual("DMS_Restricted", iff.findtext("knowledgeCategory"))
+        self.assertEqual(["DMS_EW_Basis"], [li.text for li in iff.findall("prerequisites/li")])
+
+        brain_machine = projects["DMS_EW_BioSignal"]
+        self.assertEqual("DMS_ExpeditionalKnowledge", brain_machine.findtext("tab"))
+        self.assertEqual("DMS_Sealed", brain_machine.findtext("knowledgeCategory"))
+        self.assertEqual(
+            ["DMS_EW_Basis", "DMS_EW_GhostProject"],
+            [li.text for li in brain_machine.findall("prerequisites/li")],
+        )
 
         ghost = projects["DMS_EW_GhostProject"]
         self.assertEqual("DMS_ExpeditionalKnowledge", ghost.findtext("tab"))
@@ -216,13 +225,105 @@ class RuntimeContractTests(unittest.TestCase):
             ops['Defs/ThingDef[defName="DMS_DataCache_Restricted"]/comps/li[@Class="Fortified.CompProperties_UseEffect_DiscoverResearch"]/researchProjects'],
         )
         self.assertEqual(
-            ["DMS_EW_CooperativeIFF", "DMS_EW_BioSignal"],
+            ["DMS_EW_GhostProject", "DMS_EW_CooperativeIFF"],
+            ops['Defs/ThingDef[defName="DMS_DataCache_Restricted"]/comps/li[@Class="Fortified.CompProperties_UseEffect_DiscoverResearch"]/researchProjects'],
+        )
+        self.assertEqual(
+            ["DMS_EW_BioSignal"],
             ops['Defs/ThingDef[defName="DMS_DataCache_Sealed"]/comps/li[@Class="Fortified.CompProperties_UseEffect_DiscoverResearch"]/researchProjects'],
         )
         self.assertEqual(
             ["DMS_EW_GhostProject", "DMS_EW_CooperativeIFF", "DMS_EW_BioSignal"],
             ops['Defs/ThingDef[defName="DMS_ArchiveCasket"]/comps/li[@Class="DMS.CompProperties_UseEffect_UnsealArchive"]/researchProjects'],
         )
+
+    def test_biosynthetic_brain_unlocks_from_brain_machine_tech(self):
+        # 2026-12-04 用户定稿：脑机科技下的生物合成脑——继承 DMS 合成器官基类（自带仿生排异 giver），
+        # 效率 150%、带宽 +20、意识 +50%、疼痛 -10%、休息下降 -50%、EBF 部件血量 10→20；
+        # 机械打印机合成、挂 Brain 部位的安装/摘除手术对，及 FFF 图鉴页。
+        root = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_BiosyntheticBrain.xml").getroot()
+
+        hediff = root.find(".//HediffDef[defName='DMS_EW_BiosyntheticBrain']")
+        self.assertEqual("DMS_SyntheticOrganHediffBase", hediff.get("ParentName"))
+        self.assertEqual("1.5", hediff.findtext("addedPartProps/partEfficiency"))
+        # solid:true（2026-12-07 用户定稿）＝真「替换」语义：物品卡显示「替代部位：大脑」，
+        # 脑部走人工固体件伤害模型（不出血、无永久性脑损伤）——与仿生臂同款。
+        self.assertEqual("true", hediff.findtext("addedPartProps/solid"))
+        stage = hediff.find("stages/li")
+        self.assertEqual("-0.1", stage.findtext("painOffset"))
+        cons = stage.find("capMods/li[capacity='Consciousness']")
+        self.assertEqual("0.5", cons.findtext("offset"))
+        self.assertEqual("20", stage.findtext("statOffsets/MechBandwidth"))
+        self.assertEqual("Ludeon.RimWorld.Biotech", stage.find("statOffsets/MechBandwidth").get("MayRequire"))
+        self.assertEqual("-0.5", stage.findtext("statOffsets/RestFallRateFactor"))
+        self.assertEqual("DMS_EW_BiosyntheticBrain", hediff.findtext("spawnThingOnRemoved"))
+        self.assertEqual("1.0", hediff.findtext("comps/li[@Class='EBF.Hediffs.HediffCompProperties_MaxHPAdjust']/scaleAdjustment"))
+        infos = [li.text for li in hediff.findall("modExtensions/li[@Class='Fortified.InfoDisplayExtension']/infos/li")]
+        self.assertIn("DMS_Info_SyntheticRejection", infos)
+        self.assertIn("DMS_EW_Info_BiosyntheticBrain", infos)
+
+        item = root.find(".//ThingDef[defName='DMS_EW_BiosyntheticBrain']")
+        self.assertEqual("DMS_SyntheticOrganBase", item.get("ParentName"))
+        self.assertEqual(
+            {
+                "Neurocomputer": "2",
+                "ComponentSpacer": "4",
+                "Artifuscle": "20",
+                "Plasfiber": "100",
+                "Gold": "100",
+                "Neutroamine": "50",
+            },
+            {child.tag: child.text for child in item.find("costList")},
+        )
+        self.assertEqual("DMS_EW_BioSignal", item.findtext("recipeMaker/researchPrerequisite"))
+
+        install = root.find(".//RecipeDef[defName='InstallDMS_EW_BiosyntheticBrain']")
+        self.assertEqual("SurgeryInstallBodyPartArtificialBase", install.get("ParentName"))
+        self.assertEqual("Brain", install.findtext("appliedOnFixedBodyParts/li"))
+        self.assertEqual("DMS_EW_BiosyntheticBrain", install.findtext("addsHediff"))
+        remove = root.find(".//RecipeDef[defName='RemoveDMS_EW_BiosyntheticBrain']")
+        self.assertEqual("SurgeryRemoveImplantBase", remove.get("ParentName"))
+        self.assertEqual("DMS_EW_BiosyntheticBrain", remove.findtext("removesHediff"))
+        self.assertIsNotNone(root.find(".//Fortified.FFF_InfoDef[defName='DMS_EW_Info_BiosyntheticBrain']"))
+
+    def test_ghost_is_an_uncontrolled_overseer_with_twenty_bandwidth(self):
+        # 2026-12-04 用户定稿：幽灵参考 DMS_Mech_Sergeant 挂 HumanlikeOverseerMech + CompOverseer，
+        # 带宽 20、控制组 1；不挂 OverseerSubject——自身保持不受控（woken 定位不变）。
+        race = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
+        thing = race.find(".//ThingDef[defName='DMS_Mech_Ghost']")
+        self.assertEqual("Fortified.HumanlikeOverseerMech", thing.findtext("thingClass"))
+        stats = {child.tag: child.text for child in thing.find("statBases")}
+        self.assertEqual("20", stats.get("MechBandwidth"))
+        self.assertEqual("1", stats.get("MechControlGroups"))
+        comps = [li.get("Class") for li in thing.findall("comps/li")]
+        self.assertIn("Fortified.CompProperties_Overseer", comps)
+        self.assertNotIn("Fortified.CompProperties_OverseerSubject", comps)
+        self.assertNotIn("CompProperties_OverseerSubject", comps)
+        # 旧存档自愈：存档按保存的类名还原，旧幽灵是基类 HumanlikeMech、拿不到类级 gizmo；
+        # 本 comp 由 def 重建，替旧幽灵转发 dummy mechanitor 的控制组 UI（新幽灵不重复）。
+        self.assertIn("DMS.ElectronicWarfare.Comps.CompProperties_EWOverseerLegacyGizmos", comps)
+        self.assertLess(
+            comps.index("Fortified.CompProperties_Overseer"),
+            comps.index("DMS.ElectronicWarfare.Comps.CompProperties_EWOverseerLegacyGizmos"),
+        )
+
+    def test_legacy_ghost_overseer_patches_guard_work_tab_and_assignment(self):
+        # 2026-12-07 实机两修：① 工作页整页 NRE——PawnColumnWorker_Guest 直接读 pawn.guest.GetIcon()，
+        # 机械体没有 guest 追踪器，前置守卫返回 null；② 旧档幽灵指派不上机械体/划不了范围——
+        # 原版指派入口全键定 pawn.mechanitor != null，照 FairyWing 给旧类幽灵动态挂真 tracker。
+        guard = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWGuestColumnNullGuard.cs").read_text(encoding="utf-8")
+        self.assertIn("PawnColumnWorker_Guest", guard)
+        self.assertIn("GetIconFor", guard)
+        self.assertIn("GetIconTip", guard)
+
+        tracker = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_LegacyGhostOverseerMechanitor.cs").read_text(encoding="utf-8")
+        self.assertIn("PawnComponentsUtility.AddAndRemoveDynamicComponents", tracker)
+        self.assertIn("new Pawn_MechanitorTracker(pawn)", tracker)
+        # 仅旧类幽灵（新幽灵走 IOverseer 体系，不能重复挂 tracker）。
+        self.assertIn('pawn.GetType() != typeof(HumanlikeMech)', tracker)
+        # legacy comp 的 gizmo 转发在真 tracker 在位时必须让位（防重复 gizmo）。
+        comp = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWOverseerLegacyGizmos.cs").read_text(encoding="utf-8")
+        self.assertIn("mechanitor != null", comp)
 
     def test_ghost_tactical_synergy_has_six_five_day_stages(self):
         # 六阶段 × 每阶段 5 游戏日（征召 ×2）：第 k 阶阈值 (k-1)/6，全程 30 日。
@@ -547,8 +648,9 @@ class RuntimeContractTests(unittest.TestCase):
         # reform, settling) is keyed on that flag, so the Ghost only needs it flipped for itself.
         ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml").find("ThingDef[defName='DMS_Mech_Ghost']")
         # The patch targets the base getter: another thingClass would bypass it, and saves restore pawns
-        # by their saved class name anyway.
-        self.assertEqual("Fortified.HumanlikeMech", ghost.findtext("thingClass"))
+        # by their saved class name anyway. HumanlikeOverseerMech (2026-12-04 用户定稿) subclasses
+        # HumanlikeMech, so the caravan getter patch still applies.
+        self.assertEqual("Fortified.HumanlikeOverseerMech", ghost.findtext("thingClass"))
         agent = ghost.find("comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWIndependentAgent']")
         self.assertIsNotNone(agent)
         self.assertEqual("true", agent.findtext("canFormCaravan"))
@@ -663,6 +765,21 @@ class RuntimeContractTests(unittest.TestCase):
         tabs = [li.text for li in thing.findall("inspectorTabs/li")]
         self.assertIn("ITab_Pawn_Character", tabs)
         self.assertIn("ITab_Pawn_Social", tabs)
+        # 页签顺序（2026-12-07 修正）：检查面板按列表逆序渲染（InspectPaneUtility 逐个 curTabX -= 72，
+        # 首项在最右），视觉与殖民者一致 = 列表照抄原版 BasePawn 顺序（可见项）：
+        # 健康、需求、角色、社交、组建远行队、装备、记录。
+        self.assertEqual(
+            [
+                "ITab_Pawn_Health",
+                "ITab_Pawn_Needs",
+                "ITab_Pawn_Character",
+                "ITab_Pawn_Social",
+                "ITab_Pawn_FormingCaravan",
+                "ITab_Pawn_Gear",
+                "ITab_Pawn_Log",
+            ],
+            tabs,
+        )
         comps = [li.get("Class") for li in thing.findall("comps/li")]
         self.assertIn("DMS.ElectronicWarfare.Colonist.CompProperties_EWColonistParity", comps)
         self.assertEqual("Female", root.find("PawnKindDef[defName='DMS_Mech_Ghost']/fixedGender").text)
