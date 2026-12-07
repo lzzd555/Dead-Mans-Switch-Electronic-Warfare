@@ -203,4 +203,47 @@ public static class DebugActions_EW
         CameraJumper.TryJumpAndSelect(pawn);
         Messages.Message("DMS.EW.DevWoundedMerc".Translate(pawn.LabelShortCap, pawn.health.capacities.GetLevel(PawnCapacityDefOf.Moving).ToStringPercent()), pawn, MessageTypeDefOf.PositiveEvent, false);
     }
+
+    /// <summary>
+    /// 生物合成脑的实机测试辅助（2026-12-07）：原版 DEV「造成伤害」即使指定大脑，伤害也会先结算在
+    /// 头壳上（外层部件先行）。本工具绕过伤害结算，直接对大脑部件挂一条真实可治疗的切口损伤——
+    /// 与战斗中大脑中弹等价（意识塌陷、可医疗、可被手术替换验证）。脑 10 HP，每次 8 点，点两次即毁。
+    /// </summary>
+    [DebugAction("DMS-EW", "测试：对单位大脑直接施加损伤（切口 8 点）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+    private static void DamageBrain(Pawn pawn)
+    {
+        var brain = pawn.health.hediffSet.GetBrain();
+        if (brain == null)
+        {
+            Messages.Message("[DEV] " + pawn.LabelShort + " has no brain part", pawn, MessageTypeDefOf.RejectInput, false);
+            return;
+        }
+
+        var injury = HediffMaker.MakeHediff(HediffDefOf.Cut, pawn, brain);
+        injury.Severity = 8f;
+        pawn.health.AddHediff(injury);
+        Messages.Message($"[DEV] {pawn.LabelShort}: brain cut 8 ({pawn.health.summaryHealth.SummaryHealthPercent.ToStringPercent()})", pawn, MessageTypeDefOf.NeutralEvent, false);
+    }
+
+    /// <summary>
+    /// 合成器官排异的实机测试（2026-12-07）：DMS_SyntheticRejection 由器官 hediff 上的
+    /// Fortified.HediffGiver_RandomSilent 每 60 tick 掷骰（Hediff.cs:436 的 def 级 giver 节拍），
+    /// mtbDays=40——平均 40 个游戏日才自然发作，正常游玩等不起。本工具对选中单位立即施加一次
+    /// 排异（与自然触发同一 hediff、同落躯干），用于验证发作效果与神经凝胶治疗链路。
+    /// </summary>
+    [DebugAction("DMS-EW", "测试：立即触发选中单位的合成器官排异", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+    private static void ForceSyntheticRejection()
+    {
+        var pawn = Find.Selector.SingleSelectedThing as Pawn;
+        var rejection = DefDatabase<HediffDef>.GetNamedSilentFail("DMS_SyntheticRejection");
+        if (pawn == null || rejection == null)
+        {
+            return;
+        }
+
+        // 与 giver 的 partsToAffect=Torso 同位：人体躯干即 body.corePart。
+        var torso = pawn.RaceProps.body.corePart;
+        pawn.health.AddHediff(HediffMaker.MakeHediff(rejection, pawn, torso), torso);
+        Messages.Message($"[DEV] {pawn.LabelShort}: synthetic rejection forced on {torso.Label}", pawn, MessageTypeDefOf.NegativeHealthEvent, false);
+    }
 }
