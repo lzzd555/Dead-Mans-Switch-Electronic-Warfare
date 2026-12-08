@@ -313,7 +313,7 @@ public class EWDroneFlyer : ThingWithComps
                 {
                     continue;
                 }
-                if (!CompEWDroneBeacon.IsEligibleForBeacon(pawn, casterFaction, isBuff: false))
+                if (!CompEWDroneBeacon.IsEligibleForBeacon(pawn, casterFaction, EWBeaconTargetMode.EvolvesWithIFF))
                 {
                     continue;
                 }

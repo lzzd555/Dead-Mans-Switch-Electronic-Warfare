@@ -11,7 +11,7 @@
 	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
 		<defName>DMS_EW_Basis</defName>
 		<label>Tactical Drone Basics</label>
-		<description>Field a tactical drone corps on the strength of mecha gear and microelectronics: unlocks the beacon drone and 2 tactical drone-launch belts.\n\nNote: at this stage drones only affect mechanoids, and debuff drones cannot yet distinguish friend from foe. The fire-control drone belt is unlocked separately by the Cooperative IFF project.</description>
+		<description>Standard mecha gear and microelectronics are enough to field a programmable tactical drone corps: unprogrammed beacon drones are assembled at the machining table, and each belt writes a mission program into the drone at launch. Unlocks the beacon drone and 2 tactical drone-launch belts.\n\nFirst-generation limits: drone fields only recognize mechanoid signals, and suppression fields cannot yet tell friend from foe — the remedies exist only in classified follow-up programs.</description>
 		<baseCost>1500</baseCost>
 		<prerequisites>
 			<li>DMS_MechBasis</li>
@@ -27,7 +27,7 @@
 	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
 		<defName>DMS_EW_AdvancedLances</defName>
 		<label>Advanced EW Lances</label>
-		<description>Expand tactical electronic warfare into specialized assault and disruption gear: unlocks the progressive paralysis spike (servo fuser), protocol override pulser (logic berserker), optical weakness marker gun, electro-fear drone belt, decoy drone belt, and mech command sync wristband.</description>
+		<description>With drones covering whole areas, the program's next step was striking single machines. Specialized gear shrunk to belt size lets an infiltrator working inside the enemy formation paralyze or turn one mechanoid point-blank, mark weak points for concentrated fire — or carry more drones and command reach. Unlocks the servo fuser, the logic berserker, the optical weakness marker gun, the electro-fear drone belt, and the mech command sync wristband.</description>
 		<baseCost>4000</baseCost>
 		<prerequisites>
 			<li>DMS_EW_Basis</li>
@@ -40,7 +40,6 @@
 			<ThingDef>DMS_EW_Lance_ProtocolOverrider</ThingDef>
 			<ThingDef>DMS_EW_Lance_OpticMarker</ThingDef>
 			<ThingDef>DMS_EW_Belt_ElectroFear</ThingDef>
-			<ThingDef>DMS_EW_Belt_Decoy</ThingDef>
 			<ThingDef>DMS_EW_Apparel_MechSyncWristband</ThingDef>
 		</descriptionHyperlinks>
 	</ResearchProjectDef>
@@ -62,7 +61,7 @@
 			<li>DMS_EW_Basis</li>
 			<li>DMS_EW_GhostProject</li>
 		</prerequisites>
-		<researchViewX>3.00</researchViewX>
+		<researchViewX>5.00</researchViewX>
 		<researchViewY>4.00</researchViewY>
 		<discoveredLetterTitle>Sealed file II: brain-machine interface</discoveredLetterTitle>
 		<discoveredLetterText>Researchers have finished decoding the sealed neural interface modulation protocol.\n\nAll tactical drone auras now extend to humans, animals and other organic units in addition to mechanoids — buffs on organic friendlies, debuffs on organic hostiles. The biosynthetic brain is now craftable at the machine printer.</discoveredLetterText>
@@ -88,8 +87,8 @@
 		<prerequisites>
 			<li>DMS_Hybrid</li>
 		</prerequisites>
-		<researchViewX>1.00</researchViewX>
-		<researchViewY>1.00</researchViewY>
+		<researchViewX>4.00</researchViewX>
+		<researchViewY>5.00</researchViewY>
 		<discoveredLetterTitle>Sealed file I: "Ghost" special project</discoveredLetterTitle>
 		<discoveredLetterText>Researchers have finished decoding the restricted "Ghost" special-ops file.\n\nYou can now craft the tactical stealth cloak at a fabrication bench and gestate the MG-KM "Ghost" special-ops synthroid in a synthetic constructor.</discoveredLetterText>
 		<descriptionHyperlinks>
@@ -101,20 +100,22 @@
 	<ResearchProjectDef>
 		<defName>DMS_EW_CooperativeIFF</defName>
 		<label>Cooperative Identification</label>
-		<description>Fit all tactical drones with cooperative identification transponders: debuff drones now affect hostile targets only and no longer catch friendly units in their fields. Also unlocks the fire-control drone belt, whose datalink keys on these same friendly transponders.\n\nApproved by ████ and ██, cooperative identification and its related technologies are designated class I sealed technology. Battlefield emulation of fleet transponder protocols by non-fleet units is prohibited, and any cooperative IFF keys recovered are to be handed over to fleet liaison officers.</description>
+		<description>Fit all tactical drones with cooperative identification transponders: debuff drones now affect hostile targets only and no longer catch friendly units in their fields. Also unlocks the fire-control drone belt, whose datalink keys on these same friendly transponders, and the decoy drone belt, whose taunt is built on this identification system from the ground up.\n\nApproved by ████ and ██, cooperative identification and its related technologies are designated class I sealed technology. Battlefield emulation of fleet transponder protocols by non-fleet units is prohibited, and any cooperative IFF keys recovered are to be handed over to fleet liaison officers.</description>
 		<tab>DMS_ExpeditionalKnowledge</tab>
 		<knowledgeCategory>DMS_Restricted</knowledgeCategory>
-		<knowledgeCost>1000</knowledgeCost>
+		<knowledgeCost>750</knowledgeCost>
 		<techLevel>Spacer</techLevel>
 		<prerequisites>
 			<li>DMS_EW_Basis</li>
 		</prerequisites>
-		<researchViewX>1.00</researchViewX>
-		<researchViewY>8.00</researchViewY>
+		<researchViewX>4.00</researchViewX>
+		<!-- 2026-12-08 实机四迁定稿（用户定）：管制列 X=4（协同式识别(4,4)→幽灵特勤计划(4,5)），封存列 X=5（脑机科技(5,4)）。 -->
+		<researchViewY>4.00</researchViewY>
 		<discoveredLetterTitle>Sealed file I: cooperative identification</discoveredLetterTitle>
-		<discoveredLetterText>Researchers have finished decoding the restricted cooperative identification protocol.\n\nAll tactical drones now automatically distinguish friend from foe: debuff drones only affect hostile targets, never friendly units. The fire-control drone belt is now craftable at the machining table.</discoveredLetterText>
+		<discoveredLetterText>Researchers have finished decoding the restricted cooperative identification protocol.\n\nAll tactical drones now automatically distinguish friend from foe: debuff drones only affect hostile targets, never friendly units. The fire-control and decoy drone belts are now craftable at the machining table.</discoveredLetterText>
 		<descriptionHyperlinks>
 			<ThingDef>DMS_EW_Belt_FireControl</ThingDef>
+			<ThingDef>DMS_EW_Belt_Decoy</ThingDef>
 		</descriptionHyperlinks>
 	</ResearchProjectDef>
 

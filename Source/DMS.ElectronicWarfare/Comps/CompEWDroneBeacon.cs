@@ -9,6 +9,24 @@ using Verse.AI;
 namespace DMS.ElectronicWarfare.Comps;
 
 /// <summary>
+/// 无人机光环的敌我资格模式（由 def 的 isBuff / isDecoy 推导，见 CompEWDroneBeacon.TargetMode）：
+/// 增益（火控）天生只认友方应答机；诱饵（2026-12-08 用户定稿）天生只认敌方；
+/// 其余减益（频谱阻塞 / 伺服锁死 / 电子惊惧脉冲）随「协同式识别」研究演进——先无差别，后仅敌方。
+/// 无论何种模式，有机目标一律由「脑机科技」把守。
+/// </summary>
+public enum EWBeaconTargetMode
+{
+    /// <summary>天生只认施放者阵营的友军（增益数据链以友方应答机为钥，如火控协同）。</summary>
+    FriendliesOnly,
+
+    /// <summary>天生只认敌对目标，不依赖协同式识别（如诱饵嘲讽）。</summary>
+    HostilesOnly,
+
+    /// <summary>随协同式识别演进：研究前无差别，研究后仅敌方（频谱阻塞 / 伺服锁死 / 惊惧脉冲）。</summary>
+    EvolvesWithIFF,
+}
+
+/// <summary>
 /// 悬浮无人机信标配置：光环半径、存续时间、转移距离/冷却、作用 Hediff 与增益/减益倾向；
 /// 亦支持到达即引爆的脉冲型无人机（电子惊惧）与吸引周围火力的诱饵型无人机。
 /// </summary>
@@ -47,13 +65,16 @@ public static class EWBeaconBarMaterials
 
 /// <summary>
 /// 悬浮无人机信标：存续期满自动报废；周期性扫描光环范围内的单位并施加/撤除光环 Hediff。
-/// 作用对象（2026-11-29 起）：
-///   机械体门槛对增益 / 减益一视同仁——DMS_EW_BioSignal 完成前都只作用于机械体，
-///   完成后扩展至有机单位；
-///   增益信标——只认友方单位随身携带的协同应答机：仅作用于施放者阵营的友军，
+/// 作用对象按资格模式三分（见 EWBeaconTargetMode）：
+///   增益（FriendliesOnly）——只认友方单位随身携带的协同应答机：仅作用于施放者阵营的友军，
 ///              绝不增益敌人，也不随 IFF 变为无差别；
-///   减益信标——随研究演进：初始无差别作用于范围内所有单位（机械体），
-///              DMS_EW_CooperativeIFF 后仅限敌对目标。
+///   诱饵（HostilesOnly，2026-12-08 用户定稿）——出厂即只牵引敌对单位，敌我判定不依赖
+///              协同式识别（腰带随该科技解锁，叙事上即「已搭载识别系统」）；
+///   其余减益（EvolvesWithIFF）——初始无差别作用于范围内所有单位（机械体），
+///              DMS_EW_CooperativeIFF 后仅限敌对目标；
+///   机械体门槛对所有模式一视同仁——DMS_EW_BioSignal 完成前都只作用于机械体，
+///   完成后扩展至有机单位（增益至有机友军、减益与诱饵至有机敌军）。
+/// 同类光环不叠加（同 Def 的 Hediff 仅持有一份），异类光环可并存（不同 Def）。
 /// 同类光环不叠加（同 Def 的 Hediff 仅持有一份），异类光环可并存（不同 Def）。
 /// </summary>
 public class CompEWDroneBeacon : ThingComp
@@ -432,45 +453,56 @@ public class CompEWDroneBeacon : ThingComp
         }
     }
 
+    /// <summary>本信标的敌我资格模式：由 def 的 isBuff / isDecoy 推导（诱饵优先，增益次之，其余走研究演进）。</summary>
+    public EWBeaconTargetMode TargetMode =>
+        Props.isDecoy ? EWBeaconTargetMode.HostilesOnly
+        : Props.isBuff ? EWBeaconTargetMode.FriendliesOnly
+        : EWBeaconTargetMode.EvolvesWithIFF;
+
     public bool IsEligible(Pawn pawn)
     {
-        return IsEligibleForBeacon(pawn, casterFaction ?? parent.Faction, Props.isBuff);
+        return IsEligibleForBeacon(pawn, casterFaction ?? parent.Faction, TargetMode);
     }
 
-    public static bool IsEligibleForBeacon(Pawn pawn, Faction faction, bool isBuff)
+    public static bool IsEligibleForBeacon(Pawn pawn, Faction faction, EWBeaconTargetMode mode)
     {
         if (pawn == null || pawn.Dead)
         {
             return false;
         }
 
-        // 机械频段广播对增益 / 减益一视同仁：「生物信号识别」完成前只对机械体生效，
-        // 完成后增益扩展至有机友军、减益扩展至有机敌军。
+        // 机械频段广播对所有模式一视同仁：「脑机科技」完成前只对机械体生效，
+        // 完成后增益扩展至有机友军、减益与诱饵扩展至有机敌军。
         var isMech = pawn.RaceProps.IsMechanoid;
         if (!isMech && !ResearchDone("DMS_EW_BioSignal"))
         {
             return false;
         }
 
-        if (isBuff)
+        switch (mode)
         {
-            // 增益数据链以友方应答机为钥：只作用于施放者阵营的友军，绝不增益敌人，
-            // 也不随 IFF 变为无差别（修复前增益与减益共用研究门槛，未研发 IFF 的
-            // 无差别阶段里敌方机械体被增益）。阵营信息缺失时退回无差别（兜底）。
-            return faction == null || pawn.Faction == faction;
-        }
+            case EWBeaconTargetMode.FriendliesOnly:
+                // 增益数据链以友方应答机为钥：只作用于施放者阵营的友军，绝不增益敌人，
+                // 也不随 IFF 变为无差别（修复前增益与减益共用研究门槛，未研发 IFF 的
+                // 无差别阶段里敌方机械体被增益）。阵营信息缺失时退回无差别（兜底）。
+                return faction == null || pawn.Faction == faction;
 
-        if (!ResearchDone("DMS_EW_CooperativeIFF"))
-        {
-            // 未研发 IFF：减益无差别影响（机械体 / BioSignal 后的一切单位）。
-            return true;
-        }
+            case EWBeaconTargetMode.HostilesOnly:
+                // 2026-12-08 用户定稿：诱饵出厂即只拉敌方仇恨，敌我判定不依赖协同式识别；
+                // 有机敌军门槛（BioSignal）已在上面统一把守。阵营缺失时宁可哑火不误伤。
+                return faction != null && pawn.HostileTo(faction);
 
-        if (faction == null)
-        {
-            return true;
+            default:
+                // 随协同式识别演进：未研发 IFF 时减益无差别影响（机械体 / BioSignal 后的一切单位）。
+                if (!ResearchDone("DMS_EW_CooperativeIFF"))
+                {
+                    return true;
+                }
+                if (faction == null)
+                {
+                    return true;
+                }
+                return pawn.HostileTo(faction);
         }
-
-        return pawn.HostileTo(faction);
     }
 }

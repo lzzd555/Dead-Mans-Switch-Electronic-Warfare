@@ -2,10 +2,10 @@
 <!-- 电子战专项研究中文化。 -->
 <LanguageData>
 	<DMS_EW_Basis.label>基础战术无人机</DMS_EW_Basis.label>
-	<DMS_EW_Basis.description>以机甲齿轮与微电子技术为基础，建立战术无人机体系：解锁信标无人机与 2 种战术无人机发射腰带。\n\n注意：此阶段的无人机仅对机械体生效，减益型还不区分敌我；火控协同无人机腰带需另行研究「协同式识别」解锁。</DMS_EW_Basis.description>
+	<DMS_EW_Basis.description>仅凭机甲配件与微电子工艺，就能组建一支可编程的战术无人机部队：未编程的信标无人机在机械加工台组装，由腰带在释放时向机载载荷写入任务程序。解锁信标无人机与 2 种战术无人机发射腰带。\n\n初代无人机的局限：光环只能识别机械体信号，压制型光环还不区分敌我——修补这些缺陷的技术只存在于后续保密计划中。</DMS_EW_Basis.description>
 
 	<DMS_EW_AdvancedLances.label>进阶电子战配件</DMS_EW_AdvancedLances.label>
-	<DMS_EW_AdvancedLances.description>将战术电子战技术拓展为特化突击与扰乱装备：解锁渐进瘫痪信标（伺服熔断器）、协议覆写脉冲器（逻辑狂暴器）、光学弱点标记枪、电子惊惧无人机腰带、诱饵无人机腰带与机械指挥同步手环。</DMS_EW_AdvancedLances.description>
+	<DMS_EW_AdvancedLances.description>当无人机能覆盖一片区域后，计划的下一步是杀伤单个机械体。特化装备被压缩到腰带尺寸，让渗透进敌阵的携带者贴身瘫痪或策反单个机械体、远程标记弱点引导集火，或携带更多无人机与指挥手段。解锁伺服熔断器、逻辑狂暴器、光学弱点标记枪、电子惊惧无人机腰带，以及机械指挥同步手环。</DMS_EW_AdvancedLances.description>
 
 	<!-- 2026-12-04 用户定稿：脑机科技（原「生物信号识别」改名），前置改为幽灵特务计划 + 基础战术无人机，新增生物合成脑。 -->
 	<DMS_EW_BioSignal.label>脑机科技</DMS_EW_BioSignal.label>
@@ -15,9 +15,9 @@
 
 	<!-- 2026-12-04 用户定稿：协同式识别去括号注记，由封存 II 移入管制。 -->
 	<DMS_EW_CooperativeIFF.label>协同式识别</DMS_EW_CooperativeIFF.label>
-	<DMS_EW_CooperativeIFF.description>为所有战术无人机搭载协同式识别应答机：减益型无人机此后仅对敌对目标生效，不再波及友方单位；同时解锁火控协同无人机腰带（机械加工台）——其数据链正是以这套友方应答机为钥。\n\n经 ████ 及 ██ 之审批，将协同式识别及相关技术列为I级封存技术，禁止非舰队单位在战场上仿冒舰队应答机协议，发现的协同识别密钥一律移交舰队联络官。</DMS_EW_CooperativeIFF.description>
+	<DMS_EW_CooperativeIFF.description>为所有战术无人机搭载协同式识别应答机：减益型无人机此后仅对敌对目标生效，不再波及友方单位；同时解锁火控协同与诱饵无人机腰带（机械加工台）——火控数据链正是以这套友方应答机为钥，诱饵的敌我判定同样构建于这套识别系统之上。\n\n经 ████ 及 ██ 之审批，将协同式识别及相关技术列为I级封存技术，禁止非舰队单位在战场上仿冒舰队应答机协议，发现的协同识别密钥一律移交舰队联络官。</DMS_EW_CooperativeIFF.description>
 	<DMS_EW_CooperativeIFF.discoveredLetterTitle>封存档案 I：协同式识别</DMS_EW_CooperativeIFF.discoveredLetterTitle>
-	<DMS_EW_CooperativeIFF.discoveredLetterText>研究员已完成了封存的协同式识别协议解译。\n\n所有战术无人机的减益效果现已自动具备敌我识别能力：只对敌对目标生效，绝不波及友方单位。现在可以在机械加工台制作火控协同无人机腰带。</DMS_EW_CooperativeIFF.discoveredLetterText>
+	<DMS_EW_CooperativeIFF.discoveredLetterText>研究员已完成了封存的协同式识别协议解译。\n\n所有战术无人机的减益效果现已自动具备敌我识别能力：只对敌对目标生效，绝不波及友方单位。现在可以在机械加工台制作火控协同与诱饵无人机腰带。</DMS_EW_CooperativeIFF.discoveredLetterText>
 
 	<DMS_EW_GhostProject.label>「幽灵」特勤计划</DMS_EW_GhostProject.label>
 	<DMS_EW_GhostProject.description>融合自适应光学迷彩涂层与生物机械混合工程，同步解锁战术隐身斗篷与 MG-KM "Ghost" 幽灵特种合成人：搭载高阶神经计算机，可完全脱离御械师指挥链独立遂行渗透斩首任务。\n\n经 ████ 及 █████ 之审批，将「幽灵」特勤计划及相关技术列为I级封存技术，禁止向殖民星球部署自主隐身型合成特工，战场上遭遇的该型单位一律上报舰队反情报部门。</DMS_EW_GhostProject.description>

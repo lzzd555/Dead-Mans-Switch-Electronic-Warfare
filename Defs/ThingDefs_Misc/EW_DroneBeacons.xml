@@ -6,7 +6,7 @@
 	<ThingDef ParentName="ResourceBase">
 		<defName>DMS_EW_BeaconDrone</defName>
 		<label>beacon drone</label>
-		<description>A compact, unprogrammed tactical beacon drone used to reload and assemble electronic warfare drone belts. Once launched from a belt, its onboard payload configures the drone for its assigned EW role.</description>
+		<description>A compact, unprogrammed tactical beacon drone used to reload and assemble electronic warfare drone belts. Every belt writes the mission program into its onboard payload at launch: drones fly to a spot within 45 cells, hold position for 45 seconds, and can be selected and relocated afterwards (25 cells per hop, 10-second cooldown).\n\nEarly drones only recognize mechanoid signals — Brain-Machine Interface extends every drone's field to organic units.</description>
 		<techLevel>Spacer</techLevel>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_Unlit</texPath>
@@ -163,11 +163,12 @@
 		</comps>
 	</ThingDef>
 
-	<!-- 诱饵无人机：到达目标格后悬停 45 秒，强制周围 15 格内符合条件的单位优先攻击它，可承受远程与近战火力。 -->
+	<!-- 诱饵无人机：到达目标格后悬停 45 秒，强制周围 15 格内的敌对单位优先攻击它（2026-12-08 起出厂即分敌我，
+	     有机敌军仍需脑机科技），可承受远程与近战火力。 -->
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_Decoy</defName>
 		<label>Decoy drone</label>
-		<description>An armored hovering decoy drone broadcasting a high-priority threat signature that forces eligible units within 15 cells to prioritize attacking it.</description>
+		<description>An armored hovering decoy drone broadcasting a high-priority threat signature that forces hostile mechanoids within 15 cells to prioritize attacking it. Organic hostiles take the bait too, once Brain-Machine Interface is researched.</description>
 		<thingClass>DMS.ElectronicWarfare.Comps.EWDecoyBeacon</thingClass>
 		<statBases>
 			<MaxHitPoints>300</MaxHitPoints>

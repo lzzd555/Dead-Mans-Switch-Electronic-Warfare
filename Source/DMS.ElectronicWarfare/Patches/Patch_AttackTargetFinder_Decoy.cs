@@ -8,7 +8,8 @@ namespace DMS.ElectronicWarfare.Patches;
 
 /// <summary>
 /// 诱饵无人机嘲讽补丁（参考 VPE Decoy 机制）：
-/// 当有存活的 EWDecoyBeacon 位于搜索者 24 格内且满足封存科技筛选条件时，
+/// 当有存活的 EWDecoyBeacon 位于搜索者所在诱饵光环内、且通过资格判定
+/// （2026-12-08 起出厂即只认敌方，有机敌军仍需脑机科技）时，
 /// 强制将其作为最优先攻击目标，并阻止 JobGiver_AIFightEnemy 因阵营为 null 而丢失目标。
 /// </summary>
 [HarmonyPatch]

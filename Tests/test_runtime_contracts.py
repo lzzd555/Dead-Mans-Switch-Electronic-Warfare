@@ -369,6 +369,12 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("MechanitorUtility.GetOverseer", uncontrolled)
         self.assertIn('defName == "DMS_Mech_Ghost"', uncontrolled)
         self.assertIn("__result = null", uncontrolled)
+        # 机械体殖民者 + 意识形态的组合会让 CertaintyChangeFactor 去机兵种族表里找
+        # HumanlikeChild/Adult 而红字报错——前置对幽灵钉 1f（与退化曲线行为一致，仅消错）。
+        certainty = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWGhostIdeoCertainty.cs").read_text(encoding="utf-8")
+        self.assertIn("get_CertaintyChangeFactor", certainty)
+        self.assertIn('defName != "DMS_Mech_Ghost"', certainty)
+        self.assertIn("__result = 1f", certainty)
         # 幽灵须能做研究工作——Fortified 休眠机兵骇入选项的第一道门禁。
         ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
         work_types = [li.text for li in ghost.findall(".//ThingDef[defName='DMS_Mech_Ghost']/race/mechEnabledWorkTypes/li")]
@@ -516,30 +522,55 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertEqual("1.5", jam.findtext("statFactors/RangedCooldownFactor"))
         self.assertEqual("-5", jam.findtext("statOffsets/ShootingAccuracyPawn"))
 
-        # Eligibility: the organic (Bio-Signal) gate runs for both aura kinds - without
+        # Eligibility: the organic (Bio-Signal) gate runs for every target mode - without
         # that research even buffs only reach mechanoid friendlies (2026-11-29 second
-        # correction: they had briefly hit organic friendlies too). The buff branch then
-        # returns on faction alone (never hostiles, never indiscriminate), and the
-        # pre-IFF indiscriminate return stays debuff-only.
+        # correction: they had briefly hit organic friendlies too). The friend-or-foe
+        # rule itself is a three-way switch (2026-12-08): FriendliesOnly (fire-control
+        # datalink keys on faction alone), HostilesOnly (decoys are hostile-only from
+        # day one, never depending on Cooperative IFF) and EvolvesWithIFF (indiscriminate
+        # until the IFF research, hostile-only after). The mode is derived from the
+        # def's isBuff/isDecoy booleans, which still drive bar colour and taunt behaviour.
         src = (
             ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWDroneBeacon.cs"
         ).read_text()
         method = src[src.index("public static bool IsEligibleForBeacon"):]
         self.assertIn('if (!isMech && !ResearchDone("DMS_EW_BioSignal"))', method)
+        self.assertIn("case EWBeaconTargetMode.FriendliesOnly:", method)
+        self.assertIn("case EWBeaconTargetMode.HostilesOnly:", method)
         self.assertIn("faction == null || pawn.Faction == faction", method)
-        self.assertLess(method.index('ResearchDone("DMS_EW_BioSignal")'), method.index("if (isBuff)"))
-        self.assertLess(method.index("if (isBuff)"), method.index('ResearchDone("DMS_EW_CooperativeIFF")'))
+        self.assertIn("return faction != null && pawn.HostileTo(faction);", method)
+        self.assertIn('ResearchDone("DMS_EW_CooperativeIFF")', method)
+        # The organic gate runs for every mode, so it must precede the switch entirely.
+        self.assertLess(
+            method.index('ResearchDone("DMS_EW_BioSignal")'),
+            method.index("case EWBeaconTargetMode.FriendliesOnly:"),
+        )
+        # Mode derivation: decoy wins over buff (a decoy is never a buff beacon).
+        self.assertIn("Props.isDecoy ? EWBeaconTargetMode.HostilesOnly", src)
+        self.assertIn("Props.isBuff ? EWBeaconTargetMode.FriendliesOnly", src)
+        # The fear pulse in the flight flyer goes through the research-evolved branch.
+        flyer = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Flight" / "EWDroneFlyer.cs").read_text()
+        self.assertIn(
+            "IsEligibleForBeacon(pawn, casterFaction, EWBeaconTargetMode.EvolvesWithIFF)", flyer
+        )
 
     def test_fire_control_belt_unlocks_with_cooperative_iff(self):
         # 2026-11-29 follow-up: the fire-control belt moved from Tactical Drone Basics to
         # Cooperative IFF - its buff datalink keys on friendly transponders, so the belt
         # arrives together with the transponder tech. Jamming and servo-lock keep
-        # inheriting the Basis prerequisite from the belt base.
+        # inheriting the Basis prerequisite from the belt base. 2026-12-08: the decoy
+        # belt joined it - its taunt is hostile-only from day one (no pre-IFF
+        # indiscriminate phase), so it is also unlocked by the identification tech.
         belts = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_DroneBelts.xml")
         fire = belts.find("ThingDef[defName='DMS_EW_Belt_FireControl']")
         self.assertEqual(
             "DMS_EW_CooperativeIFF",
             fire.findtext("recipeMaker/researchPrerequisite"),
+        )
+        decoy = belts.find("ThingDef[defName='DMS_EW_Belt_Decoy']")
+        self.assertEqual(
+            "DMS_EW_CooperativeIFF",
+            decoy.findtext("recipeMaker/researchPrerequisite"),
         )
         for still_basic in ("DMS_EW_Belt_Jamming", "DMS_EW_Belt_ServoLock"):
             belt = belts.find(f"ThingDef[defName='{still_basic}']")
@@ -547,17 +578,18 @@ class RuntimeContractTests(unittest.TestCase):
 
         research = ET.parse(ROOT / "Defs" / "ResearchProjectDefs" / "EW_Research.xml")
         iff = research.find("ResearchProjectDef[defName='DMS_EW_CooperativeIFF']")
-        self.assertIn(
-            "DMS_EW_Belt_FireControl",
-            [li.text for li in iff.findall("descriptionHyperlinks/ThingDef")],
-        )
+        for unlocked in ("DMS_EW_Belt_FireControl", "DMS_EW_Belt_Decoy"):
+            self.assertIn(
+                unlocked,
+                [li.text for li in iff.findall("descriptionHyperlinks/ThingDef")],
+            )
 
     def test_advanced_ew_additions_contracts(self):
-        # Electro-Fear & Decoy belts unlocked by DMS_EW_AdvancedLances
+        # Electro-Fear belt unlocked by DMS_EW_AdvancedLances (the decoy belt moved to
+        # Cooperative IFF on 2026-12-08 - see test_fire_control_belt_unlocks_with_cooperative_iff).
         belts = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_DroneBelts.xml")
         for belt_name, beacon_name in (
             ("DMS_EW_Belt_ElectroFear", "DMS_EW_Beacon_ElectroFear"),
-            ("DMS_EW_Belt_Decoy", "DMS_EW_Beacon_Decoy"),
         ):
             belt = belts.find(f"ThingDef[defName='{belt_name}']")
             self.assertIsNotNone(belt, belt_name)

@@ -122,7 +122,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_FireControl</defName>
 		<label>Fire-control drone belt</label>
-		<description>Deploys a fire-control drone at a location within 45 cells, feeding a fire-control datalink and ballistic corrections to friendly units within its 12-cell aura: aiming time ×0.7, ranged weapon cooldown ×0.75, shooting accuracy +3.\n\nThe datalink keys on friendly transponders, so the aura only ever assists your own side and never boosts hostiles. Like every drone it starts mechanoid-only; Bio-Signal Recognition extends it to organic friendlies.</description>
+		<description>A beacon-drone launcher belt preloaded with fire-control programming. Its drone hovers over the target spot and feeds a fire-control datalink and ballistic corrections to friendly units in its 12-cell aura: aiming time ×0.7, ranged weapon cooldown ×0.75, shooting accuracy +3. The datalink keys on friendly transponders and never boosts hostiles.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_FireControl</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -131,7 +131,7 @@
 		<apparel>
 			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_FireControl_Worn</wornGraphicPath>
 		</apparel>
-		<!-- 2026-11-29（用户要求）：移到「协同式识别（IFF）」下解锁——增益数据链以友方应答机
+		<!-- 2026-11-29（用户要求）：移到「协同式识别」下解锁（12-04 去掉 IFF 括号注记）——增益数据链以友方应答机
 		     为钥，与应答机技术同期到来；其余继承 BeltBase（机械加工台 / DMS_EW_Basis 的默认前置
 		     被此处覆写）。 -->
 		<recipeMaker>
@@ -147,7 +147,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_Jamming</defName>
 		<label>Spectrum jamming drone belt</label>
-		<description>Deploys a spectrum-jamming drone within 45 cells, suppressing the fire control and optics of units inside its 12-cell aura: aiming time ×1.5, ranged cooldown ×1.5, shooting accuracy -5. Best deployed near enemy fire clusters (centipedes, snipers) to cut their rate of fire and hit chance.\n\nNote: before Cooperative IFF, the aura is indiscriminate and only affects mechanoids, so your own mechs will be caught too; Bio-Signal Recognition extends it to organic units.</description>
+		<description>A beacon-drone launcher belt preloaded with spectrum-jamming programming. Its drone blankets its 12-cell aura in wide-spectrum suppression, degrading fire control and optics: aiming time ×1.5, ranged cooldown ×1.5, shooting accuracy -5. Best dropped near enemy fire clusters. Before Cooperative Identification the field cannot tell friend from foe — keep it off your own mechs.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_Jammer</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -166,7 +166,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_ServoLock</defName>
 		<label>Servo-lock drone belt</label>
-		<description>Deploys a servo-lock drone within 45 cells, its harmonic field seizing the joint servos of units inside its 12-cell aura: melee cooldown ×2, consciousness and moving suppressed to at most 40%. A powerful anti-charge control zone.\n\nNote: before Cooperative IFF, the aura is indiscriminate — never deploy it over your own melee mechs' engagement zone.</description>
+		<description>A beacon-drone launcher belt preloaded with servo-lock programming. Its drone projects a harmonic field across its 12-cell aura, seizing joint servos: melee cooldown ×2, consciousness and moving suppressed to at most 40%. A powerful anti-charge control zone — before Cooperative Identification it cannot tell friend from foe, so keep it clear of your own melee mechs.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_ServoLock</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -182,11 +182,11 @@
 		</comps>
 	</ThingDef>
 
-	<!-- 进阶电子战无人机腰带 ×2：由「进阶电子战配件（DMS_EW_AdvancedLances）」解锁。 -->
+	<!-- 进阶电子战无人机腰带 ×1：由「进阶电子战配件（DMS_EW_AdvancedLances）」解锁。 -->
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_ElectroFear</defName>
 		<label>Electro-fear drone belt</label>
-		<description>Deploys a specialized pulse drone within 45 cells. Upon arrival, it detonates a 7-cell electromagnetic fear pulse that drives affected mechanoids into 10 seconds of panic-fleeing terror (same effect as Void Terror).\n\nUpgraded by both sealed EW technologies: Cooperative IFF restricts the pulse to hostile targets, and Bio-Signal Recognition extends it to organic units.</description>
+		<description>A beacon-drone launcher belt preloaded with fear-pulse programming. Its drone detonates a 7-cell electromagnetic fear pulse on arrival, sending affected mechanoids fleeing in terror for 10 seconds. Before Cooperative Identification the pulse catches every mechanoid in range, allies included.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_ElectroFear</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -205,10 +205,12 @@
 		</comps>
 	</ThingDef>
 
+	<!-- 2026-12-08（用户定稿）：诱饵无人机出厂即只牵引敌对目标（敌我判定不依赖协同式识别研究，
+	     由解锁科技在叙事上承载），腰带随之移到「协同式识别」下解锁；有机敌军仍需「脑机科技」。 -->
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_Decoy</defName>
 		<label>Decoy drone belt</label>
-		<description>Deploys an armored decoy drone within 45 cells. While active, its high-priority spoofed signature forces mechanoids within 15 cells to prioritize attacking it over other targets.\n\nUpgraded by both sealed EW technologies: Cooperative IFF restricts the taunt to hostile targets, and Bio-Signal Recognition extends it to organic units.</description>
+		<description>A beacon-drone launcher belt preloaded with decoy-signature programming. Its armored drone broadcasts a high-priority spoofed signature for its whole lifespan, forcing hostile mechanoids within 15 cells to prioritize attacking it. The built-in cooperative identification keeps the taunt off your own units from day one; Brain-Machine Interface extends it to organic hostiles.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_Decoy</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -218,7 +220,7 @@
 			<wornGraphicPath>Things/Apparel/DroneBelt_EW/Belt_Decoy_Worn</wornGraphicPath>
 		</apparel>
 		<recipeMaker>
-			<researchPrerequisite>DMS_EW_AdvancedLances</researchPrerequisite>
+			<researchPrerequisite>DMS_EW_CooperativeIFF</researchPrerequisite>
 		</recipeMaker>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWDroneBelt">
