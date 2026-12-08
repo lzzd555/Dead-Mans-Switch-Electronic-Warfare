@@ -79,8 +79,8 @@
 
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_ServoFuser</defName>
-		<label>Progressive paralysis spike (servo fuser)</label>
-		<description>Injects an irreversible servo down-clocking virus into a single adjacent mechanoid, grinding its movement down to 10% within one minute before total collapse.\n\nUltraheavy mechanoids resist harder and take three minutes to suppress. Single use.</description>
+		<label>Servo fuser</label>
+		<description>Injects an irreversible servo down-clocking virus into a single adjacent mechanoid. The hit forces a 1-second halt; movement and sight are instantly throttled to 73% and decay linearly from there — after one minute a regular mechanoid is ground down to 10% and collapses, downed and finished.\n\nUltraheavy mechanoids resist for the full three minutes. Re-injecting an infected target raises severity by +0.5 instantly. Single use.</description>
 		<graphicData>
 			<texPath>Things/Apparel/EW_Lance/Lance_ServoFuser</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -139,8 +139,8 @@
 
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_ProtocolOverrider</defName>
-		<label>Protocol override pulser (logic berserker)</label>
-		<description>Fires a protocol-override pulse into a single adjacent mechanoid: it keeps its colors but immediately goes indiscriminately berserk (preferring the nearest unit in sight, allies included) while its fire control overclocks (aiming ×0.8, ranged cooldown ×0.8).\n\nPermanent on regular mechanoids; ultraheavy mechs shake it off after one minute. Single use.</description>
+		<label>Logic berserker</label>
+		<description>Fires a protocol-override pulse into a single adjacent mechanoid. The hit forces a 1-second halt; the target keeps its colors but immediately goes indiscriminately berserk (preferring the nearest unit in sight, allies included) while its fire control overclocks (aiming ×0.8, ranged cooldown ×0.8).\n\nPermanent on regular mechanoids; ultraheavy mechs shake it off after one minute. Single use.</description>
 		<graphicData>
 			<texPath>Things/Apparel/EW_Lance/Lance_ProtocolOverrider</texPath>
 			<graphicClass>Graphic_Single</graphicClass>

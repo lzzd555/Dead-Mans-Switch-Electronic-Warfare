@@ -9,8 +9,9 @@ using Verse.AI;
 namespace DMS.ElectronicWarfare.Abilities;
 
 /// <summary>
-/// MG-KM "Ghost" 的「骇入/开锁」（设计文档 §3.3）：对无法骇入的门——密封门与敌方阵营的门——
-/// 绕过门禁直接开锁并保持敞开。判定与开锁集中在这里，供技能效果组件、斗篷豁免与右键骇入共用。
+/// MG-KM "Ghost" 的「骇入/开锁」（设计文档 §3.3）：对密封门与非己方阵营的门（敌对、中立、友方）
+/// 绕过门禁直接开锁——敌对与中立门接管归属并保持敞开，友方门只开门不接管归属。
+/// 判定与开锁集中在这里，供技能效果组件、斗篷豁免与右键骇入共用。
 /// </summary>
 public static class EWHackUtility
 {

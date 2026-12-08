@@ -13,7 +13,7 @@ public class CompProperties_AbilityEWLockpick : CompProperties_AbilityEffect
 }
 
 /// <summary>
-/// MG-KM "Ghost" 的「骇入/开锁」：对密封门与敌方阵营的门开锁并保持敞开。
+/// MG-KM "Ghost" 的「骇入/开锁」：对密封门与非己方阵营的门（敌对、中立、友方）开锁。
 /// 走到门边后的 3 秒是原版 warmup（随瞄准时间系数缩短——协同越满开锁越快），
 /// 到点后由本组件执行开锁。原版会在选目标、排队、走路与前摇每 tick 重复校验，门失效则自动中断。
 /// </summary>

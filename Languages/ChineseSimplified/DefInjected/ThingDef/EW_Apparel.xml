@@ -3,37 +3,37 @@
      为解析后 def 的嵌套路径（DefInjectionData 支持列表索引）。 -->
 <LanguageData>
 	<DMS_EW_Belt_FireControl.label>火控协同无人机腰带</DMS_EW_Belt_FireControl.label>
-	<DMS_EW_Belt_FireControl.description>向 45 格内指定位置部署一架火控协同无人机，在其 12 格半径光环内为友军单位提供火控数据链与弹道修正：瞄准时间 ×0.7，远程武器冷却 ×0.75，射击精度 +3。\n\n数据链以友方应答机为钥，光环只增益己方单位，绝不会强化敌人。与其他无人机一样，初期仅对机械体生效；研究「生物信号识别」后扩展至有机友军。</DMS_EW_Belt_FireControl.description>
+	<DMS_EW_Belt_FireControl.description>写入了火控协同程序的信标无人机发射腰带。释放的无人机悬停在目标位置上空，在其 12 格光环内为友军提供火控数据链与弹道修正：瞄准时间 ×0.7，远程武器冷却 ×0.75，射击精度 +3。数据链以友方应答机为钥，绝不增益敌方。</DMS_EW_Belt_FireControl.description>
 	<DMS_EW_Belt_FireControl.verbs.0.label>部署无人机</DMS_EW_Belt_FireControl.verbs.0.label>
 	<DMS_EW_Belt_FireControl.comps.2.chargeNoun>充能</DMS_EW_Belt_FireControl.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_Jamming.label>频谱阻塞无人机腰带</DMS_EW_Belt_Jamming.label>
-	<DMS_EW_Belt_Jamming.description>向 45 格内指定位置部署一架频谱阻塞无人机，在其 12 格半径光环内压制受影响单位的射控与观瞄系统：瞄准时间 ×1.5，远程武器冷却 ×1.5，射击精度 -5。适合部署至敌方重火力集群附近（如蜈蚣、狙击机兵）压制其射速与命中率。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我且仅对机械体生效，己方机械体进入同样会受阻；研究「生物信号识别」后可扩展至有机单位。</DMS_EW_Belt_Jamming.description>
+	<DMS_EW_Belt_Jamming.description>写入了频谱阻塞程序的信标无人机发射腰带。释放的无人机在其 12 格光环内施放大范围频谱压制，干扰射控与观瞄：瞄准时间 ×1.5，远程武器冷却 ×1.5，射击精度 -5。适合压在敌方重火力集群附近。「协同式识别」之前光环不分敌我，别罩住己方机械体。</DMS_EW_Belt_Jamming.description>
 	<DMS_EW_Belt_Jamming.verbs.0.label>部署无人机</DMS_EW_Belt_Jamming.verbs.0.label>
 	<DMS_EW_Belt_Jamming.comps.2.chargeNoun>充能</DMS_EW_Belt_Jamming.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_ServoLock.label>伺服锁死无人机腰带</DMS_EW_Belt_ServoLock.label>
-	<DMS_EW_Belt_ServoLock.description>向 45 格内指定位置部署一架伺服锁死无人机，在其 12 格半径光环内让受影响单位关节伺服持续卡滞：近战攻击冷却 ×2，意识与移动能力被压制至最高 40%。强力的反冲锋控场领域。\n\n注意：在研究「协同式识别（IFF）」之前，光环不区分敌我——严禁在己方近战机械体交战区部署，否则己方单位同样会被锁死。</DMS_EW_Belt_ServoLock.description>
+	<DMS_EW_Belt_ServoLock.description>写入了伺服锁死程序的信标无人机发射腰带。释放的无人机在其 12 格光环内投射谐波场，锁滞关节伺服：近战攻击冷却 ×2，意识与移动被压制至最高 40%。强力的反冲锋控场——「协同式识别」之前不分敌我，避开己方近战机械体的交战区。</DMS_EW_Belt_ServoLock.description>
 	<DMS_EW_Belt_ServoLock.verbs.0.label>部署无人机</DMS_EW_Belt_ServoLock.verbs.0.label>
 	<DMS_EW_Belt_ServoLock.comps.2.chargeNoun>充能</DMS_EW_Belt_ServoLock.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_ElectroFear.label>电子惊惧无人机腰带</DMS_EW_Belt_ElectroFear.label>
-	<DMS_EW_Belt_ElectroFear.description>向 45 格内指定位置发射一架电子惊惧脉冲无人机。抵达目标位置后立即释放 7 格半径的电磁惊惧波，使受影响的机械单位陷入 10 秒的恐惧逃散状态（虚空之拥同款效果）。\n\n可被两项封存科技强化：研究「协同式识别（IFF）」后仅对敌对目标生效；研究「生物信号识别」后可扩展至有机生物。</DMS_EW_Belt_ElectroFear.description>
+	<DMS_EW_Belt_ElectroFear.description>写入了惊惧脉冲程序的信标无人机发射腰带。释放的无人机抵达目标位置后立即引爆 7 格半径的电磁惊惧波，使受影响的机械单位恐惧逃散 10 秒。「协同式识别」之前脉冲不分敌我，波及范围内所有机械体。</DMS_EW_Belt_ElectroFear.description>
 	<DMS_EW_Belt_ElectroFear.verbs.0.label>部署无人机</DMS_EW_Belt_ElectroFear.verbs.0.label>
 	<DMS_EW_Belt_ElectroFear.comps.2.chargeNoun>充能</DMS_EW_Belt_ElectroFear.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_Decoy.label>诱饵无人机腰带</DMS_EW_Belt_Decoy.label>
-	<DMS_EW_Belt_Decoy.description>向 45 格内指定位置部署一架重甲诱饵无人机。在存续期间会持续广播高优先级伪装信号，强制周围 15 格内的机械体优先攻击它。\n\n可被两项封存科技强化：研究「协同式识别（IFF）」后仅嘲讽敌对目标；研究「生物信号识别」后可扩展至有机生物。</DMS_EW_Belt_Decoy.description>
+	<DMS_EW_Belt_Decoy.description>写入了诱饵信号程序的信标无人机发射腰带。释放的重甲无人机在存续期间持续广播高优先级伪装信号，强制周围 15 格内的敌对机械体优先攻击它。内置协同式识别，从出厂起就不会牵引己方单位；研究「脑机科技」后可扩展至有机敌军。</DMS_EW_Belt_Decoy.description>
 	<DMS_EW_Belt_Decoy.verbs.0.label>部署无人机</DMS_EW_Belt_Decoy.verbs.0.label>
 	<DMS_EW_Belt_Decoy.comps.2.chargeNoun>充能</DMS_EW_Belt_Decoy.comps.2.chargeNoun>
 
-	<DMS_EW_Lance_ServoFuser.label>渐进瘫痪信标（伺服熔断器）</DMS_EW_Lance_ServoFuser.label>
-	<DMS_EW_Lance_ServoFuser.description>贴身向单个机械体注入不可逆的伺服降频病毒，将其移动能力在 1 分钟内逐步压制至 10%，最终彻底瘫痪倒地。\n\n超重型机械体（超重型）的抵抗更强，需 3 分钟才能完成压制。仅可使用一次。</DMS_EW_Lance_ServoFuser.description>
+	<DMS_EW_Lance_ServoFuser.label>伺服熔断器</DMS_EW_Lance_ServoFuser.label>
+	<DMS_EW_Lance_ServoFuser.description>贴身向单个机械体注入不可逆的伺服降频病毒：命中瞬间目标强制停机 1 秒，移动与视觉同时被压至 73%，随后线性衰减——常规机械体 1 分钟后压至 10%，彻底瘫痪倒地。\n\n超重型机械体的抵抗更强，需 3 分钟才能压制完成；对已感染目标再次注入，严重度立即 +0.5。仅可使用一次。</DMS_EW_Lance_ServoFuser.description>
 	<DMS_EW_Lance_ServoFuser.verbs.0.label>注入伺服降频病毒</DMS_EW_Lance_ServoFuser.verbs.0.label>
 	<DMS_EW_Lance_ServoFuser.comps.2.chargeNoun>充能</DMS_EW_Lance_ServoFuser.comps.2.chargeNoun>
 
-	<DMS_EW_Lance_ProtocolOverrider.label>协议覆写脉冲器（逻辑狂暴器）</DMS_EW_Lance_ProtocolOverrider.label>
-	<DMS_EW_Lance_ProtocolOverrider.description>贴身向单个机械体发射协议覆写脉冲：阵营保持不变，但立即无差别狂暴开火（优先攻击视野内最近的任何单位，包括其原本的友军），同时火控超频（瞄准时间 ×0.8、远程冷却 ×0.8）。\n\n对常规机械体永久生效；超重型机械体仅能维持 1 分钟。仅可使用一次。</DMS_EW_Lance_ProtocolOverrider.description>
+	<DMS_EW_Lance_ProtocolOverrider.label>逻辑狂暴器</DMS_EW_Lance_ProtocolOverrider.label>
+	<DMS_EW_Lance_ProtocolOverrider.description>贴身向单个机械体发射协议覆写脉冲：命中瞬间目标强制停机 1 秒，随后阵营保持不变，但立即无差别狂暴开火（优先攻击视野内最近的任何单位，包括其原本的友军），同时火控超频（瞄准时间 ×0.8、远程冷却 ×0.8）。\n\n对常规机械体永久生效；超重型机械体仅能维持 1 分钟。仅可使用一次。</DMS_EW_Lance_ProtocolOverrider.description>
 	<DMS_EW_Lance_ProtocolOverrider.verbs.0.label>覆写目标协议</DMS_EW_Lance_ProtocolOverrider.verbs.0.label>
 	<DMS_EW_Lance_ProtocolOverrider.comps.2.chargeNoun>充能</DMS_EW_Lance_ProtocolOverrider.comps.2.chargeNoun>
 
@@ -43,7 +43,7 @@
 	<DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>充能</DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>
 
 	<DMS_EW_Apparel_StealthCloak.label>战术隐身斗篷</DMS_EW_Apparel_StealthCloak.label>
-	<DMS_EW_Apparel_StealthCloak.description>以塑钢纤维为基底的自适应光学迷彩斗篷。穿戴者处于征召状态时进入 10 秒光学重构周期，完成后保持常驻隐身——前提是仅移动或原地待命，且周围 7 格内没有敌对单位。开火、使用技能或配件、执行其他工作，或有敌人踏入警戒圈，立即破隐并重新开始周期。骇入与无人机施放是例外：骇入相关作业、幽灵的骇入/开锁、以及用腰带部署无人机都是静默的，不会破隐。\n\nMG-KM "Ghost" 特种合成人凭借低热信号与光学同步率，警戒圈缩小至 4 格。\n\n隐身失效时，这层织物也能为躯干、双腿、双手与颈部提供坚实防护。</DMS_EW_Apparel_StealthCloak.description>
+	<DMS_EW_Apparel_StealthCloak.description>这从来不是一件伪装衣物，而是奈良重工为渗透作战打造的单兵电子战系统：塑钢纤维织物之下，自适应光学迷彩持续管理着穿戴者的全部信号特征——可见光、热辐射与电磁泄露。\n\n征召状态下，系统需要 10 秒完成光学重构，随后保持常驻隐身；只要静默移动或原地待命、且没有敌方传感器进入警戒圈（普通单位 7 格，MG-KM「幽灵」凭借低热信号与光学同步率将其压缩至 4 格），隐身便持续有效。开火、使用技能或配件、执行任何其他作业都会引发特征爆发，立即破隐并重启周期——唯有骇入是例外：骇入作业、幽灵的骇入/开锁与腰带无人机施放全部经由静默数据链进行，从不出声。\n\n对 MG-KM「幽灵」而言，长时间穿戴还会更进一步：织入织物的战术数据链与其机体持续互相校准，「电子战术协同」随之积累成长——这份成长专属幽灵，其他穿戴者无从受益。但无论穿在谁身上，若隐身终究失败，这层织物仍能为躯干、双腿、双手与颈部提供坚实防护——渗透装备的最后一条守则，是给失手的那一天留一条退路。</DMS_EW_Apparel_StealthCloak.description>
 
 	<DMS_EW_Apparel_MechSyncWristband.label>机械指挥同步手环</DMS_EW_Apparel_MechSyncWristband.label>
 	<DMS_EW_Apparel_MechSyncWristband.description>腕戴式指挥同步器。由己方单位穿戴时，机械体可以在穿戴者周围 25 格内接受指令——对所有御械师的机械体生效，不限于某一位。\n\n注意：它只扩大机械体接受指令的范围，不能替代御械师；御械师无法指挥机械体时，机械体仍然无法被征召。</DMS_EW_Apparel_MechSyncWristband.description>

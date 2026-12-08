@@ -2,7 +2,7 @@
 <!-- 通用信标无人机物品与悬浮无人机实体中文化。 -->
 <LanguageData>
 	<DMS_EW_BeaconDrone.label>信标无人机</DMS_EW_BeaconDrone.label>
-	<DMS_EW_BeaconDrone.description>一架尚未写入任务载荷的通用战术信标无人机，用于为战术无人机发射腰带补充充能，也可作为组装无人机腰带的核心部件。</DMS_EW_BeaconDrone.description>
+	<DMS_EW_BeaconDrone.description>一架尚未写入任务载荷的通用战术信标无人机，用于为战术无人机发射腰带补充充能，也可作为组装无人机腰带的核心部件。\n\n任何腰带都会在释放时向机载载荷写入任务程序：无人机飞往 45 格内的目标位置，存续 45 秒，期间可选中并转移位置（单次 25 格，冷却 10 秒）。\n\n初代无人机只能识别机械体信号，研究「脑机科技」后光环扩展至有机单位。</DMS_EW_BeaconDrone.description>
 	<DMS_EW_Beacon_FireControl.label>火控协同无人机</DMS_EW_Beacon_FireControl.label>
 	<DMS_EW_Beacon_FireControl.description>一架悬停的火控协同无人机，正为下方区域的友军单位提供火控数据链与弹道修正。</DMS_EW_Beacon_FireControl.description>
 	<DMS_EW_Beacon_Jamming.label>频谱阻塞无人机</DMS_EW_Beacon_Jamming.label>
@@ -12,6 +12,6 @@
 	<DMS_EW_Beacon_ElectroFear.label>电子惊惧无人机</DMS_EW_Beacon_ElectroFear.label>
 	<DMS_EW_Beacon_ElectroFear.description>一架抵达落点后立即释放 7 格电磁惊惧脉冲的无人机，令周围受影响单位陷入 10 秒恐惧逃散状态。</DMS_EW_Beacon_ElectroFear.description>
 	<DMS_EW_Beacon_Decoy.label>诱饵无人机</DMS_EW_Beacon_Decoy.label>
-	<DMS_EW_Beacon_Decoy.description>一架悬停的重甲诱饵无人机，正在广播高优先级伪装信号，强制周围 15 格内符合条件的单位优先向其开火。</DMS_EW_Beacon_Decoy.description>
+	<DMS_EW_Beacon_Decoy.description>一架悬停的重甲诱饵无人机，正在广播高优先级伪装信号，强制周围 15 格内的敌对机械体优先向其开火；研究「脑机科技」后，有机敌军同样会被牵引。</DMS_EW_Beacon_Decoy.description>
 	<DMS_EW_DroneInFlight.label>无人机（飞行中）</DMS_EW_DroneInFlight.label>
 </LanguageData>

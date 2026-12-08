@@ -66,7 +66,8 @@
 			</verbProperties>
 		</AbilityDef>
 
-	<!-- 骇入/开锁：对无法骇入的门（密封门、敌方阵营的门）开锁并保持敞开，无冷却。
+	<!-- 骇入/开锁：对密封门与非己方阵营的门（敌对、中立、友方）开锁，无冷却；
+	     敌对与中立门接管归属并保持敞开，友方门只开门不接管。
 	     3 秒是原版 warmup——随瞄准时间系数缩短（协同越满开锁越快），走位与前摇复用原版贴身施放作业
 	     CastAbilityOnThingMelee（Biotech 的 Bloodfeed / Coagulate 同款）；可骇入门仍走右键骇入。
 	     前摇特效为 Core 的骇入特效，完成音为 Core 的骇入完成音；前摇持续音为 Ideology 的骇入音，节点带 MayRequire。 -->

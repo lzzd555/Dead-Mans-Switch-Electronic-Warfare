@@ -3,9 +3,10 @@
 
 	<!-- 一次性电子战配件效果 Hediff。数值来源：docs/design/design-doc.md §3.2。 -->
 
-	<!-- 渐进瘫痪（伺服降频病毒）：单一累积型 Hediff——severity 线性增长（常规 3600 / 超重型 10800 ticks
-	     到顶，重复注入额外 +0.5），无阶段 label（健康页恒显名称与百分比）；
-	     阶梯阶段把 Moving 从 100% 压至 10%；跌破 15% 后由原版健康系统强制倒地。 -->
+	<!-- 渐进瘫痪（伺服降频病毒）：单一累积型 Hediff——severity 自初始 0.3 起、以 (1 − 初始严重度)/时长
+	     的速率线性增长（常规 3600 / 超重型 10800 ticks 恰好到顶，重复注入额外 +0.5），
+	     无阶段 label（健康页恒显名称与百分比）；阶梯阶段把 Moving 与 Sight 从注入瞬间的 73% 压至 10%；
+	     到顶时 Consciousness 同被压至 10%，低于原版 30% 清醒阈值即由健康系统强制倒地。 -->
 	<HediffDef>
 		<defName>DMS_EW_H_ServoFuse</defName>
 		<label>Servo down-clock virus</label>

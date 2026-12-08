@@ -23,9 +23,10 @@ public abstract class HediffComp_EWLanceEffect : HediffComp
 }
 
 /// <summary>
-/// 渐进瘫痪（伺服降频病毒）：单一累积型 Hediff——severity 持续增长，
-/// 阶梯阶段（无独立 label）承载从 100% 到 10% 的移动压制，到顶后维持彻底瘫痪；
-/// 重复注入会继续叠加严重度。
+/// 渐进瘫痪（伺服降频病毒）：单一累积型 Hediff——severity 以 (1 − 初始严重度)/时长 的速率线性增长
+/// （initialSeverity=0.3 注入瞬间即生效：移动与视觉立刻压至 73%），
+/// 常规 3600 / 超重型 10800 ticks 恰好压满时长到顶（10%）；到顶时意识同被压至 10%，
+/// 低于原版 30% 清醒阈值即强制倒地；重复注入会继续叠加严重度。
 /// </summary>
 public class HediffCompProperties_EWServoFuse : HediffCompProperties
 {
@@ -59,7 +60,9 @@ public class HediffComp_EWServoFuse : HediffComp_EWLanceEffect
     public override void CompPostTick(ref float severityAdjustmentPerDay)
     {
         base.CompPostTick(ref severityAdjustmentPerDay);
-        parent.Severity += 1f / durationTicks;
+        // 增速按 (1 − 初始严重度)/时长 折算：注入瞬间生效的 initialSeverity 已占掉前置进度，
+        // 剩余 0.7 恰好压满整个时长（常规 60s / 超重型 180s 到顶），与描述的「1 分钟 / 3 分钟」一致。
+        parent.Severity += (1f - parent.def.initialSeverity) / durationTicks;
         if (parent.Severity > 1f)
         {
             parent.Severity = 1f;
