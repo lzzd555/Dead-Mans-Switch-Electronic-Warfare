@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using DMS.ElectronicWarfare.Scenario;
+using Fortified;
 using LudeonTK;
 using RimWorld;
 using Verse;
@@ -245,5 +246,49 @@ public static class DebugActions_EW
         var torso = pawn.RaceProps.body.corePart;
         pawn.health.AddHediff(HediffMaker.MakeHediff(rejection, pawn, torso), torso);
         Messages.Message($"[DEV] {pawn.LabelShort}: synthetic rejection forced on {torso.Label}", pawn, MessageTypeDefOf.NegativeHealthEvent, false);
+    }
+
+    /// <summary>
+    /// 协同式识别可见性体检（2026-12-08 实机：前置完成却不在 Occultech 分页显示）。
+    /// 逐环节打印探明链的真实运行时状态：def 加载（tab/类别/坐标）、原版 IsHidden、
+    /// Fortified 探明框架（IsManaged/IsUndiscovered）、完成度与前置链，直接定位断点。
+    /// </summary>
+    [DebugAction("DMS-EW", "测试：诊断协同式识别的研究可见性", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+    private static void DiagnoseIffVisibility()
+    {
+        var iff = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("DMS_EW_CooperativeIFF");
+        var basis = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("DMS_EW_Basis");
+        if (iff == null)
+        {
+            Messages.Message("[DEV] DMS_EW_CooperativeIFF def 未加载！", MessageTypeDefOf.RejectInput, false);
+            return;
+        }
+
+        var lines = new List<string>
+        {
+            $"def: tab={iff.tab?.defName ?? "无"} category={iff.knowledgeCategory?.defName ?? "无"} pos=({iff.researchViewX},{iff.researchViewY})",
+            $"vanilla: IsHidden={iff.IsHidden} hideWhen允许={Find.Storyteller.difficulty.AllowedBy(iff.hideWhen)}",
+            $"探明框架: IsManaged={ResearchDiscoveryUtility.IsManaged(iff)} IsUndiscovered={ResearchDiscoveryUtility.IsUndiscovered(iff)}",
+            $"完成度: IsFinished={iff.IsFinished} progress={Find.ResearchManager.GetProgress(iff)} cost={iff.Cost}",
+            $"前置: PrerequisitesCompleted={iff.PrerequisitesCompleted} Basis.IsFinished={basis?.IsFinished ?? false} Basis.progress={(basis != null ? Find.ResearchManager.GetProgress(basis) : -1f)}/{basis?.Cost}",
+        };
+        foreach (var line in lines)
+        {
+            ElectronicWarfareMod.Log("IFF diag: " + line);
+        }
+        Messages.Message(string.Join("\\n", lines), MessageTypeDefOf.SilentInput, false);
+    }
+
+    /// <summary>协同式识别强制探明（诊断确认卡在探明环节时的解锁手段，走 Fortified 官方入口）。</summary>
+    [DebugAction("DMS-EW", "测试：强制探明协同式识别", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+    private static void ForceDiscoverIff()
+    {
+        var iff = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("DMS_EW_CooperativeIFF");
+        if (iff == null)
+        {
+            return;
+        }
+        bool ok = ResearchDiscoveryUtility.ForceDiscover(iff, suppressLetter: false);
+        Messages.Message($"[DEV] ForceDiscover({iff.defName}) = {ok}", MessageTypeDefOf.TaskCompletion, false);
     }
 }
