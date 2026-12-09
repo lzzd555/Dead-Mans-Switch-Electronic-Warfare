@@ -24,6 +24,18 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
     /// <summary>守军刷新点距开局站位的最小距离：机库虽然补墙封闭，也别把人刷在机库门口。</summary>
     public float minDistanceFromStart = 18f;
 
+    /// <summary>
+    /// 固定哨位（2026-12-09 用户定稿，同日改稿）：叠加在随机守军（garrisonPoints）之上的指定兵种哨兵，
+    /// 出生位置固定、行为不固定——与随机守军并入同一个驻巡组（DefendPoint 基地中心 + defendRadius）。
+    /// </summary>
+    public class FixedSentinel
+    {
+        public string kindDef;
+        public IntVec2 cell;
+    }
+
+    public List<FixedSentinel> fixedSentinels = new List<FixedSentinel>();
+
     /// <summary>机库（开局点所在）西墙的 x 列（基地本地坐标）。DMS 布局里这列只有零星墙段与滚动门。</summary>
     public int hangarWallX = 38;
 
@@ -32,34 +44,33 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
     public int hangarWallToZ = 32;
 
     /// <summary>
-    /// 物资散落半径（格）：燃料 / 钢铁 / 食物按小堆散在锚点附近，不再是整齐的两三摞。
+    /// 房间内物资散布半径（格）：份额落点附近小散开，保留「慌乱丢下」的小堆观感。
     /// 故意不叫 scatterRadius——基类 GenStep_FFFGarrisonedStructure 有同名字段（float，默认 24，
     /// 守军刷新圈与战利品仓库矩形在用），XML 加载按名绑定，同名隐藏会让两处配置互相踩。
     /// </summary>
-    public int supplyScatterRadius = 5;
+    public int roomScatterRadius = 2;
 
-    /// <summary>每小堆的数量：化合燃料 2×2 堆（共 200）、钢铁 2 锚点×3 堆（共 150）、食物屋里 2 堆 + 停机坪 2 堆（共 20）。</summary>
-    public int chemfuelPerPile = 50;
-    public int steelPerPile = 25;
-    public int mealPerPile = 5;
+    /// <summary>分撒物资总量（2026-12-08 用户定稿：均匀散进基地各个房间，不再锚定停机坪 / 机库 / 仓库三处）。
+    /// 化合燃料 200（起飞至少 50，够飞约 25 格）、钢铁 300、包装食物 20（机库保底先扣）、零部件 20。</summary>
+    public int chemfuelTotal = 200;
+    public int steelTotal = 300;
+    public int mealTotal = 20;
+    public int componentTotal = 20;
 
-    /// <summary>停机坪侧的包装食物锚点（屋里那一半用 mealCell）。</summary>
-    public IntVec2 shuttleMealCell = new IntVec2(13, 15);
+    /// <summary>固定堆大小（2026-12-09 用户定稿）：钢铁每堆 30、零部件每堆 5，堆在各房间间轮转分布；
+    /// 燃料与食物保持按房间份额自动分堆（perPile=0）。</summary>
+    public int steelPerPile = 30;
+    public int componentPerPile = 5;
+
+    /// <summary>机库（初始小屋）保底食物：hangarMealPiles 堆 × hangarMealPerPile，从 mealTotal 里出。</summary>
+    public int hangarMealPiles = 2;
+    public int hangarMealPerPile = 5;
+
+    /// <summary>参与分撒的房间最小格数（滤掉壁龛 / 管道间）。</summary>
+    public int minRoomCellCount = 6;
 
     /// <summary>穿梭机中心（朝东，占地 5×3），须露天。</summary>
     public IntVec2 shuttleCell = new IntVec2(15, 16);
-
-    /// <summary>化合燃料（必搬），每格一堆 100。</summary>
-    public List<IntVec2> chemfuelCells = new List<IntVec2>();
-
-    /// <summary>钢铁（可选战利品），每格一堆 75。</summary>
-    public List<IntVec2> steelCells = new List<IntVec2>();
-
-    /// <summary>包装食物（可选战利品），一堆 20。</summary>
-    public IntVec2 mealCell = new IntVec2(43, 17);
-
-    /// <summary>零部件（可选战利品），一堆 10。</summary>
-    public IntVec2 componentCell = new IntVec2(44, 17);
 
     /// <summary>封存舱（1×2）位置。</summary>
     public IntVec2 capsuleCell = new IntVec2(44, 19);
@@ -91,11 +102,17 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
         // ⓪ 机库西面补墙：开局点必须对守军是盲区（详见 SealHangarWestFace）。
         SealHangarWestFace(map, origin);
 
+        // ⓪½ 货运电梯换后勤终端（2026-12-08 用户定稿）：布局自带的 DMS_VaultElevator 是通往地下库的
+        // 传送门，开局图没有地下库，只是个开不了的死井；原位换成 DMS 后勤终端——玩家单位交互呼叫，
+        // 过一会儿货车浮上来送一箱随机物资（共 2~4 车）。
+        ReplaceElevatorWithLogisticTerminal(map, inside);
+
         // 机库整屋矩形（含四面墙线）传给剧本部件：开局佣兵的允许区域。墙格也要划进去——
         // 出屋的正道是认领 + 拆墙，拆墙作业的目标格不能被允许区域拦下。
-        MapGenerator.SetVar(EWLeftBehindUtility.HangarRectVar, CellRect.FromLimits(
+        var hangarRect = CellRect.FromLimits(
             origin.x + hangarWallX, origin.z + hangarWallFromZ - 1,
-            origin.x + hangarWallX + 8, origin.z + hangarWallToZ + 1));
+            origin.x + hangarWallX + 8, origin.z + hangarWallToZ + 1);
+        MapGenerator.SetVar(EWLeftBehindUtility.HangarRectVar, hangarRect);
 
         // ① 穿梭机：空箱，玩家阵营。
         var shuttleDef = EWLeftBehindUtility.ShuttleDef;
@@ -117,22 +134,9 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
             ElectronicWarfareMod.Log($"left behind: shuttle at base-local {Rel(shuttleCenter)} (wanted ({shuttleCell.x},{shuttleCell.z}))");
         }
 
-        // ② 化合燃料（必搬）：穿梭机旁散落成 4 小堆（2 锚点 × 2 堆 × 50，共 200——起飞至少 50，够飞约 25 格）。
-        foreach (var local in chemfuelCells)
-        {
-            EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.Chemfuel, chemfuelPerPile, 2, Local(local), map, supplyScatterRadius);
-        }
-
-        // ③ 可选战利品：钢铁在机库里散落成 6 小堆（2 锚点 × 3 堆 × 25，共 150）；
-        //    包装食物屋里一半、停机坪一半（各 2 堆 × 5，共 20）；零部件一小堆。
-        foreach (var local in steelCells)
-        {
-            EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.Steel, steelPerPile, 3, Local(local), map, supplyScatterRadius);
-        }
-
-        EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, mealPerPile, 2, Local(mealCell), map, supplyScatterRadius);
-        EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, mealPerPile, 2, Local(shuttleMealCell), map, supplyScatterRadius);
-        EWLeftBehindUtility.SpawnStack(ThingDefOf.ComponentIndustrial, 10, PlaceNear(map, Local(componentCell), inside), map);
+        // ②③ 物资分撒（2026-12-08 用户定稿）：燃料 / 钢铁 / 食物（机库保底之外）/ 零部件均匀散进基地
+        //    各个房间——每房间一份就近小散开；机库（初始小屋）另外保底一部分食物。
+        SpreadSuppliesAcrossRooms(map, inside, hangarRect);
 
         // ④ 封存舱与开局站位：东侧仓库东南角。站位写入 PlayerStartSpot——原版 850 步会避开已占用矩形，
         //    不自己指定的话出生点会落到基地外面。
@@ -163,8 +167,250 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
             EWLeftBehindUtility.SpawnCorpse(kind, PlaceNear(map, Local(corpseCells[i]), inside), map);
         }
 
-        // ⑥ 守军。
-        SpawnGarrison(map, startPos);
+        // ⑥ 守军 + 固定哨位（叠加；哨位出生点固定，行为与随机组一同驻巡）。
+        SpawnGarrison(map, startPos, SpawnFixedSentinels(map, inside, origin));
+    }
+
+    /// <summary>
+    /// 固定哨位：按配置表生成指定兵种放在指定本地坐标（附近找可用格兜底），返回 pawn 列表
+    /// 供并入 SpawnGarrison 的驻巡组——哨位只固定「生在哪」，巡逻行为与随机守军一致。
+    /// 与 SpawnGarrison 同序解析派系。
+    /// </summary>
+    private List<Pawn> SpawnFixedSentinels(Map map, CellRect inside, IntVec3 origin)
+    {
+        var sentinels = new List<Pawn>();
+        if (fixedSentinels.Count == 0)
+        {
+            return sentinels;
+        }
+
+        var faction = forcedFaction != null ? Find.FactionManager.FirstFactionOfDef(forcedFaction) : map.ParentFaction;
+        if (faction == null)
+        {
+            Log.Warning("[DMS-EW] left behind: no faction for the fixed sentinels; skipped.");
+            return sentinels;
+        }
+
+        foreach (var sentinel in fixedSentinels)
+        {
+            var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(sentinel.kindDef);
+            if (kind == null)
+            {
+                ElectronicWarfareMod.Log($"left behind: fixed sentinel kind {sentinel.kindDef} is missing, skipped");
+                continue;
+            }
+
+            var wanted = new IntVec3(origin.x + sentinel.cell.x, 0, origin.z + sentinel.cell.z);
+            var pos = EWLeftBehindUtility.FindCellNear(map, wanted, 6,
+                c => inside.Contains(c) && GenGrid.Standable(c, map) && c.GetFirstPawn(map) == null);
+            if (!pos.IsValid)
+            {
+                ElectronicWarfareMod.Log($"left behind: fixed sentinel {sentinel.kindDef} could not find a cell near ({sentinel.cell.x},{sentinel.cell.z}), skipped");
+                continue;
+            }
+
+            var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction, PawnGenerationContext.NonPlayer, map.Tile,
+                forceGenerateNewPawn: true, canGeneratePawnRelations: false, worldPawnFactionDoesntMatter: true));
+            GenSpawn.Spawn(pawn, pos, map, Rot4.South, WipeMode.VanishOrMoveAside);
+            sentinels.Add(pawn);
+            ElectronicWarfareMod.Log(
+                $"left behind: fixed sentinel {sentinel.kindDef} posted at ({pos.x - origin.x},{pos.z - origin.z}) (wanted ({sentinel.cell.x},{sentinel.cell.z})), joining the patrol");
+        }
+
+        return sentinels;
+    }
+
+    /// <summary>
+    /// 布局自带的货运电梯（DMS_VaultElevator，通往地下库的传送门）在开局图上是个开不了的死井：
+    /// 拆掉，原位换 DMS 后勤终端（DMS_LogisticTerminal，4×4 不可旋转）——玩家单位交互呼叫，
+    /// 83~167 秒后货车从井口浮上来送 2~4 份随机物资，共 2~4 车。终端自造自带无派系。
+    /// </summary>
+    private static void ReplaceElevatorWithLogisticTerminal(Map map, CellRect inside)
+    {
+        Building elevator = null;
+        foreach (var cell in inside)
+        {
+            if (cell.GetEdifice(map) is Building b && b.def.defName == EWLeftBehindUtility.VaultElevatorDefName)
+            {
+                elevator = b;
+                break;
+            }
+        }
+
+        if (elevator == null)
+        {
+            ElectronicWarfareMod.Log($"left behind: no {EWLeftBehindUtility.VaultElevatorDefName} found in the base; logistic terminal skipped.");
+            return;
+        }
+
+        var center = elevator.OccupiedRect().CenterCell;
+        // 2026-12-09 实机教训：电梯 def 标了 destroyable=false，Destroy 只会红字「Tried to destroy
+        // non-destroyable thing」且拒绝执行（电梯原地留着、终端叠在旁边）。生成器内移除建筑用
+        // DeSpawn——只把东西撤出地图，不走销毁校验与销毁通知；生成期电梯是空容器，无孤儿物品风险。
+        elevator.DeSpawn(DestroyMode.Vanish);
+
+        var terminalDef = DefDatabase<ThingDef>.GetNamedSilentFail(EWLeftBehindUtility.LogisticTerminalDefName);
+        if (terminalDef == null)
+        {
+            Log.Warning($"[DMS-EW] left behind: {EWLeftBehindUtility.LogisticTerminalDefName} is missing (need DMS Core); the elevator is gone and nothing replaces it.");
+            return;
+        }
+
+        var pos = EWLeftBehindUtility.FindCellNear(map, center, 4,
+            c => inside.Contains(c) && EWLeftBehindUtility.IsFreeFootprint(map, c, Rot4.North, terminalDef.Size, requireOpenSky: false));
+        if (!pos.IsValid)
+        {
+            pos = center;
+        }
+
+        var terminal = (Building)ThingMaker.MakeThing(terminalDef);
+        GenSpawn.Spawn(terminal, pos, map, Rot4.North);
+        FFF_StructureUtility.ReserveUsedRect(map, terminal.OccupiedRect(), 1);
+        ElectronicWarfareMod.Log($"left behind: vault elevator replaced by logistic terminal at ({pos.x},{pos.z})");
+    }
+
+    /// <summary>
+    /// 物资按房间分撒（2026-12-08 用户定稿）：收集基地矩形内整房包含的合围房间（滤掉太小的隔间、
+    /// 连通基地外的院落自动出局——它们的 Room 会延伸到基地外；机库另行保底食物），
+    /// 四类物资各按总量均分成房间数份，每房间随机落点、roomScatterRadius 内小散开（超堆叠上限拆堆）。
+    /// </summary>
+    private void SpreadSuppliesAcrossRooms(Map map, CellRect inside, CellRect hangarRect)
+    {
+        var rooms = new List<Room>();
+        var seen = new HashSet<Room>();
+        hangarRect = hangarRect.ClipInsideMap(map);
+
+        // 生成期间 region/room 尚未构建（原版在 FinalizeInit 才统一重建，且 updater 平时禁用）：
+        // 临时开启、手动重建一次供房间枚举使用；原版收尾仍会 SetAllDirty + 全量重建，这里只是多花一次功。
+        var updater = map.regionAndRoomUpdater;
+        var updaterWasEnabled = updater.Enabled;
+        updater.Enabled = true;
+        try
+        {
+            updater.RebuildAllRegionsAndRooms();
+
+            foreach (var cell in inside)
+            {
+                if (!GenGrid.Standable(cell, map))
+                {
+                    continue;
+                }
+
+                var room = RegionAndRoomQuery.RoomAt(cell, map);
+                if (room == null || !room.ProperRoom || !seen.Add(room))
+                {
+                    continue;
+                }
+
+                if (room.CellCount < minRoomCellCount || !room.Cells.All(inside.Contains))
+                {
+                    continue;
+                }
+
+                // 机库不参与均分：保底食物另放（见下），避免开局单位足不出屋就白拿一份。
+                if (room.Cells.Any(hangarRect.Contains))
+                {
+                    continue;
+                }
+
+                rooms.Add(room);
+            }
+        }
+        finally
+        {
+            updater.Enabled = updaterWasEnabled;
+        }
+
+        // 机库保底食物：屋里随机格散成小堆。
+        var hangarAnchor = RandomStandableCellIn(hangarRect.Cells, map) ?? hangarRect.CenterCell;
+        EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, hangarMealPerPile, hangarMealPiles, hangarAnchor, map, roomScatterRadius);
+
+        if (rooms.Count == 0)
+        {
+            Log.Warning("[DMS-EW] left behind: no rooms qualified for supply spread; only the hangar meals were placed.");
+            return;
+        }
+
+        // 顺序随机化：哪类物资落哪个房间不该每次开局都一样。
+        rooms = rooms.OrderBy(_ => Rand.Int).ToList();
+        DistributeAcrossRooms(ThingDefOf.Chemfuel, chemfuelTotal, 0, rooms, map);
+        DistributeAcrossRooms(ThingDefOf.Steel, steelTotal, steelPerPile, rooms, map);
+        DistributeAcrossRooms(ThingDefOf.MealSurvivalPack, Mathf.Max(0, mealTotal - hangarMealPiles * hangarMealPerPile), 0, rooms, map);
+        DistributeAcrossRooms(ThingDefOf.ComponentIndustrial, componentTotal, componentPerPile, rooms, map);
+        ElectronicWarfareMod.Log(
+            $"left behind: supplies spread over {rooms.Count} room(s) (chemfuel {chemfuelTotal}, steel {steelTotal}, meals {mealTotal} incl. {hangarMealPiles * hangarMealPerPile} hangar, components {componentTotal})");
+    }
+
+    /// <summary>
+    /// 一种物资分到各房间：perPile &gt; 0 时按固定堆大小逐堆轮转分给各房间（300 钢 → 10 堆 × 30，
+    /// 房间不够就让后面的房间多接几堆）；perPile = 0 时按房间份额（向上取整均分）。
+    /// 房间内随机落点小散开；份额超堆叠上限自动拆堆（SpawnStack 会把超限数量整个截断丢弃）。
+    /// </summary>
+    private void DistributeAcrossRooms(ThingDef def, int total, int perPile, List<Room> rooms, Map map)
+    {
+        if (def == null || total <= 0)
+        {
+            return;
+        }
+
+        if (perPile > 0)
+        {
+            // 固定堆大小：逐堆轮转分给各房间（房间数少于堆数时从第一个房间继续接），
+            // 每堆各自随机落点——同房间的多堆也散在屋里不同角落。
+            var placed = 0;
+            for (var left = total; left > 0; left -= perPile)
+            {
+                var pile = Mathf.Min(perPile, left);
+                var anchor = RandomStandableCellIn(rooms[placed % rooms.Count].Cells, map);
+                if (anchor.HasValue)
+                {
+                    EWLeftBehindUtility.SpawnScatteredStacks(def, pile, 1, anchor.Value, map, roomScatterRadius);
+                }
+
+                placed++;
+            }
+
+            return;
+        }
+
+        var perRoom = Mathf.CeilToInt((float)total / rooms.Count);
+        var remaining = total;
+        foreach (var room in rooms)
+        {
+            var share = Mathf.Min(perRoom, remaining);
+            if (share <= 0)
+            {
+                break;
+            }
+
+            remaining -= share;
+            var anchor = RandomStandableCellIn(room.Cells, map);
+            if (!anchor.HasValue)
+            {
+                continue;
+            }
+
+            // 拆堆：超 stackLimit 的份额分多堆放（SpawnStack 会把超限数量整个截断丢弃）。
+            var left = share;
+            while (left > 0)
+            {
+                var pile = Mathf.Min(left, def.stackLimit);
+                EWLeftBehindUtility.SpawnScatteredStacks(def, pile, 1, anchor.Value, map, roomScatterRadius);
+                left -= pile;
+            }
+        }
+
+        if (remaining > 0)
+        {
+            ElectronicWarfareMod.Log($"left behind: {def.defName}: {remaining} of {total} could not be placed (no standable cell in some rooms)");
+        }
+    }
+
+    /// <summary>格子集合里随机挑一个可站立格（物资落点；具体能否放置由 SpawnScatteredStacks 的 Near 兜底）。</summary>
+    private static IntVec3? RandomStandableCellIn(IEnumerable<IntVec3> cells, Map map)
+    {
+        var candidates = cells.Where(c => c.InBounds(map) && GenGrid.Standable(c, map)).ToList();
+        return candidates.Count == 0 ? null : candidates[Rand.Range(0, candidates.Count)];
     }
 
     /// <summary>
@@ -246,7 +492,7 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
         return cell.IsValid ? cell : preferred;
     }
 
-    private void SpawnGarrison(Map map, IntVec3 avoidStart)
+    private void SpawnGarrison(Map map, IntVec3 avoidStart, List<Pawn> fixedSentinels)
     {
         if (garrisonPoints <= 0f)
         {
@@ -271,10 +517,6 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
             points = points,
             inhabitants = true,
         }, true).ToList();
-        if (pawns.Count == 0)
-        {
-            return;
-        }
 
         var center = lastStructureCenter;
         foreach (var pawn in pawns)
@@ -291,11 +533,20 @@ public class GenStep_EWLeftBehindBase : GenStep_FFFGarrisonedStructure
             GenSpawn.Spawn(pawn, cell, map, Rot4.South, WipeMode.VanishOrMoveAside);
         }
 
+        // 固定哨位已在自己出生点 Spawn 完毕，这里只并入编组——放在刷点循环之后，
+        // 免得哨位被当成随机守军重新找点搬家。
+        var sentinels = fixedSentinels ?? new List<Pawn>();
+        pawns.AddRange(sentinels);
+        if (pawns.Count == 0)
+        {
+            return;
+        }
+
         // 驻防 + 巡逻半径都用 defendRadius。此前照抄 Fortified 的 SpawnDefenders 把 defendRadius 传成了
         // wanderRadius，巡逻范围反而落到默认的 28——一圈罩进机库与停机坪，守军贴脸开局点。
         LordMaker.MakeNewLord(faction, new LordJob_DefendPoint(center, null, defendRadius, false, true), map, pawns);
         ElectronicWarfareMod.Log(
-            $"left behind: garrison {pawns.Count} x {faction.Name} ({points:F0} pts) patrolling base center with radius {radius}, kept {minDistanceFromStart:F0}+ from the start cell");
+            $"left behind: garrison {pawns.Count} x {faction.Name} ({points:F0} pts + {sentinels.Count} fixed sentinel(s)) patrolling base center with radius {radius}, kept {minDistanceFromStart:F0}+ from the start cell");
     }
 
     private static void ClearNaturalRock(Map map, CellRect rect)

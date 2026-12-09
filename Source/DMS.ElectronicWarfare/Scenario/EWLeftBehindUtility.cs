@@ -24,6 +24,12 @@ public static class EWLeftBehindUtility
     public const string CloakDefName = "DMS_EW_Apparel_StealthCloak";
     public const string BeltDefName = "DMS_EW_Belt_ElectroFear";
 
+    /// <summary>DMS 布局自带的货运电梯（骇入后通往地下库的传送门）——开局图没有地下库，是个死井，须拆。</summary>
+    public const string VaultElevatorDefName = "DMS_VaultElevator";
+
+    /// <summary>DMS 后勤终端（2026-12-08 用户定稿）：玩家单位交互呼叫，83~167 秒后货车浮上来送 2~4 份随机物资，共 2~4 车。</summary>
+    public const string LogisticTerminalDefName = "DMS_LogisticTerminal";
+
     /// <summary>开局佣兵的固定伤势（意识 / 移动上限 50%，2 天消退）。</summary>
     public const string GraveInjuryHediffDefName = "DMS_EW_H_GraveInjury";
 

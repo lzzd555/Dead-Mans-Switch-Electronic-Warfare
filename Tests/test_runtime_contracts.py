@@ -1530,17 +1530,38 @@ class RuntimeContractTests(unittest.TestCase):
             self.assertIsNotNone(step.find(field), field)  # 机库西墙补墙列
         self.assertLess(int(step.findtext("hangarWallFromZ")), int(step.findtext("hangarWallToZ")))
         self.assertEqual("DMS_SiteStruct", step.findtext("satelliteScatter/li/tag"))  # 中型废墟
-        for field in ("shuttleCell", "capsuleCell", "startCell", "mealCell", "shuttleMealCell", "componentCell",
-                      "supplyScatterRadius", "chemfuelPerPile", "steelPerPile", "mealPerPile"):
+        for field in ("shuttleCell", "capsuleCell", "startCell",
+                      "roomScatterRadius", "chemfuelTotal", "steelTotal", "mealTotal", "componentTotal",
+                      "steelPerPile", "componentPerPile",
+                      "hangarMealPiles", "hangarMealPerPile", "minRoomCellCount"):
             self.assertIsNotNone(step.find(field), field)
-        self.assertEqual(2, len(step.findall("chemfuelCells/li")), "chemfuel is the mandatory haul")
+        # 2026-12-09 用户定稿：钢铁 300（每堆 30）、零部件 20（每堆 5），固定堆大小轮转分房。
+        self.assertEqual("300", step.findtext("steelTotal"))
+        self.assertEqual("30", step.findtext("steelPerPile"))
+        self.assertEqual("20", step.findtext("componentTotal"))
+        self.assertEqual("5", step.findtext("componentPerPile"))
+        # 2026-12-08 用户定稿：物资不再锚定停机坪/机库/仓库三处——锚点字段全部退场
+        #（steelPerPile 除外：2026-12-09 起复用此名承载「固定堆大小」，见下方数值断言）。
+        for gone in ("chemfuelCells", "steelCells", "mealCell", "shuttleMealCell", "componentCell",
+                     "chemfuelPerPile", "mealPerPile", "supplyScatterRadius"):
+            self.assertIsNone(step.find(gone), gone)
         self.assertGreater(len(step.findall("corpseCells/li")), 0, "teammate corpses")
 
         gen_step = self.source("Scenario", "GenStep_EWLeftBehindBase.cs")
         self.assertIn(": GenStep_FFFGarrisonedStructure", gen_step)
         # 源码侧必须用新名：基类有同名 float scatterRadius（默认 24，守军刷新圈在用），
-        # XML 按名绑定，源码改回旧名会让 <supplyScatterRadius> 绑空、物资散落半径静默失效。
-        self.assertIn("public int supplyScatterRadius = 5;", gen_step)
+        # XML 按名绑定，源码改回旧名会让 <roomScatterRadius> 绑空、房间内散布半径静默失效。
+        self.assertIn("public int roomScatterRadius = 2;", gen_step)
+        # 2026-12-08 用户定稿：布局自带的货运电梯（通往地下库的死井）换 DMS 后勤终端
+        # （交互呼叫→货车浮上来送随机物资），物资按房间均分、机库保底食物。
+        self.assertIn("ReplaceElevatorWithLogisticTerminal(map, inside);", gen_step)
+        self.assertIn('b.def.defName == EWLeftBehindUtility.VaultElevatorDefName', gen_step)
+        self.assertIn("EWLeftBehindUtility.LogisticTerminalDefName", gen_step)
+        self.assertIn("SpreadSuppliesAcrossRooms(map, inside, hangarRect);", gen_step)
+        self.assertIn("room.Cells.All(inside.Contains)", gen_step)  # 整房在基地内（连通外界的院落出局）
+        self.assertIn("room.Cells.Any(hangarRect.Contains)", gen_step)  # 机库不参与均分
+        self.assertIn("EWLeftBehindUtility.SpawnScatteredStacks(ThingDefOf.MealSurvivalPack, hangarMealPerPile, hangarMealPiles", gen_step)
+        self.assertIn("DistributeAcrossRooms(ThingDefOf.Chemfuel, chemfuelTotal", gen_step)
         self.assertIn("base.Generate(map, parms)", gen_step)
         self.assertIn("if (!hasLastStructure)", gen_step)
         self.assertIn("MapGenerator.PlayerStartSpot = startPos;", gen_step)  # 原版出生点会避开已占用矩形
@@ -1562,10 +1583,21 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertNotIn("shuttle.SetFaction(Faction.OfPlayer)", self.source("Scenario", "EWLeftBehindUtility.cs"))
         # 守军：刷新避开开局站位，巡逻半径用 defendRadius（照抄 Fortified 传参会把 defendRadius 传成
         # wanderRadius，巡逻范围落到默认 28，一圈罩回机库）。
-        self.assertIn("SpawnGarrison(map, startPos);", gen_step)
         self.assertIn("c.DistanceTo(avoidStart) >= minDistanceFromStart", gen_step)
         self.assertIn("new LordJob_DefendPoint(center, null, defendRadius", gen_step)
         self.assertNotIn("new LordJob_DefendPoint(center, defendRadius", gen_step)
+        # 2026-12-09 用户定稿（同日改稿）：固定哨位叠加在随机守军之上、出生点固定，
+        # 行为并入驻巡组——守墓人出生在基地正中（驻巡圈圆心）。
+        sentinel = step.find("fixedSentinels/li")
+        self.assertIsNotNone(sentinel, "fixed sentinel entry")
+        self.assertEqual("DMS_Mech_Gravekeeper", sentinel.findtext("kindDef"))
+        self.assertEqual("(27,26)", sentinel.findtext("cell"))
+        self.assertIsNone(sentinel.find("defendRadius"), "哨位不再有独立守点半径（已改驻巡）")
+        self.assertIn("SpawnGarrison(map, startPos, SpawnFixedSentinels(map, inside, origin));", gen_step)
+        # 哨位并入编组必须发生在随机守军刷点循环之后（否则哨位会被重新找点搬家）、建 Lord 之前。
+        self.assertIn("pawns.AddRange(sentinels);", gen_step)
+        self.assertLess(gen_step.index("pawns.AddRange(sentinels);"), gen_step.index("LordMaker.MakeNewLord"))
+        self.assertNotIn("Gen.YieldSingle(pawn)", gen_step)  # 不再建独立哨位 Lord
 
         # GenerateIntoMap / PostMapGenerate 对之后生成的每张图都会调用，必须只处理开局图。
         part = self.source("Scenario", "ScenPart_EWLeftBehind.cs")
