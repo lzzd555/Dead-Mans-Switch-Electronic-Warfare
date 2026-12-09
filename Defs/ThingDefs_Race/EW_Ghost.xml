@@ -244,6 +244,7 @@
 				<li>DMS_EW_Ability_LongJump</li>
 				<li>DMS_EW_Ability_Lockpick</li>
 				<li>DMS_EW_Ability_Rescue</li>
+				<li>DMS_EW_Ability_SystemCrash</li>
 			</abilities>
 	</PawnKindDef>
 

@@ -22,4 +22,9 @@
 	<DMS.EW.EscapeMapClosed>最后一个人也离开了前进基地。这里不再有任何理由留在地图上。</DMS.EW.EscapeMapClosed>
 	<DMS.EW.HangarAreaLabel>机库</DMS.EW.HangarAreaLabel>
 	<DMS.EW.StarterConfined>伤员们被封在中立的小屋里，守军看不见他们。钢门随时可以打开（墙也可以认领后拆掉另开出口）；允许伤员自由走动时，在「限制」页签解除活动限制。</DMS.EW.StarterConfined>
+	<DMS.EW.SystemCrashInvalid>目标不是可骇入的对象：需要敌对的机械体，或装有义体（工业科技层以上）的敌人。</DMS.EW.SystemCrashInvalid>
+	<DMS.EW.SystemCrashNotHostile>{0}不是敌对单位。</DMS.EW.SystemCrashNotHostile>
+	<DMS.EW.SystemCrashNoImplants>{0}身上没有可骇入的义体。</DMS.EW.SystemCrashNoImplants>
+	<DMS.EW.SystemCrashStun>{0}的系统被骇入，眩晕 30 秒。</DMS.EW.SystemCrashStun>
+	<DMS.EW.SystemCrashHit>{0}的{1}件义体全部被骇入瘫痪 1 小时，并已起火。</DMS.EW.SystemCrashHit>
 </LanguageData>

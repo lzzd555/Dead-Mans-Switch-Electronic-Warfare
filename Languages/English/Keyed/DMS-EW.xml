@@ -22,4 +22,9 @@
 	<DMS.EW.EscapeMapClosed>The last of you has left the forward base. Nothing keeps it on the map anymore.</DMS.EW.EscapeMapClosed>
 	<DMS.EW.HangarAreaLabel>hangar</DMS.EW.HangarAreaLabel>
 	<DMS.EW.StarterConfined>The wounded are sealed inside the neutral hangar, out of the garrison's sight. Its steel doors open for you (walls can be claimed and torn down too); lift the area restriction in the Restrict tab when they are free to move.</DMS.EW.StarterConfined>
+	<DMS.EW.SystemCrashInvalid>Not a hackable target: needs a hostile mechanoid, or an enemy with prosthetics (industrial tech or better).</DMS.EW.SystemCrashInvalid>
+	<DMS.EW.SystemCrashNotHostile>{0} is not hostile.</DMS.EW.SystemCrashNotHostile>
+	<DMS.EW.SystemCrashNoImplants>{0} has no hackable implants.</DMS.EW.SystemCrashNoImplants>
+	<DMS.EW.SystemCrashStun>{0}'s systems are hacked: stunned for 30 seconds.</DMS.EW.SystemCrashStun>
+	<DMS.EW.SystemCrashHit>All {1} of {0}'s prosthetics are hacked offline for an hour; {0} catches fire.</DMS.EW.SystemCrashHit>
 </LanguageData>

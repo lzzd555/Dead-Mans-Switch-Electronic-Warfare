@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!-- 系统过载 GPU 实例化粒子：
+	     贴图只保留白色 Alpha 遮罩，实例颜色由 SubEffecter 提供；全部使用 Graphic_Fleck
+	     + renderInstanced=true，避免 Mote Thing 逐实例走 CPU。useAttachLink 使短时飞掠跟随目标。 -->
+	<FleckDef ParentName="FleckBase_Thrown">
+		<defName>DMS_EW_Fleck_SystemCrashBurst</defName>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<useAttachLink>true</useAttachLink>
+		<fadeInTime>0.04</fadeInTime>
+		<solidTime>0.18</solidTime>
+		<fadeOutTime>0.42</fadeOutTime>
+		<growthRate>1.8</growthRate>
+		<graphicData>
+			<graphicClass>Graphic_Fleck</graphicClass>
+			<texPath>Things/Mote/EW_SystemCrashBurst</texPath>
+			<shaderType>MoteGlow</shaderType>
+			<renderInstanced>true</renderInstanced>
+			<drawSize>(1.05, 1.05)</drawSize>
+		</graphicData>
+	</FleckDef>
+
+	<FleckDef ParentName="FleckBase_Thrown">
+		<defName>DMS_EW_Fleck_SystemCrashSpark</defName>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<useAttachLink>true</useAttachLink>
+		<fadeInTime>0.03</fadeInTime>
+		<solidTime>0.24</solidTime>
+		<fadeOutTime>0.34</fadeOutTime>
+		<growthRate>-0.08</growthRate>
+		<graphicData>
+			<graphicClass>Graphic_Fleck</graphicClass>
+			<texPath>Things/Mote/EW_SystemCrashSpark</texPath>
+			<shaderType>MoteGlow</shaderType>
+			<renderInstanced>true</renderInstanced>
+			<drawSize>(0.34, 0.34)</drawSize>
+		</graphicData>
+	</FleckDef>
+
+	<EffecterDef>
+		<defName>DMS_EW_Effecter_SystemCrashImpact</defName>
+		<children>
+			<!-- 命中瞬间的红橙破裂脉冲 -->
+			<li>
+				<subEffecterClass>SubEffecter_SprayerTriggered</subEffecterClass>
+				<spawnLocType>OnTarget</spawnLocType>
+				<fleckDef>DMS_EW_Fleck_SystemCrashBurst</fleckDef>
+				<burstCount>1~1</burstCount>
+				<scale>0.90~1.05</scale>
+				<rotation>0~360</rotation>
+				<rotationRate>0~0</rotationRate>
+				<speed>0~0</speed>
+				<color>(1.0, 0.22, 0.10, 0.95)</color>
+			</li>
+			<!-- 青色数据碎片：从目标向四周崩飞 -->
+			<li>
+				<subEffecterClass>SubEffecter_SprayerTriggered</subEffecterClass>
+				<spawnLocType>OnTarget</spawnLocType>
+				<fleckDef>DMS_EW_Fleck_SystemCrashSpark</fleckDef>
+				<burstCount>8~11</burstCount>
+				<positionRadiusMin>0.08</positionRadiusMin>
+				<positionRadius>0.62</positionRadius>
+				<fleckUsesAngleForVelocity>true</fleckUsesAngleForVelocity>
+				<absoluteAngle>true</absoluteAngle>
+				<angle>0~360</angle>
+				<speed>1.15~2.05</speed>
+				<scale>0.18~0.34</scale>
+				<rotation>0~360</rotation>
+				<rotationRate>-160~160</rotationRate>
+				<color>(0.12, 0.88, 1.0, 0.95)</color>
+			</li>
+			<!-- 少量红橙火花增强“系统过载”语义 -->
+			<li>
+				<subEffecterClass>SubEffecter_SprayerTriggered</subEffecterClass>
+				<spawnLocType>OnTarget</spawnLocType>
+				<fleckDef>DMS_EW_Fleck_SystemCrashSpark</fleckDef>
+				<burstCount>4~6</burstCount>
+				<positionRadiusMin>0.10</positionRadiusMin>
+				<positionRadius>0.48</positionRadius>
+				<fleckUsesAngleForVelocity>true</fleckUsesAngleForVelocity>
+				<absoluteAngle>true</absoluteAngle>
+				<angle>0~360</angle>
+				<speed>0.75~1.45</speed>
+				<scale>0.22~0.42</scale>
+				<rotation>0~360</rotation>
+				<rotationRate>-120~120</rotationRate>
+				<color>(1.0, 0.34, 0.08, 0.90)</color>
+			</li>
+		</children>
+	</EffecterDef>
+
+	<!-- 义体被劫持期间的低频故障火花；每个受影响部位沿用同一 Effecter 定义。 -->
+	<EffecterDef>
+		<defName>DMS_EW_Effecter_SystemCrashHacked</defName>
+		<children>
+			<li>
+				<subEffecterClass>SubEffecter_SprayerContinuous</subEffecterClass>
+				<spawnLocType>OnTarget</spawnLocType>
+				<fleckDef>DMS_EW_Fleck_SystemCrashSpark</fleckDef>
+				<ticksBetweenMotes>78</ticksBetweenMotes>
+				<burstCount>1~1</burstCount>
+				<positionRadiusMin>0.08</positionRadiusMin>
+				<positionRadius>0.52</positionRadius>
+				<fleckUsesAngleForVelocity>true</fleckUsesAngleForVelocity>
+				<absoluteAngle>true</absoluteAngle>
+				<angle>-24~24</angle>
+				<speed>0.28~0.48</speed>
+				<scale>0.16~0.27</scale>
+				<rotation>0~360</rotation>
+				<rotationRate>-100~100</rotationRate>
+				<color>(0.10, 0.82, 1.0, 0.72)</color>
+			</li>
+			<li>
+				<subEffecterClass>SubEffecter_SprayerContinuous</subEffecterClass>
+				<spawnLocType>OnTarget</spawnLocType>
+				<fleckDef>DMS_EW_Fleck_SystemCrashSpark</fleckDef>
+				<ticksBetweenMotes>132</ticksBetweenMotes>
+				<burstCount>1~1</burstCount>
+				<positionRadiusMin>0.10</positionRadiusMin>
+				<positionRadius>0.42</positionRadius>
+				<fleckUsesAngleForVelocity>true</fleckUsesAngleForVelocity>
+				<absoluteAngle>true</absoluteAngle>
+				<angle>-28~28</angle>
+				<speed>0.22~0.38</speed>
+				<scale>0.18~0.30</scale>
+				<rotation>0~360</rotation>
+				<rotationRate>-80~80</rotationRate>
+				<color>(1.0, 0.30, 0.10, 0.68)</color>
+			</li>
+		</children>
+	</EffecterDef>
+
+</Defs>

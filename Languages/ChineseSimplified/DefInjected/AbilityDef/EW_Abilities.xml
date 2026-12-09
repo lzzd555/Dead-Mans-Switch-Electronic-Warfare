@@ -9,4 +9,6 @@
 	<DMS_EW_Ability_Lockpick.description>破解密封门或任何非我方门户的电子门锁——敌对、中立、友方皆可。走到门边骇入 3 秒（随瞄准时间系数缩短），无冷却；敌对与中立的门完成后归我方所有并保持敞开，友方的门只是替你打开。静默作业，不会打断战术隐身斗篷的隐身。</DMS_EW_Ability_Lockpick.description>
 	<DMS_EW_Ability_Rescue.label>救援</DMS_EW_Ability_Rescue.label>
 	<DMS_EW_Ability_Rescue.description>走到一名体型不大于 1 的友方单位身旁把它背起来——受伤、倒地或站着都行。背人是静默动作：不会打断战术隐身斗篷的隐身，背上的单位也随你一起隐形。用「放下」按钮把它放下来，也可以右键床、穿梭机或休眠舱把它放进去。</DMS_EW_Ability_Rescue.description>
+	<DMS_EW_Ability_SystemCrash.label>系统过载</DMS_EW_Ability_SystemCrash.label>
+	<DMS_EW_Ability_SystemCrash.description>对目标发起一次强入侵。敌方机械体被眩晕 30 秒；装有义体的敌人则全身义体都被瘫痪 1 小时，并立即被点燃。施放是静默的：不会打断战术隐身斗篷的隐身。</DMS_EW_Ability_SystemCrash.description>
 </LanguageData>

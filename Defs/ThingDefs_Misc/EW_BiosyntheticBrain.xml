@@ -6,13 +6,15 @@
 	     solid:true（真「替换」语义——物品卡显示「替代部位：大脑」，脑部走人工固体件伤害模型：不出血、无永久性脑损伤）
 	     与部件血量 +100%（脑 10→20）：装了 EBF 框架走下方 MaxHPAdjust comp，未装由
 	     Patch_EWBiosyntheticBrainHitPoints 兜底（原版无任何义体抬部件血量的机制，2026-12-07 用户定稿不依赖 EBF）。
-	     带宽 +20 仅对御械师（装有机械链路者）生效；意识 +50% 原版无硬钳制，可超 100%。 -->
+	     带宽 +20 仅对御械师（装有机械链路者）生效；意识 +50% 原版无硬钳制，可超 100%。
+	     2026-12-09：挂 HediffComp_EWAbilityGranter——装上即授予「系统过载」技能，摘除即收回；
+	     EBF 血量组件的 MayRequire 从 comps 节点下放到单个 li（节点内新增了无条件加载的授予组件）。 -->
 
 	<HediffDef ParentName="DMS_SyntheticOrganHediffBase">
 		<defName>DMS_EW_BiosyntheticBrain</defName>
 		<label>biosynthetic brain</label>
 		<labelNoun>a biosynthetic brain</labelNoun>
-		<description>An installed biosynthetic brain. A complete electronic brain replacing the natural one entirely: its all-electronic cognitive core blunts pain, halves the drain of rest, and lifts consciousness by 50%; an integrated datalink grants mechanitor users twenty extra points of control bandwidth.\n\nLike all biosynthetic organs, it periodically triggers synthetic rejection.</description>
+		<description>An installed biosynthetic brain. A complete electronic brain replacing the natural one entirely: its all-electronic cognitive core blunts pain, halves the drain of rest, and lifts consciousness by 50%; an integrated datalink grants mechanitor users twenty extra points of control bandwidth; an integrated intrusion suite grants the System Crash ability.\n\nLike all biosynthetic organs, it periodically triggers synthetic rejection.</description>
 		<descriptionHyperlinks>
 			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
 		</descriptionHyperlinks>
@@ -37,9 +39,13 @@
 				</statOffsets>
 			</li>
 		</stages>
-		<comps MayRequire="V1024.EBFramework">
+		<comps>
 			<li Class="EBF.Hediffs.HediffCompProperties_MaxHPAdjust" MayRequire="V1024.EBFramework">
 				<scaleAdjustment>1.0</scaleAdjustment>
+			</li>
+			<!-- 装上即授予「系统过载」技能，摘除即收回（2026-12-09）。 -->
+			<li Class="DMS.ElectronicWarfare.Hediffs.HediffCompProperties_EWAbilityGranter">
+				<abilityDef>DMS_EW_Ability_SystemCrash</abilityDef>
 			</li>
 		</comps>
 		<modExtensions>

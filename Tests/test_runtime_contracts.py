@@ -13,9 +13,12 @@ class RuntimeContractTests(unittest.TestCase):
                 comps = hediff.find("comps")
                 if comps is not None and len(comps):
                     def_name = hediff.findtext("defName", path.name)
-                    self.assertEqual(
-                        "HediffWithComps",
-                        hediff.findtext("hediffClass"),
+                    hediff_class = hediff.findtext("hediffClass")
+                    # 自定义 hediffClass 放行：DMS.ElectronicWarfare.Hediffs.* 下的类
+                    # （如动态钉 1% 效率的 Hediff_EWHackedImplant）均继承 HediffWithComps，comps 照常 tick。
+                    self.assertTrue(
+                        hediff_class == "HediffWithComps"
+                        or hediff_class.startswith("DMS.ElectronicWarfare.Hediffs."),
                         f"{def_name} declares comps but cannot tick them",
                     )
 
@@ -1728,6 +1731,111 @@ class RuntimeContractTests(unittest.TestCase):
 
         self.assertEqual(9, len(keyed_keys("English")))
         self.assertEqual(keyed_keys("English"), keyed_keys("ChineseSimplified"))
+
+    def test_system_crash_is_a_quiet_ranged_hack_with_four_hour_cooldown(self):
+        # 2026-12-09 用户定稿：系统过载——冷却 4 小时（10000 ticks）、射程 22、LOS、
+        # 前摇 2 秒（随瞄准系数缩短）、专属 JobDef（字段照抄原版 CastAbilityOnThing）进斗篷
+        # 静默施放列表：走位/前摇/施放全程不破隐；仅征召状态显示（与光学迷彩/长跳同口径）。
+        root = ET.parse(ROOT / "Defs" / "AbilityDefs" / "EW_GhostAbilities.xml")
+        ability = root.find(".//AbilityDef[defName='DMS_EW_Ability_SystemCrash']")
+        self.assertEqual("DMS_EW_SystemCrash", ability.findtext("jobDef"))
+        self.assertEqual("10000", ability.findtext("cooldownTicksRange"))
+        self.assertEqual("false", ability.findtext("displayGizmoWhileUndrafted"))
+        verb = ability.find("verbProperties")
+        self.assertEqual("2", verb.findtext("warmupTime"))
+        self.assertEqual("22", verb.findtext("range"))
+        self.assertEqual("true", verb.findtext("requireLineOfSight"))
+        self.assertEqual("true", verb.findtext("targetParams/canTargetPawns"))
+
+        jobs = ET.parse(ROOT / "Defs" / "JobDefs" / "EW_Jobs.xml")
+        job = jobs.find("JobDef[defName='DMS_EW_SystemCrash']")
+        self.assertEqual("JobDriver_CastAbility", job.findtext("driverClass"))
+        self.assertEqual("false", job.findtext("casualInterruptible"))
+
+        cloak = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWStealthCloak.cs").read_text()
+        self.assertIn('"DMS_EW_SystemCrash"', cloak)
+
+    def test_system_crash_hacked_implant_pins_efficiency_at_one_percent(self):
+        # 瘫痪件：部位效率钉在 1%（不是 0%）——def 里的静态偏移（-100 钳 0）只是 Part 未就绪的兜底，
+        # 实际偏移由 Hediff_EWHackedImplant 按该部位义体效率乘积动态算（0.01 − ∏partEfficiency）；
+        # 1 小时（2500 ticks）后随 Disappears 消退，无血无痛。不得继承 ImplantHediffBase——
+        # countsAsAddedPartOrImplant 须保持默认 false，否则会被选件逻辑与原版疾病规避误当义体。
+        hediff = ET.parse(ROOT / "Defs" / "HediffDefs" / "EW_SystemCrash.xml").find("HediffDef")
+        self.assertEqual("DMS.ElectronicWarfare.Hediffs.Hediff_EWHackedImplant", hediff.findtext("hediffClass"))
+        disappears = hediff.find("comps/li[@Class='HediffCompProperties_Disappears']")
+        self.assertEqual("2500", disappears.findtext("disappearsAfterTicks/min"))
+        self.assertEqual("2500", disappears.findtext("disappearsAfterTicks/max"))
+        self.assertEqual("true", disappears.findtext("showRemainingTime"))
+        self.assertIsNone(hediff.get("ParentName"))
+        self.assertIsNone(hediff.find("countsAsAddedPartOrImplant"))
+
+        source = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Hediffs" / "Hediff_EWHackedImplant.cs").read_text()
+        self.assertIn("HediffWithComps", source)
+        self.assertIn("TargetEfficiency = 0.01f", source)
+        self.assertIn("TargetEfficiency - product", source)
+        self.assertIn("is Hediff_AddedPart", source)
+
+    def test_system_crash_carried_by_ghost_and_biosynthetic_brain(self):
+        # 持有者：幽灵（PawnKindDef.abilities 生成时授予；旧存档由 CompEWIndependentAgent 回填）
+        # 与生物合成脑携带者（HediffComp_EWAbilityGranter 运行时装/摘即时授予收回；
+        # 旧存档读档对账走 GameComponent_EWSystemCrashSync.FinalizeInit——2026-12-09 实机教训：
+        # tick 惰性补授在暂停状态下永远不触发，装脑殖民者拿不到技能）。
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
+        self.assertIn(
+            "DMS_EW_Ability_SystemCrash",
+            [li.text for li in ghost.findall(".//PawnKindDef/abilities/li")],
+        )
+        agent = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWIndependentAgent.cs").read_text()
+        self.assertIn('GetNamedSilentFail("DMS_EW_Ability_SystemCrash")', agent)
+        self.assertIn("EnsureSystemCrash();", agent)
+
+        brain = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_BiosyntheticBrain.xml")
+        granter = brain.find(
+            ".//HediffDef/comps/li[@Class='DMS.ElectronicWarfare.Hediffs.HediffCompProperties_EWAbilityGranter']"
+        )
+        self.assertEqual("DMS_EW_Ability_SystemCrash", granter.findtext("abilityDef"))
+        # comps 节点不得再整体挂 MayRequire：EBF 血量组件的条件下沉到单个 li，授予组件无条件加载。
+        self.assertIsNone(brain.find(".//HediffDef/comps").get("MayRequire"))
+        self.assertEqual(
+            "V1024.EBFramework",
+            brain.find(
+                ".//HediffDef/comps/li[@Class='EBF.Hediffs.HediffCompProperties_MaxHPAdjust']"
+            ).get("MayRequire"),
+        )
+        granter_src = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Hediffs" / "HediffComp_EWAbilityGranter.cs"
+        ).read_text()
+        self.assertIn("GainAbility", granter_src)
+        self.assertIn("RemoveAbility", granter_src)
+
+        # 读档对账：FinalizeInit（暂停也执行）扫地图+世界单位，装脑补授、无脑收回（机械体豁免）。
+        sync = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Abilities" / "GameComponent_EWSystemCrashSync.cs"
+        ).read_text()
+        self.assertIn("public override void FinalizeInit()", sync)
+        self.assertIn('GetNamedSilentFail("DMS_EW_BiosyntheticBrain")', sync)
+        self.assertIn("tracker.GainAbility(abilityDef)", sync)
+        self.assertIn("tracker.RemoveAbility(abilityDef)", sync)
+        self.assertIn("!pawn.RaceProps.IsMechanoid", sync)
+        self.assertIn("worldPawns.AllPawnsAlive", sync)
+
+    def test_system_crash_targets_and_effects_contract(self):
+        # 目标与效果：机械体 30 秒（1800 ticks）眩晕；血肉敌人的**全部**合法义体
+        # （替换型 + 返还物品科技层 ≥ 工业，逐部位去重共享瘫痪件）瘫痪并立即点燃；仅敌对目标。
+        source = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Abilities" / "CompAbilityEffect_EWSystemCrash.cs"
+        ).read_text()
+        self.assertIn("StunTicks = 1800", source)
+        self.assertIn("StunFor", source)
+        self.assertIn("TryAttachFire", source)
+        self.assertIn("TechLevel.Industrial", source)
+        self.assertIn("HostileTo(caster)", source)
+        self.assertIn("IsMechanoid", source)
+        # 全件瘫痪：Apply 遍历全部合法义体、按部位去重；不得再残留单件选择/要害优先逻辑。
+        self.assertIn("LegalImplants(victim).ToList()", source)
+        self.assertIn("Select(h => h.Part).Distinct()", source)
+        self.assertNotIn("PickImplant", source)
+        self.assertNotIn("RandomElement", source)
 
 
 if __name__ == "__main__":

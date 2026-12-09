@@ -70,6 +70,10 @@ public class CompEWIndependentAgent : ThingComp
             EnsureIdeology();
         }
 
+        // 「系统过载」回填（幂等）：PawnKindDef.abilities 只在单位生成时授予，
+        // 模组更新前已存在于存档里的 Ghost 在登场（含读档重生成，respawningAfterLoad）时补上。
+        EnsureSystemCrash();
+
         if (!respawningAfterLoad)
         {
             TryWake(); // 旧存档不追溯，避免改变进行中的关系状态。
@@ -81,6 +85,7 @@ public class CompEWIndependentAgent : ThingComp
         // 借 gizmo 获取时机做惰性检查：SetFaction 转玩家阵营后（如原版 DEV: Recruit）
         // 不触发 SpawnSetup，在下一次被选中时在此补唤醒，征召按钮当帧即出现。
         TryWake();
+        EnsureSystemCrash(); // 世界加载等 PostSpawnSetup 未重跑的路径，借选中时机兜底
         yield break;
     }
 
@@ -97,6 +102,27 @@ public class CompEWIndependentAgent : ThingComp
         {
             dms.woken = true;
             ElectronicWarfareMod.Log($"independent agent {pawn.LabelShort}: woken on joining player faction");
+        }
+    }
+
+    private AbilityDef systemCrashAbility;
+
+    /// <summary>
+    /// 「系统过载」技能回填（幂等）：按 defName 静默解析，解析不到（def 改名/删除）不报错；
+    /// 仅在已持有缺失时授予。新单位由 PawnKindDef.abilities 在生成时授予，不走这里。
+    /// </summary>
+    private void EnsureSystemCrash()
+    {
+        var pawn = parent as Pawn;
+        if (pawn?.abilities == null)
+        {
+            return;
+        }
+        systemCrashAbility ??= DefDatabase<AbilityDef>.GetNamedSilentFail("DMS_EW_Ability_SystemCrash");
+        if (systemCrashAbility != null && pawn.abilities.GetAbility(systemCrashAbility) == null)
+        {
+            pawn.abilities.GainAbility(systemCrashAbility);
+            ElectronicWarfareMod.Log($"independent agent {pawn.LabelShort}: granted system crash ability (backfill)");
         }
     }
 

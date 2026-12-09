@@ -34,12 +34,14 @@ public class CompProperties_EWStealthCloak : CompProperties
     /// 前摇与施放——都不破隐，进度照常累积。默认放行无人机腰带的双目标部署作业
     /// （无人机由腰带弹射升空、自行飞往目标，穿戴者原地遥控，全程保持隐身）
     /// 与「救援」的背起作业（2026-12-02：背起友方单位是静默动作，被携带者随穿戴者走动 /
-    /// 待命时隐身照常保持；把人放进穿梭机、床等仍走原版装运输舱作业，会破隐）。
+    /// 待命时隐身照常保持；把人放进穿梭机、床等仍走原版装运输舱作业，会破隐），
+    /// 以及「系统过载」的骇入打击作业（2026-12-09 用户定稿：施放即攻击，但不破隐）。
     /// </summary>
     public List<string> quietCastJobs = new List<string>
     {
         "DMS_EW_DeployDrone",
         "DMS_EW_Rescue",
+        "DMS_EW_SystemCrash",
     };
 
     public CompProperties_EWStealthCloak()

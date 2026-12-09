@@ -46,4 +46,17 @@
 		<carryThingAfterJob>true</carryThingAfterJob>
 		<dropThingBeforeJob>false</dropThingBeforeJob>
 	</JobDef>
+
+	<!-- 系统过载：对敌对目标的骇入打击（走位/前摇/施放全程不破隐，2026-12-09 用户定稿）。
+	     字段照抄原版 CastAbilityOnThing（驱动 JobDriver_CastAbility），只换一个 JobDef 名——
+	     斗篷的静默施放列表按 JobDef 名豁免。 -->
+	<JobDef>
+		<defName>DMS_EW_SystemCrash</defName>
+		<driverClass>JobDriver_CastAbility</driverClass>
+		<reportString>hacking TargetA.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+		<collideWithPawns>true</collideWithPawns>
+		<tryStartFlying>true</tryStartFlying>
+		<overrideFlyChance>1</overrideFlyChance>
+	</JobDef>
 </Defs>

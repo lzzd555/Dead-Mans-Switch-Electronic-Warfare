@@ -285,6 +285,70 @@ class TextureContractTests(unittest.TestCase):
                     if px_alpha > 0:
                         self.assertEqual((255, 255, 255), (red, green, blue), path)
 
+    def test_system_crash_uses_gpu_instanced_white_particle_masks(self):
+        effects_path = ROOT / "Defs/Effects/EW_SystemCrashEffects.xml"
+        self.assertTrue(effects_path.is_file(), effects_path)
+        effects = ET.parse(effects_path).getroot()
+        flecks = effects.findall(f"FleckDef")
+        self.assertEqual(2, len(flecks))
+        for fleck in flecks:
+            self.assertEqual("Graphic_Fleck", fleck.findtext("graphicData/graphicClass"))
+            self.assertEqual("MoteGlow", fleck.findtext("graphicData/shaderType"))
+            self.assertEqual("true", fleck.findtext("graphicData/renderInstanced"))
+            self.assertEqual("true", fleck.findtext("useAttachLink"))
+            texture_path = TEXTURES / (fleck.findtext("graphicData/texPath") + ".png")
+            self.assertTrue(texture_path.is_file(), texture_path)
+            with Image.open(texture_path) as image:
+                self.assertEqual("RGBA", image.mode, texture_path)
+                self.assertEqual((128, 128), image.size, texture_path)
+                alpha = image.getchannel("A")
+                self.assertIsNotNone(alpha.getbbox(), texture_path)
+                corners = (
+                    alpha.getpixel((0, 0)),
+                    alpha.getpixel((image.width - 1, 0)),
+                    alpha.getpixel((0, image.height - 1)),
+                    alpha.getpixel((image.width - 1, image.height - 1)),
+                )
+                self.assertEqual((0, 0, 0, 0), corners, texture_path)
+                for red, green, blue, px_alpha in iter_unpack("4B", image.tobytes()):
+                    if px_alpha > 0:
+                        self.assertEqual((255, 255, 255), (red, green, blue), texture_path)
+
+        impact = effects.find("EffecterDef[defName='DMS_EW_Effecter_SystemCrashImpact']")
+        persistent = effects.find("EffecterDef[defName='DMS_EW_Effecter_SystemCrashHacked']")
+        self.assertIsNotNone(impact)
+        self.assertIsNotNone(persistent)
+        for child in impact.findall("children/li"):
+            self.assertEqual("OnTarget", child.findtext("spawnLocType"))
+            self.assertTrue(child.findtext("subEffecterClass").endswith("SprayerTriggered"))
+        for child in persistent.findall("children/li"):
+            self.assertEqual("OnTarget", child.findtext("spawnLocType"))
+            self.assertTrue(child.findtext("subEffecterClass").endswith("SprayerContinuous"))
+
+        hediff = ET.parse(ROOT / "Defs/HediffDefs/EW_SystemCrash.xml").find(
+            "HediffDef[defName='DMS_EW_H_HackedImplant']"
+        )
+        state_effecter = hediff.find(
+            "comps/li[@Class='HediffCompProperties_Effecter']/stateEffecter"
+        )
+        self.assertEqual("DMS_EW_Effecter_SystemCrashHacked", state_effecter.text if state_effecter is not None else None)
+
+        ability = ET.parse(ROOT / "Defs/AbilityDefs/EW_GhostAbilities.xml").find(
+            "AbilityDef[defName='DMS_EW_Ability_SystemCrash']"
+        )
+        impact_binding = ability.find(
+            "comps/li[@Class='DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWSystemCrash']/impactEffecter"
+        )
+        self.assertEqual(
+            "DMS_EW_Effecter_SystemCrashImpact",
+            impact_binding.text if impact_binding is not None else None,
+        )
+        source = (
+            ROOT / "Source/DMS.ElectronicWarfare/Abilities/CompAbilityEffect_EWSystemCrash.cs"
+        ).read_text()
+        self.assertIn("Props.impactEffecter.Spawn()", source)
+        self.assertIn("impactEffecter.Trigger(", source)
+
 
 if __name__ == "__main__":
     unittest.main()

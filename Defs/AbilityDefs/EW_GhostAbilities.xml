@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-	<!-- Ghost 主动技能 ×3。模板：DMS_LongJump（跳跃）、DMS_Mothball（自体施放）与原版 AbilityTouchBase（贴身施放）。
-	     数值来源：docs/design/design-doc.md §3.3。 -->
+	<!-- Ghost 主动技能集（前四个专属 Ghost；「系统过载」为 Ghost 与生物合成脑携带者共有，2026-12-09）。
+	     模板：DMS_LongJump（跳跃）、DMS_Mothball（自体施放）与原版贴身/远程施放作业。数值来源：docs/design/design-doc.md §3.3。 -->
 
 	<!-- 主动光学隐身：15 秒（900 ticks），冷却 4 小时（10000 ticks）。 -->
 	<AbilityDef>
@@ -145,6 +145,53 @@
 		</verbProperties>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWRescue" />
+		</comps>
+	</AbilityDef>
+
+	<!-- 系统过载（2026-12-09 用户定稿，同日改全件瘫痪）：对敌对目标的一次骇入打击，冷却 4 小时（10000 ticks）、
+	     射程 22、前摇 2 秒（随瞄准时间系数缩短），LOS 必需。机械体眩晕 30 秒；血肉敌人的全部合法义体
+	     瘫痪 1 小时（部位效率钉在 1%，同部位多件共享一个瘫痪件）并立即点燃。作业名 DMS_EW_SystemCrash
+	     在斗篷的静默施放列表里：全程不破隐。持有者：Ghost（PawnKindDef.abilities，旧存档由
+	     CompEWIndependentAgent 回填）与生物合成脑携带者（HediffComp_EWAbilityGranter）。
+	     仅征召状态显示按钮（displayGizmoWhileUndrafted=false，与光学迷彩/长跳同口径）。
+	     图标为蓝灰芯片与青色闪电。 -->
+	<AbilityDef>
+		<defName>DMS_EW_Ability_SystemCrash</defName>
+		<label>system crash</label>
+		<description>Force a hostile intrusion into the target's systems. An enemy mechanoid is stunned for 30 seconds; an enemy with prosthetics has every one of them pinned at 1% efficiency for an hour and is immediately set on fire. The cast is silent and never breaks the tactical stealth cloak.</description>
+		<iconPath>UI/Ability/Ghost_SystemCrash</iconPath>
+		<jobDef>DMS_EW_SystemCrash</jobDef>
+		<cooldownTicksRange>10000</cooldownTicksRange>
+		<showPsycastEffects>false</showPsycastEffects>
+		<showCastingProgressBar>true</showCastingProgressBar>
+		<showGizmoOnWorldView>false</showGizmoOnWorldView>
+		<aiCanUse>false</aiCanUse>
+		<hostile>true</hostile>
+		<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
+		<disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+		<verbProperties>
+			<verbClass>Verb_CastAbility</verbClass>
+			<label>system crash</label>
+			<violent>true</violent>
+			<warmupTime>2</warmupTime>
+			<range>22</range>
+			<requireLineOfSight>true</requireLineOfSight>
+			<warmupEffecter>Hacking</warmupEffecter>
+			<soundAiming MayRequire="Ludeon.Rimworld.Ideology">Hacking_InProgress</soundAiming>
+			<targetParams>
+				<canTargetPawns>true</canTargetPawns>
+				<canTargetBuildings>false</canTargetBuildings>
+				<canTargetItems>false</canTargetItems>
+				<canTargetLocations>false</canTargetLocations>
+				<canTargetSelf>false</canTargetSelf>
+				<mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+			</targetParams>
+		</verbProperties>
+		<comps>
+			<li Class="DMS.ElectronicWarfare.Abilities.CompProperties_AbilityEWSystemCrash">
+				<hackedImplantHediff>DMS_EW_H_HackedImplant</hackedImplantHediff>
+				<impactEffecter>DMS_EW_Effecter_SystemCrashImpact</impactEffecter>
+			</li>
 		</comps>
 	</AbilityDef>
 
