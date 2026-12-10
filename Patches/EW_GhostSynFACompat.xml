@@ -31,7 +31,35 @@
 						</operations>
 					</match>
 				</li>
-			</operations>
+				<li Class="PatchOperationConditional">
+					<xpath>Defs/FacialAnimation.BrowTypeDef[defName='Ghost_BrowNormal']</xpath>
+					<match Class="PatchOperationSequence">
+						<operations>
+							<li Class="PatchOperationReplace">
+								<xpath>Defs/FacialAnimation.BrowTypeDef[defName='Ghost_BrowNormal']/texPath</xpath>
+								<value>
+									<texPath>Things/Pawn/Ghost/Brows/Normal</texPath>
+								</value>
+							</li>
+							<li Class="PatchOperationConditional">
+								<xpath>Defs/FacialAnimation.BrowTypeDef[defName='Ghost_BrowNormal']/colorMode</xpath>
+								<match Class="PatchOperationReplace">
+									<xpath>Defs/FacialAnimation.BrowTypeDef[defName='Ghost_BrowNormal']/colorMode</xpath>
+									<value>
+										<colorMode>whiteColor</colorMode>
+									</value>
+								</match>
+								<nomatch Class="PatchOperationAdd">
+									<xpath>Defs/FacialAnimation.BrowTypeDef[defName='Ghost_BrowNormal']</xpath>
+									<value>
+										<colorMode>whiteColor</colorMode>
+									</value>
+								</nomatch>
+							</li>
+						</operations>
+					</match>
+				</li>
+				</operations>
 		</match>
 	</Operation>
 </Patch>

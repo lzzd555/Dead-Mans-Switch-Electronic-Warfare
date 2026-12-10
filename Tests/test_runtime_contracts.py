@@ -69,6 +69,33 @@ class RuntimeContractTests(unittest.TestCase):
                     for xpath in replacements
                 )
             )
+        self.assertEqual(
+            "Things/Pawn/Ghost/Brows/Normal",
+            replacements.get(
+                "Defs/FacialAnimation.BrowTypeDef[defName='Ghost_BrowNormal']/texPath"
+            ),
+            "The cloned Lady brow def must be redirected to Ghost's own brow art",
+        )
+        # colorMode is pinned to whiteColor so the baked-in purple brows are
+        # drawn untinted instead of being multiplied by the pawn's hair color.
+        brow_color_xpath = (
+            "Defs/FacialAnimation.BrowTypeDef[defName='Ghost_BrowNormal']/colorMode"
+        )
+        color_ops = [
+            c
+            for c in patch.findall(".//li[@Class='PatchOperationConditional']")
+            if c.findtext("xpath") == brow_color_xpath
+        ]
+        self.assertEqual(1, len(color_ops))
+        for branch in ("match", "nomatch"):
+            op = color_ops[0].find(branch)
+            self.assertIsNotNone(op, branch)
+            self.assertEqual("whiteColor", op.find("value")[0].text, branch)
+        conditionals = patch.findall(".//li[@Class='PatchOperationConditional']")
+        self.assertTrue(
+            any(c.findtext("xpath") == "Defs/FacialAnimation.BrowTypeDef[defName='Ghost_BrowNormal']" for c in conditionals),
+            "The brow redirect must be gated on the cloned def actually existing",
+        )
 
         source = source_path.read_text()
         self.assertIn('"DanielLBY.DeadManSwitch.Syn.FA"', source)

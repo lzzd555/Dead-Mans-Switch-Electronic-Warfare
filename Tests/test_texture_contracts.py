@@ -80,13 +80,10 @@ class TextureContractTests(unittest.TestCase):
             self.assertEqual("RGBA", icon.mode)
             self.assertEqual((256, 256), icon.size)
             self.assertIsNotNone(icon.getchannel("A").getbbox())
-        with Image.open(head / "head_north.png") as compat_north, \
-                Image.open(TEXTURES / "Things/Synthroid/Ghost/head_north.png") as ghost_north:
-            self.assertEqual(
-                ghost_north.convert("RGBA").tobytes(),
-                compat_north.convert("RGBA").tobytes(),
-                "No layered north PSD exists; NARTex north must retain Ghost's native back-view head",
-            )
+        self.assertEqual(
+            "a262c64d31235c4ec0f5ececc646dfeba688ffbf1b5566ba44fc1aeb5016e323",
+            sha256((head / "head_north.png").read_bytes()).hexdigest(),
+        )
 
     def test_syn_fa_ghost_hair_layers_are_complete(self):
         hair = TEXTURES / "Things/Pawn/Ghost/Hair"
@@ -101,11 +98,30 @@ class TextureContractTests(unittest.TestCase):
                         self.assertIsNotNone(image.getchannel("A").getbbox(), path)
         with Image.open(hair / "Default_south.png") as south, \
                 Image.open(hair / "Default_west.png") as west, \
-                Image.open(hair / "Default_north.png") as compat_north, \
+                Image.open(hair / "Default_north.png") as north, \
                 Image.open(TEXTURES / "Things/Synthroid/Ghost/head_north.png") as ghost_north:
             self.assertEqual((113, 113, 113, 255), south.getpixel((314, 232)))
             self.assertEqual((104, 104, 104, 255), west.getpixel((278, 245)))
-            self.assertEqual(ghost_north.convert("RGBA").tobytes(), compat_north.convert("RGBA").tobytes())
+            self.assertNotEqual(ghost_north.convert("RGBA").tobytes(), north.convert("RGBA").tobytes())
+            self.assertEqual((113, 113, 113, 255), north.getpixel((340, 210)))
+            north_pixels = north.convert("RGBA").load()
+            self.assertGreater(
+                sum(
+                    north_pixels[x, y][3] > 15
+                    and north_pixels[x, y][2] > north_pixels[x, y][0] + 30
+                    for y in range(north.height)
+                    for x in range(north.width)
+                ),
+                10000,
+            )
+        approved_defaults = {
+            "Default_south.png": "1e9366b6877fd6f66f97a0d9ad3d9c30b47be966d7dde34ab5ef4f85e6f07682",
+            "Default_east.png": "846355c1532bc0306b89cc303b31c9ee2888331be7dce6014840ce78af3c8353",
+            "Default_west.png": "00b3c04feb1e48ed2761b26cb1c056fe271570e976654a8fba816bae11b8fd08",
+            "Default_north.png": "a262c64d31235c4ec0f5ececc646dfeba688ffbf1b5566ba44fc1aeb5016e323",
+        }
+        for filename, expected in approved_defaults.items():
+            self.assertEqual(expected, sha256((hair / filename).read_bytes()).hexdigest(), filename)
         for stem in ("hair-back", "hair-up"):
             with Image.open(hair / f"{stem}_east.png") as east, \
                     Image.open(hair / f"{stem}_west.png") as west:
@@ -120,6 +136,72 @@ class TextureContractTests(unittest.TestCase):
         }
         for filename, expected in original_hashes.items():
             self.assertEqual(expected, sha256((hair / filename).read_bytes()).hexdigest(), filename)
+
+    def test_syn_fa_ghost_brows_are_complete(self):
+        brows = TEXTURES / "Things/Pawn/Ghost/Brows/Normal/Unisex"
+
+        # The extracted brows become the FA BrowTypeDef art: three shapes the
+        # Lady animation set requests (normal/flat/angled) for the two canvas
+        # directions FA itself renders (west mirrors east, north shows no face).
+        for shape in ("normal", "flat", "angled"):
+            for direction in ("south", "east"):
+                path = brows / f"{shape}_{direction}.png"
+                self.assertTrue(path.is_file(), path)
+                with Image.open(path) as image:
+                    self.assertEqual("RGBA", image.mode, path)
+                    self.assertEqual((512, 512), image.size, path)
+                    bbox = image.getchannel("A").getbbox()
+                    self.assertIsNotNone(bbox, path)
+                    expected_boxes = {
+                        "south": {
+                            "normal": (205, 250, 306, 258),
+                            "flat": (203, 250, 308, 258),
+                            "angled": (207, 251, 305, 261),
+                        },
+                        "east": {
+                            "normal": (287, 249, 314, 256),
+                            "flat": (287, 248, 313, 253),
+                            "angled": (286, 250, 313, 259),
+                        },
+                    }
+                    self.assertEqual(expected_boxes[direction][shape], bbox, (path, bbox))
+        for direction in ("south", "east"):
+            shapes = {
+                shape: Image.open(brows / f"{shape}_{direction}.png").convert("RGBA")
+                for shape in ("normal", "flat", "angled")
+            }
+            for left, right in (
+                ("normal", "flat"),
+                ("flat", "angled"),
+                ("normal", "angled"),
+            ):
+                self.assertIsNotNone(
+                    ImageChops.difference(shapes[left], shapes[right]).getbbox(alpha_only=False),
+                    f"{direction} {left}/{right} brows must be distinct dynamic shapes",
+                )
+        with Image.open(brows / "normal_south.png") as south:
+            bbox = south.getchannel("A").getbbox()
+            self.assertEqual((205, 250, 306, 258), bbox)
+            self.assertGreater(
+                sum(1 for p in south.convert("RGBA").get_flattened_data() if p[3] > 15), 60
+            )
+        with Image.open(brows / "normal_east.png") as east:
+            bbox = east.getchannel("A").getbbox()
+            self.assertEqual((287, 249, 314, 256), bbox)
+        # The brows are baked in Ghost purple (the extracted Lady pixels were
+        # un-dyed near-black); with colorMode pinned to whiteColor the purple
+        # must live in the texture itself, so every solid pixel stays purple.
+        for shape in ("normal", "flat", "angled"):
+            for direction in ("south", "east"):
+                with Image.open(brows / f"{shape}_{direction}.png") as image:
+                    solid = [
+                        p
+                        for p in image.convert("RGBA").get_flattened_data()
+                        if p[3] > 100
+                    ]
+                    self.assertTrue(solid, f"{shape}_{direction}.png has no solid pixels")
+                    for r, g, b, _ in solid:
+                        self.assertGreater(b, r + 25, f"{shape}_{direction}.png has un-dyed brow pixels")
 
     def test_ghost_clips_stay_on_one_side(self):
         head = TEXTURES / "Things/Synthroid/Ghost"
