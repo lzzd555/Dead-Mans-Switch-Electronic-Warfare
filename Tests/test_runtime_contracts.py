@@ -7,6 +7,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RuntimeContractTests(unittest.TestCase):
+    def test_nartex_ghost_head_bypasses_fortified_pawn_graphic_cache(self):
+        source_path = (
+            ROOT / "Source/DMS.ElectronicWarfare/Patches/Patch_NARTexGhostHead.cs"
+        )
+        self.assertTrue(source_path.is_file(), source_path)
+        source = source_path.read_text()
+        self.assertIn("typeof(HumanlikeMechUtility)", source)
+        self.assertIn('nameof(HumanlikeMechUtility.GetHeadGraphic)', source)
+        self.assertIn('"DMS_Mech_Ghost"', source)
+        self.assertIn('"DanielLBY.DeadManSwitch.SynNARTex"', source)
+        self.assertIn('"Things/Synthroid/Ghost/NARTex/head"', source)
+        self.assertIn("GraphicDatabase.Get<Graphic_Multi>", source)
+        self.assertIn("ref Graphic __result", source)
+
     def test_hediffs_with_custom_comps_use_hediff_with_comps(self):
         for path in (ROOT / "Defs" / "HediffDefs").glob("*.xml"):
             for hediff in ET.parse(path).getroot().iter("HediffDef"):
@@ -1206,6 +1220,7 @@ class RuntimeContractTests(unittest.TestCase):
         vanilla_ops = {
             "PatchOperationAdd", "PatchOperationInsert", "PatchOperationRemove",
             "PatchOperationReplace", "PatchOperationSequence", "PatchOperationConditional",
+            "PatchOperationFindMod",
         }
         for patch_file in (ROOT / "Patches").glob("*.xml"):
             classes = {op.get("Class") for op in ET.parse(patch_file).getroot().iter("Operation")}

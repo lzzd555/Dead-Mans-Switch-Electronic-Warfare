@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+	<Operation Class="PatchOperationFindMod">
+		<mods>
+			<li>DanielLBY.DeadManSwitch.SynNARTex</li>
+		</mods>
+		<match Class="PatchOperationSequence">
+			<operations>
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName='DMS_Mech_Ghost']/uiIconPath</xpath>
+					<value>Things/Synthroid/Ghost/NARTex/icon</value>
+				</li>
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName='DMS_Mech_Ghost']/modExtensions/li[@Class='Fortified.HumanlikeMechExtension']/headGraphic/texPath</xpath>
+					<value>Things/Synthroid/Ghost/NARTex/head</value>
+				</li>
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName='DMS_Mech_Ghost']/modExtensions/li[@Class='Fortified.HumanlikeMechExtension']/headGraphicHaired/texPath</xpath>
+					<value>Things/Synthroid/Ghost/NARTex/head</value>
+				</li>
+			</operations>
+		</match>
+	</Operation>
+</Patch>

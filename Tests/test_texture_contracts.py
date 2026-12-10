@@ -40,6 +40,53 @@ def light_hues(image):
 
 
 class TextureContractTests(unittest.TestCase):
+    def test_nartex_compat_is_optional_and_only_repoints_ghost_head_graphics(self):
+        patch_path = ROOT / "Patches/EW_GhostNARTexCompat.xml"
+        self.assertTrue(patch_path.is_file(), patch_path)
+        patch = ET.parse(patch_path).getroot()
+        find_mod = patch.find("Operation[@Class='PatchOperationFindMod']")
+        self.assertIsNotNone(find_mod)
+        self.assertEqual("DanielLBY.DeadManSwitch.SynNARTex", find_mod.findtext("mods/li"))
+        expected_path = "Things/Synthroid/Ghost/NARTex/head"
+        replacements = find_mod.findall(
+            "match/operations/li[@Class='PatchOperationReplace']"
+        )
+        self.assertEqual(3, len(replacements))
+        replacements_by_xpath = {
+            operation.findtext("xpath"): operation.findtext("value")
+            for operation in replacements
+        }
+        self.assertEqual(
+            "Things/Synthroid/Ghost/NARTex/icon",
+            replacements_by_xpath["Defs/ThingDef[defName='DMS_Mech_Ghost']/uiIconPath"],
+        )
+        for xpath, value in replacements_by_xpath.items():
+            if xpath.endswith("texPath"):
+                self.assertEqual(expected_path, value)
+                self.assertIn("DMS_Mech_Ghost", xpath)
+
+    def test_nartex_ghost_has_four_rgba_head_textures(self):
+        head = TEXTURES / "Things/Synthroid/Ghost/NARTex"
+        for direction in ("south", "east", "west", "north"):
+            path = head / f"head_{direction}.png"
+            self.assertTrue(path.is_file(), path)
+            with Image.open(path) as image:
+                self.assertEqual("RGBA", image.mode, path)
+                self.assertEqual((512, 512), image.size, path)
+                self.assertIsNotNone(image.getchannel("A").getbbox(), path)
+                self.assertEqual((0, 0, 0, 0), image.getpixel((0, 0)), path)
+        with Image.open(head / "icon.png") as icon:
+            self.assertEqual("RGBA", icon.mode)
+            self.assertEqual((256, 256), icon.size)
+            self.assertIsNotNone(icon.getchannel("A").getbbox())
+        with Image.open(head / "head_north.png") as compat_north, \
+                Image.open(TEXTURES / "Things/Synthroid/Ghost/head_north.png") as ghost_north:
+            self.assertEqual(
+                ghost_north.convert("RGBA").tobytes(),
+                compat_north.convert("RGBA").tobytes(),
+                "No layered north PSD exists; NARTex north must retain Ghost's native back-view head",
+            )
+
     def test_ghost_clips_stay_on_one_side(self):
         head = TEXTURES / "Things/Synthroid/Ghost"
         west_path = head / "head_west.png"
