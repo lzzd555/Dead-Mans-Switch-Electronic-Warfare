@@ -53,7 +53,7 @@ class TextureContractTests(unittest.TestCase):
         )
         self.assertEqual(3, len(replacements))
         replacements_by_xpath = {
-            operation.findtext("xpath"): operation.findtext("value")
+            operation.findtext("xpath"): operation.find("value")[0].text
             for operation in replacements
         }
         self.assertEqual(
