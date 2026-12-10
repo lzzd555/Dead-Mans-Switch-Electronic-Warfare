@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<DMS_SynFA_Compat.SynFaRaceAliasDef MayRequire="DanielLBY.DeadManSwitch.Syn.FA">
+		<defName>SynFA_Alias_Manual_DMS_Mech_Ghost</defName>
+		<race>DMS_Mech_Ghost</race>
+		<baseRace>DMS_Mech_Lady</baseRace>
+	</DMS_SynFA_Compat.SynFaRaceAliasDef>
+</Defs>

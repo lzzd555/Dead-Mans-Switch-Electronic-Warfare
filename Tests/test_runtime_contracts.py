@@ -21,6 +21,62 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("GraphicDatabase.Get<Graphic_Multi>", source)
         self.assertIn("ref Graphic __result", source)
 
+    def test_ghost_has_explicit_syn_fa_alias_and_transparent_head(self):
+        alias_path = ROOT / "Defs/Compatibility/EW_GhostSynFACompat.xml"
+        patch_path = ROOT / "Patches/EW_GhostSynFACompat.xml"
+        source_path = ROOT / "Source/DMS.ElectronicWarfare/Patches/Patch_NARTexGhostHead.cs"
+        self.assertTrue(alias_path.is_file(), alias_path)
+        self.assertTrue(patch_path.is_file(), patch_path)
+
+        alias = ET.parse(alias_path).getroot().find(
+            "DMS_SynFA_Compat.SynFaRaceAliasDef"
+        )
+        self.assertIsNotNone(alias)
+        self.assertEqual("DMS_Mech_Ghost", alias.findtext("race"))
+        self.assertEqual("DMS_Mech_Lady", alias.findtext("baseRace"))
+        self.assertEqual("DanielLBY.DeadManSwitch.Syn.FA", alias.get("MayRequire"))
+
+        patch = ET.parse(patch_path).getroot()
+        find_mod = patch.find("Operation[@Class='PatchOperationFindMod']")
+        self.assertEqual(
+            "DanielLBY.DeadManSwitch.Syn.FA",
+            find_mod.findtext("mods/li"),
+        )
+        replacements = {
+            operation.findtext("xpath"): operation.find("value")[0].text
+            for operation in patch.findall(
+                ".//li[@Class='PatchOperationReplace']"
+            )
+        }
+        self.assertFalse(
+            any("HumanlikeMechExtension" in xpath for xpath in replacements),
+            "Static XML must not hide the head unless the runtime alias marker exists",
+        )
+        self.assertIn(
+            "SynFA_DMS_Mech_GhostTree",
+            "".join(replacements),
+        )
+        for suffix, expected in (
+            ("/Default", "Things/Pawn/Ghost/Hair/Default"),
+            ("/hair-back", "Things/Pawn/Ghost/Hair/hair-back"),
+            ("/hair-up", "Things/Pawn/Ghost/Hair/hair-up"),
+        ):
+            self.assertIn(expected, replacements.values())
+            self.assertTrue(
+                any(
+                    xpath.endswith(suffix.replace("/", "\\/"))
+                    or suffix in xpath
+                    for xpath in replacements
+                )
+            )
+
+        source = source_path.read_text()
+        self.assertIn('"DanielLBY.DeadManSwitch.Syn.FA"', source)
+        self.assertIn("Things/Pawn/Maiden/HeadEmpty/Empty", source)
+        self.assertIn("SynFA_Alias_DMS_Mech_Ghost", source)
+        self.assertIn("SynFA_DMS_Mech_GhostTree", source)
+        self.assertIn("GenDefDatabase.GetDefSilentFail", source)
+
     def test_hediffs_with_custom_comps_use_hediff_with_comps(self):
         for path in (ROOT / "Defs" / "HediffDefs").glob("*.xml"):
             for hediff in ET.parse(path).getroot().iter("HediffDef"):

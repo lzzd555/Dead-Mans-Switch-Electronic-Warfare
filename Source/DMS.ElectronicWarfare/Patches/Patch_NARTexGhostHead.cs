@@ -1,3 +1,4 @@
+using System;
 using Fortified;
 using HarmonyLib;
 using UnityEngine;
@@ -10,12 +11,36 @@ public static class Patch_NARTexGhostHead
 {
     private const string GhostDefName = "DMS_Mech_Ghost";
     private const string NARTexPackageId = "DanielLBY.DeadManSwitch.SynNARTex";
+    private const string SynFAPackageId = "DanielLBY.DeadManSwitch.Syn.FA";
+    private const string SynFAMarkerDefName = "SynFA_Alias_DMS_Mech_Ghost";
+    private const string SynFARenderTreeDefName = "SynFA_DMS_Mech_GhostTree";
+    private const string EmptyHeadPath = "Things/Pawn/Maiden/HeadEmpty/Empty";
     private const string CompatHeadPath = "Things/Synthroid/Ghost/NARTex/head";
+    private static Type synFaMarkerType;
+    private static Graphic transparentGraphic;
     private static Graphic compatGraphic;
 
     public static void Postfix(Pawn pawn, ref Graphic __result)
     {
-        if (pawn?.def.defName != GhostDefName || !ModsConfig.IsActive(NARTexPackageId))
+        if (pawn?.def.defName != GhostDefName)
+        {
+            return;
+        }
+
+        var drawSize = pawn.def.GetModExtension<HumanlikeMechExtension>()?.headGraphic.drawSize
+            ?? Vector2.one;
+        if (ModsConfig.IsActive(SynFAPackageId) && SynFAAliasReady())
+        {
+            __result = transparentGraphic ??= GraphicDatabase.Get<Graphic_Multi>(
+                EmptyHeadPath,
+                ShaderDatabase.Cutout,
+                drawSize,
+                Color.white,
+                Color.white,
+                null);
+            return;
+        }
+        if (!ModsConfig.IsActive(NARTexPackageId))
         {
             return;
         }
@@ -23,9 +48,17 @@ public static class Patch_NARTexGhostHead
         __result = compatGraphic ??= GraphicDatabase.Get<Graphic_Multi>(
             CompatHeadPath,
             ShaderDatabase.Cutout,
-            pawn.def.GetModExtension<HumanlikeMechExtension>()?.headGraphic.drawSize ?? Vector2.one,
+            drawSize,
             Color.white,
             Color.white,
             null);
+    }
+
+    private static bool SynFAAliasReady()
+    {
+        synFaMarkerType ??= AccessTools.TypeByName("DMS_SynFA_Compat.SynFaDetectedRaceDef");
+        return synFaMarkerType != null
+            && GenDefDatabase.GetDefSilentFail(synFaMarkerType, SynFAMarkerDefName) != null
+            && DefDatabase<PawnRenderTreeDef>.GetNamedSilentFail(SynFARenderTreeDefName) != null;
     }
 }

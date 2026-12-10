@@ -1,5 +1,6 @@
 from colorsys import rgb_to_hsv
 from pathlib import Path
+from hashlib import sha256
 from statistics import median
 from struct import iter_unpack
 import unittest
@@ -86,6 +87,39 @@ class TextureContractTests(unittest.TestCase):
                 compat_north.convert("RGBA").tobytes(),
                 "No layered north PSD exists; NARTex north must retain Ghost's native back-view head",
             )
+
+    def test_syn_fa_ghost_hair_layers_are_complete(self):
+        hair = TEXTURES / "Things/Pawn/Ghost/Hair"
+        for stem in ("Default", "hair-back", "hair-up"):
+            for direction in ("south", "east", "west", "north"):
+                path = hair / f"{stem}_{direction}.png"
+                self.assertTrue(path.is_file(), path)
+                with Image.open(path) as image:
+                    self.assertEqual("RGBA", image.mode, path)
+                    self.assertEqual((512, 512), image.size, path)
+                    if not (stem == "hair-up" and direction == "south"):
+                        self.assertIsNotNone(image.getchannel("A").getbbox(), path)
+        with Image.open(hair / "Default_south.png") as south, \
+                Image.open(hair / "Default_west.png") as west, \
+                Image.open(hair / "Default_north.png") as compat_north, \
+                Image.open(TEXTURES / "Things/Synthroid/Ghost/head_north.png") as ghost_north:
+            self.assertEqual((113, 113, 113, 255), south.getpixel((314, 232)))
+            self.assertEqual((104, 104, 104, 255), west.getpixel((278, 245)))
+            self.assertEqual(ghost_north.convert("RGBA").tobytes(), compat_north.convert("RGBA").tobytes())
+        for stem in ("hair-back", "hair-up"):
+            with Image.open(hair / f"{stem}_east.png") as east, \
+                    Image.open(hair / f"{stem}_west.png") as west:
+                self.assertEqual(east.convert("RGBA").tobytes(), west.convert("RGBA").tobytes())
+        original_hashes = {
+            "hair-back_south.png": "c877477d6b524db903a83215ac4018f87a974663954fa5d48406fe1f1154abd3",
+            "hair-back_east.png": "e3b6bb8cc3b57440fd58e5e4968b8ef8609ce3be63a2afabe39a49a014228da9",
+            "hair-back_north.png": "c0af99349cc5afd58bb97e8f56c5a9b9a20b82d116b394c3905839643f8f5fda",
+            "hair-up_south.png": "b262bd68d44f93637b9949caf7ff7ce0b6b6ed839c3a2468681952b215ec4d95",
+            "hair-up_east.png": "5865d98537f5191c623c9d5c6fc9d91d3a6f880cbb045d2771d4e51303410e55",
+            "hair-up_north.png": "36001d67df6adcef0be95c73378c9831282926bd0a82245dd0e51448a4d8751d",
+        }
+        for filename, expected in original_hashes.items():
+            self.assertEqual(expected, sha256((hair / filename).read_bytes()).hexdigest(), filename)
 
     def test_ghost_clips_stay_on_one_side(self):
         head = TEXTURES / "Things/Synthroid/Ghost"

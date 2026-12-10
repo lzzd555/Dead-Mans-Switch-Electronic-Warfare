@@ -41,5 +41,6 @@
 		<li>Aoba.DeadManSwitch.Core</li>
 		<li>Aoba.DeadManSwitch.Synthetic</li>
 		<li>DanielLBY.DeadManSwitch.SynNARTex</li>
+		<li>DanielLBY.DeadManSwitch.Syn.FA</li>
 	</loadAfter>
 </ModMetaData>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+	<Operation Class="PatchOperationFindMod">
+		<mods>
+			<li>DanielLBY.DeadManSwitch.Syn.FA</li>
+		</mods>
+		<match Class="PatchOperationSequence">
+			<operations>
+				<li Class="PatchOperationConditional">
+					<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']</xpath>
+					<match Class="PatchOperationSequence">
+						<operations>
+							<li Class="PatchOperationReplace">
+								<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']//texPath[.='Things/Pawn/Lady/Hair/Default']</xpath>
+								<value>
+									<texPath>Things/Pawn/Ghost/Hair/Default</texPath>
+								</value>
+							</li>
+							<li Class="PatchOperationReplace">
+								<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']//texPath[.='Things/Pawn/Lady/Hair/hair-back']</xpath>
+								<value>
+									<texPath>Things/Pawn/Ghost/Hair/hair-back</texPath>
+								</value>
+							</li>
+							<li Class="PatchOperationReplace">
+								<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']//texPath[.='Things/Pawn/Lady/Hair/hair-up']</xpath>
+								<value>
+									<texPath>Things/Pawn/Ghost/Hair/hair-up</texPath>
+								</value>
+							</li>
+						</operations>
+					</match>
+				</li>
+			</operations>
+		</match>
+	</Operation>
+</Patch>
