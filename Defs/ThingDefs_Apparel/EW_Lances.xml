@@ -260,4 +260,58 @@
 		</comps>
 	</ThingDef>
 
+	<!-- 炮塔接管发射器：右手配件层、无行走图仅物品贴图、射程 45 需要视线、4 秒静默前摇（不破隐）、
+	     永久接管任意非手动敌方炮塔，1 次充能用完销毁。 -->
+	<ThingDef ParentName="DMS_EW_LanceBase">
+		<defName>DMS_EW_Lance_TurretHijacker</defName>
+		<label>Turret override emitter</label>
+		<description>A single-shot handheld electronic-warfare emitter tuned to automated turret command frequencies. Locks onto any hostile automated (non-manual) turret in line of sight within 45 cells and completes a 4-second silent datalink override without breaking stealth cloak, permanently transferring the turret to your faction.\n\nSingle use.</description>
+		<graphicData>
+			<texPath>Things/Apparel/EW_Lance/Lance_TurretHijacker</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.1, 1.1)</drawSize>
+		</graphicData>
+		<apparel>
+			<bodyPartGroups Inherit="False">
+				<li>RightHand</li>
+			</bodyPartGroups>
+		</apparel>
+		<statBases>
+			<MarketValue>850</MarketValue>
+			<WorkToMake>15000</WorkToMake>
+		</statBases>
+		<costList>
+			<Plasteel>50</Plasteel>
+			<ComponentSpacer>2</ComponentSpacer>
+		</costList>
+		<verbs>
+			<li>
+				<verbClass>DMS.ElectronicWarfare.Verbs.Verb_UseEWTurretHijack</verbClass>
+				<label>Override turret</label>
+				<hasStandardCommand>true</hasStandardCommand>
+				<onlyManualCast>true</onlyManualCast>
+				<violent>true</violent>
+				<requireLineOfSight>true</requireLineOfSight>
+				<range>45</range>
+				<warmupTime>4</warmupTime>
+				<soundAiming>DMS_EW_OpticMarkerAim</soundAiming>
+				<targetParams>
+					<canTargetPawns>false</canTargetPawns>
+					<canTargetSelf>false</canTargetSelf>
+					<canTargetBuildings>true</canTargetBuildings>
+					<canTargetItems>false</canTargetItems>
+					<canTargetLocations>false</canTargetLocations>
+				</targetParams>
+			</li>
+		</verbs>
+		<comps>
+			<li Class="RimWorld.CompProperties_ApparelReloadable">
+				<maxCharges>1</maxCharges>
+				<destroyOnEmpty>true</destroyOnEmpty>
+				<chargeNoun>charge</chargeNoun>
+				<displayGizmoWhileUndrafted>false</displayGizmoWhileUndrafted>
+			</li>
+		</comps>
+	</ThingDef>
+
 </Defs>

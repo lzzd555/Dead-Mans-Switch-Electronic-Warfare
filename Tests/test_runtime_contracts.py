@@ -191,6 +191,7 @@ class RuntimeContractTests(unittest.TestCase):
             "Verbs/Verb_LaunchEWBeacon.cs",
             "Verbs/Verb_UseEWLance.cs",
             "Verbs/Verb_UseEWOpticMarker.cs",
+            "Verbs/Verb_UseEWTurretHijack.cs",
         )
         source_root = ROOT / "Source" / "DMS.ElectronicWarfare"
         for relative_path in verb_paths:
@@ -1965,6 +1966,62 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("Select(h => h.Part).Distinct()", source)
         self.assertNotIn("PickImplant", source)
         self.assertNotIn("RandomElement", source)
+
+    def test_turret_hijacker_contract(self):
+        lances = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_Lances.xml")
+        item = lances.find("ThingDef[defName='DMS_EW_Lance_TurretHijacker']")
+        self.assertIsNotNone(item)
+        self.assertEqual("DMS_EW_LanceBase", item.get("ParentName"))
+        groups = item.find("apparel/bodyPartGroups")
+        self.assertEqual(["RightHand"], [li.text for li in groups.findall("li")])
+        self.assertEqual("False", groups.get("Inherit"))
+        self.assertIsNone(item.find("apparel/wornGraphicPath"))
+        self.assertEqual(
+            {"Plasteel": "50", "ComponentSpacer": "2"},
+            {child.tag: child.text for child in item.find("costList")},
+        )
+        self.assertEqual("15000", item.findtext("statBases/WorkToMake"))
+
+        verb = item.find("verbs/li")
+        self.assertEqual("DMS.ElectronicWarfare.Verbs.Verb_UseEWTurretHijack", verb.findtext("verbClass"))
+        self.assertEqual(45.0, float(verb.findtext("range")))
+        self.assertEqual(4.0, float(verb.findtext("warmupTime")))
+        self.assertEqual("true", verb.findtext("requireLineOfSight"))
+        self.assertEqual("true", verb.findtext("targetParams/canTargetBuildings"))
+        self.assertEqual("false", verb.findtext("targetParams/canTargetPawns"))
+
+        reload_comp = item.find("comps/li[@Class='RimWorld.CompProperties_ApparelReloadable']")
+        self.assertIsNotNone(reload_comp)
+        self.assertEqual("1", reload_comp.findtext("maxCharges"))
+        self.assertEqual("true", reload_comp.findtext("destroyOnEmpty"))
+
+        research = ET.parse(ROOT / "Defs" / "ResearchProjectDefs" / "EW_Research.xml")
+        unlocked = research.findall(".//ResearchProjectDef[defName='DMS_EW_AdvancedLances']/descriptionHyperlinks/*")
+        self.assertIn("DMS_EW_Lance_TurretHijacker", [li.text for li in unlocked])
+
+        jobs = ET.parse(ROOT / "Defs" / "JobDefs" / "EW_Jobs.xml")
+        hijack_job = jobs.find("JobDef[defName='DMS_EW_UseTurretHijack']")
+        self.assertIsNotNone(hijack_job)
+        self.assertEqual(
+            "DMS.ElectronicWarfare.Jobs.JobDriver_EWUseTurretHijack",
+            hijack_job.findtext("driverClass"),
+        )
+
+        cloak = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWStealthCloak.cs").read_text()
+        quiet = cloak.split("quietCastJobs = new List<string>", 1)[1].split("};", 1)[0]
+        self.assertIn('"DMS_EW_UseTurretHijack"', quiet)
+
+        verb_src = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Verbs" / "Verb_UseEWTurretHijack.cs").read_text()
+        for token in (
+            "CompMannable",
+            "IPawnCapacity",
+            "IsEverThreat",
+            "Notify_BuildingLost",
+            "SetFaction",
+            "ResetCurrentTarget",
+            "WakeUp",
+        ):
+            self.assertIn(token, verb_src)
 
 
 if __name__ == "__main__":

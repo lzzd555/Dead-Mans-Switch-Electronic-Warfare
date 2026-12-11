@@ -5,7 +5,7 @@
 	<DMS_EW_Basis.description>仅凭机甲配件与微电子工艺，就能组建一支可编程的战术无人机部队：未编程的信标无人机在机械加工台组装，由腰带在释放时向机载载荷写入任务程序。解锁信标无人机与 2 种战术无人机发射腰带。\n\n初代无人机的局限：光环只能识别机械体信号，压制型光环还不区分敌我——修补这些缺陷的技术只存在于后续保密计划中。</DMS_EW_Basis.description>
 
 	<DMS_EW_AdvancedLances.label>进阶电子战配件</DMS_EW_AdvancedLances.label>
-	<DMS_EW_AdvancedLances.description>当无人机能覆盖一片区域后，计划的下一步是杀伤单个机械体。特化装备被压缩到腰带尺寸，让渗透进敌阵的携带者贴身瘫痪或策反单个机械体、远程标记弱点引导集火，或携带更多无人机与指挥手段。解锁伺服熔断器、逻辑狂暴器、光学弱点标记枪、电子惊惧无人机腰带，以及机械指挥同步手环。</DMS_EW_AdvancedLances.description>
+	<DMS_EW_AdvancedLances.description>当无人机能覆盖一片区域后，计划的下一步是杀伤单个机械体与突破敌方防线。特化装备被压缩到腰带尺寸，让渗透进敌阵的携带者贴身瘫痪或策反单个机械体、远程标记弱点或接管敌方自动炮塔，或携带更多无人机与指挥手段。解锁伺服熔断器、逻辑狂暴器、光学弱点标记枪、炮塔接管发射器、电子惊惧无人机腰带，以及机械指挥同步手环。</DMS_EW_AdvancedLances.description>
 
 	<!-- 2026-12-04 用户定稿：脑机科技（原「生物信号识别」改名），前置改为幽灵特务计划 + 基础战术无人机，新增生物合成脑。 -->
 	<DMS_EW_BioSignal.label>脑机科技</DMS_EW_BioSignal.label>

@@ -4,6 +4,7 @@
 	<DMS_EW_DeployDrone.reportString>正在部署电子战无人机。</DMS_EW_DeployDrone.reportString>
 	<DMS_EW_UseLance.reportString>正在对 TargetA 使用电子战配件。</DMS_EW_UseLance.reportString>
 	<DMS_EW_UseOpticMarker.reportString>正在标记 TargetA 的光学弱点。</DMS_EW_UseOpticMarker.reportString>
+	<DMS_EW_UseTurretHijack.reportString>正在接管 TargetA。</DMS_EW_UseTurretHijack.reportString>
 	<DMS_EW_Rescue.reportString>正在背起 TargetA。</DMS_EW_Rescue.reportString>
 	<DMS_EW_SystemCrash.reportString>正在骇入 TargetA。</DMS_EW_SystemCrash.reportString>
 </LanguageData>

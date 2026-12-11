@@ -25,6 +25,13 @@
 		<allowOpportunisticPrefix>false</allowOpportunisticPrefix>
 	</JobDef>
 
+	<JobDef>
+		<defName>DMS_EW_UseTurretHijack</defName>
+		<driverClass>DMS.ElectronicWarfare.Jobs.JobDriver_EWUseTurretHijack</driverClass>
+		<reportString>overriding TargetA.</reportString>
+		<allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+	</JobDef>
+
 	<!-- 救援：背起一名体型不大于 1 的友方单位（倒地与否均可）。走位与前摇复用原版贴身施放驱动
 	     （JobDriver_CastAbilityMelee，字段照抄原版 CastAbilityOnThingMelee），只换一个 JobDef 名——
 	     斗篷的静默施放列表按 JobDef 名豁免，整段作业（走位、前摇、拾取）都不清零隐身进度。

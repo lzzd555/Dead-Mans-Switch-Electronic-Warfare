@@ -27,7 +27,7 @@
 	<ResearchProjectDef ParentName="DMS_EW_BaseResearch">
 		<defName>DMS_EW_AdvancedLances</defName>
 		<label>Advanced EW Lances</label>
-		<description>With drones covering whole areas, the program's next step was striking single machines. Specialized gear shrunk to belt size lets an infiltrator working inside the enemy formation paralyze or turn one mechanoid point-blank, mark weak points for concentrated fire — or carry more drones and command reach. Unlocks the servo fuser, the logic berserker, the optical weakness marker gun, the electro-fear drone belt, and the mech command sync wristband.</description>
+		<description>With drones covering whole areas, the program's next step was striking single machines. Specialized gear shrunk to belt size lets an infiltrator working inside the enemy formation paralyze or turn one mechanoid point-blank, mark weak points or hijack automated turrets from range — or carry more drones and command reach. Unlocks the servo fuser, the logic berserker, the optical weakness marker gun, the turret override emitter, the electro-fear drone belt, and the mech command sync wristband.</description>
 		<baseCost>4000</baseCost>
 		<prerequisites>
 			<li>DMS_EW_Basis</li>
@@ -39,6 +39,7 @@
 			<ThingDef>DMS_EW_Lance_ServoFuser</ThingDef>
 			<ThingDef>DMS_EW_Lance_ProtocolOverrider</ThingDef>
 			<ThingDef>DMS_EW_Lance_OpticMarker</ThingDef>
+			<ThingDef>DMS_EW_Lance_TurretHijacker</ThingDef>
 			<ThingDef>DMS_EW_Belt_ElectroFear</ThingDef>
 			<ThingDef>DMS_EW_Apparel_MechSyncWristband</ThingDef>
 		</descriptionHyperlinks>

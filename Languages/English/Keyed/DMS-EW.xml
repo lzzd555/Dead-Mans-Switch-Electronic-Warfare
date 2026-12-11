@@ -27,4 +27,8 @@
 	<DMS.EW.SystemCrashNoImplants>{0} has no hackable implants.</DMS.EW.SystemCrashNoImplants>
 	<DMS.EW.SystemCrashStun>{0}'s systems are hacked: stunned for 30 seconds.</DMS.EW.SystemCrashStun>
 	<DMS.EW.SystemCrashHit>All {1} of {0}'s prosthetics are hacked offline for an hour; {0} catches fire.</DMS.EW.SystemCrashHit>
+	<DMS.EW.TurretHijackInvalid>Target is not a valid automated turret.</DMS.EW.TurretHijackInvalid>
+	<DMS.EW.TurretHijackNotHostile>{0} is not a hostile turret.</DMS.EW.TurretHijackNotHostile>
+	<DMS.EW.TurretHijackManual>{0} is manually operated and cannot be overridden.</DMS.EW.TurretHijackManual>
+	<DMS.EW.TurretHijacked>Overrode hostile turret {0}; it is now under your faction's control.</DMS.EW.TurretHijacked>
 </LanguageData>

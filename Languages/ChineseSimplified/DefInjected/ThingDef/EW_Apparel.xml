@@ -42,6 +42,11 @@
 	<DMS_EW_Lance_OpticMarker.verbs.0.label>标记光学弱点</DMS_EW_Lance_OpticMarker.verbs.0.label>
 	<DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>充能</DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>
 
+	<DMS_EW_Lance_TurretHijacker.label>炮塔接管发射器</DMS_EW_Lance_TurretHijacker.label>
+	<DMS_EW_Lance_TurretHijacker.description>一次性手持电子战发射器，调谐至自动防御塔控制频段。可在 45 格内锁定视线中的任意敌方非手动操作炮塔，在 4 秒静默数据链覆写后将其永久转为己方阵营（穿戴战术隐身斗篷时施放不会破隐）。仅可使用一次。</DMS_EW_Lance_TurretHijacker.description>
+	<DMS_EW_Lance_TurretHijacker.verbs.0.label>接管敌方炮塔</DMS_EW_Lance_TurretHijacker.verbs.0.label>
+	<DMS_EW_Lance_TurretHijacker.comps.2.chargeNoun>充能</DMS_EW_Lance_TurretHijacker.comps.2.chargeNoun>
+
 	<DMS_EW_Apparel_StealthCloak.label>战术隐身斗篷</DMS_EW_Apparel_StealthCloak.label>
 	<DMS_EW_Apparel_StealthCloak.description>这从来不是一件伪装衣物，而是奈良重工为渗透作战打造的单兵电子战系统：塑钢纤维织物之下，自适应光学迷彩持续管理着穿戴者的全部信号特征——可见光、热辐射与电磁泄露。\n\n征召状态下，系统需要 10 秒完成光学重构，随后保持常驻隐身；只要静默移动或原地待命、且没有敌方传感器进入警戒圈（普通单位 7 格，MG-KM「幽灵」凭借低热信号与光学同步率将其压缩至 4 格），隐身便持续有效。开火、使用技能或配件、执行任何其他作业都会引发特征爆发，立即破隐并重启周期——唯有骇入是例外：骇入作业、幽灵的骇入/开锁与腰带无人机施放全部经由静默数据链进行，从不出声。\n\n对 MG-KM「幽灵」而言，长时间穿戴还会更进一步：织入织物的战术数据链与其机体持续互相校准，「电子战术协同」随之积累成长——这份成长专属幽灵，其他穿戴者无从受益。但无论穿在谁身上，若隐身终究失败，这层织物仍能为躯干、双腿、双手与颈部提供坚实防护——渗透装备的最后一条守则，是给失手的那一天留一条退路。</DMS_EW_Apparel_StealthCloak.description>
 

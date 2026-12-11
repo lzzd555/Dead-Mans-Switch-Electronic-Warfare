@@ -27,4 +27,8 @@
 	<DMS.EW.SystemCrashNoImplants>{0}身上没有可骇入的义体。</DMS.EW.SystemCrashNoImplants>
 	<DMS.EW.SystemCrashStun>{0}的系统被骇入，眩晕 30 秒。</DMS.EW.SystemCrashStun>
 	<DMS.EW.SystemCrashHit>{0}的{1}件义体全部被骇入瘫痪 1 小时，并已起火。</DMS.EW.SystemCrashHit>
+	<DMS.EW.TurretHijackInvalid>目标不是可接管的自动防御塔。</DMS.EW.TurretHijackInvalid>
+	<DMS.EW.TurretHijackNotHostile>{0}不是敌对炮塔。</DMS.EW.TurretHijackNotHostile>
+	<DMS.EW.TurretHijackManual>{0}需要人工操纵，无法被远程接管。</DMS.EW.TurretHijackManual>
+	<DMS.EW.TurretHijacked>已接管敌方炮塔 {0}，现已转为友方控制。</DMS.EW.TurretHijacked>
 </LanguageData>
