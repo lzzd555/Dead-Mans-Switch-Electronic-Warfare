@@ -1024,6 +1024,20 @@ class RuntimeContractTests(unittest.TestCase):
         set_faction = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWSetFaction_RegisterParity.cs").read_text(encoding="utf-8")
         self.assertIn('[HarmonyPatch(typeof(Pawn), "SetFaction")]', set_faction)
         self.assertIn("NotifyParityPawnTouched(__instance)", set_faction)
+        # 2026-12-11 phantom-colonist incident: FinalizeInit cleared the two sets but left
+        # parityPawnsCache to Reconcile's conditional rebuild - with no ghosts on the new
+        # game's map, changed stayed false, and the PREVIOUS game's ghost survived in the
+        # cache, got injected into the new game's colonist bar and spammed
+        # "Faction has null relation with PlayerColony" every frame (its faction died with
+        # the old world; the pawn itself lives on a disposed map, so nothing renders).
+        registry = self.source("Colonist", "GameComponent_EWColonistParity.cs")
+        finalize = registry.index("public override void FinalizeInit()")
+        reconcile_call = registry.index("Reconcile();", finalize)
+        cache_clear = registry.index("parityPawnsCache.Clear();", finalize)
+        self.assertLess(cache_clear, reconcile_call)
+        collect = self.source("Colonist", "ColonistParityUtility.cs")
+        collect_start = collect.index("CollectPawnsForMap(MapPawns mapPawns")
+        self.assertIn("if (!IsEligible(pawn))", collect[collect_start:collect_start + 2000])
         # 2026-12-04: the comp also registers from PostExposeData - the world section's load-time
         # init (ideology role checks) completes before the map section, so spawn/tick-only
         # registration is provably one beat too late for any load-time registry consumer.

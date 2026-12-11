@@ -63,6 +63,12 @@ public static class ColonistParityUtility
             {
                 continue;
             }
+            // 防御性复核（2026-12-11）：缓存理论上只含合格单位，但跨局残留 / 外部注入曾把
+            // 已销毁旧世界的单位送进这里——派系与地图判定全部重查，不合格一律拒收。
+            if (!IsEligible(pawn))
+            {
+                continue;
+            }
             Map heldMap = pawn.MapHeld;
             if (heldMap == null || heldMap.mapPawns != mapPawns)
             {

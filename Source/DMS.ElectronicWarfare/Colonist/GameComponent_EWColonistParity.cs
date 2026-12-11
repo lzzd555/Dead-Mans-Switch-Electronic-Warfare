@@ -27,11 +27,16 @@ public class GameComponent_EWColonistParity : GameComponent
     /// <summary>
     /// 注册表用静态集合便于补丁热路径直达；换局/读档时清空后立即对账重建
     /// （读档期间的 PostSpawnSetup/PostExposeData 入队发生在此之前，会被这次清空覆盖，故这里重扫一遍）。
+    /// 2026-12-11 实机事故：只清两个集合、缓存靠 Reconcile 重建——新开局图上没有幽灵时 changed=false
+    /// 不触发 RebuildCache，上一局的幽灵残留在 parityPawnsCache 里被注入新局的殖民者栏（其派系已随旧
+    /// 世界销毁、name/relations 均空），每帧刷 "Faction has null relation with PlayerColony" 且地图上
+    /// 无实体。三个容器必须一起清。
     /// </summary>
     public override void FinalizeInit()
     {
         ActiveParityPawns.Clear();
         PendingInfrastructure.Clear();
+        parityPawnsCache.Clear();
         Reconcile();
     }
 
