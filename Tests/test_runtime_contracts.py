@@ -1208,8 +1208,20 @@ class RuntimeContractTests(unittest.TestCase):
         # The three insertion points: work mode (before taking work), idle player mech (before
         # colony wandering) and the trailing idle fallback (before WanderAnywhere).
         self.assertIn('li[@Class="ThinkNode_ConditionalWorkMode"][workMode="Work"]/subNodes/li[@Class="JobGiver_Work"][1]', xpaths[0])
-        self.assertIn('li[@Class="ThinkNode_ConditionalPlayerControlledMech"][2]', xpaths[1])
         self.assertIn('li[@Class="ThinkNode_Tagger"][tagToGive="Idle"]/subNodes/li[@Class="JobGiver_WanderAnywhere"]', xpaths[2])
+        # 2026-12-11: CPC anchors must be structural (direct-child types), never positional —
+        # Synthriada (3835512735) prepends its own ConditionalPlayerControlledMech into the
+        # tree, which shifted the old [2] index onto its node and broke the patch in game.
+        for xpath in xpaths:
+            self.assertNotRegex(xpath, r"ConditionalPlayerControlledMech\]\[\d")
+        self.assertIn(
+            'li[@Class="ThinkNode_ConditionalPlayerControlledMech"]/subNodes/li[@Class="ThinkNode_ConditionalNotFormingCaravan"]',
+            xpaths[0],
+        )
+        self.assertIn(
+            'li[@Class="ThinkNode_ConditionalPlayerControlledMech"]/subNodes/li[@Class="ThinkNode_Tagger"]/subNodes/li[@Class="JobGiver_WanderColony"]',
+            xpaths[1],
+        )
 
     def test_dragoon_frame_render_support_contract(self):
         # 2026-11-30 in-game feedback: piloting worked but the frame did not render. Root causes:

@@ -13,17 +13,20 @@
 	     JobGiver_Reload 自身条件：有操作能力、穿着 NeedsReload（我们的腰带无 ammoCountToRefill，
 	     「未满即需补充」）、搬运空间足够、找得到足够弹药——穿着非充能装备的机兵完全不受影响。
 	     目标树属于 DMS Core（本模组硬依赖），无需 IfModActive 门控。三条 xpath 已对
-	     3819799478/1.7 的 ThinkTree_Lady.xml 用 lxml 逐一验证唯一命中并模拟插入核对邻位。 -->
+	     3819799478/1.7 的 ThinkTree_Lady.xml 用 lxml 逐一验证唯一命中并模拟插入核对邻位。
+	     2026-12-11：CPC 锚点从位置序号改为结构特征（直接子节点类型），对前序模组前插
+	     ConditionalPlayerControlledMech 免疫——Synthriada（3835512735）的 WeaponPickup
+	     补丁缺省 order=Prepend 插入 CPC[invert] 节点，曾把 [2] 挤偏指向它而报错。 -->
 
 	<Operation Class="PatchOperationInsert">
-		<xpath>Defs/ThinkTreeDef[defName="DMS_HumanlikeMech"]/thinkRoot/subNodes/li[@Class="ThinkNode_ConditionalPlayerControlledMech"][1]/subNodes/li[@Class="ThinkNode_ConditionalNotFormingCaravan"]/subNodes/li[@Class="ThinkNode_ConditionalWorkMode"][workMode="Work"]/subNodes/li[@Class="JobGiver_Work"][1]</xpath>
+		<xpath>Defs/ThinkTreeDef[defName="DMS_HumanlikeMech"]/thinkRoot/subNodes/li[@Class="ThinkNode_ConditionalPlayerControlledMech"]/subNodes/li[@Class="ThinkNode_ConditionalNotFormingCaravan"]/subNodes/li[@Class="ThinkNode_ConditionalWorkMode"][workMode="Work"]/subNodes/li[@Class="JobGiver_Work"][1]</xpath>
 		<value>
 			<li Class="JobGiver_Reload" />
 		</value>
 	</Operation>
 
 	<Operation Class="PatchOperationInsert">
-		<xpath>Defs/ThinkTreeDef[defName="DMS_HumanlikeMech"]/thinkRoot/subNodes/li[@Class="ThinkNode_ConditionalPlayerControlledMech"][2]/subNodes/li[@Class="ThinkNode_Tagger"]/subNodes/li[@Class="JobGiver_WanderColony"]</xpath>
+		<xpath>Defs/ThinkTreeDef[defName="DMS_HumanlikeMech"]/thinkRoot/subNodes/li[@Class="ThinkNode_ConditionalPlayerControlledMech"]/subNodes/li[@Class="ThinkNode_Tagger"]/subNodes/li[@Class="JobGiver_WanderColony"]</xpath>
 		<value>
 			<li Class="JobGiver_Reload" />
 		</value>
