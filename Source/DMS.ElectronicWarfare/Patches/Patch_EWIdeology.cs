@@ -78,6 +78,31 @@ public static class Patch_EWIdeology
     }
 
     /// <summary>
+    /// 仪式观众资格第二道门：RitualRoleAssignments.CanEverSpectate 末尾对非 Humanlike 直接 return false
+    /// （2026-12-11 实机：举办文化活动时幽灵进不了观众名单，PawnNotAssignableReason 补丁只开了指派门、
+    /// 没开这道终审门）。候选池无碍——Dialog_BeginRitual 用 FreeColonistsAndPrisonersSpawned，
+    /// 其内部基于已注入幽灵的 FreeColonistsSpawned。Transpiler 把该处 RaceProps.Humanlike 换成
+    /// HasOpinionData（全方法恰 1 处，不符放弃），放行后自然落入 ShouldPawnKeepAttendingRitual
+    /// 的倒地/流血检查（该链无种族门）。
+    /// </summary>
+    [HarmonyPatch]
+    public static class Patch_CanEverSpectate_Parity
+    {
+        private static MethodBase TargetMethod()
+        {
+            return AccessTools.Method(typeof(RitualRoleAssignments), "CanEverSpectate");
+        }
+
+        [HarmonyTranspiler]
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
+        {
+            return RacePropertyGateTranspiler.Replace(instructions, __originalMethod,
+                Patch_EWOpinionOf.HumanlikeGetter, Patch_EWOpinionOf.HasOpinionData,
+                expected: 1, what: "仪式观众 CanEverSpectate", errorKey: 87910041);
+        }
+    }
+
+    /// <summary>
     /// 婚礼宾客：LordJob_Joinable_MarriageCeremony.IsGuest（私有方法）的种族门。
     /// 放行后幽灵可观礼；WeddingSucceeded 的 AttendedWedding 心情有判空，无 mood 的幽灵自动跳过。
     /// </summary>

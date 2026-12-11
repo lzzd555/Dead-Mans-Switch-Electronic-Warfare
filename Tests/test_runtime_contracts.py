@@ -1006,6 +1006,14 @@ class RuntimeContractTests(unittest.TestCase):
         patch = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWIdeology.cs").read_text(encoding="utf-8")
         self.assertIn("m.IsStatic && m.GetParameters().Length == 6", patch)
         self.assertIn("[HarmonyPatch]\n    public static class Patch_PawnNotAssignableReason_Spectator", patch)
+        # 2026-12-11 in-game: cultural rituals still barred the Ghost from SPECTATING -
+        # PawnNotAssignableReason is only the assignment dialog's gate; CanEverSpectate
+        # (the spectator shortlist / auto-attendance gate) has its own terminal
+        # "if (Humanlike) ... return false" that must be swapped too. The candidate pool
+        # itself needs no patch: Dialog_BeginRitual seeds from FreeColonistsAndPrisoners-
+        # Spawned, which builds on our already-injected FreeColonistsSpawned.
+        self.assertIn("Patch_CanEverSpectate_Parity", patch)
+        self.assertIn('"CanEverSpectate"', patch)
 
     def test_parity_registration_marks_colonist_bar_dirty(self):
         # 2026-12-01 第二次实机：补丁全部打上、幽灵也登记了，殖民者栏却一直空着。
