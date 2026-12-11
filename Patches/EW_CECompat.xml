@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+	<!-- CE 环境数值适配（2026-12-11，软兼容：未加载 CE 时整体空转）。
+	     门控注意：PatchOperationFindMod 匹配 About 显示名（Verse 源码 HasActiveModByName 实证），
+	     必须写 "Combat Extended"，不能写 packageId CETeam.CombatExtended——写错会静默跳过（12-11 血泪）。
+
+	     ① 战术隐身斗篷护甲：原版 70%/40%/100% 对 CE 的「护甲 vs 穿透」阈值模型无意义。
+	     按配方素材对标推导（用户 2026-12-11 定稿口径：对比必须用对应素材的成品）——
+	     CE 环境素材系数实测：Plasfiber 塑钢纤维 0.5/0.07/0.03（DMS CE Patch_Resources_CE 改后值）、
+	     Hyperweave 超织物 1.0/1.5/0.2（CE 核心改后值）；成品=StuffEffectMultiplierArmor×素材：
+	       塑钢纤维·驻军大衣（DMS CE 系数 4）= 2.0/0.28/0.12（与实测记忆值 200/28/12 吻合，公式验证通过）
+	       塑钢纤维·战术斗篷（DMS CE 系数 6）= 3.0/0.42/0.18
+	     斗篷配方 Plasfiber 100 + Hyperweave 50（2:1），裁剪档位取 DMS 战术斗篷同级（系数 6）：
+	       Sharp 6×(2×0.5+1.0)/3 = 4.0、Blunt 6×(2×0.07+1.5)/3 = 3.3、Heat 6×(2×0.03+0.2)/3 = 0.5
+	     （超织物 CE 钝>锐是软甲特性，混合比例如实反映；热甲在 CE 布料体系本就低，0.5 已由超织物撑起）
+	     锚点：驻军大衣 < 战术斗篷 < 本斗篷 < 重型动力服(18/32)，对应原版 70/40 远超驻军大衣塑钢纤维版 28/2 的相对位置。
+
+	     ② 远程释放范围：对齐 CE 生态狙击枪区间——DMS 反器材 48 / 机兵射手步枪 44（DMS Core 原值），
+	     CE 原版狙击 62~75（CE 核心对 Core 武器补丁实测）：
+	       光学标记枪 50 → 60（贴 CE 狙击下限，弱点引导需要看得和狙击手一样远）；
+	       炮台劫持 45 → 55、无人机腰带释放 45 → 55（DMS 狙击上限与 CE 狙击下限之间）。
+	     腰带五变体共用 DMS_EW_BeltBase 的 deploy verb，补基类一处即全覆盖。
+	     伺服熔断器 / 逻辑狂暴器 1.49 为贴身管线值，不动。
+	     依据核查（12-11 反编译本机 CE）：CE 的 verb 补丁只圈 Verb_ShootCE 家族，自定义 Verb 子类
+	     的 range 不受 CE 干预，AdjustedRange 仅天气封顶，直接 Replace 生效。 -->
+
+	<Operation Class="PatchOperationFindMod">
+		<mods>
+			<li>Combat Extended</li>
+		</mods>
+		<match Class="PatchOperationSequence">
+			<operations>
+
+				<!-- ① 斗篷护甲（2:1 塑钢纤维+超织物 × 系数 6） -->
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="DMS_EW_Apparel_StealthCloak"]/statBases/ArmorRating_Sharp</xpath>
+					<value>
+						<ArmorRating_Sharp>4.0</ArmorRating_Sharp>
+					</value>
+				</li>
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="DMS_EW_Apparel_StealthCloak"]/statBases/ArmorRating_Blunt</xpath>
+					<value>
+						<ArmorRating_Blunt>3.3</ArmorRating_Blunt>
+					</value>
+				</li>
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="DMS_EW_Apparel_StealthCloak"]/statBases/ArmorRating_Heat</xpath>
+					<value>
+						<ArmorRating_Heat>0.5</ArmorRating_Heat>
+					</value>
+				</li>
+
+				<!-- ② 远程释放范围 -->
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="DMS_EW_Lance_OpticMarker"]/verbs/li/range</xpath>
+					<value>
+						<range>60</range>
+					</value>
+				</li>
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="DMS_EW_Lance_TurretHijacker"]/verbs/li/range</xpath>
+					<value>
+						<range>55</range>
+					</value>
+				</li>
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[@Name="DMS_EW_BeltBase"]/verbs/li[verbClass="DMS.ElectronicWarfare.Verbs.Verb_LaunchEWBeacon"]/range</xpath>
+					<value>
+						<range>55</range>
+					</value>
+				</li>
+
+			</operations>
+		</match>
+	</Operation>
+
+</Patch>

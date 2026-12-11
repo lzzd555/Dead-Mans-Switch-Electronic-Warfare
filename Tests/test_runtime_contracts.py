@@ -107,6 +107,40 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("SynFA_DMS_Mech_GhostTree", source)
         self.assertIn("GenDefDatabase.GetDefSilentFail", source)
 
+    def test_ce_compat_adjusts_cloak_armor_and_release_ranges(self):
+        # 2026-12-11: soft CE compatibility. Cloak armor is derived from its recipe
+        # materials (Plasfiber 100 + Hyperweave 50 = 2:1) on the CE material scale
+        # (plasfiber 0.5/0.07/0.03 per DMS's own CE layer, hyperweave 1.0/1.5/0.2 per
+        # CE core), at DMS tactical-cloak tailoring grade (multiplier 6):
+        # sharp 4.0 / blunt 3.3 / heat 0.5. Release ranges move into the sniper
+        # ballpark (DMS AMR 48 / CE core snipers 62-75). Verified against the local
+        # CE copy: its verb patches only gate Verb_ShootCE, so custom Verb subclasses
+        # keep vanilla verbProperties.range semantics.
+        patch_path = ROOT / "Patches/EW_CECompat.xml"
+        self.assertTrue(patch_path.is_file(), patch_path)
+        patch = ET.parse(patch_path).getroot()
+        find_mod = patch.find("Operation[@Class='PatchOperationFindMod']")
+        self.assertIsNotNone(find_mod)
+        self.assertEqual("Combat Extended", find_mod.findtext("mods/li"))
+        replacements = {
+            op.findtext("xpath"): op.find("value")[0].text
+            for op in find_mod.findall(".//li[@Class='PatchOperationReplace']")
+        }
+        self.assertEqual(6, len(replacements))
+        cloak_sharp = 'Defs/ThingDef[defName="DMS_EW_Apparel_StealthCloak"]/statBases/ArmorRating_Sharp'
+        cloak_blunt = 'Defs/ThingDef[defName="DMS_EW_Apparel_StealthCloak"]/statBases/ArmorRating_Blunt'
+        cloak_heat = 'Defs/ThingDef[defName="DMS_EW_Apparel_StealthCloak"]/statBases/ArmorRating_Heat'
+        self.assertEqual("4.0", replacements[cloak_sharp])
+        self.assertEqual("3.3", replacements[cloak_blunt])
+        self.assertEqual("0.5", replacements[cloak_heat])
+        marker = 'Defs/ThingDef[defName="DMS_EW_Lance_OpticMarker"]/verbs/li/range'
+        hijacker = 'Defs/ThingDef[defName="DMS_EW_Lance_TurretHijacker"]/verbs/li/range'
+        belt = 'Defs/ThingDef[@Name="DMS_EW_BeltBase"]/verbs/li[verbClass="DMS.ElectronicWarfare.Verbs.Verb_LaunchEWBeacon"]/range'
+        self.assertEqual("60", replacements[marker])
+        self.assertEqual("55", replacements[hijacker])
+        self.assertEqual("55", replacements[belt])
+        # The two melee-range lances (1.49) must stay out of the CE patch.
+        self.assertFalse(any("ServoFuser" in x or "ProtocolOverrider" in x for x in replacements))
 
     def test_find_mod_gates_use_display_names_not_package_ids(self):
         # Verse.ModLister.HasActiveModWithName compares the About.xml <name>
