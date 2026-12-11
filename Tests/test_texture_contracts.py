@@ -47,7 +47,13 @@ class TextureContractTests(unittest.TestCase):
         patch = ET.parse(patch_path).getroot()
         find_mod = patch.find("Operation[@Class='PatchOperationFindMod']")
         self.assertIsNotNone(find_mod)
-        self.assertEqual("DanielLBY.DeadManSwitch.SynNARTex", find_mod.findtext("mods/li"))
+        # PatchOperationFindMod matches About.xml display names (Verse.ModLister.
+        # HasActiveModByName-style exact compare), never packageIds - a packageId
+        # here silently no-ops the whole patch (2026-12-11 in-game finding).
+        self.assertEqual(
+            "The Dead Man's Switch - Synthetic - [NL]FA Retexture",
+            find_mod.findtext("mods/li"),
+        )
         expected_path = "Things/Synthroid/Ghost/NARTex/head"
         replacements = find_mod.findall(
             "match/operations/li[@Class='PatchOperationReplace']"
@@ -365,6 +371,7 @@ class TextureContractTests(unittest.TestCase):
         for def_name, stem in (
             ("DMS_EW_Lance_ServoFuser", "Lance_ServoFuser"),
             ("DMS_EW_Lance_ProtocolOverrider", "Lance_ProtocolOverrider"),
+            ("DMS_EW_Lance_TurretHijacker", "Lance_TurretHijacker"),
         ):
             item = defs.find(f"ThingDef[defName='{def_name}']")
             self.assertIsNotNone(item, def_name)
@@ -378,7 +385,11 @@ class TextureContractTests(unittest.TestCase):
             self.assertTrue(icon_path.is_file(), icon_path)
             with Image.open(icon_path) as image:
                 self.assertEqual("RGBA", image.mode, icon_path)
-                self.assertIsNotNone(image.getchannel("A").getbbox(), icon_path)
+                self.assertEqual((256, 256), image.size, icon_path)
+                alpha = image.getchannel("A")
+                self.assertIsNotNone(alpha.getbbox(), icon_path)
+                for corner in ((0, 0), (255, 0), (0, 255), (255, 255)):
+                    self.assertEqual(0, alpha.getpixel(corner), (icon_path, corner))
 
     def test_cloak_icon_uses_the_same_front_view_as_south_overlay(self):
         icon = TEXTURES / "Things/Apparel/StealthCloak/icon.png"

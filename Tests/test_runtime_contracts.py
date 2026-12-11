@@ -38,8 +38,11 @@ class RuntimeContractTests(unittest.TestCase):
 
         patch = ET.parse(patch_path).getroot()
         find_mod = patch.find("Operation[@Class='PatchOperationFindMod']")
+        # FindMod gates on the About.xml display name; a packageId here silently
+        # no-ops the entire patch (found in game 2026-12-11: the hair/brow
+        # redirects never applied and Ghost kept Lady's stock FA art).
         self.assertEqual(
-            "DanielLBY.DeadManSwitch.Syn.FA",
+            "The Dead Man's Switch - Synthetic Facial Animation",
             find_mod.findtext("mods/li"),
         )
         replacements = {
@@ -103,6 +106,22 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("SynFA_Alias_DMS_Mech_Ghost", source)
         self.assertIn("SynFA_DMS_Mech_GhostTree", source)
         self.assertIn("GenDefDatabase.GetDefSilentFail", source)
+
+
+    def test_find_mod_gates_use_display_names_not_package_ids(self):
+        # Verse.ModLister.HasActiveModWithName compares the About.xml <name>
+        # string exactly; a reverse-DNS packageId never matches, and with no
+        # <nomatch> branch the whole operation silently "succeeds" as a no-op.
+        import re
+        from pathlib import Path as _Path
+        package_id = re.compile(r"^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+$")
+        for patch_file in sorted((_Path(ROOT) / "Patches").glob("*.xml")):
+            for mod_entry in ET.parse(patch_file).getroot().iter("mods"):
+                for li in mod_entry.findall("li"):
+                    self.assertIsNone(
+                        package_id.match(li.text or ""),
+                        f"{patch_file.name}: FindMod entry '{li.text}' looks like a packageId; use the mod's display name",
+                    )
 
     def test_hediffs_with_custom_comps_use_hediff_with_comps(self):
         for path in (ROOT / "Defs" / "HediffDefs").glob("*.xml"):

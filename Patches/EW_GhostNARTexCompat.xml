@@ -2,7 +2,7 @@
 <Patch>
 	<Operation Class="PatchOperationFindMod">
 		<mods>
-			<li>DanielLBY.DeadManSwitch.SynNARTex</li>
+			<li>The Dead Man's Switch - Synthetic - [NL]FA Retexture</li>
 		</mods>
 		<match Class="PatchOperationSequence">
 			<operations>

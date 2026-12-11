@@ -2,7 +2,7 @@
 <Patch>
 	<Operation Class="PatchOperationFindMod">
 		<mods>
-			<li>DanielLBY.DeadManSwitch.Syn.FA</li>
+			<li>The Dead Man's Switch - Synthetic Facial Animation</li>
 		</mods>
 		<match Class="PatchOperationSequence">
 			<operations>
