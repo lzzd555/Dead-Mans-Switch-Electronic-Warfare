@@ -46,6 +46,15 @@ public class CompProperties_EWStealthCloak : CompProperties
         "DMS_EW_UseTurretHijack",
     };
 
+    /// <summary>
+    /// 静默待机作业（按 JobDef 的 defName 配置，解析不到只记一次日志）：非攻击性的
+    /// 「原地待命类」作业，与 Wait/Wait_Combat 同待遇——不破隐，进度照常累积。
+    /// 默认为空；CE 软兼容补丁（Patches/EW_CECompat.xml）在加载 CE 时追加
+    /// Combat Extended 的 JobDef_SetUpBipod（两脚架架设：穿戴者原地持械的被动姿态作业，
+    /// BipodComp 会在站定时反复派发，不豁免则斗篷在 CE 下永远充不满——2026-12-13 实机诊断）。
+    /// </summary>
+    public List<string> quietIdleJobs = new List<string>();
+
     public CompProperties_EWStealthCloak()
     {
         compClass = typeof(CompEWStealthCloak);
@@ -77,6 +86,7 @@ public class CompEWStealthCloak : ThingComp
 
     private HashSet<JobDef> quietHackJobDefs;
     private HashSet<JobDef> quietCastJobDefs;
+    private HashSet<JobDef> quietIdleJobDefs;
 
     /// <summary>Props.quietHackJobs 解析出的 JobDef；首次用到时解析，之后沿用。</summary>
     private HashSet<JobDef> QuietHackJobDefs
@@ -126,6 +136,32 @@ public class CompEWStealthCloak : ThingComp
                 }
             }
             return quietCastJobDefs;
+        }
+    }
+
+    /// <summary>Props.quietIdleJobs 解析出的 JobDef；首次用到时解析，之后沿用。</summary>
+    private HashSet<JobDef> QuietIdleJobDefs
+    {
+        get
+        {
+            if (quietIdleJobDefs == null)
+            {
+                quietIdleJobDefs = new HashSet<JobDef>();
+                foreach (var defName in Props.quietIdleJobs)
+                {
+                    var def = DefDatabase<JobDef>.GetNamedSilentFail(defName);
+                    if (def != null)
+                    {
+                        quietIdleJobDefs.Add(def);
+                    }
+                    else
+                    {
+                        // 上游改名或缺模组：只记日志，不影响斗篷其余功能。
+                        ElectronicWarfareMod.Log($"cloak: quiet idle job \"{defName}\" not found, skipped");
+                    }
+                }
+            }
+            return quietIdleJobDefs;
         }
     }
 
@@ -220,11 +256,15 @@ public class CompEWStealthCloak : ThingComp
 
     /// <summary>
     /// 攻击/瞄准/技能动作判定。两个维度缺一不可：
-    /// ① job 白名单（Goto/Wait/Wait_Combat）——主动下令的 AttackStatic、装填、工作等会换 job；
+    /// ① job 白名单（Goto/Wait/Wait_Combat/Wait_MaintainPosture）——主动下令的 AttackStatic、
+    ///    装填、工作等会换 job；Wait_MaintainPosture 是原版 1.7 的站立待机作业（CE 环境下
+    ///    征召机兵的待命作业正是它），与 Wait 同待遇；
     /// ② 姿态 Stance——待命（Wait_Combat）自动开火不换 job，须以 Stance_Warmup（瞄准前摇）/
     ///    Stance_Busy（射击/施法中）识别，施放技能（跳跃等带前摇）同样覆盖。
-    /// 两个维度之前先放行静默作业：静默骇入（EWHackUtility.IsQuietHackJob）与静默施放
-    /// （IsQuietCastJob，默认含无人机部署）——整段作业的走位、前摇与施放都不破隐。
+    /// 两个维度之前先放行静默作业：静默骇入（EWHackUtility.IsQuietHackJob）、静默施放
+    /// （IsQuietCastJob，默认含无人机部署）与静默待机（IsQuietIdleJob，CE 兼容注入
+    /// JobDef_SetUpBipod——BipodComp 对站定持械者反复派发架设作业，不豁免则 CE 下永不隐身）
+    /// ——整段作业的走位、前摇与施放都不破隐。
     /// 「骇入/开锁」与「部署无人机」的前摇同样是 Stance_Warmup，豁免必须排在姿态判定之前。
     /// </summary>
     private bool WearerActionBlocked(Pawn wearer)
@@ -238,8 +278,13 @@ public class CompEWStealthCloak : ThingComp
         {
             return false;
         }
+        if (IsQuietIdleJob(job))
+        {
+            return false;
+        }
         var jobDef = job?.def;
-        if (jobDef != JobDefOf.Goto && jobDef != JobDefOf.Wait_Combat && jobDef != JobDefOf.Wait)
+        if (jobDef != JobDefOf.Goto && jobDef != JobDefOf.Wait_Combat && jobDef != JobDefOf.Wait
+            && jobDef != JobDefOf.Wait_MaintainPosture)
         {
             return true;
         }
@@ -251,6 +296,17 @@ public class CompEWStealthCloak : ThingComp
     private bool IsQuietCastJob(Job job)
     {
         return job?.def != null && QuietCastJobDefs.Contains(job.def);
+    }
+
+    /// <summary>
+    /// 作业是否为配置的静默待机作业（Props.quietIdleJobs，默认为空，CE 兼容补丁注入
+    /// JobDef_SetUpBipod）。Wait_MaintainPosture 是原版 1.7 的站立待机作业，直接进白名单——
+    /// 它与 Wait/Wait_Combat 同属「原地不动」族，2026-12-13 实机诊断：CE 环境下征召待命的
+    /// 机兵拿到的待机作业是它而非 Wait_Combat，不豁免则进度永远充不满。
+    /// </summary>
+    private bool IsQuietIdleJob(Job job)
+    {
+        return job?.def != null && QuietIdleJobDefs.Contains(job.def);
     }
 
     private static Hediff GetHediff(Pawn pawn, HediffDef def)

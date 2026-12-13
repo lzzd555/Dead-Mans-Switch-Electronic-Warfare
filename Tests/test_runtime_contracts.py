@@ -125,7 +125,11 @@ class RuntimeContractTests(unittest.TestCase):
         replacements = {
             op.findtext("xpath"): op.find("value")[0].text
             for op in find_mod.findall(".//li[@Class='PatchOperationReplace']")
+            if "statBases/ArmorRating" in op.findtext("xpath") or op.findtext("xpath").endswith("/range")
         }
+        # 6 scalar replacements (armor x3 + ranges x3); section ④ adds two more
+        # PatchOperationReplace ops (tools / inspector tab) that are covered by
+        # test_ghost_ce_race_data_follows_lady_baseline instead.
         self.assertEqual(6, len(replacements))
         cloak_sharp = 'Defs/ThingDef[defName="DMS_EW_Apparel_StealthCloak"]/statBases/ArmorRating_Sharp'
         cloak_blunt = 'Defs/ThingDef[defName="DMS_EW_Apparel_StealthCloak"]/statBases/ArmorRating_Blunt'
@@ -277,7 +281,14 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("Props.alertRadius", source)
         # Cloak breaks on any job outside the idle whitelist and while aiming or busy,
         # which covers auto-fire while holding position (it does not change the job).
-        self.assertIn("jobDef != JobDefOf.Goto && jobDef != JobDefOf.Wait_Combat && jobDef != JobDefOf.Wait", source)
+        # Wait_MaintainPosture is the vanilla 1.7 standing idle job; CE environments hand
+        # it to drafted-idle wearers, so without it in the whitelist the cloak never
+        # charges there (2026-12-13 live-log diagnosis).
+        self.assertIn(
+            "jobDef != JobDefOf.Goto && jobDef != JobDefOf.Wait_Combat && jobDef != JobDefOf.Wait\n"
+            "            && jobDef != JobDefOf.Wait_MaintainPosture",
+            source,
+        )
         self.assertIn("stance is Stance_Warmup || stance is Stance_Busy", source)
 
         progress = (comp_root / "HediffComps" / "HediffComp_EWReconstitution.cs").read_text()
@@ -518,11 +529,21 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn('defName == "DMS_Mech_Ghost"', source)
         self.assertIn("__result = true", source)
         # 御械师侧 Overseer 关系会让 GetOverseer(幽灵) 反解出它监管的机兵（无 mechanitor）→
-        # CanDraftMech(幽灵) NRE——幽灵语义上永远不受监管，须置空（见 Patch_EWUncontrolledGhost）。
+        # CanDraftMech(幽灵) NRE。2026-12-13 晚用户定稿：幽灵作为机械体应可被控制——契约为
+        # 过滤式：非御械师伙伴置空并重扫真御械师伙伴（控制/断开链完整，关系与控制组由原版
+        # PawnRelationWorker_Overseer 自动维护）。2026-12-13 23:25 会话补强：当天反复控制/断开
+        # 留下失同步陈旧关系（关系在、控制组没装人）——「真御械师」必须同时满足 IsMechanitor
+        # 且 GetControlGroup(ghost) != null，否则原版 ThinkNode_ConditionalWorkMode.Satisfied 的
+        # 裸解引用 NRE。被控幽灵的作业循环风险由 Patch_EWJobLoopGuard 断路，不在此扩大封锁面。
         uncontrolled = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWUncontrolledGhost.cs").read_text(encoding="utf-8")
         self.assertIn("MechanitorUtility.GetOverseer", uncontrolled)
-        self.assertIn('defName == "DMS_Mech_Ghost"', uncontrolled)
-        self.assertIn("__result = null", uncontrolled)
+        self.assertIn('pawn.def.defName != "DMS_Mech_Ghost"', uncontrolled)
+        self.assertIn("MechanitorUtility.IsMechanitor(candidate)", uncontrolled)
+        self.assertIn("candidate.mechanitor.GetControlGroup(ghost) != null", uncontrolled)
+        self.assertIn("GetFirstDirectRelationPawn", uncontrolled)
+        self.assertIn("PawnRelationDefOf.Overseer", uncontrolled)
+        # The relation rescan predicate must reuse the same strict helper (no weaker duplicate).
+        self.assertIn("candidate => HoldsGhostInControlGroup(candidate, pawn)", uncontrolled)
         # 机械体殖民者 + 意识形态的组合会让 CertaintyChangeFactor 去机兵种族表里找
         # HumanlikeChild/Adult 而红字报错——前置对幽灵钉 1f（与退化曲线行为一致，仅消错）。
         certainty = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWGhostIdeoCertainty.cs").read_text(encoding="utf-8")
@@ -773,8 +794,8 @@ class RuntimeContractTests(unittest.TestCase):
 
         # 2026-11-29: the two one-shot lances moved to the right-hand group so a belt-layer
         # loadout works (drone belt on Waist, wristband on LeftHand, lance on RightHand).
-        # XML inheritance appends list entries, so the override needs Inherit="False" to
-        # actually replace the base's Waist; the marker gun keeps inheriting Waist.
+        # XML inheritance appends list entries, so the overrides need Inherit="False" to
+        # actually replace the base's Waist; ranged lances inherit Waist.
         lance_defs = ET.parse(ROOT / "Defs/ThingDefs_Apparel/EW_Lances.xml")
         for one_shot in ("DMS_EW_Lance_ServoFuser", "DMS_EW_Lance_ProtocolOverrider"):
             item = lance_defs.find(f"ThingDef[defName='{one_shot}']")
@@ -786,9 +807,10 @@ class RuntimeContractTests(unittest.TestCase):
             "Waist",
             lance_defs.find("ThingDef[@Name='DMS_EW_LanceBase']/apparel/bodyPartGroups/li").text,
         )
-        self.assertIsNone(
-            lance_defs.find("ThingDef[defName='DMS_EW_Lance_OpticMarker']/apparel/bodyPartGroups")
-        )
+        for ranged_lance in ("DMS_EW_Lance_OpticMarker", "DMS_EW_Lance_TurretHijacker"):
+            self.assertIsNone(
+                lance_defs.find(f"ThingDef[defName='{ranged_lance}']/apparel/bodyPartGroups")
+            )
 
         # Decoy beacon: EWDecoyBeacon, radius 15, isDecoy, allowRangedDamage
         decoy_beacon = beacons.find("ThingDef[defName='DMS_EW_Beacon_Decoy']")
@@ -1391,7 +1413,7 @@ class RuntimeContractTests(unittest.TestCase):
         vanilla_ops = {
             "PatchOperationAdd", "PatchOperationInsert", "PatchOperationRemove",
             "PatchOperationReplace", "PatchOperationSequence", "PatchOperationConditional",
-            "PatchOperationFindMod",
+            "PatchOperationFindMod", "PatchOperationAddModExtension",
         }
         for patch_file in (ROOT / "Patches").glob("*.xml"):
             classes = {op.get("Class") for op in ET.parse(patch_file).getroot().iter("Operation")}
@@ -2029,9 +2051,13 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIsNotNone(item)
         self.assertEqual("DMS_EW_LanceBase", item.get("ParentName"))
         groups = item.find("apparel/bodyPartGroups")
-        self.assertEqual(["RightHand"], [li.text for li in groups.findall("li")])
-        self.assertEqual("False", groups.get("Inherit"))
-        self.assertIsNone(item.find("apparel/wornGraphicPath"))
+        self.assertIsNone(groups)
+        self.assertEqual(
+            "Things/Apparel/EW_Lance/Lance_TurretHijacker_Worn",
+            item.findtext("apparel/wornGraphicPath"),
+        )
+        self.assertEqual("(0,0)", item.findtext("apparel/wornGraphicData/north/scale"))
+        self.assertEqual("(0,0)", item.findtext("apparel/wornGraphicData/south/scale"))
         self.assertEqual(
             {"Plasteel": "50", "ComponentSpacer": "2"},
             {child.tag: child.text for child in item.find("costList")},
@@ -2078,6 +2104,248 @@ class RuntimeContractTests(unittest.TestCase):
             "WakeUp",
         ):
             self.assertIn(token, verb_src)
+
+    def test_cloak_survives_ce_idle_jobs(self):
+        # 2026-12-13 live-log diagnosis: under Combat Extended a drafted-idle cloak wearer
+        # never reaches 100% because (a) the idle job handed out is vanilla 1.7's
+        # Wait_MaintainPosture and (b) CE's BipodComp force-interrupts stationary weapon
+        # holders with JobDef_SetUpBipod over and over. Contract:
+        #   - Wait_MaintainPosture is whitelisted in C# (vanilla def, always present);
+        #   - the CE-only bipod job rides the quietIdleJobs list (defName-resolved,
+        #     silent-fail, default empty) injected by the CE-gated EW_CECompat patch;
+        #   - the exemption is an early return placed before the job whitelist and stance
+        #     checks, same as the quiet-hack/quiet-cast exemptions.
+        source = ROOT / "Source" / "DMS.ElectronicWarfare"
+        cloak = (source / "Comps" / "CompEWStealthCloak.cs").read_text()
+        self.assertIn("public List<string> quietIdleJobs = new List<string>();", cloak)
+        self.assertIn("DefDatabase<JobDef>.GetNamedSilentFail(defName)", cloak)
+        self.assertRegex(cloak, r"if \(IsQuietIdleJob\(job\)\)\s*\{\s*return false;\s*\}")
+        self.assertLess(cloak.index("IsQuietIdleJob(job)"), cloak.index("jobDef != JobDefOf.Goto"))
+        self.assertLess(cloak.index("IsQuietIdleJob(job)"), cloak.index("stance is Stance_Warmup"))
+        # The vanilla idle job must not depend on CE being loaded.
+        self.assertIn("JobDefOf.Wait_MaintainPosture", cloak)
+
+        # The bipod job is CE-gated: absent from the apparel def, present in EW_CECompat.
+        apparel = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_StealthCloak.xml")
+        comp = apparel.find(".//ThingDef[defName='DMS_EW_Apparel_StealthCloak']/comps/li")
+        self.assertIsNone(comp.find("quietIdleJobs"))
+        ce_patch = ET.parse(ROOT / "Patches" / "EW_CECompat.xml")
+        added = ce_patch.findall(".//li[@Class='PatchOperationAdd']/xpath")
+        self.assertTrue(any("DMS_EW_Apparel_StealthCloak" in (x.text or "") for x in added))
+        bipod = ce_patch.find(".//quietIdleJobs/li")
+        self.assertIsNotNone(bipod)
+        self.assertEqual("JobDef_SetUpBipod", bipod.text)
+        # Whole block still gated on the CE find-mod wrapper (soft compat idles without CE).
+        find_mods = [m.text for m in ce_patch.findall(".//mods/li")]
+        self.assertIn("Combat Extended", find_mods)
+
+    def test_ghost_self_repair_stays_vanilla(self):
+        # 2026-12-13 (revert per user decision): the remote-driver swap for ghost self repair
+        # (DMS_EW_RepairMechSelf) caused errors in live play, so the whole mechanism was
+        # removed. Contract: no job def, no patch file, no translation key remain - ghost
+        # self repair uses the vanilla RepairMech touch driver again (its WaitWith
+        # self-target warning is cosmetic and was the original reason for the swap).
+        job = ET.parse(ROOT / "Defs" / "JobDefs" / "EW_Jobs.xml")
+        self.assertIsNone(job.find(".//JobDef[defName='DMS_EW_RepairMechSelf']"))
+
+        patch_dir = ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches"
+        self.assertFalse((patch_dir / "Patch_EWGhostSelfRepair.cs").exists())
+        leftovers = [p.name for p in patch_dir.glob("*.cs") if "GhostSelfRepair" in p.read_text(encoding="utf-8")]
+        self.assertEqual([], leftovers)
+
+        zh = ET.parse(ROOT / "Languages" / "ChineseSimplified" / "DefInjected" / "JobDef" / "EW_Jobs.xml")
+        self.assertIsNone(zh.find("DMS_EW_RepairMechSelf.reportString"))
+
+    def test_job_loop_guard_breaks_issue_fail_cycles(self):
+        # 2026-12-13: four StackOverflow crashes + the 21:48 error storm. The 21:48 Player.log
+        # printed the FULL managed cycle: vanilla JobDriver_RepairMech's toil finish action
+        # ("interrupt the mech being repaired") re-calls EndCurrentJob - on ghost self repair
+        # Mech == pawn, so it interrupts the very job that is mid-teardown:
+        # b__10_3() -> EndCurrentJob -> CleanupCurrentJob -> JobDriver.Cleanup -> Toil.Cleanup
+        # -> b__10_3() -> ... x ~200 (deeper levels NRE on the already-nulled job).
+        # Contract (root fix): a re-entrancy latch on EndCurrentJob - if the tracker is already
+        # inside an EndCurrentJob call, any nested call is a redundant end-of-the-same-job and
+        # is skipped (prefix short-circuit). A Finalizer releases the latch after the original
+        # returns or throws; __state distinguishes the registering invocation (whose finalizer
+        # releases) from blocked nested ones (which must not touch the latch).
+        guard = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWJobLoopGuard.cs").read_text(encoding="utf-8")
+        # Latch on EndCurrentJob: registration in the prefix, release in the finalizer.
+        self.assertIn('(typeof(Pawn_JobTracker), "EndCurrentJob")', guard)
+        self.assertIn("ref bool __state", guard)
+        self.assertIn("endingTrackers ??= new Dictionary<Pawn_JobTracker, byte>()", guard)
+        self.assertIn("ending[__instance] = 1", guard)
+        self.assertIn("public static void Finalizer(Pawn_JobTracker __instance, bool __state)", guard)
+        self.assertIn("endingTrackers?.Remove(__instance)", guard)
+        # Blocked nested calls must not unregister (only __state==true releases the latch).
+        self.assertIn("if (__state)", guard)
+        self.assertIn("return false;", guard)
+        # Thread-static latch storage (job logic is main-thread; ThreadStatic keeps mod threads apart).
+        self.assertIn("[ThreadStatic]", guard)
+        # Count-based backstop stays: CleanupCurrentJob counts, StartJob threshold break.
+        self.assertIn('"CleanupCurrentJob"', guard)
+        self.assertIn("nameof(Pawn_JobTracker.StartJob)", guard)
+        self.assertNotIn('"TryFindAndStartJob"', guard)
+        self.assertIn("public const int Threshold = 40", guard)
+        self.assertIn("public const int CaptureAt = 30", guard)
+        # The guard file must not name a vanilla EndCurrentJob parameter (the latch prefix
+        # binds via __instance/__state only; naming `condition` couples us to the signature).
+        self.assertNotIn("JobCondition condition)", guard)
+        self.assertNotIn("JobCondition jobCondition)", guard)
+
+    def test_ghost_default_work_mode_when_unoverseen(self):
+        # 2026-12-13: user asked why the ghost never auto-repairs mechs. Chain: vanilla
+        # WorkGiver_RepairMech (Smithing, mechanitor-only - both fine for the ghost) runs under
+        # JobGiver_Work, which in the ghost's DMS_HumanlikeMech think tree sits inside
+        # ThinkNode_ConditionalWorkMode(Work); Satisfied's third gate is GetOverseer() != null,
+        # and the ghost is by design an overseer-less independent unit - so the whole Work
+        # subtree was skipped and the ghost did NO auto work at all. 23:25 session follow-up:
+        # once the user CONTROLLED a ghost, vanilla Satisfied's
+        # `overseer.mechanitor.GetControlGroup(pawn).WorkMode` NRE'd on a desynced relation
+        # (relation present, control group does not contain the pawn). Contract: the patch takes
+        # over the node's evaluation for ghosts entirely (never runs the original) -
+        # control-group mode when held, otherwise default Work (independent OR desynced).
+        mode = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWGhostDefaultWorkMode.cs").read_text(encoding="utf-8")
+        self.assertIn('(typeof(ThinkNode_ConditionalWorkMode), "Satisfied")', mode)
+        self.assertIn("MechWorkModeDef ___workMode", mode)
+        self.assertIn("!= CompEWStealthCloak.GhostDefName", mode)
+        # Null-safe group lookup (no bare dereference), explicit-mode branch, Work fallback.
+        self.assertIn("overseer?.mechanitor?.GetControlGroup(pawn)", mode)
+        self.assertIn("group.WorkMode == ___workMode", mode)
+        self.assertIn("___workMode == MechWorkModeDefOf.Work", mode)
+        # The original method must never run for ghosts (its dereference is the NRE source):
+        # the ONLY `return true` is the non-ghost defName early-out; every ghost path lands
+        # on the final `return false`.
+        self.assertIn("return false;", mode)
+        self.assertEqual(1, mode.count("return true;"), "only the defName early-out may pass through")
+
+    def test_ghost_is_repairable_target(self):
+        # 2026-12-13: the ghost def was missing CompProperties_MechRepairable, so
+        # MechRepairUtility.CanRepair(ghost) was always false - nobody could auto-repair
+        # the ghost (WorkGiver_RepairMech / Fortified JobGiver_RepairSelf both gate on it).
+        # DMS core's own mech defs all carry the comp; the ghost def simply omitted it.
+        ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
+        comps = ghost.find(".//ThingDef[defName='DMS_Mech_Ghost']/comps")
+        classes = [li.get("Class") for li in comps.findall("li")]
+        self.assertIn("CompProperties_MechRepairable", classes)
+
+    def test_ghost_not_conversant(self):
+        # 2026-12-13: RecreationalSexWithEuterpe's FindConversationPartner scans
+        # FreeColonistsSpawned (the ghost is in there via colonist parity), so human
+        # colonists picked the ghost as a SEX_StartConversation partner and the driver
+        # NRE'd on the mech (toil OOB churn). Contract: CanConverseWith postfix flips
+        # to false when either side is the ghost; soft dependency on the mod assembly.
+        conv = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWGhostNotConversant.cs").read_text(encoding="utf-8")
+        self.assertIn('AccessTools.TypeByName("RecreationalSexWithEuterpe.SocialUtilities")', conv)
+        self.assertIn('"CanConverseWith", new[] { typeof(Pawn), typeof(Pawn) }', conv)
+        self.assertIn("private static bool Prepare()", conv)
+        self.assertIn("return TargetMethod() != null;", conv)
+        # Both directions blocked (target side is the live fix; initiator side is belt-and-braces).
+        self.assertIn("IsGhost(initiator) || IsGhost(recipient)", conv)
+        self.assertIn("__result = false", conv)
+        # Early-out on already-false results (do not flip false -> true paths).
+        self.assertIn("if (!__result)", conv)
+
+    def test_mech_repair_giver_allows_mech_mechanitors(self):
+        # 2026-12-13 (final gate of "ghost won't auto-repair mechs"): vanilla
+        # WorkGiverDef.RepairMech sets canBeDoneByMechs=false - its designers assumed the
+        # repairer is a HUMAN mechanitor, so JobGiver_Work.PawnCanUseWorkGiver filters out
+        # every mech (the ghost included) even with Smithing priority, the think-tree work
+        # gate and the target-side comp+autoRepair all in place. The flip is scoped by the
+        # giver's own ShouldSkip (mechinitors only): among mechs only ghost mechinitors
+        # (and other mods' mech mechinitors, equally correct) can ever see it.
+        patch = ET.parse(ROOT / "Patches" / "EW_MechRepairGiver.xml")
+        ops = patch.findall(".//Operation")
+        self.assertEqual(1, len(ops))
+        op = ops[0]
+        self.assertEqual("PatchOperationReplace", op.get("Class"))
+        self.assertEqual("Always", op.findtext("success"))
+        self.assertEqual('Defs/WorkGiverDef[defName="RepairMech"]/canBeDoneByMechs', op.findtext("xpath"))
+        self.assertEqual("true", op.findtext("value/canBeDoneByMechs"))
+        # xpath simulation against the vanilla def (lxml, wrapper root = RimWorld virtual Defs).
+        from lxml import etree as LET
+        vanilla = LET.fromstring(
+            '<Defs><WorkGiverDef><defName>RepairMech</defName>'
+            '<canBeDoneByMechs>false</canBeDoneByMechs></WorkGiverDef></Defs>')
+        wrapper = LET.fromstring('<root/>')
+        wrapper.append(vanilla)
+        hits = wrapper.xpath('Defs/WorkGiverDef[defName="RepairMech"]/canBeDoneByMechs')
+        self.assertEqual(1, len(hits))
+        self.assertEqual("false", hits[0].text)
+        # Mutation check: a defName typo must yield zero matches (patch would idle, not
+        # corrupt an unrelated def).
+        self.assertEqual(0, len(wrapper.xpath('Defs/WorkGiverDef[defName="RepairMechX"]/canBeDoneByMechs')))
+
+    def test_ghost_ce_race_data_follows_lady_baseline(self):
+        # 2026-12-13 (user-directed): the ghost had no CE race data of its own. What the
+        # BaseAutomatroidRace CE layer already gives via inheritance (smoke sensitivity,
+        # CompAmmoGiver/CompProperties_MechAmmo, sight-sensor partial armor) stays; what
+        # Lady additionally gets per-race is mirrored here, CE-gated:
+        #   - tools converted to CombatExtended.ToolCE (CE melee AP system only reads ToolCE;
+        #     ghost's own power/cooldown/stun kept, blunt AP 1.5 interpolated on DMS's ladder:
+        #     Lady fist 3->0.873, Ronin fist 10->1.688);
+        #   - PawnKindDef LoadoutPropertiesExtension magazine baseline 4-6 (Lady's values);
+        #   - ITab_Pawn_Gear swapped for CE's inventory tab (DMS base layer's Lady/Gladiator
+        #     treatment).
+        ce_patch = ET.parse(ROOT / "Patches" / "EW_CECompat.xml")
+        ops = ce_patch.findall(".//operations/li")
+        kinds = [(op.get("Class"), op.findtext("xpath")) for op in ops]
+        self.assertIn(("PatchOperationReplace", 'Defs/ThingDef[defName="DMS_Mech_Ghost"]/tools'), kinds)
+        self.assertIn(("PatchOperationAddModExtension", 'Defs/PawnKindDef[defName="DMS_Mech_Ghost"]'), kinds)
+        self.assertIn(("PatchOperationReplace", 'Defs/ThingDef[defName="DMS_Mech_Ghost"]/inspectorTabs/li[.="ITab_Pawn_Gear"]'), kinds)
+        # Whole block still gated on the CE find-mod wrapper (soft compat idles without CE).
+        self.assertIn("Combat Extended", [m.text for m in ce_patch.findall(".//mods/li")])
+        # ToolCE conversion: ghost's own stats preserved plus the CE-specific fields.
+        from lxml import etree as LET
+        tree = LET.parse(str(ROOT / "Patches" / "EW_CECompat.xml"))
+        tool_ops = [op for op in tree.xpath("//operations/li")
+                    if op.findtext("xpath") == 'Defs/ThingDef[defName="DMS_Mech_Ghost"]/tools']
+        self.assertEqual(1, len(tool_ops))
+        body = LET.tostring(tool_ops[0].find("value/tools"), encoding="unicode")
+        self.assertIn('CombatExtended.ToolCE', body)
+        self.assertIn("<power>8.2</power>", body)
+        self.assertIn("<amount>14</amount>", body)
+        self.assertIn("<armorPenetrationBlunt>1.5</armorPenetrationBlunt>", body)
+        self.assertIn("<alwaysTreatAsWeapon>true</alwaysTreatAsWeapon>", body)
+        self.assertEqual(2, body.count("armorPenetrationBlunt>1.5"))
+        # Magazine baseline mirrors Lady's 4-6.
+        ext_ops = [op for op in tree.xpath("//operations/li")
+                   if op.findtext("xpath") == 'Defs/PawnKindDef[defName="DMS_Mech_Ghost"]']
+        self.assertEqual(1, len(ext_ops))
+        self.assertEqual("4", ext_ops[0].findtext("value/li/primaryMagazineCount/min"))
+        self.assertEqual("6", ext_ops[0].findtext("value/li/primaryMagazineCount/max"))
+        # xpath simulation: the ghost def really carries the nodes being replaced.
+        ghost = LET.parse(str(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml"))
+        wrapper = LET.fromstring("<root/>")
+        wrapper.append(ghost.getroot())
+        self.assertEqual(1, len(wrapper.xpath('Defs/ThingDef[defName="DMS_Mech_Ghost"]/tools')))
+        self.assertEqual(1, len(wrapper.xpath('Defs/ThingDef[defName="DMS_Mech_Ghost"]/inspectorTabs/li[.="ITab_Pawn_Gear"]')))
+        self.assertEqual(1, len(wrapper.xpath('Defs/PawnKindDef[defName="DMS_Mech_Ghost"]')))
+
+    def test_ghost_not_sidearm_carrier(self):
+        # 2026-12-13 (root fix for the four StackOverflow crashes): SimpleSidearms' carrier
+        # check is `pawn != null && pawn.RaceProps.Humanlike` - it admits the ghost ONLY
+        # because the ghost is Humanlike for colonist parity. Every SimpleSidearms toil hook
+        # (Toil ctor + ToilMaker.MakeToil postfix -> CheckForTools pre-init tool-swap and
+        # finish bookkeeping) keys off it, and the crash stack's deepest leaf is exactly this
+        # check reading RaceProps.Humanlike. A mech with built-in weapons is not a sidearms
+        # carrier: prefix short-circuit returns false for the ghost, skipping the original
+        # entirely. Soft dependency: patch only applies when SimpleSidearms is loaded.
+        carrier = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWGhostNotSidearmCarrier.cs").read_text(encoding="utf-8")
+        self.assertIn('AccessTools.TypeByName("PeteTimesSix.SimpleSidearms.Extensions")', carrier)
+        self.assertIn('"IsValidSidearmsCarrier", new[] { typeof(Pawn) }', carrier)
+        # Soft-dependency contract: Prepare gates on TargetMethod resolving (absent mod => skip).
+        self.assertIn("private static bool Prepare()", carrier)
+        self.assertIn("return TargetMethod() != null;", carrier)
+        # Prefix short-circuit for the ghost only; everyone else passes through untouched.
+        self.assertIn("!= CompEWStealthCloak.GhostDefName", carrier)
+        self.assertIn("__result = false", carrier)
+        self.assertIn("return false;", carrier)
+        # Must NOT block other HumanlikeMechs (Fortified's own pawns are that mod's domain).
+        self.assertNotIn("HumanlikeMech", carrier)
+        # Mutation check: the gate must actually be a defName comparison, not a blanket false.
+        mutated = carrier.replace("!= CompEWStealthCloak.GhostDefName", "== CompEWStealthCloak.GhostDefName")
+        self.assertNotEqual(mutated, carrier)
+
 
 
 if __name__ == "__main__":

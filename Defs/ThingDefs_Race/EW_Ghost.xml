@@ -136,6 +136,12 @@
 		</race>
 		<comps>
 			<li Class="Fortified.CompProperties_MechApparel" />
+			<!-- 可维修目标（2026-12-13）：原版 WorkGiver_RepairMech / Fortified JobGiver_RepairSelf 都以
+			     MechRepairUtility.CanRepair 放行，其第一关是目标身上必须有 CompMechRepairable——本 def
+			     此前漏挂（DMS 核心全系机兵 def 均有），导致幽灵谁也修不了它、它也修不了自己（自动与
+			     Fortified 自修全被 CanRepair 否决）。挂上后幽灵成为合法维修目标，并出现原版「自动维修」
+			     开关（默认关，需手动打开；打开后御械师们会自动来修，含另一台幽灵）。 -->
+			<li Class="CompProperties_MechRepairable" />
 			<!-- 御械控制（2026-12-04 挂 Fortified.CompProperties_Overseer + HumanlikeOverseerMech；
 			     2026-12-07 用户定稿改统一真 tracker 路线，两个挂点移除——御械 UI/带宽面板/右键指派/
 			     休眠机兵骇入全部走 Patch_EWMechanitorGate + Patch_LegacyGhostOverseerMechanitor）。 -->

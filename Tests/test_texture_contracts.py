@@ -249,7 +249,12 @@ class TextureContractTests(unittest.TestCase):
             for prefix, _ in belt_variants()
             for direction in DIRECTIONS
         ]
-        paths.append(TEXTURES / "Things/Apparel/EW_Lance/Lance_OpticMarker_Worn_east.png")
+        paths.extend(
+            (
+                TEXTURES / "Things/Apparel/EW_Lance/Lance_OpticMarker_Worn_east.png",
+                TEXTURES / "Things/Apparel/EW_Lance/Lance_TurretHijacker_Worn_east.png",
+            )
+        )
         paths.extend((TEXTURES / "Things/Apparel/StealthCloak").glob("apparel_*.png"))
         for path in paths:
             with Image.open(path) as image:
@@ -278,19 +283,28 @@ class TextureContractTests(unittest.TestCase):
                     sprites.add(image.tobytes())
             self.assertEqual(5, len(sprites), direction)
 
-    def test_optic_marker_uses_side_only_worn_sprite(self):
-        icon = TEXTURES / "Things/Apparel/EW_Lance/Lance_OpticMarker.png"
-        east = TEXTURES / "Things/Apparel/EW_Lance/Lance_OpticMarker_Worn_east.png"
-        self.assertTrue(icon.is_file())
-        self.assertTrue(east.is_file())
-        with Image.open(icon) as icon_img, Image.open(east) as east_img:
-            self.assertEqual("RGBA", east_img.mode)
-            self.assertEqual((256, 256), east_img.size)
-            self.assertEqual(0, sum(east_img.getchannel("A").histogram()[1:255]))
-            delta = abs(median(light_hues(east_img)) - median(light_hues(icon_img)))
-            self.assertLess(min(delta, 1 - delta), .02)
-        for direction in ("south", "north"):
-            self.assertFalse((TEXTURES / f"Things/Apparel/EW_Lance/Lance_OpticMarker_Worn_{direction}.png").exists())
+    def test_optic_and_turret_lances_use_side_only_worn_sprites(self):
+        for stem in ("Lance_OpticMarker", "Lance_TurretHijacker"):
+            icon = TEXTURES / f"Things/Apparel/EW_Lance/{stem}.png"
+            east = TEXTURES / f"Things/Apparel/EW_Lance/{stem}_Worn_east.png"
+            self.assertTrue(icon.is_file())
+            self.assertTrue(east.is_file())
+            with Image.open(icon) as icon_img, Image.open(east) as east_img:
+                self.assertEqual("RGBA", east_img.mode)
+                self.assertEqual((256, 256), east_img.size)
+                self.assertEqual(0, sum(east_img.getchannel("A").histogram()[1:255]))
+                delta = abs(median(light_hues(east_img)) - median(light_hues(icon_img)))
+                self.assertLess(min(delta, 1 - delta), .02)
+            for direction in ("south", "north"):
+                self.assertFalse(
+                    (TEXTURES / f"Things/Apparel/EW_Lance/{stem}_Worn_{direction}.png").exists()
+                )
+        with (
+            Image.open(TEXTURES / "Things/Apparel/EW_Lance/Lance_OpticMarker_Worn_east.png") as optic_east,
+            Image.open(TEXTURES / "Things/Apparel/EW_Lance/Lance_TurretHijacker_Worn_east.png") as turret_east,
+        ):
+            self.assertEqual(optic_east.getchannel("A").tobytes(), turret_east.getchannel("A").tobytes())
+            self.assertNotEqual(optic_east.tobytes(), turret_east.tobytes())
 
     def test_worn_lights_match_each_items_preview(self):
         for prefix, preview in belt_variants():
@@ -364,14 +378,12 @@ class TextureContractTests(unittest.TestCase):
         self.assertIsNone(draw_data.find(".//layer"))
 
     def test_right_hand_lances_have_no_worn_sprites(self):
-        # 2026-11-29: after moving the two one-shot lances to RightHand, they are not
-        # rendered on the pawn; only their ground/inventory icons and OpticMarker's
-        # side-only worn sprite remain.
+        # The two melee one-shot lances stay on RightHand and are not rendered on
+        # the pawn. Waist-hung ranged lances get their own side-only worn sprites.
         defs = ET.parse(ROOT / "Defs/ThingDefs_Apparel/EW_Lances.xml")
         for def_name, stem in (
             ("DMS_EW_Lance_ServoFuser", "Lance_ServoFuser"),
             ("DMS_EW_Lance_ProtocolOverrider", "Lance_ProtocolOverrider"),
-            ("DMS_EW_Lance_TurretHijacker", "Lance_TurretHijacker"),
         ):
             item = defs.find(f"ThingDef[defName='{def_name}']")
             self.assertIsNotNone(item, def_name)

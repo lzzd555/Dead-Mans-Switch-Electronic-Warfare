@@ -260,7 +260,7 @@
 		</comps>
 	</ThingDef>
 
-	<!-- 炮塔接管发射器：右手配件层、无行走图仅物品贴图、射程 45 需要视线、4 秒静默前摇（不破隐）、
+	<!-- 炮塔接管发射器：腰部配件层、仅侧面显示行走图、射程 45 需要视线、4 秒静默前摇（不破隐）、
 	     永久接管任意非手动敌方炮塔，1 次充能用完销毁。 -->
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_TurretHijacker</defName>
@@ -272,9 +272,15 @@
 			<drawSize>(1.1, 1.1)</drawSize>
 		</graphicData>
 		<apparel>
-			<bodyPartGroups Inherit="False">
-				<li>RightHand</li>
-			</bodyPartGroups>
+			<wornGraphicPath>Things/Apparel/EW_Lance/Lance_TurretHijacker_Worn</wornGraphicPath>
+			<wornGraphicData>
+				<north>
+					<scale>(0,0)</scale>
+				</north>
+				<south>
+					<scale>(0,0)</scale>
+				</south>
+			</wornGraphicData>
 		</apparel>
 		<statBases>
 			<MarketValue>850</MarketValue>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+	<!-- 幽灵自动维修机兵的最后一道闸（2026-12-13）：原版 WorkGiverDef.RepairMech 显式
+	     canBeDoneByMechs=false——设计假设修理者是人类御械师（JobGiver_Work 的
+	     PawnCanUseWorkGiver 对机械体一律按此拒用），幽灵（机械体御械师）因此被滤出，
+	     即便 Smithing 优先级、思维树工作门（Patch_EWGhostDefaultWorkMode）、目标侧
+	     CompMechRepairable + autoRepair 开关全部就绪也永远扫不到这项工作。
+	     翻成 true 是安全的：该 giver 的 ShouldSkip 仍要求 IsMechanitor——机械体里
+	     只有御械师能进来（本模组中即幽灵，经 Patch_EWMechanitorGate），人类御械师
+	     不走 canBeDoneByMechs 判定、行为不变；原版机兵永远不是御械师、依旧拒用。
+	     success=Always：未装 Biotech（def 不存在）时静默空转。 -->
+	<Operation Class="PatchOperationReplace">
+		<success>Always</success>
+		<xpath>Defs/WorkGiverDef[defName="RepairMech"]/canBeDoneByMechs</xpath>
+		<value>
+			<canBeDoneByMechs>true</canBeDoneByMechs>
+		</value>
+	</Operation>
+</Patch>

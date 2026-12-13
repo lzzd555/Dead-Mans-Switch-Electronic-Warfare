@@ -23,7 +23,25 @@
 	     腰带五变体共用 DMS_EW_BeltBase 的 deploy verb，补基类一处即全覆盖。
 	     伺服熔断器 / 逻辑狂暴器 1.49 为贴身管线值，不动。
 	     依据核查（12-11 反编译本机 CE）：CE 的 verb 补丁只圈 Verb_ShootCE 家族，自定义 Verb 子类
-	     的 range 不受 CE 干预，AdjustedRange 仅天气封顶，直接 Replace 生效。 -->
+	     的 range 不受 CE 干预，AdjustedRange 仅天气封顶，直接 Replace 生效。
+
+		     ③ 斗篷静默待机作业（2026-12-13）：CE 下征召待命穿斗篷永远充不满——实机诊断日志为
+		     「reset hostile=False job=JobDef_SetUpBipod / Wait_MaintainPosture」。两个成因：
+		     BipodComp 对站定持械者反复强插架设作业（StopAll+StartJob）、待机作业在 CE 组合下
+		     落到原版 1.7 的 Wait_MaintainPosture（已直接进 C# 白名单）。CE 专属架设作业走
+		     quietIdleJobs 按名注入，未加载 CE 时列表为空、行为不变。
+
+		     ④ 幽灵种族 CE 数据（2026-12-13，用户定稿：照 Lady 的基础种族数据补齐）。
+		     经 BaseAutomatroidRace 继承而来的基础件（烟雾敏感度 0、CompAmmoGiver /
+		     CompProperties_MechAmmo、SightSensor 局部装甲）幽灵已有；逐种族的两件是
+		     Lady 有而幽灵缺的：
+		       tools 的 ToolCE 化——CE 的近战穿透体系只认 CombatExtended.ToolCE，原版
+		       Tool 在 CE 下没有钝穿数据；数值保持幽灵自身（power 8.2 / 冷却 2 / 突袭眩晕 14），
+		       armorPenetrationBlunt 按 DMS CE 层标尺插值：Lady 拳 3→0.873、浪人拳 10→1.688，
+		       8.2 力量取 1.5（轻装军用机兵，略低于中级浪人）；
+		       PawnKindDef 的 LoadoutPropertiesExtension 弹匣基线 4~6（与 Lady 同）。
+		     另补装备页签换 CE 库存页（DMS 基础层为 Lady / 角斗士做的同款替换）。 -->
+
 
 	<Operation Class="PatchOperationFindMod">
 		<mods>
@@ -69,6 +87,89 @@
 					<xpath>Defs/ThingDef[@Name="DMS_EW_BeltBase"]/verbs/li[verbClass="DMS.ElectronicWarfare.Verbs.Verb_LaunchEWBeacon"]/range</xpath>
 					<value>
 						<range>55</range>
+					</value>
+				</li>
+
+				<!-- ③ 斗篷静默待机作业：CE 的 BipodComp 对站定持械者反复派发 JobDef_SetUpBipod
+				     （StopAll + StartJob 强插），叠加原版 1.7 待机作业换为 Wait_MaintainPosture，
+				     斗篷的作业白名单在 CE 下每 30 tick 清零重构进度（2026-12-13 实机诊断
+				     「reset hostile=False job=JobDef_SetUpBipod / Wait_MaintainPosture」）。
+				     Wait_MaintainPosture 已直接进 C# 白名单（原版常驻）；CE 专属的架设作业经
+				     quietIdleJobs 按名注入，未加载 CE 时列表为空、整段空转。 -->
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="DMS_EW_Apparel_StealthCloak"]/comps/li[@Class="DMS.ElectronicWarfare.Comps.CompProperties_EWStealthCloak"]</xpath>
+					<value>
+						<quietIdleJobs>
+							<li>JobDef_SetUpBipod</li>
+						</quietIdleJobs>
+					</value>
+				</li>
+
+				<!-- ④ 幽灵种族 CE 数据：tools → ToolCE（数值保持幽灵自身，钝穿按 DMS 标尺 1.5） -->
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="DMS_Mech_Ghost"]/tools</xpath>
+					<value>
+						<tools>
+							<li Class="CombatExtended.ToolCE">
+								<label>left fist</label>
+								<capacities>
+									<li>Blunt</li>
+								</capacities>
+								<power>8.2</power>
+								<cooldownTime>2</cooldownTime>
+								<linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+								<surpriseAttack>
+									<extraMeleeDamages>
+										<li>
+											<def>Stun</def>
+											<amount>14</amount>
+										</li>
+									</extraMeleeDamages>
+								</surpriseAttack>
+								<armorPenetrationBlunt>1.5</armorPenetrationBlunt>
+								<alwaysTreatAsWeapon>true</alwaysTreatAsWeapon>
+							</li>
+							<li Class="CombatExtended.ToolCE">
+								<label>right fist</label>
+								<capacities>
+									<li>Blunt</li>
+								</capacities>
+								<power>8.2</power>
+								<cooldownTime>2</cooldownTime>
+								<linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+								<surpriseAttack>
+									<extraMeleeDamages>
+										<li>
+											<def>Stun</def>
+											<amount>14</amount>
+										</li>
+									</extraMeleeDamages>
+								</surpriseAttack>
+								<armorPenetrationBlunt>1.5</armorPenetrationBlunt>
+								<alwaysTreatAsWeapon>true</alwaysTreatAsWeapon>
+							</li>
+						</tools>
+					</value>
+				</li>
+
+				<!-- ④ PawnKindDef 弹匣基线（Lady 同款 4~6） -->
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/PawnKindDef[defName="DMS_Mech_Ghost"]</xpath>
+					<value>
+						<li Class="CombatExtended.LoadoutPropertiesExtension">
+							<primaryMagazineCount>
+								<min>4</min>
+								<max>6</max>
+							</primaryMagazineCount>
+						</li>
+					</value>
+				</li>
+
+				<!-- ④ 装备页签换 CE 库存页（DMS 基础层为 Lady / 角斗士做的同款替换） -->
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="DMS_Mech_Ghost"]/inspectorTabs/li[.="ITab_Pawn_Gear"]</xpath>
+					<value>
+						<li>CombatExtended.ITab_Inventory</li>
 					</value>
 				</li>
 
