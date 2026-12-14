@@ -12,6 +12,7 @@ from PIL import Image, ImageChops, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 TEXTURES = ROOT / "Textures"
 DIRECTIONS = ("south", "east", "north")
+UPSCALED_APPAREL_SIZE = (512, 512)
 
 
 def waist_variants(def_file, base_name):
@@ -269,6 +270,21 @@ class TextureContractTests(unittest.TestCase):
                 self.assertIsNotNone(alpha.getbbox(), path)
                 self.assertEqual((0, 0, 0, 0), corners, path)
 
+    def test_worn_belts_and_cloak_use_upscaled_canvases(self):
+        paths = [
+            worn_path(prefix, direction)
+            for prefix, _ in belt_variants()
+            for direction in DIRECTIONS
+        ]
+        paths.extend(
+            (TEXTURES / "Things/Apparel/StealthCloak").glob("apparel_*.png")
+        )
+        self.assertEqual(33, len(paths))
+        for path in paths:
+            with self.subTest(path=path), Image.open(path) as image:
+                self.assertEqual(UPSCALED_APPAREL_SIZE, image.size, path)
+                self.assertEqual("RGBA", image.mode, path)
+
     def test_each_waist_item_has_its_own_three_worn_sprites(self):
         # 2026-11-29: optic-lock merged into fire-control and photonic-blind into
         # jamming (7 -> 5 belts), and the two RightHand one-shot lances dropped their
@@ -327,43 +343,57 @@ class TextureContractTests(unittest.TestCase):
             for direction, (minimum, maximum) in expected_ratios.items():
                 path = worn_path(prefix, direction)
                 with Image.open(path) as image:
-                    left, top, right, bottom = image.getchannel("A").getbbox()
+                    left, top, right, bottom = (
+                        image.getchannel("A")
+                        .point(lambda value: 255 if value >= 128 else 0)
+                        .getbbox()
+                    )
                     ratio = (right - left) / (bottom - top)
                     self.assertGreaterEqual(ratio, minimum, path)
                     self.assertLessEqual(ratio, maximum, path)
 
-    def test_worn_belt_uses_binary_pack_alpha(self):
+    def test_worn_belt_uses_antialiased_pack_alpha(self):
         for prefix, _ in belt_variants():
             for direction in DIRECTIONS:
                 path = worn_path(prefix, direction)
                 with Image.open(path) as image:
                     alpha = image.getchannel("A")
-                    self.assertEqual(0, sum(alpha.histogram()[1:255]), path)
+                    histogram = alpha.histogram()
+                    self.assertGreater(sum(histogram[1:255]), 500, path)
+                    self.assertGreater(
+                        len([level for level in histogram[1:255] if level]),
+                        24,
+                        path,
+                    )
 
     def test_worn_belt_spans_the_vanilla_adult_waist_without_turning_jumps(self):
-        # Waist slices from the vanilla Male torso, normalized to 256px.
-        waist = {"south": (88, 166), "north": (88, 168), "east": (90, 154)}
+        # Waist slices from the vanilla Male torso, normalized to 512px.
+        waist = {"south": (176, 332), "north": (176, 336), "east": (180, 308)}
         for prefix, _ in belt_variants():
             observed_centers = []
             for direction, (waist_left, waist_right) in waist.items():
                 path = worn_path(prefix, direction)
                 with Image.open(path) as image:
-                    self.assertEqual((256, 256), image.size, path)
-                    alpha = image.getchannel("A")
+                    self.assertEqual(UPSCALED_APPAREL_SIZE, image.size, path)
+                    alpha = image.getchannel("A").point(
+                        lambda value: 255 if value >= 128 else 0
+                    )
                     left, top, right, bottom = alpha.getbbox()
-                    self.assertAlmostEqual(left, waist_left, delta=6, msg=path)
-                    self.assertAlmostEqual(right, waist_right, delta=6, msg=path)
-                    self.assertLessEqual(bottom - top, 42, path)
-                    waist_row = alpha.crop((left, 177, right, 178))
+                    self.assertAlmostEqual(left, waist_left, delta=12, msg=path)
+                    self.assertAlmostEqual(right, waist_right, delta=12, msg=path)
+                    self.assertLessEqual(bottom - top, 84, path)
+                    waist_row = alpha.crop((left, 354, right, 355))
                     self.assertGreater(sum(waist_row.histogram()[128:]), (right - left) * .8, path)
                     observed_centers.append((top + bottom) / 2)
-            self.assertLessEqual(max(observed_centers) - min(observed_centers), 8, prefix)
+            self.assertLessEqual(max(observed_centers) - min(observed_centers), 16, prefix)
 
     def test_side_belt_pouches_stay_connected(self):
         for prefix, _ in belt_variants():
             path = worn_path(prefix, "east")
             with Image.open(path) as image:
-                solid = image.getchannel("A")
+                solid = image.getchannel("A").point(
+                    lambda value: 255 if value >= 128 else 0
+                )
                 start = solid.tobytes().index(255)
                 ImageDraw.floodfill(solid, (start % solid.width, start // solid.width), 128)
                 self.assertEqual(0, solid.histogram()[255], path)
@@ -409,7 +439,109 @@ class TextureContractTests(unittest.TestCase):
             TEXTURES
             / "Things/Apparel/StealthCloak/apparel_Female_south.png"
         )
-        self.assertEqual(south.read_bytes(), icon.read_bytes())
+        with Image.open(icon) as icon_image, Image.open(south) as south_image:
+            self.assertEqual(UPSCALED_APPAREL_SIZE, icon_image.size)
+            self.assertEqual(UPSCALED_APPAREL_SIZE, south_image.size)
+            self.assertEqual(icon.read_bytes(), south.read_bytes())
+
+    def test_cloak_supports_each_body_type_with_dms_fit_bounds(self):
+        expected = {
+            "Thin": {
+                "south": (150, 146, 362, 472),
+                "east": (104, 142, 356, 474),
+                "north": (141, 148, 371, 488),
+            },
+            "Female": {
+                "south": (101, 132, 406, 486),
+                "east": (83, 132, 354, 486),
+                "north": (106, 132, 406, 487),
+            },
+            "Male": {
+                "south": (108, 150, 404, 478),
+                "east": (90, 128, 380, 464),
+                "north": (106, 150, 406, 474),
+            },
+            "Fat": {
+                "south": (44, 126, 468, 469),
+                "east": (30, 122, 426, 506),
+                "north": (43, 134, 469, 500),
+            },
+            "Hulk": {
+                "south": (76, 98, 436, 510),
+                "east": (58, 102, 420, 512),
+                "north": (78, 104, 434, 512),
+            },
+        }
+        cloak = TEXTURES / "Things/Apparel/StealthCloak"
+        for body, directions in expected.items():
+            for direction, expected_box in directions.items():
+                path = cloak / f"apparel_{body}_{direction}.png"
+                with self.subTest(body=body, direction=direction), Image.open(path) as image:
+                    visible = image.getchannel("A").point(
+                        lambda value: 255 if value >= 128 else 0
+                    )
+                    actual_box = visible.getbbox()
+                    for actual, target in zip(actual_box, expected_box):
+                        self.assertAlmostEqual(actual, target, delta=20, msg=path)
+
+    def test_cloak_covers_reference_body_anchors(self):
+        anchors = {
+            "Thin": {
+                "south": [(228, 229), (280, 229), (228, 303), (281, 303), (229, 362), (282, 362)],
+                "east": [(231, 234), (282, 234), (211, 306), (264, 306), (196, 362), (249, 362)],
+                "north": [(229, 230), (281, 230), (229, 304), (282, 304), (231, 363), (283, 363)],
+            },
+            "Female": {
+                "south": [(220, 221), (289, 221), (221, 304), (286, 304), (208, 370), (303, 370)],
+                "east": [(220, 224), (281, 224), (209, 308), (285, 308), (183, 375), (259, 375)],
+                "north": [(220, 221), (289, 221), (222, 304), (287, 304), (208, 370), (303, 370)],
+            },
+            "Male": {
+                "south": [(201, 232), (304, 232), (203, 306), (303, 306), (213, 364), (296, 364)],
+                "east": [(211, 225), (297, 225), (215, 298), (296, 298), (210, 356), (275, 356)],
+                "north": [(201, 230), (305, 230), (203, 304), (303, 304), (213, 362), (296, 362)],
+            },
+            "Fat": {
+                "south": [(192, 216), (323, 216), (176, 301), (336, 301), (177, 368), (337, 368)],
+                "east": [(182, 220), (312, 220), (162, 308), (315, 308), (171, 376), (323, 376)],
+                "north": [(190, 224), (320, 224), (173, 310), (333, 310), (174, 377), (334, 377)],
+            },
+            "Hulk": {
+                "south": [(184, 205), (326, 205), (182, 312), (326, 312), (201, 396), (306, 396)],
+                "east": [(198, 219), (314, 219), (192, 322), (312, 322), (164, 402), (263, 402)],
+                "north": [(184, 212), (326, 212), (182, 318), (327, 318), (201, 402), (306, 402)],
+            },
+        }
+        cloak = TEXTURES / "Things/Apparel/StealthCloak"
+        for body, directions in anchors.items():
+            for direction, points in directions.items():
+                path = cloak / f"apparel_{body}_{direction}.png"
+                with self.subTest(body=body, direction=direction), Image.open(path) as image:
+                    alpha = image.getchannel("A")
+                    for point in points:
+                        self.assertGreaterEqual(alpha.getpixel(point), 128, (path, point))
+
+    def test_hulk_back_outer_edge_has_no_waist_kink(self):
+        path = TEXTURES / "Things/Apparel/StealthCloak/apparel_Hulk_north.png"
+        with Image.open(path) as image:
+            mask = image.getchannel("A").point(
+                lambda value: 255 if value >= 128 else 0
+            )
+        rows = (280, 320, 360, 400, 440, 460)
+        left = []
+        right = []
+        for y in rows:
+            row_box = mask.crop((0, y, mask.width, y + 1)).getbbox()
+            self.assertIsNotNone(row_box, (path, y))
+            left.append(row_box[0])
+            right.append(row_box[2])
+        for edge in (left, right):
+            slopes = [edge[index + 1] - edge[index] for index in range(len(edge) - 1)]
+            bends = [
+                abs(slopes[index + 1] - slopes[index])
+                for index in range(len(slopes) - 1)
+            ]
+            self.assertLessEqual(max(bends), 6, (edge, slopes, bends))
 
     def test_cloak_shell_stays_behind_the_head(self):
         # Facing north the engine lifts Shell apparel to layer 88, above hair (62) and head (50).
