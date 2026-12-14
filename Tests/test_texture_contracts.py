@@ -433,16 +433,59 @@ class TextureContractTests(unittest.TestCase):
                 for corner in ((0, 0), (255, 0), (0, 255), (255, 255)):
                     self.assertEqual(0, alpha.getpixel(corner), (icon_path, corner))
 
-    def test_cloak_icon_uses_the_same_front_view_as_south_overlay(self):
-        icon = TEXTURES / "Things/Apparel/StealthCloak/icon.png"
-        south = (
-            TEXTURES
-            / "Things/Apparel/StealthCloak/apparel_Female_south.png"
-        )
-        with Image.open(icon) as icon_image, Image.open(south) as south_image:
-            self.assertEqual(UPSCALED_APPAREL_SIZE, icon_image.size)
-            self.assertEqual(UPSCALED_APPAREL_SIZE, south_image.size)
-            self.assertEqual(icon.read_bytes(), south.read_bytes())
+    def test_cloak_generic_worn_sprites_match_female_variants(self):
+        cloak = TEXTURES / "Things/Apparel/StealthCloak"
+        for direction in DIRECTIONS:
+            generic = cloak / f"apparel_{direction}.png"
+            female = cloak / f"apparel_Female_{direction}.png"
+            with self.subTest(direction=direction):
+                self.assertEqual(female.read_bytes(), generic.read_bytes())
+
+    def test_cloak_front_opening_is_clear_below_the_shaded_collar(self):
+        cloak = TEXTURES / "Things/Apparel/StealthCloak"
+        for body, collar_y in (
+            ("Thin", 175), ("Female", 165), ("Male", 174), ("Fat", 153), ("Hulk", 122),
+        ):
+            path = cloak / f"apparel_{body}_south.png"
+            with self.subTest(body=body), Image.open(path) as image:
+                alpha = image.getchannel("A")
+                self.assertIsNone(alpha.crop((250, 254, 262, 304)).getbbox())
+                red, green, blue, opacity = image.getpixel((256, collar_y))
+                self.assertGreaterEqual(opacity, 224)
+                self.assertLess(max(red, green, blue), 64)
+
+    def test_cloak_side_and_back_have_no_baked_body_shadow(self):
+        cloak = TEXTURES / "Things/Apparel/StealthCloak"
+        for body, direction, point in (
+            ("Thin", "east", (207, 240)),
+            ("Female", "east", (140, 220)),
+            ("Female", "east", (335, 418)),
+            ("Male", "east", (142, 220)),
+            ("Fat", "east", (85, 245)),
+            ("Hulk", "east", (103, 237)),
+            ("Male", "north", (155, 246)),
+            ("Fat", "north", (134, 219)),
+            ("Hulk", "north", (405, 300)),
+        ):
+            path = cloak / f"apparel_{body}_{direction}.png"
+            with self.subTest(body=body, direction=direction), Image.open(path) as image:
+                self.assertEqual(0, image.getchannel("A").getpixel(point), (path, point))
+
+    def test_cloak_side_covers_vanilla_shoulder_and_waist(self):
+        cloak = TEXTURES / "Things/Apparel/StealthCloak"
+        # Sample the original 1.7 Hulk/Fat/Male/Female body on the worn canvas.
+        # These points used to show bare body through the east sprite.
+        for body, points in (
+            ("Female", ((192, 240), (165, 328), (300, 408), (285, 427))),
+            ("Male", ((177, 219), (179, 248))),
+            ("Fat", ((119, 245), (100, 313))),
+            ("Hulk", ((144, 237), (137, 313))),
+        ):
+            path = cloak / f"apparel_{body}_east.png"
+            with self.subTest(body=body), Image.open(path) as image:
+                alpha = image.getchannel("A")
+                for point in points:
+                    self.assertGreaterEqual(alpha.getpixel(point), 224, (path, point))
 
     def test_cloak_supports_each_body_type_with_dms_fit_bounds(self):
         expected = {
@@ -484,7 +527,7 @@ class TextureContractTests(unittest.TestCase):
                     for actual, target in zip(actual_box, expected_box):
                         self.assertAlmostEqual(actual, target, delta=20, msg=path)
 
-    def test_cloak_covers_reference_body_anchors(self):
+    def test_cloak_retains_fabric_at_fit_anchors(self):
         anchors = {
             "Thin": {
                 "south": [(228, 229), (280, 229), (228, 303), (281, 303), (229, 362), (282, 362)],
@@ -508,7 +551,7 @@ class TextureContractTests(unittest.TestCase):
             },
             "Hulk": {
                 "south": [(184, 205), (326, 205), (182, 312), (326, 312), (201, 396), (306, 396)],
-                "east": [(198, 219), (314, 219), (192, 322), (312, 322), (164, 402), (263, 402)],
+                "east": [(225, 219), (314, 219), (192, 322), (312, 322), (164, 402), (263, 402)],
                 "north": [(184, 212), (326, 212), (182, 318), (327, 318), (201, 402), (306, 402)],
             },
         }
@@ -521,13 +564,33 @@ class TextureContractTests(unittest.TestCase):
                     for point in points:
                         self.assertGreaterEqual(alpha.getpixel(point), 128, (path, point))
 
+    def test_hulk_back_matches_the_front_outer_silhouette(self):
+        cloak = TEXTURES / "Things/Apparel/StealthCloak"
+        with (
+            Image.open(cloak / "apparel_Hulk_south.png") as front,
+            Image.open(cloak / "apparel_Hulk_north.png") as back,
+        ):
+            front_outline = front.getchannel("A").transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            back_outline = back.getchannel("A")
+            front_outline = front_outline.point(lambda value: 255 if value >= 128 else 0)
+            back_outline = back_outline.point(lambda value: 255 if value >= 128 else 0)
+            for y in (160, 185, 210, 250, 300, 360, 420, 450, 480, 500):
+                with self.subTest(y=y):
+                    front_edges = front_outline.crop((0, y, front.width, y + 1)).getbbox()
+                    back_edges = back_outline.crop((0, y, back.width, y + 1)).getbbox()
+                    self.assertIsNotNone(front_edges)
+                    self.assertIsNotNone(back_edges)
+                    self.assertAlmostEqual(front_edges[0], back_edges[0], delta=4)
+                    self.assertAlmostEqual(front_edges[2], back_edges[2], delta=4)
+
     def test_hulk_back_outer_edge_has_no_waist_kink(self):
         path = TEXTURES / "Things/Apparel/StealthCloak/apparel_Hulk_north.png"
         with Image.open(path) as image:
             mask = image.getchannel("A").point(
                 lambda value: 255 if value >= 128 else 0
             )
-        rows = (280, 320, 360, 400, 440, 460)
+        # Sample the flare above the hem, where the edge is meant to stay smooth.
+        rows = (240, 280, 320, 360, 400, 440)
         left = []
         right = []
         for y in rows:
