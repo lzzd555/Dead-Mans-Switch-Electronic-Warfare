@@ -6,6 +6,6 @@
 	<InstallDMS_EW_BiosyntheticBrain.jobString>正在安装生物合成脑。</InstallDMS_EW_BiosyntheticBrain.jobString>
 
 	<RemoveDMS_EW_BiosyntheticBrain.label>摘除生物合成脑</RemoveDMS_EW_BiosyntheticBrain.label>
-	<RemoveDMS_EW_BiosyntheticBrain.description>摘除生物合成脑。天然大脑恢复功能，植入物完好取回。</RemoveDMS_EW_BiosyntheticBrain.description>
+	<RemoveDMS_EW_BiosyntheticBrain.description>安全摘除生物合成脑并恢复宿主原有神经机能，植入物完好取回。</RemoveDMS_EW_BiosyntheticBrain.description>
 	<RemoveDMS_EW_BiosyntheticBrain.jobString>正在摘除生物合成脑。</RemoveDMS_EW_BiosyntheticBrain.jobString>
 </LanguageData>

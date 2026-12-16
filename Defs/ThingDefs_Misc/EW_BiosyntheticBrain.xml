@@ -14,7 +14,7 @@
 		<defName>DMS_EW_BiosyntheticBrain</defName>
 		<label>biosynthetic brain</label>
 		<labelNoun>a biosynthetic brain</labelNoun>
-		<description>An installed biosynthetic brain. A complete electronic brain replacing the natural one entirely: its all-electronic cognitive core blunts pain, halves the drain of rest, and lifts consciousness by 50%; an integrated datalink grants mechanitor users twenty extra points of control bandwidth; an integrated intrusion suite grants the System Crash ability.\n\nLike all biosynthetic organs, it periodically triggers synthetic rejection.</description>
+		<description>An installed biosynthetic brain. A complete electronic brain replacing the natural one: its all-electronic cognitive core sharply elevates consciousness, blunts pain, and greatly reduces rest drain, while its solid artificial structure boosts brain durability and prevents bleeding or permanent brain injury; an integrated datalink grants mechanitors extra control bandwidth, and an onboard intrusion suite grants the System Crash ability.\n\nLike all biosynthetic organs, it periodically triggers synthetic rejection.</description>
 		<descriptionHyperlinks>
 			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
 		</descriptionHyperlinks>
@@ -61,7 +61,7 @@
 	<ThingDef ParentName="DMS_SyntheticOrganBase">
 		<defName>DMS_EW_BiosyntheticBrain</defName>
 		<label>biosynthetic brain</label>
-		<description>A complete electronic brain built around two wetware computers, interconnected with precious-metal conductive fibers. When installed it replaces the natural brain entirely, granting expanded mechanitor bandwidth, consciousness raised by 50%, blunted pain and a halved drain of rest.\n\nIts core architecture derives from experimental data accumulated during development of the "Ghost" platform. The surviving calibration records note that the ██ subjects who provided its baseline neural maps left their consent pages blank, and that batch numbering begins at ██ — no earlier serial appears in any ledger. The organ itself sits on the restricted register: nothing from that research has ever been cleared for release.\n\nLike all biosynthetic organs, it is periodically rejected by the host's immune system; treat episodes with neuroglue.</description>
+		<description>A complete electronic brain built around two wetware computers interconnected with precious-metal conductive fibers. Installed in place of the natural brain, it sharply elevates consciousness, blunts pain, and greatly reduces rest drain, while its solid artificial structure offers higher durability and protection against bleeding or permanent brain injury; an integrated datalink grants mechanitors expanded control bandwidth, and an onboard intrusion suite grants the System Crash ability.\n\nIts core architecture stems from trial data gathered during the "Ghost" program. Surviving calibration records show that the ██ test subjects who supplied its baseline neural maps never signed a consent form; recorded production batches also start straight at batch ██, with no trace of any earlier serials. The technology remains on the sealed register and has never been cleared for public release.\n\nLike all biosynthetic organs, it is periodically rejected by the host's immune system; treat episodes with neuroglue.</description>
 		<descriptionHyperlinks>
 			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
 			<RecipeDef>InstallDMS_EW_BiosyntheticBrain</RecipeDef>
@@ -114,7 +114,7 @@
 	<RecipeDef ParentName="SurgeryRemoveImplantBase">
 		<defName>RemoveDMS_EW_BiosyntheticBrain</defName>
 		<label>remove biosynthetic brain</label>
-		<description>Remove a biosynthetic brain. The natural brain resumes its function and the implant is recovered intact.</description>
+		<description>Safely remove a biosynthetic brain and restore the host's original neural function; the implant is recovered intact.</description>
 		<descriptionHyperlinks>
 			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
 		</descriptionHyperlinks>
@@ -125,7 +125,7 @@
 	<Fortified.FFF_InfoDef>
 		<defName>DMS_EW_Info_BiosyntheticBrain</defName>
 		<label>biosynthetic brain</label>
-		<description>A complete electronic brain that replaces the natural brain.\n\n- Part efficiency 150%, consciousness +50%\n- Pain -10%, rest fall rate -50%\n- Mechanitor bandwidth +20 (mechlink holders only)\n- Part hit points 20\n\nLike all biosynthetic organs it triggers synthetic rejection about once every 40 days; each episode lasts 5 days and is cured instantly by one dose of neuroglue. Never amputate: removing the brain itself kills instantly — use the implant-removal surgery instead, which recovers the item.</description>
+		<description>A complete electronic brain that replaces the natural brain.\n\n- Part efficiency 150%, consciousness +50%\n- Pain -10%, rest fall rate -50%\n- Mechanitor bandwidth +20 (mechlink holders only)\n- Part hit points 20 (solid artificial structure: no bleeding or permanent brain injury)\n- Grants the System Crash ability while installed\n\nLike all biosynthetic organs it triggers synthetic rejection about once every 40 days; each episode lasts 5 days and is cured instantly by one dose of neuroglue. Never amputate: removing the brain itself kills instantly — use the biosynthetic-brain removal surgery instead, which recovers the item intact.</description>
 		<displayPriority>850</displayPriority>
 		<hyperlinks>
 			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>

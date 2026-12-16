@@ -150,7 +150,7 @@
 
 	<!-- 系统过载（2026-12-09 用户定稿，同日改全件瘫痪）：对敌对目标的一次骇入打击，冷却 4 小时（10000 ticks）、
 	     射程 22、前摇 2 秒（随瞄准时间系数缩短），LOS 必需。机械体眩晕 30 秒；血肉敌人的全部合法义体
-	     瘫痪 1 小时（部位效率钉在 1%，同部位多件共享一个瘫痪件）并立即点燃。作业名 DMS_EW_SystemCrash
+	     瘫痪 20 秒（部位效率钉在 1%，同部位多件共享一个瘫痪件）并立即点燃。作业名 DMS_EW_SystemCrash
 	     在斗篷的静默施放列表里：全程不破隐。持有者：Ghost（PawnKindDef.abilities，旧存档由
 	     CompEWIndependentAgent 回填）与生物合成脑携带者（HediffComp_EWAbilityGranter）。
 	     仅征召状态显示按钮（displayGizmoWhileUndrafted=false，与光学迷彩/长跳同口径）。
@@ -158,7 +158,7 @@
 	<AbilityDef>
 		<defName>DMS_EW_Ability_SystemCrash</defName>
 		<label>system crash</label>
-		<description>Force a hostile intrusion into the target's systems. An enemy mechanoid is stunned for 30 seconds; an enemy with prosthetics has every one of them pinned at 1% efficiency for an hour and is immediately set on fire. The cast is silent and never breaks the tactical stealth cloak.</description>
+		<description>Force a hostile intrusion into the target's systems. An enemy mechanoid is stunned for 30 seconds; an enemy fitted with industrial-tech or higher replacement prosthetics has every such prosthetic pinned at 1% part efficiency for 20 seconds and is immediately set on fire. The cast is silent and never breaks the tactical stealth cloak.</description>
 		<iconPath>UI/Ability/Ghost_SystemCrash</iconPath>
 		<jobDef>DMS_EW_SystemCrash</jobDef>
 		<cooldownTicksRange>10000</cooldownTicksRange>

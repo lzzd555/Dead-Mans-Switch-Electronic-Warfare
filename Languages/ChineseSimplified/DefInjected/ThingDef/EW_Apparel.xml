@@ -3,53 +3,53 @@
      为解析后 def 的嵌套路径（DefInjectionData 支持列表索引）。 -->
 <LanguageData>
 	<DMS_EW_Belt_FireControl.label>火控协同无人机腰带</DMS_EW_Belt_FireControl.label>
-	<DMS_EW_Belt_FireControl.description>写入了火控协同程序的信标无人机发射腰带。释放的无人机悬停在目标位置上空，在其 12 格光环内为友军提供火控数据链与弹道修正：瞄准时间 ×0.7，远程武器冷却 ×0.75，射击精度 +3。数据链以友方应答机为钥，绝不增益敌方。</DMS_EW_Belt_FireControl.description>
+	<DMS_EW_Belt_FireControl.description>预装火控协同程序的信标无人机发射腰带。部署后无人机悬停在目标上空，展开火控数据链光环，显著缩短范围内己方机械体的瞄准与射击间隔并提升射击精度；存续期间可随时转移悬停位置。\n\n数据链以友方应答机为钥，绝不增益敌方；研究「脑机科技」后可扩展至有机友军。</DMS_EW_Belt_FireControl.description>
 	<DMS_EW_Belt_FireControl.verbs.0.label>部署无人机</DMS_EW_Belt_FireControl.verbs.0.label>
 	<DMS_EW_Belt_FireControl.comps.2.chargeNoun>充能</DMS_EW_Belt_FireControl.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_Jamming.label>频谱阻塞无人机腰带</DMS_EW_Belt_Jamming.label>
-	<DMS_EW_Belt_Jamming.description>写入了频谱阻塞程序的信标无人机发射腰带。释放的无人机在其 12 格光环内施放大范围频谱压制，干扰射控与观瞄：瞄准时间 ×1.5，远程武器冷却 ×1.5，射击精度 -5。适合压在敌方重火力集群附近。「协同式识别」之前光环不分敌我，别罩住己方机械体。</DMS_EW_Belt_Jamming.description>
+	<DMS_EW_Belt_Jamming.description>预装频谱阻塞程序的信标无人机发射腰带。部署后无人机悬停在目标上空，施放广域电磁干扰与观瞄致盲，大幅拖慢范围内机械体的瞄准与射速并削弱射击精度，适合压制敌方远程火力集群；存续期间可随时转移悬停位置。\n\n初期仅作用于机械体，且在研究「协同式识别」前不分敌我；研究「脑机科技」后可扩展至有机单位。</DMS_EW_Belt_Jamming.description>
 	<DMS_EW_Belt_Jamming.verbs.0.label>部署无人机</DMS_EW_Belt_Jamming.verbs.0.label>
 	<DMS_EW_Belt_Jamming.comps.2.chargeNoun>充能</DMS_EW_Belt_Jamming.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_ServoLock.label>伺服锁死无人机腰带</DMS_EW_Belt_ServoLock.label>
-	<DMS_EW_Belt_ServoLock.description>写入了伺服锁死程序的信标无人机发射腰带。释放的无人机在其 12 格光环内投射谐波场，锁滞关节伺服：近战攻击冷却 ×2，意识与移动被压制至最高 40%。强力的反冲锋控场——「协同式识别」之前不分敌我，避开己方近战机械体的交战区。</DMS_EW_Belt_ServoLock.description>
+	<DMS_EW_Belt_ServoLock.description>预装伺服锁死程序的信标无人机发射腰带。部署后无人机悬停在目标上空，投射谐波干扰场令范围内机械体的关节伺服持续卡滞，大幅拖慢近战攻击并严重压制其意识与移动能力，是高效的反冲锋控场手段；存续期间可随时转移悬停位置。\n\n初期仅作用于机械体，且在研究「协同式识别」前不分敌我；研究「脑机科技」后可扩展至有机单位。</DMS_EW_Belt_ServoLock.description>
 	<DMS_EW_Belt_ServoLock.verbs.0.label>部署无人机</DMS_EW_Belt_ServoLock.verbs.0.label>
 	<DMS_EW_Belt_ServoLock.comps.2.chargeNoun>充能</DMS_EW_Belt_ServoLock.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_ElectroFear.label>电子惊惧无人机腰带</DMS_EW_Belt_ElectroFear.label>
-	<DMS_EW_Belt_ElectroFear.description>写入了惊惧脉冲程序的信标无人机发射腰带。释放的无人机抵达目标位置后立即引爆 7 格半径的电磁惊惧波，使受影响的机械单位恐惧逃散 10 秒。「协同式识别」之前脉冲不分敌我，波及范围内所有机械体。</DMS_EW_Belt_ElectroFear.description>
+	<DMS_EW_Belt_ElectroFear.description>预装电子惊惧程序的信标无人机发射腰带。无人机抵达目标位置后立即引爆电磁惊惧脉冲并自毁，不留场悬停，令范围内受影响的机械体短暂陷入恐惧逃散，适合打乱敌方阵型或化解危局。\n\n初期仅作用于机械体，且在研究「协同式识别」前不分敌我；研究「脑机科技」后可扩展至有机单位。</DMS_EW_Belt_ElectroFear.description>
 	<DMS_EW_Belt_ElectroFear.verbs.0.label>部署无人机</DMS_EW_Belt_ElectroFear.verbs.0.label>
 	<DMS_EW_Belt_ElectroFear.comps.2.chargeNoun>充能</DMS_EW_Belt_ElectroFear.comps.2.chargeNoun>
 
 	<DMS_EW_Belt_Decoy.label>诱饵无人机腰带</DMS_EW_Belt_Decoy.label>
-	<DMS_EW_Belt_Decoy.description>写入了诱饵信号程序的信标无人机发射腰带。释放的重甲无人机在存续期间持续广播高优先级伪装信号，强制周围 15 格内的敌对机械体优先攻击它。内置协同式识别，从出厂起就不会牵引己方单位；研究「脑机科技」后可扩展至有机敌军。</DMS_EW_Belt_Decoy.description>
+	<DMS_EW_Belt_Decoy.description>预装诱饵信号程序的信标无人机发射腰带。部署后释放一架重甲诱饵无人机悬停在目标上空，持续广播高优先级伪装威胁信号，强制周围敌对机械体优先向其开火或接战，能够承受远程与近战火力；存续期间可随时转移悬停位置。\n\n内置协同式识别，出厂起便只牵引敌对单位、绝不干扰己方；研究「脑机科技」后可扩展至有机敌军。</DMS_EW_Belt_Decoy.description>
 	<DMS_EW_Belt_Decoy.verbs.0.label>部署无人机</DMS_EW_Belt_Decoy.verbs.0.label>
 	<DMS_EW_Belt_Decoy.comps.2.chargeNoun>充能</DMS_EW_Belt_Decoy.comps.2.chargeNoun>
 
 	<DMS_EW_Lance_ServoFuser.label>伺服熔断器</DMS_EW_Lance_ServoFuser.label>
-	<DMS_EW_Lance_ServoFuser.description>贴身向单个机械体注入不可逆的伺服降频病毒：命中瞬间目标强制停机 1 秒，移动与视觉同时被压至 73%，随后线性衰减——常规机械体 1 分钟后压至 10%，彻底瘫痪倒地。\n\n超重型机械体的抵抗更强，需 3 分钟才能压制完成；对已感染目标再次注入，严重度立即 +0.5。仅可使用一次。</DMS_EW_Lance_ServoFuser.description>
+	<DMS_EW_Lance_ServoFuser.description>贴身向单个机械体注入不可逆的伺服降频病毒：命中瞬间强制目标短暂停机，随即持续压制其移动与视觉能力，直至彻底瘫痪倒地。\n\n超重型机械体的抵抗更强，彻底瘫痪所需时间更长；对已感染目标重复注入会大幅加快瘫痪进程。一次性消耗品，用后即毁。</DMS_EW_Lance_ServoFuser.description>
 	<DMS_EW_Lance_ServoFuser.verbs.0.label>注入伺服降频病毒</DMS_EW_Lance_ServoFuser.verbs.0.label>
 	<DMS_EW_Lance_ServoFuser.comps.2.chargeNoun>充能</DMS_EW_Lance_ServoFuser.comps.2.chargeNoun>
 
 	<DMS_EW_Lance_ProtocolOverrider.label>逻辑狂暴器</DMS_EW_Lance_ProtocolOverrider.label>
-	<DMS_EW_Lance_ProtocolOverrider.description>贴身向单个机械体发射协议覆写脉冲：命中瞬间目标强制停机 1 秒，随后阵营保持不变，但立即无差别狂暴开火（优先攻击视野内最近的任何单位，包括其原本的友军），同时火控超频（瞄准时间 ×0.8、远程冷却 ×0.8）。\n\n对常规机械体永久生效；超重型机械体仅能维持 1 分钟。仅可使用一次。</DMS_EW_Lance_ProtocolOverrider.description>
+	<DMS_EW_Lance_ProtocolOverrider.description>贴身向单个机械体发射协议覆写脉冲：命中瞬间强制目标短暂停机，随后其阵营保持不变，但会陷入无差别狂暴，攻击视野内最近的任何单位（包括其原本的友军），同时火控系统超频，瞄准与射击速度大幅加快。\n\n对常规机械体永久生效；超重型机械体会在一段时间后恢复正常。一次性消耗品，用后即毁。</DMS_EW_Lance_ProtocolOverrider.description>
 	<DMS_EW_Lance_ProtocolOverrider.verbs.0.label>覆写目标协议</DMS_EW_Lance_ProtocolOverrider.verbs.0.label>
 	<DMS_EW_Lance_ProtocolOverrider.comps.2.chargeNoun>充能</DMS_EW_Lance_ProtocolOverrider.comps.2.chargeNoun>
 
 	<DMS_EW_Lance_OpticMarker.label>光学弱点标记枪</DMS_EW_Lance_OpticMarker.label>
-	<DMS_EW_Lance_OpticMarker.description>以战术光学模块改装的 DMS 远程弱点指示器。可在 50 格内锁定视线中的任意单位（所有单位皆可），在 60 秒内持续高亮其结构弱点：承伤率 +50%。共有 2 次充能，耗尽后销毁。</DMS_EW_Lance_OpticMarker.description>
+	<DMS_EW_Lance_OpticMarker.description>以战术光学模块改装的 DMS 远程弱点指示器。可远距离锁定视线中的任意单位（机械体与有机生物皆可），在一段时间内持续高亮其结构弱点，使其承受的伤害大幅提高。\n\n装有有限次数的充能，耗尽后自动销毁。</DMS_EW_Lance_OpticMarker.description>
 	<DMS_EW_Lance_OpticMarker.verbs.0.label>标记光学弱点</DMS_EW_Lance_OpticMarker.verbs.0.label>
 	<DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>充能</DMS_EW_Lance_OpticMarker.comps.2.chargeNoun>
 
 	<DMS_EW_Lance_TurretHijacker.label>炮塔接管发射器</DMS_EW_Lance_TurretHijacker.label>
-	<DMS_EW_Lance_TurretHijacker.description>一次性手持电子战发射器，调谐至自动防御塔控制频段。可在 45 格内锁定视线中的任意敌方非手动操作炮塔，在 4 秒静默数据链覆写后将其永久转为己方阵营（穿戴战术隐身斗篷时施放不会破隐）。仅可使用一次。</DMS_EW_Lance_TurretHijacker.description>
+	<DMS_EW_Lance_TurretHijacker.description>调谐至自动防御塔控制频段的便携电子战发射器。可远距离锁定视线中的任意敌方非手动操作炮塔，经由静默数据链覆写将其永久转为己方阵营，并可单独唤醒接管休眠中的自动炮塔；穿戴战术隐身斗篷时施放不会破隐。\n\n一次性消耗品，用后即毁。</DMS_EW_Lance_TurretHijacker.description>
 	<DMS_EW_Lance_TurretHijacker.verbs.0.label>接管敌方炮塔</DMS_EW_Lance_TurretHijacker.verbs.0.label>
 	<DMS_EW_Lance_TurretHijacker.comps.2.chargeNoun>充能</DMS_EW_Lance_TurretHijacker.comps.2.chargeNoun>
 
 	<DMS_EW_Apparel_StealthCloak.label>战术隐身斗篷</DMS_EW_Apparel_StealthCloak.label>
-	<DMS_EW_Apparel_StealthCloak.description>这从来不是一件伪装衣物，而是奈良重工为渗透作战打造的单兵电子战系统：塑钢纤维织物之下，自适应光学迷彩持续管理着穿戴者的全部信号特征——可见光、热辐射与电磁泄露。\n\n征召状态下，系统需要 10 秒完成光学重构，随后保持常驻隐身；只要静默移动或原地待命、且没有敌方传感器进入警戒圈（普通单位 7 格，MG-KM「幽灵」凭借低热信号与光学同步率将其压缩至 4 格），隐身便持续有效。开火、使用技能或配件、执行任何其他作业都会引发特征爆发，立即破隐并重启周期——唯有骇入是例外：骇入作业、幽灵的骇入/开锁与腰带无人机施放全部经由静默数据链进行，从不出声。\n\n对 MG-KM「幽灵」而言，长时间穿戴还会更进一步：织入织物的战术数据链与其机体持续互相校准，「电子战术协同」随之积累成长——这份成长专属幽灵，其他穿戴者无从受益。但无论穿在谁身上，若隐身终究失败，这层织物仍能为躯干、双腿、双手与颈部提供坚实防护——渗透装备的最后一条守则，是给失手的那一天留一条退路。</DMS_EW_Apparel_StealthCloak.description>
+	<DMS_EW_Apparel_StealthCloak.description>与其说这是一件伪装斗篷，不如说它是奈良重工专为渗透作战研制的单兵电子战装备。塑钢纤维织物内衬着自适应光学迷彩层，能够实时抑制穿戴者的可见光、热辐射与电磁信号泄露。\n\n征召状态下，系统经短暂光学重构后即可保持常驻隐身；只要静默移动或原地待命、且没有敌方单位踏入警戒圈（MG-KM「幽灵」凭借低热信号与光学同步率可进一步缩小警戒范围），隐身便持续有效。开火、使用多数技能或配件、执行其他作业都会引发特征爆发，立即破隐并重新重构——唯独静默数据链与无声支援动作例外：骇入作业、幽灵的骇入/开锁与救援背人、腰带无人机部署、炮塔接管发射器以及「系统过载」均不会破隐。\n\n对 MG-KM「幽灵」而言，长时间穿戴还会更进一步：织入织物的战术数据链与其机体持续互相校准，「电子战术协同」随之积累成长——这份成长专属幽灵，其他穿戴者无从受益。但无论穿在谁身上，若隐身终究失败，这层织物仍能为躯干、双腿、双手与颈部提供坚实防护——渗透装备的最后一条守则，是给失手的那一天留一条退路。</DMS_EW_Apparel_StealthCloak.description>
 
 	<DMS_EW_Apparel_MechSyncWristband.label>机械指挥同步手环</DMS_EW_Apparel_MechSyncWristband.label>
-	<DMS_EW_Apparel_MechSyncWristband.description>腕戴式指挥同步器。由己方单位穿戴时，机械体可以在穿戴者周围 25 格内接受指令——对所有御械师的机械体生效，不限于某一位。\n\n注意：它只扩大机械体接受指令的范围，不能替代御械师；御械师无法指挥机械体时，机械体仍然无法被征召。</DMS_EW_Apparel_MechSyncWristband.description>
+	<DMS_EW_Apparel_MechSyncWristband.description>腕戴式指挥同步器。由己方单位穿戴时，机械体可在穿戴者周围区域内接受指令——对所有御械师的机械体生效，不限于某一位。\n\n注意：它只扩大机械体接受指令的范围，不能替代御械师；御械师无法指挥机械体时，机械体仍然无法被征召。</DMS_EW_Apparel_MechSyncWristband.description>
 </LanguageData>

@@ -122,7 +122,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_FireControl</defName>
 		<label>Fire-control drone belt</label>
-		<description>A beacon-drone launcher belt preloaded with fire-control programming. Its drone hovers over the target spot and feeds a fire-control datalink and ballistic corrections to friendly units in its 12-cell aura: aiming time ×0.7, ranged weapon cooldown ×0.75, shooting accuracy +3. The datalink keys on friendly transponders and never boosts hostiles.</description>
+		<description>A beacon-drone launcher belt preloaded with fire-control programming. Its drone hovers over the target spot and projects a fire-control datalink aura that speeds up aiming and follow-up shots while sharpening shooting accuracy for friendly mechanoids below; it can be relocated while active.\n\nThe datalink keys on friendly transponders and never boosts hostiles. Researching Brain-Machine Interface extends the aura to organic friendlies.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_FireControl</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -147,7 +147,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_Jamming</defName>
 		<label>Spectrum jamming drone belt</label>
-		<description>A beacon-drone launcher belt preloaded with spectrum-jamming programming. Its drone blankets its 12-cell aura in wide-spectrum suppression, degrading fire control and optics: aiming time ×1.5, ranged cooldown ×1.5, shooting accuracy -5. Best dropped near enemy fire clusters. Before Cooperative Identification the field cannot tell friend from foe — keep it off your own mechs.</description>
+		<description>A beacon-drone launcher belt preloaded with spectrum-jamming programming. Its drone hovers over the target spot and blankets the area in wide-spectrum jamming and sensor dazzle, slowing aiming and follow-up shots while degrading shooting accuracy for mechanoids below — ideal for suppressing enemy fire clusters. It can be relocated while active.\n\nInitially affects mechanoids only and cannot tell friend from foe until Cooperative Identification is researched; Brain-Machine Interface extends the field to organic units.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_Jammer</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -166,7 +166,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_ServoLock</defName>
 		<label>Servo-lock drone belt</label>
-		<description>A beacon-drone launcher belt preloaded with servo-lock programming. Its drone projects a harmonic field across its 12-cell aura, seizing joint servos: melee cooldown ×2, consciousness and moving suppressed to at most 40%. A powerful anti-charge control zone — before Cooperative Identification it cannot tell friend from foe, so keep it clear of your own melee mechs.</description>
+		<description>A beacon-drone launcher belt preloaded with servo-lock programming. Its drone hovers over the target spot and projects a harmonic interference field that seizes the joint servos of mechanoids below, heavily slowing melee attacks and severely suppressing consciousness and movement — an effective anti-charge control zone. It can be relocated while active.\n\nInitially affects mechanoids only and cannot tell friend from foe until Cooperative Identification is researched; Brain-Machine Interface extends the field to organic units.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_ServoLock</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -186,7 +186,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_ElectroFear</defName>
 		<label>Electro-fear drone belt</label>
-		<description>A beacon-drone launcher belt preloaded with fear-pulse programming. Its drone detonates a 7-cell electromagnetic fear pulse on arrival, sending affected mechanoids fleeing in terror for 10 seconds. Before Cooperative Identification the pulse catches every mechanoid in range, allies included.</description>
+		<description>A beacon-drone launcher belt preloaded with electro-fear programming. Upon reaching the target spot, its drone immediately detonates an electromagnetic fear pulse and destroys itself without hovering, sending affected mechanoids fleeing in brief terror — ideal for breaking enemy formations or buying breathing room.\n\nInitially affects mechanoids only and cannot tell friend from foe until Cooperative Identification is researched; Brain-Machine Interface extends the pulse to organic units.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_ElectroFear</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -210,7 +210,7 @@
 	<ThingDef ParentName="DMS_EW_BeltBase">
 		<defName>DMS_EW_Belt_Decoy</defName>
 		<label>Decoy drone belt</label>
-		<description>A beacon-drone launcher belt preloaded with decoy-signature programming. Its armored drone broadcasts a high-priority spoofed signature for its whole lifespan, forcing hostile mechanoids within 15 cells to prioritize attacking it. The built-in cooperative identification keeps the taunt off your own units from day one; Brain-Machine Interface extends it to organic hostiles.</description>
+		<description>A beacon-drone launcher belt preloaded with decoy-signature programming. Its armored drone hovers over the target spot and broadcasts a high-priority spoofed threat signature, forcing nearby hostile mechanoids to prioritize attacking it while soaking both ranged and melee fire; it can be relocated while active.\n\nBuilt-in cooperative identification ensures it only draws hostile fire from day one and never distracts your own units; Brain-Machine Interface extends the taunt to organic hostiles.</description>
 		<graphicData>
 			<texPath>Things/Apparel/DroneBelt_EW/Belt_Decoy</texPath>
 			<graphicClass>Graphic_Single</graphicClass>

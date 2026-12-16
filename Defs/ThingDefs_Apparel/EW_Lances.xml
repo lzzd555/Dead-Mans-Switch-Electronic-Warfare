@@ -80,7 +80,7 @@
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_ServoFuser</defName>
 		<label>Servo fuser</label>
-		<description>Injects an irreversible servo down-clocking virus into a single adjacent mechanoid. The hit forces a 1-second halt; movement and sight are instantly throttled to 73% and decay linearly from there — after one minute a regular mechanoid is ground down to 10% and collapses, downed and finished.\n\nUltraheavy mechanoids resist for the full three minutes. Re-injecting an infected target raises severity by +0.5 instantly. Single use.</description>
+		<description>Injects an irreversible servo down-clocking virus into a single adjacent mechanoid. The hit briefly halts the target, then progressively degrades its movement and sight until it collapses completely.\n\nUltraheavy mechanoids resist longer; re-injecting an already infected target sharply accelerates the collapse. Single use; destroyed when spent.</description>
 		<graphicData>
 			<texPath>Things/Apparel/EW_Lance/Lance_ServoFuser</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -140,7 +140,7 @@
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_ProtocolOverrider</defName>
 		<label>Logic berserker</label>
-		<description>Fires a protocol-override pulse into a single adjacent mechanoid. The hit forces a 1-second halt; the target keeps its colors but immediately goes indiscriminately berserk (preferring the nearest unit in sight, allies included) while its fire control overclocks (aiming ×0.8, ranged cooldown ×0.8).\n\nPermanent on regular mechanoids; ultraheavy mechs shake it off after one minute. Single use.</description>
+		<description>Fires a protocol-override pulse into a single adjacent mechanoid. The hit briefly halts the target; it keeps its faction but immediately goes indiscriminately berserk, attacking the nearest unit in sight — former allies included — while its fire control overclocks for faster aiming and follow-up shots.\n\nPermanent on regular mechanoids; ultraheavy mechanoids recover after a while. Single use; destroyed when spent.</description>
 		<graphicData>
 			<texPath>Things/Apparel/EW_Lance/Lance_ProtocolOverrider</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -198,7 +198,7 @@
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_OpticMarker</defName>
 		<label>Optical weakness marker gun</label>
-		<description>A long-range DMS tactical laser designator adapted from lance-class optics. Locks onto any unit in line of sight within 50 cells, projecting structural weak-point telemetry for 60 seconds: +50% incoming damage. Has 2 charges and is destroyed when empty.</description>
+		<description>A long-range DMS tactical laser designator adapted from lance-class optics. Locks onto any unit in line of sight — mechanoid or organic — and highlights its structural weak points for a period, causing it to take heavily increased damage.\n\nCarries limited charges and is destroyed when empty.</description>
 		<graphicData>
 			<texPath>Things/Apparel/EW_Lance/Lance_OpticMarker</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -265,7 +265,7 @@
 	<ThingDef ParentName="DMS_EW_LanceBase">
 		<defName>DMS_EW_Lance_TurretHijacker</defName>
 		<label>Turret override emitter</label>
-		<description>A single-shot handheld electronic-warfare emitter tuned to automated turret command frequencies. Locks onto any hostile automated (non-manual) turret in line of sight within 45 cells and completes a 4-second silent datalink override without breaking stealth cloak, permanently transferring the turret to your faction.\n\nSingle use.</description>
+		<description>A portable electronic-warfare emitter tuned to automated turret command frequencies. Locks onto any hostile automated (non-manual) turret in line of sight at range and runs a silent datalink override without breaking stealth cloak, permanently transferring the turret to your faction — even separating and activating dormant automated turrets on its own.\n\nSingle use; destroyed when spent.</description>
 		<graphicData>
 			<texPath>Things/Apparel/EW_Lance/Lance_TurretHijacker</texPath>
 			<graphicClass>Graphic_Single</graphicClass>

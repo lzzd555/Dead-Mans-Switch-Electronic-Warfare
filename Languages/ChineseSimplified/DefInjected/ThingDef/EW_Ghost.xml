@@ -2,7 +2,7 @@
 <!-- Ghost（幽灵）种族中文化。 -->
 <LanguageData>
 	<DMS_Mech_Ghost.label>幽灵</DMS_Mech_Ghost.label>
-	<DMS_Mech_Ghost.description>奈良重工 MG 序列「幽灵」——电子战与渗透特化的特种作战人形机兵。搭载双核高阶湿件神经计算机，可完全脱离御械师指挥链独立遂行渗透斩首任务；低热信号与自适应光学同步率使其穿戴战术隐身斗篷时的暴露半径更小，并通过穿戴积累「电子战术协同」持续成长。其研发档案已列为 N 级封存：仅存片段提及 ██████ 神经织网试验、受试者 ██% 的损耗率，以及一段自所有记录中删去的 ██████ 阶段。长期观察记录评定：其认知与交流能力达到、乃至超越人类基准。</DMS_Mech_Ghost.description>
+	<DMS_Mech_Ghost.description>奈良重工 MG 序列「幽灵」——电子战与渗透特化的特种作战人形机兵。搭载高阶湿件神经计算机与 AI 人格核心，不仅可完全脱离御械师指挥链独立作战、自行承接殖民地各项事务与远征驾驶，更具备独立御械能力，可直接指挥其他机械体协同行动。\n\n机体配备主动光学迷彩、战术长跳、门禁骇入、静默救援与系统过载等渗透电子战套件；其低热信号与自适应光学同步率不仅能压缩战术隐身斗篷的暴露警戒范围，还能在长期穿戴中积累「电子战术协同」持续成长。\n\n其研发档案已被列为 N 级封存，外界仅能拼凑出零星残片：记录中仍隐约可见 ██████ 神经织网试验与高达 ██% 的受试者损耗率，而涉及 ██████ 阶段的内容则整段缺失。在残存的交付评估页末尾，只留有一句结语：该机型的认知与交流表现已达到、乃至超越人类基准。</DMS_Mech_Ghost.description>
 	<DMS_Mech_Ghost.tools.left_fist.label>左手</DMS_Mech_Ghost.tools.left_fist.label>
 	<DMS_Mech_Ghost.tools.right_fist.label>右手</DMS_Mech_Ghost.tools.right_fist.label>
 </LanguageData>

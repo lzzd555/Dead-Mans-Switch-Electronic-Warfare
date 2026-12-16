@@ -6,7 +6,7 @@
 	<ThingDef ParentName="ResourceBase">
 		<defName>DMS_EW_BeaconDrone</defName>
 		<label>beacon drone</label>
-		<description>A compact, unprogrammed tactical beacon drone used to reload and assemble electronic warfare drone belts. Every belt writes the mission program into its onboard payload at launch: drones fly to a spot within 45 cells, hold position for 45 seconds, and can be selected and relocated afterwards (25 cells per hop, 10-second cooldown).\n\nEarly drones only recognize mechanoid signals — Brain-Machine Interface extends every drone's field to organic units.</description>
+		<description>An unprogrammed micro-drone used to assemble and reload tactical drone belts.</description>
 		<techLevel>Spacer</techLevel>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_Unlit</texPath>
@@ -82,7 +82,7 @@
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_FireControl</defName>
 		<label>Fire-control drone</label>
-		<description>A fire-control drone hovering overhead, feeding a targeting datalink and ballistic corrections to the friendly units below.</description>
+		<description>A micro-drone loaded with fire-control programming, hovering overhead to provide a friendly targeting datalink and ballistic corrections.</description>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_FireControl</texPath>
 		</graphicData>
@@ -102,7 +102,7 @@
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_Jamming</defName>
 		<label>Spectrum-jamming drone</label>
-		<description>A jamming drone hovering overhead, blanketing the area below in wide-spectrum suppression and sensor dazzle.</description>
+		<description>A micro-drone loaded with spectrum-jamming programming, hovering overhead to blanket the area below in wide-spectrum jamming and sensor dazzle.</description>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_Jammer</texPath>
 		</graphicData>
@@ -122,7 +122,7 @@
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_ServoLock</defName>
 		<label>Servo-lock drone</label>
-		<description>A servo-lock drone hovering overhead, its harmonic field seizing the joint servos of units in the area below.</description>
+		<description>A micro-drone loaded with servo-lock programming, hovering overhead to project a harmonic interference field that seizes joint servos below.</description>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_ServoLock</texPath>
 		</graphicData>
@@ -143,7 +143,7 @@
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_ElectroFear</defName>
 		<label>Electro-fear drone</label>
-		<description>A pulse-detonation EW drone that releases a 7-cell electromagnetic fear wave upon arrival, driving affected units into 10 seconds of terror.</description>
+		<description>A micro-drone loaded with electro-fear programming that detonates an electromagnetic fear pulse on arrival and destroys itself, sending affected units fleeing in brief terror.</description>
 		<graphicData>
 			<texPath>Things/Building/DroneBeacon/Beacon_ElectroFear</texPath>
 		</graphicData>
@@ -168,7 +168,7 @@
 	<ThingDef ParentName="DMS_EW_BeaconBase">
 		<defName>DMS_EW_Beacon_Decoy</defName>
 		<label>Decoy drone</label>
-		<description>An armored hovering decoy drone broadcasting a high-priority threat signature that forces hostile mechanoids within 15 cells to prioritize attacking it. Organic hostiles take the bait too, once Brain-Machine Interface is researched.</description>
+		<description>An armored micro-drone loaded with decoy-signature programming, hovering overhead to broadcast a high-priority spoofed signature that forces nearby hostile units to prioritize attacking it.</description>
 		<thingClass>DMS.ElectronicWarfare.Comps.EWDecoyBeacon</thingClass>
 		<statBases>
 			<MaxHitPoints>300</MaxHitPoints>

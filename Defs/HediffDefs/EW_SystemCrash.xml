@@ -2,7 +2,7 @@
 <Defs>
 
 	<!-- 被骇入的义体（「系统过载」技能施加，2026-12-09 用户定稿）：部位效率压到 1%（不是 0%），
-	     持续 1 小时（2500 ticks）后随 HediffComp_Disappears 自行消退，无血无痛无永久伤。
+	     持续 20 秒（1200 ticks）后随 HediffComp_Disappears 自行消退，无血无痛无永久伤。
 	     静态偏移只做兜底（−100 钳到 0）：实际偏移由 Hediff_EWHackedImplant 按该部位义体效率乘积
 	     动态生成（0.01 − ∏partEfficiency），任何义体档位都恰好落在 1%。不继承 ImplantHediffBase——
 	     那会把 countsAsAddedPartOrImplant 置 true，被「系统过载」的选件逻辑与原版疾病规避误当义体。 -->
@@ -21,8 +21,8 @@
 		<comps>
 			<li Class="HediffCompProperties_Disappears">
 				<disappearsAfterTicks>
-					<min>2500</min>
-					<max>2500</max>
+					<min>1200</min>
+					<max>1200</max>
 				</disappearsAfterTicks>
 				<showRemainingTime>true</showRemainingTime>
 			</li>

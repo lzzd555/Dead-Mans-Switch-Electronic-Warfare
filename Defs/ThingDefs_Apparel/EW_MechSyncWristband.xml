@@ -12,7 +12,7 @@
 	<ThingDef ParentName="ApparelNoQualityBase">
 		<defName>DMS_EW_Apparel_MechSyncWristband</defName>
 		<label>Mech command sync wristband</label>
-		<description>A wrist-worn command synchronizer. While worn by one of your pawns, mechanoids can be given orders anywhere within 25 cells of the wearer, for every mechanitor's mechanoids and not just one.\n\nNote: it only widens the area in which mechanoids accept orders. It does not replace a mechanitor, and mechanoids still cannot be drafted while their mechanitor is unable to command them.</description>
+		<description>A wrist-worn command synchronizer. While worn by one of your pawns, mechanoids can be given orders anywhere in the area around the wearer — for every mechanitor's mechanoids, not just one.\n\nNote: it only widens the area in which mechanoids accept orders. It does not replace a mechanitor, and mechanoids still cannot be drafted while their mechanitor is unable to command them.</description>
 		<techLevel>Spacer</techLevel>
 		<thingCategories>
 			<li>ApparelUtility</li>

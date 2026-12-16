@@ -26,7 +26,7 @@
 	<HediffDef>
 		<defName>DMS_EW_H_StealthReconstitution</defName>
 		<label>Optical reconstitution</label>
-		<description>Reconstitution progress of the tactical stealth cloak's optical camouflage: while drafted it keeps calibrating, and at 100% the wearer turns optically invisible. Hostiles entering the alert ring (shown when the wearer is selected) or attack/other work actions reset it to zero; it vanishes when undrafted.</description>
+		<description>Reconstitution progress of the tactical stealth cloak's optical camouflage: while drafted it keeps calibrating, and once full the wearer turns optically invisible. Hostiles entering the alert ring (shown when the wearer is selected) or non-silent attack, casting, or work actions reset it to zero; it vanishes when undrafted.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<isBad>false</isBad>
 		<maxSeverity>1</maxSeverity>

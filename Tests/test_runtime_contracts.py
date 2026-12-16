@@ -1966,13 +1966,13 @@ class RuntimeContractTests(unittest.TestCase):
     def test_system_crash_hacked_implant_pins_efficiency_at_one_percent(self):
         # 瘫痪件：部位效率钉在 1%（不是 0%）——def 里的静态偏移（-100 钳 0）只是 Part 未就绪的兜底，
         # 实际偏移由 Hediff_EWHackedImplant 按该部位义体效率乘积动态算（0.01 − ∏partEfficiency）；
-        # 1 小时（2500 ticks）后随 Disappears 消退，无血无痛。不得继承 ImplantHediffBase——
+        # 20 秒（1200 ticks）后随 Disappears 消退，无血无痛。不得继承 ImplantHediffBase——
         # countsAsAddedPartOrImplant 须保持默认 false，否则会被选件逻辑与原版疾病规避误当义体。
         hediff = ET.parse(ROOT / "Defs" / "HediffDefs" / "EW_SystemCrash.xml").find("HediffDef")
         self.assertEqual("DMS.ElectronicWarfare.Hediffs.Hediff_EWHackedImplant", hediff.findtext("hediffClass"))
         disappears = hediff.find("comps/li[@Class='HediffCompProperties_Disappears']")
-        self.assertEqual("2500", disappears.findtext("disappearsAfterTicks/min"))
-        self.assertEqual("2500", disappears.findtext("disappearsAfterTicks/max"))
+        self.assertEqual("1200", disappears.findtext("disappearsAfterTicks/min"))
+        self.assertEqual("1200", disappears.findtext("disappearsAfterTicks/max"))
         self.assertEqual("true", disappears.findtext("showRemainingTime"))
         self.assertIsNone(hediff.get("ParentName"))
         self.assertIsNone(hediff.find("countsAsAddedPartOrImplant"))

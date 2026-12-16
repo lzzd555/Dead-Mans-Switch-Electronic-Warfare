@@ -21,7 +21,7 @@ public class CompProperties_AbilityEWSystemCrash : CompProperties_AbilityEffect
 /// 「系统过载」（2026-12-09 用户定稿）：对敌对目标的一次骇入打击，冷却 4 小时（10000 ticks）、
 /// 射程 22、前摇 2 秒（随瞄准时间系数缩短）。
 ///   机械体——眩晕 30 秒（1800 ticks，StunFor 直呼，不走原版 EMP 的适应性递减）；
-///   血肉敌人——**全部**合法义体瘫痪 1 小时（部位效率压到 1%，非 0%；同部位多件共享一个瘫痪件），
+///   血肉敌人——**全部**合法义体瘫痪 20 秒（部位效率压到 1%，非 0%；同部位多件共享一个瘫痪件），
 ///             同一目标立即被点燃（TryAttachFire，原版火附着管线，会打断其当前作业）。
 /// 合法义体＝替换型（Hediff_AddedPart，增益全部来自部位效率乘法，归零即真失效）且返还物品科技层 ≥ 工业
 /// （木腿/义齿等中世纪件不算电子件）；增强型植入体（乐丝芯片、肤腺、体侧武器件）增益在各自 hediff 的
@@ -88,7 +88,7 @@ public class CompAbilityEffect_EWSystemCrash : CompAbilityEffect
         }
 
         // 全部合法义体逐部位瘫痪（效率公式按部位求值，同部位多件共享一个瘫痪件）；
-        // 同部位已有瘫痪件则先移除重挂：刷新 1 小时计时，避免叠两条同样的 hediff。
+        // 同部位已有瘫痪件则先移除重挂：刷新 20 秒计时，避免叠两条同样的 hediff。
         foreach (var part in implants.Select(h => h.Part).Distinct())
         {
             var existing = victim.health.hediffSet.hediffs
