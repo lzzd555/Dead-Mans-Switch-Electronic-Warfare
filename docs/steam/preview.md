@@ -2,7 +2,7 @@
 
 > **图床说明（方案 A：现有仓库公开后直链托管）**
 >
-> 目前仓库 `lzzd555/Dead-Mans-Switch-Electronic-Warfare` 已公开作为图床，以下预览引用本地图片 [`./feature-overview.png`](./feature-overview.png)（630×887 px）与 [`./compat-facial.png`](./compat-facial.png)（630×246 px），均直接对齐《失能机关 2》创意工坊描述栏宽度。
+> 目前仓库 `lzzd555/Dead-Mans-Switch-Electronic-Warfare` 已公开作为图床，以下预览引用本地图片 [`./feature-overview.png`](./feature-overview.png)（630×1140 px）与 [`./compat-facial.png`](./compat-facial.png)（630×246 px），均直接对齐《失能机关 2》创意工坊描述栏宽度。
 >
 > `description.schinese.json` 与 `description.english.txt` 已同步写入以下 jsDelivr 直链：
 > - **特性总览图（jsDelivr 首选）**：`https://cdn.jsdelivr.net/gh/lzzd555/Dead-Mans-Switch-Electronic-Warfare@main/docs/steam/feature-overview.png`
