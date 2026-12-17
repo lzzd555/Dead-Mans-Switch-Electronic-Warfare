@@ -449,23 +449,56 @@ class TextureContractTests(unittest.TestCase):
             path = cloak / f"apparel_{body}_south.png"
             with self.subTest(body=body), Image.open(path) as image:
                 alpha = image.getchannel("A")
-                self.assertIsNone(alpha.crop((250, 254, 262, 304)).getbbox())
+                # The folded collar now closes below the chin. The slit widens below it.
+                self.assertIsNone(alpha.crop((255, 266, 257, 288)).getbbox())
+                self.assertIsNone(alpha.crop((250, 288, 262, 365)).getbbox())
                 red, green, blue, opacity = image.getpixel((256, collar_y))
                 self.assertGreaterEqual(opacity, 224)
                 self.assertLess(max(red, green, blue), 64)
 
+    def test_cloak_clasps_sit_below_the_chin_and_match_in_profile(self):
+        cloak = TEXTURES / "Things/Apparel/StealthCloak"
+
+        def silver_pixels(filename):
+            with Image.open(cloak / filename) as image:
+                # Neutral metal on the upper panels, excluding the cyan traces and pouch.
+                pixels = image.load()
+                return [
+                    (x, y)
+                    for y in range(100, 300)
+                    for x in range(image.width)
+                    if min(pixels[x, y]) >= 130
+                ]
+
+        icon = silver_pixels("icon.png")
+        self.assertEqual({True, False}, {x < 256 for x, y in icon})
+        self.assertTrue(all(y > 210 for x, y in icon))
+
+        for body in ("Thin", "Female", "Male", "Fat", "Hulk"):
+            with self.subTest(body=body):
+                front = silver_pixels(f"apparel_{body}_south.png")
+                side = silver_pixels(f"apparel_{body}_east.png")
+                self.assertFalse(silver_pixels(f"apparel_{body}_north.png"))
+                self.assertTrue(side)
+                # On the 512 canvas the adult average head ends at y=240.
+                self.assertTrue(all(y > 240 for x, y in front + side))
+                for left in (True, False):
+                    tab = [y for x, y in front if (x < 256) == left]
+                    self.assertTrue(tab)
+                    self.assertAlmostEqual(median(tab), median(y for x, y in side), delta=4)
+
     def test_cloak_side_and_back_have_no_baked_body_shadow(self):
         cloak = TEXTURES / "Things/Apparel/StealthCloak"
         for body, direction, point in (
-            ("Thin", "east", (207, 240)),
+            ("Thin", "east", (186, 240)),
             ("Female", "east", (140, 220)),
             ("Female", "east", (335, 418)),
             ("Male", "east", (142, 220)),
             ("Fat", "east", (85, 245)),
             ("Hulk", "east", (103, 237)),
-            ("Male", "north", (155, 246)),
-            ("Fat", "north", (134, 219)),
-            ("Hulk", "north", (405, 300)),
+            ("Male", "north", (140, 246)),
+            ("Fat", "north", (118, 219)),
+            ("Hulk", "north", (423, 300)),
         ):
             path = cloak / f"apparel_{body}_{direction}.png"
             with self.subTest(body=body, direction=direction), Image.open(path) as image:
@@ -531,7 +564,7 @@ class TextureContractTests(unittest.TestCase):
         anchors = {
             "Thin": {
                 "south": [(228, 229), (280, 229), (228, 303), (281, 303), (229, 362), (282, 362)],
-                "east": [(231, 234), (282, 234), (211, 306), (264, 306), (196, 362), (249, 362)],
+                "east": [(207, 240), (231, 234), (282, 234), (211, 306), (264, 306), (196, 362), (249, 362)],
                 "north": [(229, 230), (281, 230), (229, 304), (282, 304), (231, 363), (283, 363)],
             },
             "Female": {
@@ -540,19 +573,19 @@ class TextureContractTests(unittest.TestCase):
                 "north": [(220, 221), (289, 221), (222, 304), (287, 304), (208, 370), (303, 370)],
             },
             "Male": {
-                "south": [(201, 232), (304, 232), (203, 306), (303, 306), (213, 364), (296, 364)],
+                "south": [(155, 246), (201, 232), (304, 232), (203, 306), (303, 306), (213, 364), (296, 364)],
                 "east": [(211, 225), (297, 225), (215, 298), (296, 298), (210, 356), (275, 356)],
-                "north": [(201, 230), (305, 230), (203, 304), (303, 304), (213, 362), (296, 362)],
+                "north": [(155, 246), (201, 230), (305, 230), (203, 304), (303, 304), (213, 362), (296, 362)],
             },
             "Fat": {
                 "south": [(192, 216), (323, 216), (176, 301), (336, 301), (177, 368), (337, 368)],
                 "east": [(182, 220), (312, 220), (162, 308), (315, 308), (171, 376), (323, 376)],
-                "north": [(190, 224), (320, 224), (173, 310), (333, 310), (174, 377), (334, 377)],
+                "north": [(134, 219), (190, 224), (320, 224), (173, 310), (333, 310), (174, 377), (334, 377)],
             },
             "Hulk": {
-                "south": [(184, 205), (326, 205), (182, 312), (326, 312), (201, 396), (306, 396)],
+                "south": [(110, 245), (402, 245), (184, 205), (326, 205), (182, 312), (326, 312), (201, 396), (306, 396)],
                 "east": [(225, 219), (314, 219), (192, 322), (312, 322), (164, 402), (263, 402)],
-                "north": [(184, 212), (326, 212), (182, 318), (327, 318), (201, 402), (306, 402)],
+                "north": [(110, 245), (405, 300), (184, 212), (326, 212), (182, 318), (327, 318), (201, 402), (306, 402)],
             },
         }
         cloak = TEXTURES / "Things/Apparel/StealthCloak"

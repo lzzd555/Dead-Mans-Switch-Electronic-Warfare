@@ -4,6 +4,8 @@
 
 ## 已完成
 
+- 2026-12-17 战术隐身斗篷美术校正。参考封面将领口改为软布，银扣移至胸前，统一正侧面的配件高度、背面布领与下摆。用本机 1.7.5041 rev1065 原版五种成年身形及普通头型检查四向静态合成，修正男性与壮型肩线、瘦型侧腰和胖型后肩。保留原有 Shell 层、背面头发顺序与西向镜像。内置 image_gen 生成三视图底稿，按身形对位并导出 512×512 RGBA。提示词、哈希、原版参考清单及预览仅存于本机 `.local/cloak-1217/`，未在游戏内复验。
+
 - 2026-12-02 **「弃子」开局剧本 + 幽灵「救援」技能 + 封存舱**（应用户要求；设计取舍经两轮确认：前进基地为底 + 中型废墟、穿梭机空箱必须加注、队友尸体、搬运物资会破隐、不给初始研究、封存舱 + 骇入开舱、开局图非家园的临时地图、飞走后基地一起消失；已提交 `ca790a8`（本地 main，未推送）；**当晚首次实机暴露一处根因并已修复**，见下）：
   - **可行性取证**（反编译 1.7.5026 原版 / Fortified / DMS Core）：`ScenPart_ForcedMap` 属 Core、`<layerDef>` 必须写；DMS 前进基地 `DMS_OperationBase`（54×53）可由 `GenStep_FFFGarrisonedStructure` 按标签原样复用，`lastStructureRect`/`hasLastStructure` 是 protected 实例字段、`forcedFaction` 不写会回落到玩家派系；基地里的摄像机（5×21 扇形）/ 哨塔（半径 14 / 5）都不探测心理隐形单位（`ModExtension_AlertScannerImmunity.GetDetectionChance`），前进基地没装会探测隐形的震动传感器；**原版 `EnterTransporter` 作业一开始就把身上的单位放到地上**——背着人登机后舱里只有幽灵、没有驾驶员，正确路径是「放进穿梭机」（`HaulToTransporter`，对已携带目标跳过拾取直接入舱）+ 单独登机；装货对话框的「人员」页不列未被监管的机械体；驾驶员只认舱内自由殖民者（被放进舱的佣兵自己就满足）；`Game.InitNewGame` 必须有玩家定居点才出图，原版在定居点被摧毁时把地图改挂到新对象（`SettlementDefeatUtility`），`Site.ShouldRemoveMapNow` 在玩家全部离开后自动销毁地图与据点；`MayRequire` 可写在 Def 根节点；原版与 DMS 思维树都带 `Despawned` 子树（被携带者进入被动作业，不会自己派活）；有意识被携带者的两处表现问题：`PawnRenderNodeWorker_Carried.PostDraw` 不吃隐形标志、`PawnUtility.GetPosture` 对被携带者回落到 `jobs.posture`。记入记忆 `ew-escape-scenario-feasibility`。
   - **救援技能**：`JobDef DMS_EW_Rescue`（驱动仍是原版 `JobDriver_CastAbilityMelee`，只换名字）+ `AbilityDef DMS_EW_Ability_Rescue`（`range -1` 只选单位，图标暂借原版 `UI/Commands/DropCarriedPawn`）+ `Abilities/EWRescueUtility.CanCarry`（同派系、`BodySize ≤ 1`、未被携带、手空、有操作能力；**不看倒地**）+ `Abilities/CompAbilityEffect_EWRescue`（`Apply` 里 `carryTracker.TryStartCarry`）+ 标记 comp `Comps/CompEWRescue`（登场 / 读档补发，仿 `CompEWLockpick`）；`CompEWStealthCloak.quietCastJobs` 默认列表加 `DMS_EW_Rescue`——背人全程不破隐。
@@ -67,7 +69,7 @@
   - `Things/Building/DroneBeacon/`（6 张：`Beacon_*.png` 5 型悬浮无人机地图贴图 + 未引用的发射胶囊 `DroneCapsule.png`）
   - `Things/Apparel/EW_Lance/`（8 张：2 款各 1 张物品图标 + 3 张 `*_Worn_{south,east,north}.png` 穿戴图）
   - `Things/Synthroid/Ghost/`（7 张：`icon.png` 256² + `head_{south,east,north}.png` 512² + `body_{south,east,north}.png` 256²；头部直接基于 DMS 原版 Lady 改绘，保留面部/发卡/机械耳机并将银发改为紫发锐利造型；身体沿用 *DMS: Synthetic* 的 `Maiden/body_{south,east,north}.png` 素体并重合成 `icon.png`）
-  - `Things/Apparel/StealthCloak/`（16 张：`icon.png` + `Female/Male/Thin/Hulk/Fat` 5 体型三向）
+  - `Things/Apparel/StealthCloak/`（19 张，含 `icon.png`、`Female/Male/Thin/Hulk/Fat` 5 体型三向和沿用 Female 的通用三向）
   - `UI/Ability/`（4 张：`Ghost_Camouflage.png`, `Ghost_LongJump.png`, `Deploy_EWDrone.png`, `Use_EWLance.png`）
 - 4 张高对比拼合预览图与交互式预览文档（`asset_preview.md`）已完成人工视觉核对（含原版 Lady 与紫色锐利版 Ghost 的三向对比图），待用户审阅确认
 - 2026-11-19 非 Ghost 贴图已删除后从零重建:参考工坊 Core 1.7(`3819799478`)的低饱和军工灰、粗深色描边与硬表面明暗；重新生成 40 张 PNG（腰带 8、配件 5、斗篷 19、信标/胶囊 6、UI 2）。`Things/Synthroid/Ghost/*` 与 Ghost 两张专属技能图标逐字节未改；生成稿不复用上一轮成品像素。
