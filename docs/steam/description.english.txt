@@ -1,52 +1,85 @@
-Colonial Fleet electronic warfare extension for [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478]The Dead Man's Switch II[/url]: tactical drone belts, one-shot EW lances, the mech command sync wristband, the MG-KM "Ghost" special-ops synthroid and the tactical stealth cloak.
+Heavy mechs win battles, yet often bleed a colony dry first - burning through alloy, fuel, components, and bandwidth on every sortie.
 
-[h1]Why electronic warfare[/h1]
-Nara Heavy Industries' after-action reviews kept reaching the same conclusion: heavy firepower wins battles but bankrupts the colonies that field it. Every sortie of a heavy mech burns enough alloy, fuel, components and bandwidth to break a colonial supply line. So the MG line took a smarter route and chose electronic warfare instead. One drone, one one-shot lance and one infiltrator now do what used to take a whole squad of heavy mechs. Everything in this mod serves that idea: spend less, and make the enemy's firepower count for less.
+So Nara Heavy Industries' MG line took a smarter route: win through electronic warfare and infiltration, dismantling enemy formations before a single heavy salvo is fired.
+
+[h1]Overview[/h1]
+An electronic-warfare and infiltration extension for [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478]The Dead Man's Switch II[/url]. Adds deployable tactical drone belts, handheld EW tools, the [b]MG-KM "Ghost"[/b] special-ops synthroid, the tactical stealth cloak, sealed technologies, and the biosynthetic brain - giving your colony surgical, low-footprint ways to break fortified mech lines.
+
+[h1]Requirements[/h1]
+[list]
+[*][url=https://steamcommunity.com/workshop/filedetails/?id=2009463077]Harmony[/url]
+[*]Biotech DLC
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478]The Dead Man's Switch II[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3374615241]The Dead Man's Switch - Synthetic[/url]
+[/list]
+Odyssey DLC is optional and unlocks the [b]"Left Behind"[/b] starting scenario.
+[b]RimWorld 1.7 only.[/b]
 
 [h1]Features[/h1]
+[img]https://cdn.jsdelivr.net/gh/lzzd555/Dead-Mans-Switch-Electronic-Warfare@main/docs/steam/feature-overview.png[/img]
 
-[h2]Tactical drone belts (5)[/h2]
-Launch a hovering drone to any cell within 45 cells. Each drone projects a 12-cell aura, lasts 45 seconds and has 100 HP - only melee and explosions can bring it down. A belt holds 3 charges, and each reload charge uses up 1 beacon drone, crafted at the machining table. Mechanoid wearers reload on their own when idle (or on right-click of a drone stack). A unit can be under several different auras at once, but never under the same aura twice.
+[h2]Tactical Drone Belts[/h2]
+Deploy hovering tactical drones to the battlefield (relocatable mid-flight; mechanoid wearers auto-reload when idle):
 [list]
-[*][b]Fire-control drone belt[/b] - buff: aiming time ×0.7, ranged cooldown ×0.75, shooting accuracy +3.
-[*][b]Spectrum jamming drone belt[/b] - debuff: aiming time ×1.5, ranged cooldown ×1.5, shooting accuracy -5.
-[*][b]Servo-lock drone belt[/b] - debuff: melee cooldown ×2, consciousness and moving capped at 40%.
-[*][b]Electro-fear drone belt[/b] - control: on arrival the drone detonates a 7-cell fear pulse, driving affected units to flee in terror for 10 seconds, then destroys itself.
-[*][b]Decoy drone belt[/b] - support: an armored decoy hovers for 45 seconds with 300 HP, taunting eligible units within 15 cells into attacking it.
-[/list]
-The last two carry no standing aura (a one-shot pulse and a taunt field instead) and are unlocked by the Advanced EW Lances project rather than Tactical Drone Basics. The fire-control belt, too, comes later: it is unlocked by the sealed Cooperative IFF project, since its datalink keys on friendly transponders.
-[i]Every drone starts mechanoid-only; [b]Bio-Signal Recognition[/b] extends the auras to humans, animals and other organic units - buffs on organic friendlies, debuffs on organic hostiles.[/i] Buff drones key on friendly transponders and only ever assist your own side, never hostiles. Debuff fields are indiscriminate until [b]Cooperative IFF[/b] restricts them to hostile targets.
-
-[h2]One-shot EW lances (3)[/h2]
-Belt-slot consumables, destroyed when empty. The two melee lances are used on a single adjacent mechanoid; a hit stuns the target for 1 second and cancels whatever it was doing. The marker gun works at range. The two melee lances sit on the right hand and stack with a drone belt (waist) and the command wristband (left hand); the marker gun takes the waist slot instead.
-[list]
-[*][b]Progressive paralysis spike (servo fuser)[/b] - injects an irreversible servo down-clocking virus. Movement and sight decay linearly until the mechanoid collapses: within 1 minute, or 3 minutes on ultraheavy mechanoids. Repeated injections stack.
-[*][b]Protocol override pulser (logic berserker)[/b] - the target keeps its faction but instantly goes indiscriminately berserk on the nearest unit in sight, allies included, with overclocked fire control (aiming time and ranged cooldown ×0.8). Permanent on regular mechanoids; ultraheavy mechs shake it off after 1 minute.
-[*][b]Optical weakness marker gun[/b] - locks onto any unit in line of sight within 50 cells and marks it for 60 seconds: incoming damage +50%. 2 charges.
+[*][b]Fire-Control[/b]: Links friendly mechanoids into a targeting datalink that sharpens accuracy and firing speed.
+[*][b]Spectrum Jamming[/b]: Blankets enemy fire clusters in wide-spectrum interference to degrade aim and rate of fire.
+[*][b]Servo-Lock[/b]: Projects a harmonic field that seizes joint servos, stalling melee rushes and suppressing movement and consciousness.
+[*][b]Electro-Fear[/b]: Detonates an electromagnetic fear pulse on arrival and destroys itself, scattering mechanoids in brief terror.
+[*][b]Decoy[/b]: Armored hover decoy with built-in IFF that forces nearby hostiles to prioritize attacking it.
 [/list]
 
-[h2]Mech command sync wristband[/h2]
-A Belt-layer wristband worn on the left hand; by design it is not drawn on the wearer. Every mechanoid can take draft orders anywhere within 25 cells of the wearer, whichever mechanitor owns them. Unlocked by Advanced EW Lances and crafted at the fabrication bench from 30 plasteel and 1 advanced component.
-
-[h2]MG-KM "Ghost" special-ops synthroid[/h2]
-An infiltration and decapitation specialist of Nara Heavy Industries' MG line, gestated over 4 cycles in the Synthetic Constructor.
-[b]A mech born awakened.[/b] In The Dead Man's Switch a mech only breaks free of its mechanitor when the switch fails to reset - the rare "awakened" state. The Ghost is born that way: its wetware neurocomputer and AI persona core keep it outside the mechanitor command chain from the very start. It needs no overseer, is not bound by command range, and can be drafted and micro-managed on its own at any time. All skills are fixed at level 20; it works as a researcher, hunter, doctor, crafter, miner, hauler and firefighter.
+[h2]Handheld EW Tools & Relay[/h2]
 [list]
-[*][b]Active camouflage[/b] - invisible for 15 seconds (4-hour cooldown). Close in for a lance strike, or get out.
-[*][b]Tactical longjump[/b] - leap up to 22 cells across terrain and cover. 2 charges.
-[*][b]Hack/lockpick[/b] - unlock doors that cannot be hacked: sealed doors and hostile-faction doors. Walk up, work for 3 seconds (shorter with the aiming time factor, so the synergy speeds it up), and the door opens and is held open. No cooldown. The Ghost can also right-click any hackable building to hack it.
-[*][b]Independent operator[/b] - forms caravans on its own, pilots shuttles (to visit friendly settlements or to land at hostile sites and settlements), flies the gravship from the pilot console, boards Vehicle Framework vehicles, and - with Mobile Dragoon (and its Exosuit framework) installed - pilots dragoon powered frames.
-[*][b]Electronic tactical synergy[/b] - while wearing the tactical stealth cloak the Ghost grows through six stages, one per 5 days of cumulative wear (twice as fast while drafted; 30 days to max). From the second stage on, each stage cuts energy usage by a further 10% and repair energy cost by a further 20%. The final stage grants +50% moving and consciousness, +200% hacking speed, -50% aiming time and ranged cooldown, -70% stagger duration, +10 shooting accuracy and melee hit, -50% energy usage, no repair energy cost, and -1 bandwidth cost.
+[*][b]Servo Fuser[/b]: Point-blank single-use injector that progressively shuts down a mechanoid until collapse.
+[*][b]Logic Berserker[/b]: Point-blank single-use override that drives a mechanoid indiscriminately berserk with overclocked fire control.
+[*][b]Optical Weakness Marker[/b]: Long-range designator that highlights any unit's weak points, heavily amplifying incoming damage.
+[*][b]Turret Override Emitter[/b]: Single-use silent emitter that permanently hijacks hostile automated turrets - even waking dormant ones - without breaking stealth.
+[*][b]Mech Command Sync Wristband[/b]: Worn invisibly on the left hand; extends command reach around the wearer to mechanoids of every mechanitor.
 [/list]
 
-[h2]Tactical stealth cloak[/h2]
-A Shell-layer cloak with solid armor over the torso, legs, hands and neck. While drafted, the wearer completes a 10-second optical reconstitution and then stays cloaked as long as they only move or hold position and no hostile is within 7 cells - 4 cells on the Ghost. The alert ring is drawn while the wearer is selected. Opening fire, using abilities or attachments, doing other work, or a hostile entering the ring breaks cloak instantly and restarts the cycle. Hacking and drone deployment are the exceptions: hacking work, the Ghost's hack/lockpick and launching drones from a belt are silent and never break cloak.
-
-[h2]Research and crafting[/h2]
-Five projects. Tactical Drone Basics sits on the DMS research tab and needs Mecha Gear and Microelectronics Basics; Advanced EW Lances follows it and Fabrication, and unlocks the three one-shot lances, the electro-fear and decoy belts and the mech command sync wristband; the sealed Occultech file Cooperative IFF unlocks the fire-control drone belt and sharpens drone targeting, while Bio-Signal Recognition extends drone debuffs to organic units; the restricted "Ghost" Special Project unlocks the cloak and the Ghost's gestation recipe. Beacon drones and belts are crafted at the machining table; lances, the wristband and the cloak at the fabrication bench.
-
-[h1]Info[/h1]
+[h2]MG-KM "Ghost" & Tactical Stealth Cloak[/h2]
 [list]
-[*]RimWorld 1.7
+[*][b]Born Awakened[/b]: Built around a wetware neurocomputer and AI persona core, Ghost operates outside the mechanitor chain while carrying its own mechanitor command capability to lead other mechs.
+[*][b]Infiltration & Independent Ops[/b]: Handles all colony work, caravans, shuttles, gravships, and vehicles, equipped with [b]Active Camouflage[/b], [b]Tactical Longjump[/b], [b]Hack/Lockpick[/b], [b]Silent Rescue Carry[/b], and [b]System Crash[/b].
+[*][b]Tactical Stealth Cloak[/b]: Reconstitutes permanent optical stealth while drafted and still backs you up with solid armor; [b]hacking, lockpicking, rescue carry, drone launches, turret overrides, and System Crash never break cloak[/b]. Long wear by Ghost builds [b]Electronic Tactical Synergy[/b].
+[/list]
+
+[h2]Sealed Tech & Biosynthetic Brain[/h2]
+[list]
+[*][b]Cooperative Identification[/b]: Fits drones with friendly transponders, unlocking fire-control and decoy belts while keeping debuffs off your own side.
+[*][b]Brain-Machine Interface[/b]: Extends every drone effect to organic creatures and unlocks the [b]Biosynthetic Brain[/b].
+[*][b]Biosynthetic Brain[/b]: Replaces the natural brain at the cost of periodic synthetic rejection - elevating consciousness, blunting pain, cutting rest drain, reinforcing brain durability, expanding mechanitor bandwidth, and granting [b]System Crash[/b].
+[/list]
+
+[h2]Scenario: Left Behind (Requires Odyssey DLC)[/h2]
+[list]
+[*]A raid on a remnant forward base ends in a wipeout, leaving one gravely wounded survivor trapped behind enemy lines. Gamble everything on hacking open the hangar stasis capsule to wake the "Ghost" inside, scavenge fuel and supplies in stealth, carry the survivor aboard the shuttle, and escape.
+[/list]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Combat Extended: Cloak armor and ranged EW emitter ranges are calibrated for CE.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3587353919]The Dead Man's Switch - Synthetic - [NL]FA Retexture[/url]: Automatically switches MG-KM "Ghost" to custom four-direction retextured faces and side-profile icon.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845260548]The Dead Man's Switch - Synthetic Facial Animation[/url]: Automatically integrates Ghost into the animated facial rig with custom purple layered hair and dynamic purple eyebrows.
+[*]Vehicles & Exosuits: Mobile Dragoon, Vehicle Framework
 [*]Languages: English, Simplified Chinese
 [/list]
+[img]https://cdn.jsdelivr.net/gh/lzzd555/Dead-Mans-Switch-Electronic-Warfare@main/docs/steam/compat-facial.png[/img]
+
+Field-test them yourself - thick armor won't save an enemy whose systems are already yours.
+
+[h1]FAQ[/h1]
+[b]Q: Why do early drones only affect mechanoids and sometimes hit my own units?[/b]
+A: First-generation drones only read mechanoid bands and lack friend-or-foe filtering. Research [b]Cooperative Identification[/b] for IFF and [b]Brain-Machine Interface[/b] to extend drone fields to organics.
+
+[b]Q: Which actions do not break the Tactical Stealth Cloak?[/b]
+A: Besides moving and holding position, [b]hacking work, Ghost's hack/lockpick, rescue carry, drone belt deployments, turret override emitters, and System Crash[/b] are all silent and preserve cloak.
+
+[b]Q: How do mechanoids reload their drone belts?[/b]
+A: While undrafted and idle, mechanoid wearers automatically fetch beacon drones to reload, or you can right-click a beacon drone stack to reload manually.
+
+[b]Q: Is this compatible with Combat Extended (CE)?[/b]
+A: Yes - built-in Combat Extended compatibility is now included (covering Tactical Stealth Cloak armor, ranged EW emitter/drone deployment ranges, and MG-KM "Ghost" combat stats).
+
+[b]Q: Does this support RimWorld 1.6 or the original DMS?[/b]
+A: No. It is built exclusively for [b]RimWorld 1.7[/b] and [b]The Dead Man's Switch II[/b].
