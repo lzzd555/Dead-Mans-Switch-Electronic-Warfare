@@ -31,4 +31,7 @@
 	<DMS.EW.TurretHijackNotHostile>{0} is not a hostile turret.</DMS.EW.TurretHijackNotHostile>
 	<DMS.EW.TurretHijackManual>{0} is manually operated and cannot be overridden.</DMS.EW.TurretHijackManual>
 	<DMS.EW.TurretHijacked>Overrode hostile turret {0}; it is now under your faction's control.</DMS.EW.TurretHijacked>
+	<DMS.EW.DroneCellImpassable>Cannot deploy a drone on impassable terrain.</DMS.EW.DroneCellImpassable>
+	<DMS.EW.DroneLandingBlocked>Target cell is blocked by impassable terrain; drone deployment failed.</DMS.EW.DroneLandingBlocked>
+	<DMS.EW.DroneLandingDiverted>Target cell is impassable; drone deployed at the nearest valid cell instead.</DMS.EW.DroneLandingDiverted>
 </LanguageData>

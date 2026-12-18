@@ -13,6 +13,9 @@
 		<label>Tactical stealth cloak</label>
 		<description>More a man-portable electronic-warfare system than a simple camouflage cloak, this Nara Heavy Industries infiltration garment hides an adaptive optical camouflage lining beneath its plasfiber weave, continuously suppressing the wearer's visible, thermal, and electromagnetic signatures.\n\nWhile drafted, the system completes a brief optical reconstitution and then holds a permanent cloak — as long as the wearer only moves or holds position, and no hostile enters the alert ring (MG-KM "Ghost" shrinks that ring further through its low heat signature and high optical sync rate). Opening fire, using most abilities or attachments, or performing other work triggers a signature flare that breaks cloak instantly and restarts reconstitution. Silent datalink and quiet support actions are the exceptions: hacking work, the Ghost's hack/lockpick and rescue carry, belt drone launches, turret override emitters, and System Crash all keep the cloak intact.\n\nFor MG-KM "Ghost", long wear goes further: the tactical datalink woven into the fabric keeps calibrating against its frame, building "electronic tactical synergy" as it learns — a growth reserved for the Ghost alone, beyond any other wearer. On anyone, should stealth finally fail, the weave still shields the torso, legs, hands and neck with solid armor — the last rule of infiltration gear is to leave a way out for the day it goes wrong.</description>
 		<techLevel>Spacer</techLevel>
+		<thingCategories>
+			<li>ApparelArmor</li>
+		</thingCategories>
 		<graphicData>
 			<texPath>Things/Apparel/StealthCloak/icon</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -65,6 +68,9 @@
 			<!-- 引擎默认把 Shell 层衣物在朝北（背面）时抬到第 88 层（高于头发 62 / 头部 50），会盖住头发；
 			     此开关（原版披风 Apparel_Cape 同款）让斗篷留在身体衣物层（20），背面头发照常盖在斗篷上。 -->
 			<shellRenderedBehindHead>true</shellRenderedBehindHead>
+			<defaultOutfitTags>
+				<li>Soldier</li>
+			</defaultOutfitTags>
 		</apparel>
 		<comps>
 			<li Class="DMS.ElectronicWarfare.Comps.CompProperties_EWStealthCloak">

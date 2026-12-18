@@ -43,6 +43,41 @@ public class Verb_LaunchEWBeacon : Verb
         pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
     }
 
+    public override bool CanHitTargetFrom(IntVec3 root, LocalTargetInfo targ)
+    {
+        return base.CanHitTargetFrom(root, targ)
+            && CompEWDroneBeacon.IsValidTargetingCell(caster?.Map, targ.Cell);
+    }
+
+    public override bool ValidateTarget(LocalTargetInfo target, bool showMessages = true)
+    {
+        if (!base.ValidateTarget(target, showMessages))
+        {
+            return false;
+        }
+
+        var map = caster?.Map;
+        if (map == null || !target.IsValid)
+        {
+            return false;
+        }
+
+        if (!CompEWDroneBeacon.IsValidTargetingCell(map, target.Cell))
+        {
+            if (showMessages && target.Cell.InBounds(map))
+            {
+                Messages.Message(
+                    "DMS.EW.DroneCellImpassable".Translate(),
+                    new TargetInfo(target.Cell, map),
+                    MessageTypeDefOf.RejectInput,
+                    historical: false);
+            }
+            return false;
+        }
+
+        return true;
+    }
+
     public override float HighlightFieldRadiusAroundTarget(out bool needLOSToCenter)
     {
         needLOSToCenter = false;
@@ -65,7 +100,8 @@ public class Verb_LaunchEWBeacon : Verb
 
         var map = caster.Map;
         var cell = CurrentDestination.Cell;
-        if (map == null || !cell.IsValid || !cell.InBounds(map) || CasterPawn == null)
+        if (map == null || !cell.IsValid || !cell.InBounds(map) || CasterPawn == null
+            || !CompEWDroneBeacon.IsValidTargetingCell(map, cell))
         {
             return false;
         }

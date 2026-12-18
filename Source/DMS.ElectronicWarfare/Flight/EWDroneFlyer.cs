@@ -242,6 +242,7 @@ public class EWDroneFlyer : ThingWithComps
         var droneThingDef = droneDef;
         var faction = casterFaction;
         var landing = targetCell;
+        var origin = Position;
         Destroy(DestroyMode.Vanish);
 
         if (map == null || droneThingDef == null || !landing.InBounds(map))
@@ -253,6 +254,39 @@ public class EWDroneFlyer : ThingWithComps
             return;
         }
 
+        // 方案 A：落点（含迷雾下的实心山体/深水等）若不可通过，不揭开迷雾，改为就近降落到附近最近的合法格。
+        if (!CompEWDroneBeacon.IsPassableCell(map, landing))
+        {
+            if (!CompEWDroneBeacon.TryFindNearestValidLandingCell(map, landing, origin, out var fallbackCell))
+            {
+                if (faction == Faction.OfPlayer)
+                {
+                    Messages.Message(
+                        "DMS.EW.DroneLandingBlocked".Translate(),
+                        new TargetInfo(landing, map),
+                        MessageTypeDefOf.RejectInput,
+                        historical: false);
+                }
+                ElectronicWarfareMod.Log($"drone landing blocked (impassable) at {landing}; no valid fallback cell found");
+                return;
+            }
+
+            landing = fallbackCell;
+            if (faction == Faction.OfPlayer)
+            {
+                Messages.Message(
+                    "DMS.EW.DroneLandingDiverted".Translate(),
+                    new TargetInfo(landing, map),
+                    MessageTypeDefOf.CautionInput,
+                    historical: false);
+            }
+            ElectronicWarfareMod.Log($"drone landing blocked (impassable) at {targetCell}; diverted to nearest valid cell {landing}");
+        }
+        else
+        {
+            RevealFogIfNeeded(map, landing, faction);
+        }
+
         var beaconProps = droneThingDef.GetCompProperties<CompProperties_EWDroneBeacon>();
         if (beaconProps != null && beaconProps.detonateOnArrival)
         {
@@ -260,6 +294,12 @@ public class EWDroneFlyer : ThingWithComps
             return;
         }
 
+        SpawnBeaconAt(map, droneThingDef, faction, landing);
+        ElectronicWarfareMod.Log($"drone arrived at {landing}");
+    }
+
+    private void SpawnBeaconAt(Map map, ThingDef droneThingDef, Faction faction, IntVec3 cell)
+    {
         var drone = ThingMaker.MakeThing(droneThingDef) as ThingWithComps;
         if (drone == null)
         {
@@ -275,8 +315,26 @@ public class EWDroneFlyer : ThingWithComps
                 drone.HitPoints = Mathf.Clamp(carriedHitPoints, 1, drone.MaxHitPoints);
             }
         }
-        GenSpawn.Spawn(drone, landing, map);
-        ElectronicWarfareMod.Log($"drone arrived at {landing}");
+        GenSpawn.Spawn(drone, cell, map);
+    }
+
+    private static void RevealFogIfNeeded(Map map, IntVec3 cell, Faction faction)
+    {
+        if (faction != Faction.OfPlayer || map.fogGrid == null || !cell.Fogged(map))
+        {
+            return;
+        }
+
+        var edifice = cell.GetEdifice(map);
+        if (edifice != null && edifice.def.MakeFog)
+        {
+            // Walkable fog-making edifice (e.g. a fogged door): FloodUnfog would stop on cell 0.
+            map.fogGrid.FloodUnfogAdjacent(cell, sendLetters: false);
+        }
+        else
+        {
+            FloodFillerFog.FloodUnfog(cell, map);
+        }
     }
 
     private static void DetonateElectroFearPulse(

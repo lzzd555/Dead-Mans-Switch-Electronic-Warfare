@@ -2346,6 +2346,98 @@ class RuntimeContractTests(unittest.TestCase):
         mutated = carrier.replace("!= CompEWStealthCloak.GhostDefName", "== CompEWStealthCloak.GhostDefName")
         self.assertNotEqual(mutated, carrier)
 
+    def test_drone_fog_reveal_and_impassable_terrain_option_a_contract(self):
+        beacon_src = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWDroneBeacon.cs"
+        ).read_text(encoding="utf-8")
+        self.assertIn("public static bool IsPassableCell(Map map, IntVec3 cell)", beacon_src)
+        self.assertIn("cell.WalkableByNormal(map)", beacon_src)
+        self.assertIn("public static bool IsValidTargetingCell(Map map, IntVec3 cell)", beacon_src)
+        self.assertIn("if (cell.Fogged(map))", beacon_src)
+        self.assertIn("return IsPassableCell(map, cell);", beacon_src)
+        self.assertIn("public static bool TryFindNearestValidLandingCell(Map map, IntVec3 target, IntVec3 origin, out IntVec3 result)", beacon_src)
+        self.assertIn("GenRadial.RadialCellsAround(target, searchRadius, useCenter: false)", beacon_src)
+        self.assertIn("if (!candidate.InBounds(map) || candidate.Fogged(map))", beacon_src)
+        self.assertIn("&& IsValidTargetingCell(parent.Map, cell);", beacon_src)
+
+        verb_src = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Verbs" / "Verb_LaunchEWBeacon.cs"
+        ).read_text(encoding="utf-8")
+        self.assertIn("override bool CanHitTargetFrom(IntVec3 root, LocalTargetInfo targ)", verb_src)
+        self.assertIn("override bool ValidateTarget(LocalTargetInfo target, bool showMessages = true)", verb_src)
+        self.assertIn("CompEWDroneBeacon.IsValidTargetingCell(caster?.Map, targ.Cell)", verb_src)
+        self.assertIn("!CompEWDroneBeacon.IsValidTargetingCell(map, target.Cell)", verb_src)
+        self.assertIn("!CompEWDroneBeacon.IsValidTargetingCell(map, cell)", verb_src)
+
+        flyer_src = (
+            ROOT / "Source" / "DMS.ElectronicWarfare" / "Flight" / "EWDroneFlyer.cs"
+        ).read_text(encoding="utf-8")
+        impassable_idx = flyer_src.index("if (!CompEWDroneBeacon.IsPassableCell(map, landing))")
+        fallback_idx = flyer_src.index("CompEWDroneBeacon.TryFindNearestValidLandingCell(map, landing, origin, out var fallbackCell)")
+        reveal_idx = flyer_src.index("RevealFogIfNeeded(map, landing, faction);")
+        detonate_idx = flyer_src.index("DetonateElectroFearPulse(map, landing, faction, beaconProps);")
+        spawn_call_idx = flyer_src.index("SpawnBeaconAt(map, droneThingDef, faction, landing);")
+        self.assertLess(impassable_idx, fallback_idx)
+        self.assertLess(fallback_idx, reveal_idx)
+        self.assertLess(reveal_idx, detonate_idx)
+        self.assertLess(detonate_idx, spawn_call_idx)
+        self.assertIn("DMS.EW.DroneLandingDiverted", flyer_src)
+        self.assertIn("faction != Faction.OfPlayer || map.fogGrid == null || !cell.Fogged(map)", flyer_src)
+        self.assertIn("map.fogGrid.FloodUnfogAdjacent(cell, sendLetters: false);", flyer_src)
+        self.assertIn("FloodFillerFog.FloodUnfog(cell, map);", flyer_src)
+
+        for language in ("ChineseSimplified", "English"):
+            keyed = ET.parse(ROOT / "Languages" / language / "Keyed" / "DMS-EW.xml").getroot()
+            for key in (
+                "DMS.EW.DroneCellImpassable",
+                "DMS.EW.DroneLandingBlocked",
+                "DMS.EW.DroneLandingDiverted",
+            ):
+                node = keyed.find(key)
+                self.assertIsNotNone(node, f"{language}: missing {key}")
+                self.assertTrue((node.text or "").strip(), f"{language}: empty {key}")
+
+    def test_stealth_cloak_belongs_to_apparel_category_so_outfits_allow_it(self):
+        cloak_doc = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_StealthCloak.xml")
+        cloak = cloak_doc.find("ThingDef[defName='DMS_EW_Apparel_StealthCloak']")
+        self.assertIsNotNone(cloak)
+        self.assertIn(
+            "ApparelArmor",
+            [li.text for li in cloak.findall("thingCategories/li")],
+        )
+        self.assertIn(
+            "Soldier",
+            [li.text for li in cloak.findall("apparel/defaultOutfitTags/li")],
+        )
+
+        valid_categories = {
+            "Apparel",
+            "ApparelArmor",
+            "ApparelUtility",
+            "ApparelMisc",
+            "ApparelNoble",
+            "Headgear",
+            "ArmorHeadgear",
+        }
+        for path in sorted((ROOT / "Defs" / "ThingDefs_Apparel").glob("*.xml")):
+            defs = ET.parse(path).getroot().findall("ThingDef")
+            abstracts = {
+                td.get("Name"): td for td in defs if td.get("Name")
+            }
+            for td in defs:
+                if td.get("Abstract") == "True":
+                    continue
+                def_name = td.findtext("defName", path.name)
+                cats = [li.text for li in td.findall("thingCategories/li")]
+                parent_name = td.get("ParentName")
+                while not cats and parent_name in abstracts:
+                    parent = abstracts[parent_name]
+                    cats = [li.text for li in parent.findall("thingCategories/li")]
+                    parent_name = parent.get("ParentName")
+                self.assertTrue(
+                    any(cat in valid_categories for cat in cats),
+                    f"{path.name}: {def_name} lacks an Apparel thingCategory ({cats})",
+                )
 
 
 if __name__ == "__main__":

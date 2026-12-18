@@ -217,11 +217,115 @@ public class CompEWDroneBeacon : ThingComp
                     GenDraw.DrawRadiusRing(target.Cell, Props.radius);
                 }
             },
-            targetValidator: target => target.IsValid && IsValidRelocateCell(target.Cell),
+            targetValidator: target =>
+            {
+                if (!target.IsValid)
+                {
+                    return false;
+                }
+                if (IsValidRelocateCell(target.Cell))
+                {
+                    return true;
+                }
+                if (parent.Spawned
+                    && parent.Map != null
+                    && target.Cell.InBounds(parent.Map)
+                    && target.Cell != parent.Position
+                    && target.Cell.InHorDistOf(parent.Position, Props.relocateRange)
+                    && !IsValidTargetingCell(parent.Map, target.Cell))
+                {
+                    Messages.Message(
+                        "DMS.EW.DroneCellImpassable".Translate(),
+                        new TargetInfo(target.Cell, parent.Map),
+                        MessageTypeDefOf.RejectInput,
+                        historical: false);
+                }
+                return false;
+            },
             caster: null,
             actionWhenFinished: null,
-            mouseAttachment: EWBeaconBarMaterials.RelocateIcon
+            mouseAttachment: EWBeaconBarMaterials.RelocateIcon,
+            onGuiAction: target =>
+            {
+                if (parent.Spawned
+                    && parent.Map != null
+                    && target.IsValid
+                    && target.Cell.InBounds(parent.Map)
+                    && target.Cell != parent.Position
+                    && target.Cell.InHorDistOf(parent.Position, Props.relocateRange)
+                    && !IsValidTargetingCell(parent.Map, target.Cell))
+                {
+                    Widgets.MouseAttachedLabel("DMS.EW.DroneCellImpassable".Translate());
+                }
+            }
         );
+    }
+
+    /// <summary>某格是否为可部署无人机的可通过地形（排除不可通过地形与墙体/山岩等阻挡物，保留栅栏/掩体）。</summary>
+    public static bool IsPassableCell(Map map, IntVec3 cell)
+    {
+        return map != null
+            && cell.IsValid
+            && cell.InBounds(map)
+            && cell.WalkableByNormal(map);
+    }
+
+    /// <summary>
+    /// 方案 A 瞄准校验：迷雾格允许选为目标（避免光标扫雷泄漏山体/房间布局），
+    /// 已揭开区域内则直接拦截不可通过地形。真实可通过性在落地时复核。
+    /// </summary>
+    public static bool IsValidTargetingCell(Map map, IntVec3 cell)
+    {
+        if (map == null || !cell.IsValid || !cell.InBounds(map))
+        {
+            return false;
+        }
+        // Option A: allow targeting fogged cells so cursor hover cannot act as free radar;
+        // actual passability is enforced in EWDroneFlyer.Arrive().
+        if (cell.Fogged(map))
+        {
+            return true;
+        }
+        return IsPassableCell(map, cell);
+    }
+
+    /// <summary>
+    /// 在落点不可通过时，按欧氏距离由近到远搜索附近最近且已揭开迷雾的可通过格；
+    /// 跳过迷雾格，确保落点在实心山体时不会跳进山内密室或揭开迷雾。
+    /// </summary>
+    public static bool TryFindNearestValidLandingCell(Map map, IntVec3 target, IntVec3 origin, out IntVec3 result)
+    {
+        result = IntVec3.Invalid;
+        if (map == null || !target.IsValid || !target.InBounds(map))
+        {
+            return false;
+        }
+
+        float desiredRadius = origin.IsValid && origin.InBounds(map)
+            ? target.DistanceTo(origin) + 2f
+            : 15f;
+        float searchRadius = Mathf.Clamp(desiredRadius, 15f, GenRadial.MaxRadialPatternRadius - 1f);
+
+        foreach (var candidate in GenRadial.RadialCellsAround(target, searchRadius, useCenter: false))
+        {
+            if (!candidate.InBounds(map) || candidate.Fogged(map))
+            {
+                continue;
+            }
+            if (IsPassableCell(map, candidate))
+            {
+                result = candidate;
+                return true;
+            }
+        }
+
+        if (origin.IsValid && origin.InBounds(map) && !origin.Fogged(map) && IsPassableCell(map, origin))
+        {
+            result = origin;
+            return true;
+        }
+
+        return false;
     }
 
     private bool IsValidRelocateCell(IntVec3 cell)
@@ -231,7 +335,8 @@ public class CompEWDroneBeacon : ThingComp
             && cell.IsValid
             && cell.InBounds(parent.Map)
             && cell != parent.Position
-            && cell.InHorDistOf(parent.Position, Props.relocateRange);
+            && cell.InHorDistOf(parent.Position, Props.relocateRange)
+            && IsValidTargetingCell(parent.Map, cell);
     }
 
     private void RelocateTo(IntVec3 cell)

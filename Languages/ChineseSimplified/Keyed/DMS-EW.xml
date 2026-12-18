@@ -31,4 +31,7 @@
 	<DMS.EW.TurretHijackNotHostile>{0}不是敌对炮塔。</DMS.EW.TurretHijackNotHostile>
 	<DMS.EW.TurretHijackManual>{0}需要人工操纵，无法被远程接管。</DMS.EW.TurretHijackManual>
 	<DMS.EW.TurretHijacked>已接管敌方炮塔 {0}，现已转为友方控制。</DMS.EW.TurretHijacked>
+	<DMS.EW.DroneCellImpassable>无法将无人机部署在不可通过的地形上。</DMS.EW.DroneCellImpassable>
+	<DMS.EW.DroneLandingBlocked>目标位置被不可通过的地形阻挡，无人机未能部署。</DMS.EW.DroneLandingBlocked>
+	<DMS.EW.DroneLandingDiverted>目标位置不可通过，无人机已就近部署到附近的合法位置。</DMS.EW.DroneLandingDiverted>
 </LanguageData>
