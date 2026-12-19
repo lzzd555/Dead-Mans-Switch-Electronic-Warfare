@@ -238,19 +238,76 @@ public class ScenPart_EWLeftBehind : ScenPart
             && (pawn.IsColonist || pawn.GetComp<CompEWIndependentAgent>() != null);
     }
 
+    /// <summary>
+    /// 沿未阻挡迷雾的格子在 radius 范围内做有界广搜揭雾，并像原版 FloodFillerFog 一样顺带揭开
+    /// 所有 8 邻接的 MakeFog 边界建筑（墙、门等）。
+    /// 2026-12-19 修复：原先直接按 GenRadial 逐格 Unfog 会① 穿墙把隔壁房间 / 机库外揭出一截
+    /// （拆机库西墙时因墙外已揭雾，Notify_FogBlockerRemoved 甚至不会触发院落揭雾）；
+    /// ② 在半径边缘留下「门前地板已揭雾、门本身仍在半径外保持迷雾」的孤岛——之后玩家出屋触发
+    /// FloodFillerFog 时，原版洪泛遇已揭雾格即止步，不会再把该格邻接的墙/门纳入边界揭雾，
+    /// 导致穿梭机左侧的门 (10,18) 与旁墙 (10,17) 永久糊着一块黑雾。
+    /// </summary>
     private static void UnfogAround(Map map, IntVec3 center, float radius)
     {
-        if (!center.InBounds(map) || map.fogGrid == null)
+        if (!center.InBounds(map) || map.fogGrid == null || radius < 0f)
         {
             return;
         }
 
-        foreach (var cell in GenRadial.RadialCellsAround(center, radius, true))
+        if (IsFogBlocker(center, map))
         {
-            if (cell.InBounds(map))
+            if (map.fogGrid.IsFogged(center))
+            {
+                map.fogGrid.Unfog(center);
+            }
+
+            return;
+        }
+
+        var radiusSq = radius * radius;
+        var visited = new HashSet<IntVec3> { center };
+        var queue = new Queue<IntVec3>();
+        queue.Enqueue(center);
+
+        while (queue.Count > 0)
+        {
+            var cell = queue.Dequeue();
+            if (map.fogGrid.IsFogged(cell))
             {
                 map.fogGrid.Unfog(cell);
             }
+
+            for (var i = 0; i < 4; i++)
+            {
+                var next = cell + GenAdj.CardinalDirections[i];
+                if (!next.InBounds(map) || next.DistanceToSquared(center) > radiusSq || IsFogBlocker(next, map))
+                {
+                    continue;
+                }
+
+                if (visited.Add(next))
+                {
+                    queue.Enqueue(next);
+                }
+            }
         }
+
+        foreach (var cell in visited)
+        {
+            for (var i = 0; i < 8; i++)
+            {
+                var adj = cell + GenAdj.AdjacentCells[i];
+                if (adj.InBounds(map) && map.fogGrid.IsFogged(adj) && IsFogBlocker(adj, map))
+                {
+                    map.fogGrid.Unfog(adj);
+                }
+            }
+        }
+    }
+
+    private static bool IsFogBlocker(IntVec3 cell, Map map)
+    {
+        var edifice = cell.GetEdifice(map);
+        return edifice != null && edifice.def.MakeFog;
     }
 }

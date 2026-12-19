@@ -39,7 +39,10 @@
 		       Tool 在 CE 下没有钝穿数据；数值保持幽灵自身（power 8.2 / 冷却 2 / 突袭眩晕 14），
 		       armorPenetrationBlunt 按 DMS CE 层标尺插值：Lady 拳 3→0.873、浪人拳 10→1.688，
 		       8.2 力量取 1.5（轻装军用机兵，略低于中级浪人）；
-		       PawnKindDef 的 LoadoutPropertiesExtension 弹匣基线 4~6（与 Lady 同）。
+		       PawnKindDef 的 LoadoutPropertiesExtension 弹匣基线 4~6（与 Lady 同）；
+		       statBases 补齐 Lady 的 9 项 CE 属性（CarryWeight 40 / CarryBulk 40 / AimingAccuracy 1.35 /
+		       ShootingAccuracyPawn 2 / MeleeDodgeChance 0.3 / MeleeCritChance 0.25 / MeleeParryChance 0.11 /
+		       MaxHitPoints 200 / NightVisionEfficiency 0.85）。
 		     另补装备页签换 CE 库存页（DMS 基础层为 Lady / 角斗士做的同款替换）。 -->
 
 
@@ -162,6 +165,22 @@
 								<max>6</max>
 							</primaryMagazineCount>
 						</li>
+					</value>
+				</li>
+
+				<!-- ④ 幽灵 CE 基础属性（对齐 Lady：含 CarryBulk 40、瞄准/近战/夜视与耐久基线） -->
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="DMS_Mech_Ghost"]/statBases</xpath>
+					<value>
+						<CarryWeight>40</CarryWeight>
+						<CarryBulk>40</CarryBulk>
+						<AimingAccuracy>1.35</AimingAccuracy>
+						<ShootingAccuracyPawn>2</ShootingAccuracyPawn>
+						<MeleeDodgeChance>0.3</MeleeDodgeChance>
+						<MeleeCritChance>0.25</MeleeCritChance>
+						<MeleeParryChance>0.11</MeleeParryChance>
+						<MaxHitPoints>200</MaxHitPoints>
+						<NightVisionEfficiency>0.85</NightVisionEfficiency>
 					</value>
 				</li>
 

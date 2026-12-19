@@ -66,8 +66,9 @@ public class CompProperties_EWStealthCloak : CompProperties
 ///   未征召——不挂任何 Hediff，无额外开销；
 ///   征召——挂「光学重构」Hediff，严重度即隐身进度（由 HediffComp_EWReconciliation 匀速推进，
 ///           DEV: Set severity 可直接校验），满 100% 施加「光学迷彩（隐形）」；
-///   破隐——敌人踏入警戒圈（7 格，MG-KM "Ghost" 为 4 格），或穿戴者做出攻击/其他工作动作：
-///           进度清零、撤除隐形，继续重新积累；
+///   破隐——敌人踏入警戒圈（7 格，MG-KM "Ghost" 为 4 格），或穿戴者实际开火射击/近战挥击/
+///           做出非静默技能或其他工作动作（通过门及瞄准 Stance_Warmup 阶段不提前破隐，实际触发 Verb 时
+///           经 Patch_Pawn_NotifyUsedVerb_Cloak 立即破隐）：进度清零、撤除隐形，继续重新积累；
 ///   静默骇入——骇入相关作业（原版骇入、Fortified 的机械舱/停机机械体骇入与封锁覆盖、
 ///           Ghost 的「骇入/开锁」）全程不破隐，进度照常累积；
 ///   静默施放——无人机腰带的部署作业（DMS_EW_DeployDrone，2026-11-29 起默认放行，
@@ -213,15 +214,11 @@ public class CompEWStealthCloak : ThingComp
             }
         }
 
-        // 破隐：敌人踏入警戒圈，或攻击/瞄准/技能/其他工作动作（骇入相关作业除外）——
-        // 清零进度并撤除隐形（继续重新积累）。
+        // 破隐：敌人踏入警戒圈，或非静默的开火冷却/技能/其他工作动作（瞄准不提前破隐，
+        // 实际触发 Verb 时由 NotifyWearerUsedVerb 立即破隐）——清零进度并撤除隐形（继续重新积累）。
         if (HostileInAlertRadius(wearer) || WearerActionBlocked(wearer))
         {
-            if (reconstitution != null)
-            {
-                reconstitution.Severity = 0f;
-            }
-            RemoveHediff(wearer, Props.cloakHediff);
+            BreakStealth(wearer);
             return;
         }
 
@@ -232,6 +229,45 @@ public class CompEWStealthCloak : ThingComp
             wearer.health.AddHediff(Props.cloakHediff);
             ElectronicWarfareMod.Log($"cloak {wearer.LabelShort}: cloaked");
         }
+    }
+
+    /// <summary>
+    /// 穿戴者实际触发 Verb（开火射击、近战挥击、非静默施放）的瞬间立即破隐并清零重构进度。
+    /// 静默骇入/静默施放/静默待机作业豁免。
+    /// </summary>
+    public void NotifyWearerUsedVerb(Pawn wearer, Verb verb)
+    {
+        if (wearer == null || wearer.Dead || !wearer.Drafted || wearer.health == null)
+        {
+            return;
+        }
+        if (IsQuietJob(wearer.CurJob))
+        {
+            return;
+        }
+        bool wasCloaked = GetHediff(wearer, Props.cloakHediff) != null;
+        BreakStealth(wearer);
+        if (wasCloaked)
+        {
+            ElectronicWarfareMod.Log($"cloak {wearer.LabelShort}: broke stealth on verb {verb?.GetType().Name ?? "null"}");
+        }
+    }
+
+    private void BreakStealth(Pawn wearer)
+    {
+        var reconstitution = GetHediff(wearer, Props.reconstitutionHediff);
+        if (reconstitution != null)
+        {
+            reconstitution.Severity = 0f;
+        }
+        RemoveHediff(wearer, Props.cloakHediff);
+    }
+
+    private bool IsQuietJob(Job job)
+    {
+        return EWHackUtility.IsQuietHackJob(job, QuietHackJobDefs)
+            || IsQuietCastJob(job)
+            || IsQuietIdleJob(job);
     }
 
     private bool HostileInAlertRadius(Pawn wearer)
@@ -255,17 +291,19 @@ public class CompEWStealthCloak : ThingComp
     }
 
     /// <summary>
-    /// 攻击/瞄准/技能动作判定。两个维度缺一不可：
-    /// ① job 白名单（Goto/Wait/Wait_Combat/Wait_MaintainPosture）——主动下令的 AttackStatic、
-    ///    装填、工作等会换 job；Wait_MaintainPosture 是原版 1.7 的站立待机作业（CE 环境下
-    ///    征召机兵的待命作业正是它），与 Wait 同待遇；
-    /// ② 姿态 Stance——待命（Wait_Combat）自动开火不换 job，须以 Stance_Warmup（瞄准前摇）/
-    ///    Stance_Busy（射击/施法中）识别，施放技能（跳跃等带前摇）同样覆盖。
+    /// 攻击/技能/工作动作判定。两个维度缺一不可：
+    /// ① job 白名单（Goto/Wait/Wait_Combat/Wait_MaintainPosture/AttackStatic）——装填、
+    ///    工作等会换 job；Wait_MaintainPosture 是原版 1.7 的站立待机作业（CE 环境下征召机兵
+    ///    的待命作业正是它），AttackStatic 放行手动下令射击的瞄准阶段（真正开火瞬间由
+    ///    NotifyWearerUsedVerb 破隐）；
+    /// ② 姿态 Stance——仅在非瞄准、非开门等待的忙态（Stance_Busy 且非 Stance_Warmup 且非
+    ///    IsDoorOpeningStance，例如开火后的 Stance_Cooldown）视为动作破隐；通过门（原版
+    ///    Building_Door 与 Fortified 感应门）及瞄准前摇（Stance_Warmup）不提前破隐，开火瞬间由
+    ///    Patch_Pawn_NotifyUsedVerb_Cloak 立即触发破隐并清零重构进度。
     /// 两个维度之前先放行静默作业：静默骇入（EWHackUtility.IsQuietHackJob）、静默施放
     /// （IsQuietCastJob，默认含无人机部署）与静默待机（IsQuietIdleJob，CE 兼容注入
     /// JobDef_SetUpBipod——BipodComp 对站定持械者反复派发架设作业，不豁免则 CE 下永不隐身）
     /// ——整段作业的走位、前摇与施放都不破隐。
-    /// 「骇入/开锁」与「部署无人机」的前摇同样是 Stance_Warmup，豁免必须排在姿态判定之前。
     /// </summary>
     private bool WearerActionBlocked(Pawn wearer)
     {
@@ -284,12 +322,36 @@ public class CompEWStealthCloak : ThingComp
         }
         var jobDef = job?.def;
         if (jobDef != JobDefOf.Goto && jobDef != JobDefOf.Wait_Combat && jobDef != JobDefOf.Wait
-            && jobDef != JobDefOf.Wait_MaintainPosture)
+            && jobDef != JobDefOf.Wait_MaintainPosture && jobDef != JobDefOf.AttackStatic)
         {
             return true;
         }
         var stance = wearer.stances?.curStance;
-        return stance is Stance_Warmup || stance is Stance_Busy;
+        return stance is Stance_Busy && !(stance is Stance_Warmup) && !IsDoorOpeningStance(stance);
+    }
+
+    /// <summary>
+    /// 开门等待姿态判定：原版 Pawn_PathFollower 推开手动门/慢门，以及 Fortified 感应门
+    /// （Patch_SensorDoor_TryEnter）都会给穿戴者挂一个 verb == null、neverAimWeapon == true、
+    /// focusTarg 为门本体的 Stance_Cooldown；该等待过程属于正常通行，不破隐。
+    /// 朝门开火或砸门时 verb != null 且 neverAimWeapon == false（且砸门换 AttackMelee 作业、
+    /// 开火触发 NotifyWearerUsedVerb），仍会正常破隐。
+    /// </summary>
+    private static bool IsDoorOpeningStance(Stance stance)
+    {
+        if (stance is not Stance_Cooldown cooldown || cooldown.verb != null || !cooldown.neverAimWeapon)
+        {
+            return false;
+        }
+
+        var targetThing = cooldown.focusTarg.Thing;
+        if (targetThing is Building_Door)
+        {
+            return true;
+        }
+
+        return targetThing is ThingWithComps twc
+            && twc.GetComp<Fortified.CompBuildingMover>()?.Props.sensorDoor == true;
     }
 
     /// <summary>作业是否为配置的静默施放作业（Props.quietCastJobs，默认含无人机部署）。</summary>

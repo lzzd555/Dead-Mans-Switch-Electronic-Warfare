@@ -35,7 +35,7 @@
 	<DMS_EW_H_StealthCloaked.label>光学迷彩（隐形）</DMS_EW_H_StealthCloaked.label>
 	<DMS_EW_H_StealthCloaked.description>自适应光学迷彩正在工作：穿戴者的可见光与热信号特征被实时拟态消除，敌方单位无法将其作为目标。</DMS_EW_H_StealthCloaked.description>
 	<DMS_EW_H_StealthReconstitution.label>光学重构</DMS_EW_H_StealthReconstitution.label>
-	<DMS_EW_H_StealthReconstitution.description>战术隐身斗篷的光学迷彩重构进度：征召状态下持续校准，满格即进入光学隐身。敌方踏入警戒圈（选中穿戴者可见范围圈）或做出非静默的攻击、施放及其他工作动作会立即清零重新校准；解除征召后消失。</DMS_EW_H_StealthReconstitution.description>
+	<DMS_EW_H_StealthReconstitution.description>战术隐身斗篷的光学迷彩重构进度：征召状态下持续校准，满格即进入光学隐身。敌方踏入警戒圈（选中穿戴者可见范围圈）或真正开火射击、非静默施放及其他工作动作的瞬间会立即清零重新校准（通过门与单纯瞄准不会破隐）；解除征召后消失。</DMS_EW_H_StealthReconstitution.description>
 
 	<DMS_EW_H_GraveInjury.label>身受重伤</DMS_EW_H_GraveInjury.label>
 	<DMS_EW_H_GraveInjury.labelNoun>一身重伤</DMS_EW_H_GraveInjury.labelNoun>

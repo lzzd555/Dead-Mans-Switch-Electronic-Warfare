@@ -41,7 +41,7 @@ Deploy hovering tactical drones to the battlefield (relocatable mid-flight; mech
 [list]
 [*][b]Born Awakened[/b]: Built around a wetware neurocomputer and AI persona core, Ghost operates outside the mechanitor chain while carrying its own mechanitor command capability to lead other mechs.
 [*][b]Infiltration & Independent Ops[/b]: Handles all colony work, caravans, shuttles, gravships, and vehicles, equipped with [b]Active Camouflage[/b], [b]Tactical Longjump[/b], [b]Hack/Lockpick[/b], [b]Silent Rescue Carry[/b], and [b]System Crash[/b].
-[*][b]Tactical Stealth Cloak[/b]: Reconstitutes permanent optical stealth while drafted and still backs you up with solid armor; [b]hacking, lockpicking, rescue carry, drone launches, turret overrides, and System Crash never break cloak[/b]. Long wear by Ghost builds [b]Electronic Tactical Synergy[/b].
+[*][b]Tactical Stealth Cloak[/b]: Reconstitutes permanent optical stealth while drafted and still backs you up with solid armor; [b]passing through doors and aiming do not break stealth (cloak drops only when firing)[/b], and [b]hacking, lockpicking, rescue carry, drone launches, turret overrides, and System Crash never break cloak[/b]. Long wear by Ghost builds [b]Electronic Tactical Synergy[/b].
 [/list]
 
 [h2]Sealed Tech & Biosynthetic Brain[/h2]
@@ -73,7 +73,7 @@ Field-test them yourself - thick armor won't save an enemy whose systems are alr
 A: First-generation drones only read mechanoid bands and lack friend-or-foe filtering. Research [b]Cooperative Identification[/b] for IFF and [b]Brain-Machine Interface[/b] to extend drone fields to organics.
 
 [b]Q: Which actions do not break the Tactical Stealth Cloak?[/b]
-A: Besides moving and holding position, [b]hacking work, Ghost's hack/lockpick, rescue carry, drone belt deployments, turret override emitters, and System Crash[/b] are all silent and preserve cloak.
+A: Besides moving, passing through doors, holding position, and aiming (cloak drops only at the moment you actually fire), [b]hacking work, Ghost's hack/lockpick, rescue carry, drone belt deployments, turret override emitters, and System Crash[/b] are all silent and preserve cloak.
 
 [b]Q: How do mechanoids reload their drone belts?[/b]
 A: While undrafted and idle, mechanoid wearers automatically fetch beacon drones to reload, or you can right-click a beacon drone stack to reload manually.

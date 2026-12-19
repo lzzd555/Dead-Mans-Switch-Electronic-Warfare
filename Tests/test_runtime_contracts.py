@@ -279,17 +279,44 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("RemoveHediff(pawn, Props.cloakHediff)", source)
         self.assertIn("RemoveHediff(pawn, Props.reconstitutionHediff)", source)
         self.assertIn("Props.alertRadius", source)
-        # Cloak breaks on any job outside the idle whitelist and while aiming or busy,
-        # which covers auto-fire while holding position (it does not change the job).
+        # Cloak breaks on non-idle/non-AttackStatic jobs and on non-warmup busy stances
+        # (such as post-shot cooldown). Aiming (Stance_Warmup) preserves stealth until the
+        # exact tick a verb fires (Patch_Pawn_NotifyUsedVerb_Cloak -> NotifyWearerUsedVerb).
         # Wait_MaintainPosture is the vanilla 1.7 standing idle job; CE environments hand
         # it to drafted-idle wearers, so without it in the whitelist the cloak never
         # charges there (2026-12-13 live-log diagnosis).
         self.assertIn(
             "jobDef != JobDefOf.Goto && jobDef != JobDefOf.Wait_Combat && jobDef != JobDefOf.Wait\n"
-            "            && jobDef != JobDefOf.Wait_MaintainPosture",
+            "            && jobDef != JobDefOf.Wait_MaintainPosture && jobDef != JobDefOf.AttackStatic",
             source,
         )
-        self.assertIn("stance is Stance_Warmup || stance is Stance_Busy", source)
+        self.assertIn("stance is Stance_Busy && !(stance is Stance_Warmup) && !IsDoorOpeningStance(stance)", source)
+        self.assertIn("private static bool IsDoorOpeningStance(Stance stance)", source)
+        self.assertIn("cooldown.verb != null", source)
+        self.assertIn("!cooldown.neverAimWeapon", source)
+        self.assertIn("targetThing is Building_Door", source)
+        self.assertIn("Fortified.CompBuildingMover", source)
+        self.assertIn("public void NotifyWearerUsedVerb(Pawn wearer, Verb verb)", source)
+
+        verb_patch = (comp_root / "Patches" / "Patch_Pawn_NotifyUsedVerb_Cloak.cs").read_text(encoding="utf-8")
+        self.assertIn(
+            "[HarmonyPatch(typeof(Pawn), nameof(Pawn.Notify_UsedVerb), new[] { typeof(Pawn), typeof(Verb) })]",
+            verb_patch,
+        )
+        self.assertIn("cloak.NotifyWearerUsedVerb(wearer, verb);", verb_patch)
+
+        cloak_xml = (ROOT / "Defs" / "ThingDefs_Apparel" / "EW_StealthCloak.xml").read_text(encoding="utf-8")
+        hediff_xml = (ROOT / "Defs" / "HediffDefs" / "EW_StealthCloaked.xml").read_text(encoding="utf-8")
+        zh_apparel = (ROOT / "Languages" / "ChineseSimplified" / "DefInjected" / "ThingDef" / "EW_Apparel.xml").read_text(encoding="utf-8")
+        zh_hediffs = (ROOT / "Languages" / "ChineseSimplified" / "DefInjected" / "HediffDef" / "EW_Hediffs.xml").read_text(encoding="utf-8")
+        self.assertIn("aim", cloak_xml.lower())
+        self.assertIn("aim", hediff_xml.lower())
+        self.assertIn("door", cloak_xml.lower())
+        self.assertIn("door", hediff_xml.lower())
+        self.assertIn("瞄准", zh_apparel)
+        self.assertIn("瞄准", zh_hediffs)
+        self.assertIn("通过门", zh_apparel)
+        self.assertIn("通过门", zh_hediffs)
 
         progress = (comp_root / "HediffComps" / "HediffComp_EWReconstitution.cs").read_text()
         self.assertIn("parent.Severity = Mathf.Min(1f, parent.Severity + 1f / FullChargeTicks)", progress)
@@ -1342,6 +1369,7 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn(": FloatMenuOptionProvider_Reload", provider)
         self.assertIn("protected override bool MechanoidCanDo => true;", provider)
         self.assertIn("pawn.RaceProps.IsMechanoid", provider)
+        self.assertIn("!GameComponent_EWColonistParity.IsParityPawn(pawn)", provider)
         self.assertIn("GetComp<CompEWDroneBelt>() != null", provider)
         # The option list, ammo matching and reload job must stay vanilla - no re-implementation.
         self.assertNotIn("MakeReloadJob", provider)
@@ -1536,7 +1564,9 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("protected override bool MechanoidCanDo => true;", provider)
         self.assertIn("protected override bool RequiresManipulation => true;", provider)
         # Hacking is Core in 1.7, so the option must not be gated on a DLC check.
-        self.assertIn("return context.FirstSelectedPawn?.GetComp<CompEWLockpick>() != null;", provider)
+        # Parity pawns already receive vanilla WorkGiver_Hack (including drafted) and HackAncientTerminal.
+        self.assertIn("!GameComponent_EWColonistParity.IsParityPawn(pawn)", provider)
+        self.assertIn("pawn.GetComp<CompEWLockpick>() != null;", provider)
         self.assertNotIn("IdeologyActive", provider)
         self.assertIn("hackable.Props.onlyRemotelyHackable", provider)
         self.assertIn("hackable.CanHackNow(pawn)", provider)
@@ -1861,6 +1891,14 @@ class RuntimeContractTests(unittest.TestCase):
             keyed = ET.parse(ROOT / "Languages" / language / "Keyed" / "DMS-EW.xml")
             for key in ("DMS.EW.HangarAreaLabel", "DMS.EW.StarterConfined"):
                 self.assertTrue(keyed.findtext(key), f"{language}: {key}")
+
+        # 2026-12-19 修复：UnfogAround 必须沿非 MakeFog 格做有界 BFS 并顺带揭开 8 邻接 MakeFog 边界，
+        # 防止穿梭机左侧门 (10,18) 与旁墙 (10,17) 被半径边缘孤立成永久迷雾，也避免穿透机库墙体。
+        unfog_body = part.split("private static void UnfogAround", 1)[1]
+        self.assertNotIn("GenRadial.RadialCellsAround", unfog_body)
+        self.assertIn("edifice.def.MakeFog", unfog_body)
+        self.assertIn("GenAdj.CardinalDirections", unfog_body)
+        self.assertIn("GenAdj.AdjacentCells", unfog_body)
 
     def test_left_behind_starter_wound_is_a_fixed_two_day_cap(self):
         # 2026-12-02 用户反馈改版：随机 Crack/Bruise 叠加疼痛不可控（首次实机日志里 Katten 差点疼倒），
@@ -2291,6 +2329,7 @@ class RuntimeContractTests(unittest.TestCase):
         kinds = [(op.get("Class"), op.findtext("xpath")) for op in ops]
         self.assertIn(("PatchOperationReplace", 'Defs/ThingDef[defName="DMS_Mech_Ghost"]/tools'), kinds)
         self.assertIn(("PatchOperationAddModExtension", 'Defs/PawnKindDef[defName="DMS_Mech_Ghost"]'), kinds)
+        self.assertIn(("PatchOperationAdd", 'Defs/ThingDef[defName="DMS_Mech_Ghost"]/statBases'), kinds)
         self.assertIn(("PatchOperationReplace", 'Defs/ThingDef[defName="DMS_Mech_Ghost"]/inspectorTabs/li[.="ITab_Pawn_Gear"]'), kinds)
         # Whole block still gated on the CE find-mod wrapper (soft compat idles without CE).
         self.assertIn("Combat Extended", [m.text for m in ce_patch.findall(".//mods/li")])
@@ -2313,11 +2352,32 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertEqual(1, len(ext_ops))
         self.assertEqual("4", ext_ops[0].findtext("value/li/primaryMagazineCount/min"))
         self.assertEqual("6", ext_ops[0].findtext("value/li/primaryMagazineCount/max"))
-        # xpath simulation: the ghost def really carries the nodes being replaced.
+        # CE statBases mirror Lady's 9 stats from DMS Core 1.7/CE/Patches/Pawns/Synthroid.xml.
+        stat_ops = [op for op in tree.xpath("//operations/li")
+                    if op.get("Class") == "PatchOperationAdd"
+                    and op.findtext("xpath") == 'Defs/ThingDef[defName="DMS_Mech_Ghost"]/statBases']
+        self.assertEqual(1, len(stat_ops))
+        added_stats = {child.tag: child.text for child in stat_ops[0].find("value")}
+        self.assertEqual(
+            {
+                "CarryWeight": "40",
+                "CarryBulk": "40",
+                "AimingAccuracy": "1.35",
+                "ShootingAccuracyPawn": "2",
+                "MeleeDodgeChance": "0.3",
+                "MeleeCritChance": "0.25",
+                "MeleeParryChance": "0.11",
+                "MaxHitPoints": "200",
+                "NightVisionEfficiency": "0.85",
+            },
+            added_stats,
+        )
+        # xpath simulation: the ghost def really carries the nodes being replaced/augmented.
         ghost = LET.parse(str(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml"))
         wrapper = LET.fromstring("<root/>")
         wrapper.append(ghost.getroot())
         self.assertEqual(1, len(wrapper.xpath('Defs/ThingDef[defName="DMS_Mech_Ghost"]/tools')))
+        self.assertEqual(1, len(wrapper.xpath('Defs/ThingDef[defName="DMS_Mech_Ghost"]/statBases')))
         self.assertEqual(1, len(wrapper.xpath('Defs/ThingDef[defName="DMS_Mech_Ghost"]/inspectorTabs/li[.="ITab_Pawn_Gear"]')))
         self.assertEqual(1, len(wrapper.xpath('Defs/PawnKindDef[defName="DMS_Mech_Ghost"]')))
 
@@ -2539,6 +2599,51 @@ class RuntimeContractTests(unittest.TestCase):
 
         csproj = (src_root / "DMS.ElectronicWarfare.csproj").read_text(encoding="utf-8").lower()
         self.assertNotIn("steamworks", csproj)
+
+    def test_parity_ghost_deduplicates_fortified_and_custom_float_menus(self):
+        patch_path = (
+            ROOT
+            / "Source"
+            / "DMS.ElectronicWarfare"
+            / "Patches"
+            / "Patch_FortifiedWeaponUsableParityDedup.cs"
+        )
+        self.assertTrue(patch_path.is_file(), patch_path)
+        patch = patch_path.read_text(encoding="utf-8")
+        self.assertIn("typeof(Fortified.FloatMenuOptionProvider_WeaponUsable)", patch)
+        self.assertIn("nameof(Fortified.FloatMenuOptionProvider_WeaponUsable.GetOptionsFor)", patch)
+        self.assertIn("new[] { typeof(Thing), typeof(FloatMenuContext) }", patch)
+        self.assertIn("GameComponent_EWColonistParity.IsParityPawn(pawn)", patch)
+        self.assertIn("TryMakeFloatMenuForDeployable", patch)
+        patch_code = "\n".join(
+            line for line in patch.splitlines() if not line.lstrip().startswith("//")
+        )
+        for forbidden in (
+            "FFF.TakeToInventory",
+            "TryMakeFloatMenuForWeapon",
+            "TryMakeFloatMenuForApparel",
+            "OrderManThing",
+        ):
+            self.assertNotIn(forbidden, patch_code)
+
+        en_notes = ET.parse(ROOT / "Defs" / "Misc" / "EW_UpdateNotes.xml").getroot()
+        en_110 = en_notes.find("DMS.ElectronicWarfare.EWUpdateNoteDef[defName='DMS_EW_Update_1_1_0']")
+        self.assertIsNotNone(en_110)
+        en_desc = en_110.findtext("description") or ""
+        self.assertIn("colonist unit", en_desc)
+        self.assertNotIn("StackOverflow", en_desc)
+
+        zh_notes = ET.parse(
+            ROOT
+            / "Languages"
+            / "ChineseSimplified"
+            / "DefInjected"
+            / "DMS.ElectronicWarfare.EWUpdateNoteDef"
+            / "EW_UpdateNotes.xml"
+        ).getroot()
+        zh_desc = zh_notes.findtext("DMS_EW_Update_1_1_0.description") or ""
+        self.assertIn("殖民者单位", zh_desc)
+        self.assertNotIn("死循环", zh_desc)
 
 
 if __name__ == "__main__":

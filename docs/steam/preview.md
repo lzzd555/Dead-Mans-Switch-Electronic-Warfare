@@ -53,7 +53,7 @@
 ## MG-KM「幽灵」与战术隐身斗篷
 - **天生觉醒的渗透者**：搭载高阶湿件神经计算机与 AI 人格核心，完全脱离御械师指挥链独立行动，同时自身具备御械能力，可直接指挥其他机械体。
 - **渗透与独立作战套件**：胜任殖民地全系工作与远征驾驶（穿梭机、重力飞船、载具等），并自带**主动光学迷彩**、**战术长跳**、**骇入/开锁**（接管密封门与敌方门）、**静默救援**与**系统过载**。
-- **战术隐身斗篷**：征召经短暂重构后常驻光学隐身，并在失败时提供扎实护甲；**骇入、开锁、救援背人、部署无人机、炮塔接管与系统过载均不破隐**。幽灵长期穿戴还可积累**「电子战术协同」**持续成长。
+- **战术隐身斗篷**：征召经短暂重构后常驻光学隐身，并在失败时提供扎实护甲；**通过门与瞄准期间均不会提前破隐（仅在实际开火射击瞬间破隐）**，且**骇入、开锁、救援背人、部署无人机、炮塔接管与系统过载均不破隐**。幽灵长期穿戴还可积累**「电子战术协同」**持续成长。
 
 ## 封存科技与生物合成脑
 - **协同式识别**：为无人机搭载友方应答机，解锁火控协同与诱饵腰带，并让减益无人机不再波及己方。
@@ -80,7 +80,7 @@
 A：初代无人机仅识别机械体频段，且减益场默认不分敌我；分别在管制/封存科技中解锁**「协同式识别」**与**「脑机科技」**即可补齐敌我识别与有机单位覆盖。
 
 **Q：穿戴战术隐身斗篷时，哪些操作不会破隐？**
-A：除移动与原地待命外，**骇入作业、幽灵的骇入/开锁、救援背人、腰带部署无人机、炮塔接管发射器**以及**「系统过载」**均为静默动作，不会打断隐身。
+A：除移动、通过门、原地待命与瞄准（仅在实际开火射击瞬间破隐）外，**骇入作业、幽灵的骇入/开锁、救援背人、腰带部署无人机、炮塔接管发射器**以及**「系统过载」**均为静默动作，不会打断隐身。
 
 **Q：机械体穿戴无人机腰带后怎么补充充能？**
 A：未征召时机械体会自动前往补充信标无人机；也可以选中穿戴者右键信标无人机堆手动装填。
@@ -135,7 +135,7 @@ Deploy hovering tactical drones to the battlefield (relocatable mid-flight; mech
 ## MG-KM "Ghost" & Tactical Stealth Cloak
 - **Born Awakened**: Built around a wetware neurocomputer and AI persona core, Ghost operates outside the mechanitor chain while carrying its own mechanitor command capability to lead other mechs.
 - **Infiltration & Independent Ops**: Handles all colony work, caravans, shuttles, gravships, and vehicles, equipped with **Active Camouflage**, **Tactical Longjump**, **Hack/Lockpick**, **Silent Rescue Carry**, and **System Crash**.
-- **Tactical Stealth Cloak**: Reconstitutes permanent optical stealth while drafted and still backs you up with solid armor; **hacking, lockpicking, rescue carry, drone launches, turret overrides, and System Crash never break cloak**. Long wear by Ghost builds **Electronic Tactical Synergy**.
+- **Tactical Stealth Cloak**: Reconstitutes permanent optical stealth while drafted and still backs you up with solid armor; **passing through doors and aiming do not break stealth (cloak drops only when firing)**, and **hacking, lockpicking, rescue carry, drone launches, turret overrides, and System Crash never break cloak**. Long wear by Ghost builds **Electronic Tactical Synergy**.
 
 ## Sealed Tech & Biosynthetic Brain
 - **Cooperative Identification**: Fits drones with friendly transponders, unlocking fire-control and decoy belts while keeping debuffs off your own side.
@@ -162,7 +162,7 @@ Field-test them yourself — thick armor won't save an enemy whose systems are a
 A: First-generation drones only read mechanoid bands and lack friend-or-foe filtering. Research **Cooperative Identification** for IFF and **Brain-Machine Interface** to extend drone fields to organics.
 
 **Q: Which actions do not break the Tactical Stealth Cloak?**
-A: Besides moving and holding position, **hacking work, Ghost's hack/lockpick, rescue carry, drone belt deployments, turret override emitters, and System Crash** are all silent and preserve cloak.
+A: Besides moving, passing through doors, holding position, and aiming (cloak drops only at the moment you actually fire), **hacking work, Ghost's hack/lockpick, rescue carry, drone belt deployments, turret override emitters, and System Crash** are all silent and preserve cloak.
 
 **Q: How do mechanoids reload their drone belts?**
 A: While undrafted and idle, mechanoid wearers automatically fetch beacon drones to reload, or you can right-click a beacon drone stack to reload manually.
