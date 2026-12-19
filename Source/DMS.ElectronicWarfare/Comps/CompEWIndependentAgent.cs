@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using DMS.ElectronicWarfare.Gizmos;
 using Fortified;
 using RimWorld;
+using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace DMS.ElectronicWarfare.Comps;
 
@@ -57,6 +60,55 @@ public class CompEWIndependentAgent : ThingComp
 {
     public CompProperties_EWIndependentAgent Props => (CompProperties_EWIndependentAgent)props;
 
+    private MechWorkModeDef selfWorkMode;
+    private FloatRange rechargeThresholds = MechanitorControlGroup.DefaultMechRechargeThresholds;
+
+    /// <summary>无监管（独立）状态下的自身工作模式，默认 Work；持久化在存档中。</summary>
+    public MechWorkModeDef SelfWorkMode
+    {
+        get => selfWorkMode ?? MechWorkModeDefOf.Work;
+        set
+        {
+            if (value == null || value == SelfWorkMode)
+            {
+                return;
+            }
+            selfWorkMode = value;
+            if (parent is Pawn pawn)
+            {
+                if (value != MechWorkModeDefOf.Recharge && pawn.CurJobDef == JobDefOf.MechCharge && RestUtility.IsCharging(pawn))
+                {
+                    pawn.jobs?.EndCurrentJob(JobCondition.InterruptForced);
+                }
+                if (value != MechWorkModeDefOf.SelfShutdown && pawn.CurJobDef == JobDefOf.SelfShutdown)
+                {
+                    pawn.jobs?.EndCurrentJob(JobCondition.InterruptForced);
+                }
+                pawn.GetComp<CompCanBeDormant>()?.WakeUp();
+                pawn.jobs?.CheckForJobOverride();
+            }
+        }
+    }
+
+    /// <summary>无监管（独立）状态下的自动充电阈值（默认 5% ~ 100%）。</summary>
+    public FloatRange RechargeThresholds
+    {
+        get => rechargeThresholds;
+        set
+        {
+            var min = Mathf.Clamp01(value.min);
+            var max = Mathf.Clamp(value.max, min, 1f);
+            rechargeThresholds = new FloatRange(min, max);
+        }
+    }
+
+    public override void PostExposeData()
+    {
+        base.PostExposeData();
+        Scribe_Defs.Look(ref selfWorkMode, "ewSelfWorkMode");
+        Scribe_Values.Look(ref rechargeThresholds, "ewRechargeThresholds", MechanitorControlGroup.DefaultMechRechargeThresholds);
+    }
+
     public override void PostSpawnSetup(bool respawningAfterLoad)
     {
         base.PostSpawnSetup(respawningAfterLoad);
@@ -86,7 +138,10 @@ public class CompEWIndependentAgent : ThingComp
         // 不触发 SpawnSetup，在下一次被选中时在此补唤醒，征召按钮当帧即出现。
         TryWake();
         EnsureSystemCrash(); // 世界加载等 PostSpawnSetup 未重跑的路径，借选中时机兜底
-        yield break;
+        if (parent is Pawn pawn && pawn.Faction == Faction.OfPlayer && !pawn.Drafted && pawn.GetMechControlGroup() == null)
+        {
+            yield return new Gizmo_EWIndependentMechControl(this);
+        }
     }
 
     private void TryWake()

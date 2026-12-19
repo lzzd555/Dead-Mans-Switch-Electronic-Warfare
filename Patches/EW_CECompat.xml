@@ -42,7 +42,9 @@
 		       PawnKindDef 的 LoadoutPropertiesExtension 弹匣基线 4~6（与 Lady 同）；
 		       statBases 补齐 Lady 的 9 项 CE 属性（CarryWeight 40 / CarryBulk 40 / AimingAccuracy 1.35 /
 		       ShootingAccuracyPawn 2 / MeleeDodgeChance 0.3 / MeleeCritChance 0.25 / MeleeParryChance 0.11 /
-		       MaxHitPoints 200 / NightVisionEfficiency 0.85）。
+		       MaxHitPoints 200 / NightVisionEfficiency 0.85）；
+		       modExtensions 补齐 RacePropertiesExtensionCE（bodyShape Humanoid、vertScale 1.15），
+		       避免倒地/休眠/背负等非站立姿态下 CE 报 BodyType Undefined。
 		     另补装备页签换 CE 库存页（DMS 基础层为 Lady / 角斗士做的同款替换）。 -->
 
 
@@ -181,6 +183,17 @@
 						<MeleeParryChance>0.11</MeleeParryChance>
 						<MaxHitPoints>200</MaxHitPoints>
 						<NightVisionEfficiency>0.85</NightVisionEfficiency>
+					</value>
+				</li>
+
+				<!-- ④ 幽灵 CE 碰撞体型（对齐 Lady：避免倒地/休眠/背负等非站立姿态下 CE 报 BodyType Undefined） -->
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="DMS_Mech_Ghost"]</xpath>
+					<value>
+						<li Class="CombatExtended.RacePropertiesExtensionCE">
+							<bodyShape>Humanoid</bodyShape>
+							<vertScale>1.15</vertScale>
+						</li>
 					</value>
 				</li>
 

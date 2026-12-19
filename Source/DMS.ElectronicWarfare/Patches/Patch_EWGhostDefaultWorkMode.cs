@@ -43,8 +43,9 @@ public static class Patch_EWGhostDefaultWorkMode
         }
         else
         {
-            // 无监管的独立幽灵，或关系/控制组失同步：默认 Work 模式。
-            __result = ___workMode == MechWorkModeDefOf.Work;
+            // 无监管的独立幽灵，或关系/控制组失同步：读取独立单元自身工作模式（默认 Work）。
+            var selfMode = pawn.GetComp<CompEWIndependentAgent>()?.SelfWorkMode ?? MechWorkModeDefOf.Work;
+            __result = ___workMode == selfMode;
         }
         return false;
     }

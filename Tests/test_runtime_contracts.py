@@ -2259,15 +2259,45 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn('(typeof(ThinkNode_ConditionalWorkMode), "Satisfied")', mode)
         self.assertIn("MechWorkModeDef ___workMode", mode)
         self.assertIn("!= CompEWStealthCloak.GhostDefName", mode)
-        # Null-safe group lookup (no bare dereference), explicit-mode branch, Work fallback.
+        # Null-safe group lookup (no bare dereference), explicit-mode branch, self work-mode fallback.
         self.assertIn("overseer?.mechanitor?.GetControlGroup(pawn)", mode)
         self.assertIn("group.WorkMode == ___workMode", mode)
-        self.assertIn("___workMode == MechWorkModeDefOf.Work", mode)
+        self.assertIn("pawn.GetComp<CompEWIndependentAgent>()?.SelfWorkMode ?? MechWorkModeDefOf.Work", mode)
+        self.assertIn("___workMode == selfMode", mode)
         # The original method must never run for ghosts (its dereference is the NRE source):
         # the ONLY `return true` is the non-ghost defName early-out; every ghost path lands
         # on the final `return false`.
         self.assertIn("return false;", mode)
         self.assertEqual(1, mode.count("return true;"), "only the defName early-out may pass through")
+
+        # 2026-12-19: restore compact recharge-threshold + self work-mode gizmo on CompEWIndependentAgent
+        # and hook JobGiver_GetEnergy + MechanitorUtility.GetMechWorkMode so independent ghosts default
+        # to 5%-100% instead of vanilla's 100% fallback when unoverseen.
+        agent = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWIndependentAgent.cs").read_text(encoding="utf-8")
+        self.assertIn("ewSelfWorkMode", agent)
+        self.assertIn("ewRechargeThresholds", agent)
+        self.assertIn("MechanitorControlGroup.DefaultMechRechargeThresholds", agent)
+        self.assertIn("yield return new Gizmo_EWIndependentMechControl(this);", agent)
+        self.assertIn("pawn.GetMechControlGroup() == null", agent)
+
+        gizmo = (ROOT / "Source" / "DMS.ElectronicWarfare" / "UI" / "Gizmo_EWIndependentMechControl.cs").read_text(encoding="utf-8")
+        for needle in (
+            "UI/Icons/MechRechargeSettings",
+            "new Dialog_EWMechRechargeSettings(agent)",
+            "MechWorkModeDefOf.Escort",
+            '"MechRechargeSettingsTitle"',
+            '"CurrentMechWorkMode"',
+        ):
+            self.assertIn(needle, gizmo)
+
+        energy = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWIndependentAgentEnergy.cs").read_text(encoding="utf-8")
+        for needle in (
+            "nameof(JobGiver_GetEnergy.GetMinAutorechargeThreshold)",
+            "nameof(JobGiver_GetEnergy.GetMaxRechargeLimit)",
+            "nameof(MechanitorUtility.GetMechWorkMode)",
+            "ignoreGroupChargeLimits",
+        ):
+            self.assertIn(needle, energy)
 
     def test_ghost_is_repairable_target(self):
         # 2026-12-13: the ghost def was missing CompProperties_MechRepairable, so
@@ -2385,6 +2415,16 @@ class RuntimeContractTests(unittest.TestCase):
             },
             added_stats,
         )
+        # 2026-12-20 fix: add RacePropertiesExtensionCE (Humanoid, vertScale 1.15) aligned with Lady
+        # so CE GetCollisionBodyFactors does not emit "BodyType Undefined" when Ghost is non-standing.
+        shape_ops = [op for op in tree.xpath("//operations/li")
+                     if op.get("Class") == "PatchOperationAddModExtension"
+                     and op.findtext("xpath") == 'Defs/ThingDef[defName="DMS_Mech_Ghost"]']
+        self.assertEqual(1, len(shape_ops))
+        shape_ext = shape_ops[0].find("value/li[@Class='CombatExtended.RacePropertiesExtensionCE']")
+        self.assertIsNotNone(shape_ext)
+        self.assertEqual("Humanoid", shape_ext.findtext("bodyShape"))
+        self.assertEqual("1.15", shape_ext.findtext("vertScale"))
         # xpath simulation: the ghost def really carries the nodes being replaced/augmented.
         ghost = LET.parse(str(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml"))
         wrapper = LET.fromstring("<root/>")

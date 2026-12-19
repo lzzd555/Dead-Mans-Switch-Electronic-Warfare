@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 	<DMS.ElectronicWarfare.EWUpdateNoteDef>
+		<defName>DMS_EW_Update_1_1_1</defName>
+		<version>1.1.1</version>
+		<releaseDate>2026-12-20</releaseDate>
+		<order>111</order>
+		<label>v1.1.1 - Independent Ghost Controls &amp; Wristband Fix</label>
+		<description>Highlights in v1.1.1:\n\n- Independent Ghost Controls: Restored the compact control gizmo for unoverseen MG-KM "Ghost" units, allowing custom auto-recharge thresholds (default 5%–100%, fixing the vanilla 100% fallback when unoverseen) and self work-mode switching (Work / Recharge / Dormant Self-Charge, excluding Escort), persisted across saves.\n- Mech Command Sync Wristband Fix: Replaced the upstream relay component with a stateless same-map relay so newly equipped or re-equipped wristbands reliably extend command range for any friendly mechanoid within 25 cells without needing a reload.\n- Combat Extended (CE) Compatibility Fix: Added Humanoid collision body shape (RacePropertiesExtensionCE) to MG-KM "Ghost" (aligned with Lady) to eliminate the "BodyType Undefined" error when lying down or downed.</description>
+	</DMS.ElectronicWarfare.EWUpdateNoteDef>
+	<DMS.ElectronicWarfare.EWUpdateNoteDef>
 		<defName>DMS_EW_Update_1_1_0</defName>
 		<version>1.1.0</version>
 		<releaseDate>2026-12-19</releaseDate>
