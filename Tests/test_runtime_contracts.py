@@ -893,13 +893,26 @@ class RuntimeContractTests(unittest.TestCase):
             self.assertIn("JobGiver_FleeAllPawns", [li.get("Class") for li in op.findall("value//li")])
 
     def test_mech_sync_wristband_is_a_wearable_control_relay(self):
-        # Fortified.CompProperties_SubRelay marks worn apparel as active only from its own
-        # CompTick, and ApparelNoQualityBase defaults to tickerType Never.
+        # 2026-12-19 fix: replaced Fortified.CompProperties_SubRelay (which removed dropped
+        # apparel from allSubRelays and never re-added it on equip, while skipping same-map
+        # checks for worn apparel) with our stateless CompEWMechSyncRelay + Harmony postfix.
         item = ET.parse(ROOT / "Defs" / "ThingDefs_Apparel" / "EW_MechSyncWristband.xml").find("ThingDef")
         self.assertEqual("DMS_EW_Apparel_MechSyncWristband", item.findtext("defName"))
-        self.assertEqual("Normal", item.findtext("tickerType"))
-        relay = item.find("comps/li[@Class='Fortified.CompProperties_SubRelay']")
+        self.assertIsNone(item.find("comps/li[@Class='Fortified.CompProperties_SubRelay']"))
+        relay = item.find("comps/li[@Class='DMS.ElectronicWarfare.Comps.CompProperties_EWMechSyncRelay']")
+        self.assertIsNotNone(relay)
         self.assertEqual(25.0, float(relay.findtext("relayRange")))
+
+        comp_src = self.source("Comps", "CompEWMechSyncRelay.cs")
+        for needle in ("PawnsInFaction(Faction.OfPlayer)", "WornByCorpse", "MapHeld != map", "CompDrawWornExtras", "GenDraw.DrawRadiusRing"):
+            self.assertIn(needle, comp_src)
+
+        patch_src = self.source("Patches", "Patch_InMechanitorCommandRange_MechSyncRelay.cs")
+        self.assertIn(
+            "[HarmonyPatch(typeof(MechanitorUtility), nameof(MechanitorUtility.InMechanitorCommandRange))]",
+            patch_src,
+        )
+        self.assertIn("CompEWMechSyncRelay.IsCoveredByAnyWearer", patch_src)
         # Belt (the vanilla "accessory" layer) on the left hand only (2026-11-29: moved off the
         # right hand for the one-shot lances), so it stacks with a drone belt and a lance.
         self.assertEqual(["Belt"], [li.text for li in item.findall("apparel/layers/li")])
