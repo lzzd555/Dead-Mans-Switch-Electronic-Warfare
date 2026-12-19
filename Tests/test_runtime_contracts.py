@@ -2439,6 +2439,107 @@ class RuntimeContractTests(unittest.TestCase):
                     f"{path.name}: {def_name} lacks an Apparel thingCategory ({cats})",
                 )
 
+    def test_workshop_update_notes_feature_contract(self):
+        # About.xml must declare a non-empty <modVersion> so version comparisons work offline.
+        about_root = ET.parse(ROOT / "About" / "About.xml").getroot()
+        mod_version = (about_root.findtext("modVersion") or "").strip()
+        self.assertTrue(mod_version, "About.xml must declare a non-empty <modVersion>")
+
+        # Defs/Misc/EW_UpdateNotes.xml must include an entry matching <modVersion> and obey Def.ConfigErrors rules.
+        notes_path = ROOT / "Defs" / "Misc" / "EW_UpdateNotes.xml"
+        self.assertTrue(notes_path.is_file(), notes_path)
+        note_defs = ET.parse(notes_path).getroot().findall("DMS.ElectronicWarfare.EWUpdateNoteDef")
+        self.assertGreaterEqual(len(note_defs), 1)
+        def_names = []
+        versions = set()
+        for note in note_defs:
+            def_name = (note.findtext("defName") or "").strip()
+            version = (note.findtext("version") or "").strip()
+            label = note.findtext("label") or ""
+            description = note.findtext("description") or ""
+            self.assertTrue(def_name, "EWUpdateNoteDef lacks defName")
+            self.assertTrue(version, f"{def_name} lacks version")
+            self.assertTrue(label, f"{def_name} lacks label")
+            self.assertFalse(
+                any(ch in label for ch in "[]{}"),
+                f"{def_name} label contains disallowed characters: {label}",
+            )
+            self.assertTrue(description, f"{def_name} lacks description")
+            self.assertEqual(
+                description,
+                description.strip(),
+                f"{def_name} description must not have leading/trailing whitespace",
+            )
+            def_names.append(def_name)
+            versions.add(version)
+        self.assertIn(
+            mod_version,
+            versions,
+            f"EW_UpdateNotes.xml has no entry matching About.xml modVersion={mod_version}",
+        )
+
+        # Simplified Chinese DefInjected must translate label & description for every update note Def.
+        zh_notes_path = (
+            ROOT
+            / "Languages"
+            / "ChineseSimplified"
+            / "DefInjected"
+            / "DMS.ElectronicWarfare.EWUpdateNoteDef"
+            / "EW_UpdateNotes.xml"
+        )
+        self.assertTrue(zh_notes_path.is_file(), zh_notes_path)
+        zh_nodes = {el.tag: (el.text or "") for el in ET.parse(zh_notes_path).getroot()}
+        for def_name in def_names:
+            for field in ("label", "description"):
+                key = f"{def_name}.{field}"
+                self.assertIn(key, zh_nodes, f"Missing zh translation: {key}")
+                self.assertTrue(zh_nodes[key], f"Empty zh translation: {key}")
+                self.assertEqual(
+                    zh_nodes[key],
+                    zh_nodes[key].strip(),
+                    f"zh translation {key} must not have leading/trailing whitespace",
+                )
+
+        # Keyed translations for Settings* and UpdateNotes* must exist in both languages.
+        en_keys = {el.tag for el in ET.parse(ROOT / "Languages" / "English" / "Keyed" / "DMS-EW.xml").getroot()}
+        zh_keys = {
+            el.tag for el in ET.parse(ROOT / "Languages" / "ChineseSimplified" / "Keyed" / "DMS-EW.xml").getroot()
+        }
+        expected_prefixes = ("DMS.EW.Settings", "DMS.EW.UpdateNotes")
+        en_scoped = {k for k in en_keys if k.startswith(expected_prefixes)}
+        zh_scoped = {k for k in zh_keys if k.startswith(expected_prefixes)}
+        self.assertGreaterEqual(len(en_scoped), 15)
+        self.assertEqual(en_scoped, zh_scoped)
+
+        # C# contracts: default auto-show true, Main Menu entry postfix, settings hooks, no Steamworks DLL ref.
+        src_root = ROOT / "Source" / "DMS.ElectronicWarfare"
+        settings_cs = (src_root / "ElectronicWarfareSettings.cs").read_text(encoding="utf-8")
+        self.assertIn("public bool showUpdateNotesOnNewVersion = true;", settings_cs)
+        self.assertIn("lastSeenUpdateVersion", settings_cs)
+
+        mod_cs = (src_root / "Mod.cs").read_text(encoding="utf-8")
+        self.assertIn("GetSettings<ElectronicWarfareSettings>()", mod_cs)
+        self.assertIn("override string SettingsCategory()", mod_cs)
+        self.assertIn("override void DoSettingsWindowContents(", mod_cs)
+
+        patch_cs = (src_root / "Patches" / "Patch_EWUpdateNotesOnEntry.cs").read_text(encoding="utf-8")
+        self.assertIn("typeof(UIRoot_Entry), nameof(UIRoot_Entry.Init)", patch_cs)
+        self.assertIn("[HarmonyPostfix]", patch_cs)
+        self.assertIn("EWUpdateNotesUtility.TryShowOnEntry()", patch_cs)
+
+        util_cs = (src_root / "UpdateNotes" / "EWUpdateNotesUtility.cs").read_text(encoding="utf-8")
+        self.assertIn("checkedThisSession", util_cs)
+        self.assertIn("WriteSettings()", util_cs)
+        self.assertIn("MarkCurrentVersionSeen()", util_cs)
+
+        dialog_cs = (src_root / "UpdateNotes" / "Dialog_EWUpdateNotes.cs").read_text(encoding="utf-8")
+        self.assertIn("class Dialog_EWUpdateNotes : Window", dialog_cs)
+        self.assertIn("SteamUtility.OpenUrl(", dialog_cs)
+        self.assertIn("WriteSettings()", dialog_cs)
+
+        csproj = (src_root / "DMS.ElectronicWarfare.csproj").read_text(encoding="utf-8").lower()
+        self.assertNotIn("steamworks", csproj)
+
 
 if __name__ == "__main__":
     unittest.main()

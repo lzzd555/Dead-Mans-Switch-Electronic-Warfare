@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<DMS.ElectronicWarfare.EWUpdateNoteDef>
+		<defName>DMS_EW_Update_1_1_0</defName>
+		<version>1.1.0</version>
+		<releaseDate>2026-12-19</releaseDate>
+		<order>110</order>
+		<label>v1.1.0 - Update Notes, Drones, Cloak and Compat</label>
+		<description>Highlights in v1.1.0:\n\n- In-Game Update Notes: Automatically opens once per new mod version on the main menu. Toggle auto-popup, view history, reset seen status, or open the Steam Workshop page in Mod Settings.\n- Tactical Drones: Deployed drones now automatically reveal fog of war and block or divert landings on impassable terrain.\n- Tactical Stealth Cloak: Fixed a missing apparel category that caused pawns to drop the cloak automatically, and refitted worn sprites across all five adult body types.\n- MG-KM Ghost &amp; Stability: Fixed mechanoid auto-repair eligibility (WorkGiver RepairMech + CompMechRepairable), default Work mode for independent Ghosts, and multiple StackOverflow/coexistence edge cases.\n- Combat Extended (CE): Added soft compatibility covering cloak armor ratings, ranged EW tool/drone ranges, and Ghost combat baseline stats.\n- Turret Override Emitter: New single-use handheld tool that silently hijacks hostile automated turrets without breaking stealth.\n- Visual Compatibility: Added soft compatibility for DMS Synthetic Facial Animation (Syn.FA) and NARTex Ghost heads with custom layered hair and brows.</description>
+	</DMS.ElectronicWarfare.EWUpdateNoteDef>
+	<DMS.ElectronicWarfare.EWUpdateNoteDef>
+		<defName>DMS_EW_Update_1_0_0</defName>
+		<version>1.0.0</version>
+		<releaseDate>2026-11-24</releaseDate>
+		<order>100</order>
+		<label>v1.0.0 - Initial Workshop Release</label>
+		<description>Initial release highlights:\n\n- Tactical Drone Belts: Deployable Fire-Control, Spectrum Jamming, Servo-Lock, Electro-Fear, and Decoy hover drones.\n- Handheld EW Tools: Servo Fuser, Logic Berserker, Optical Weakness Marker, and Mech Command Sync Wristband.\n- MG-KM Ghost &amp; Tactical Stealth Cloak: Awakened independent infiltrator synthroid with Active Camouflage, Tactical Longjump, Hack/Lockpick, Silent Rescue Carry, and System Crash.\n- Sealed Tech &amp; Biosynthetic Brain: Cooperative Identification, Brain-Machine Interface, and the Biosynthetic Brain implant.\n- Scenario Left Behind (Requires Odyssey DLC): Escape a remnant forward base after waking Ghost from the hangar stasis capsule.</description>
+	</DMS.ElectronicWarfare.EWUpdateNoteDef>
+</Defs>

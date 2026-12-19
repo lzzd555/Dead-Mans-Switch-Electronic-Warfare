@@ -1,5 +1,7 @@
 using System;
+using DMS.ElectronicWarfare.UpdateNotes;
 using HarmonyLib;
+using UnityEngine;
 using Verse;
 
 namespace DMS.ElectronicWarfare;
@@ -9,8 +11,14 @@ public class ElectronicWarfareMod : Mod
 {
     public const string PackageId = "LZZD.DMS.ElectronicWarfare";
 
+    public static ElectronicWarfareMod Instance { get; private set; }
+    public static ElectronicWarfareSettings Settings { get; private set; }
+
     public ElectronicWarfareMod(ModContentPack content) : base(content)
     {
+        Instance = this;
+        Settings = GetSettings<ElectronicWarfareSettings>();
+
         var harmony = new Harmony(PackageId);
         PatchAllSafely(harmony);
 
@@ -95,6 +103,65 @@ public class ElectronicWarfareMod : Mod
                 // 本类有静态方法 Log(string)，裸写 Log.Warning 会被解析到它上面，故全限定。
                 Verse.Log.Warning($"patch class skipped: {type.Name} — {root.GetType().Name}: {root.Message}");
             }
+        }
+    }
+
+    public override string SettingsCategory() => "DMS.EW.SettingsCategory".Translate();
+
+    public override void DoSettingsWindowContents(Rect inRect)
+    {
+        var settings = Settings ?? GetSettings<ElectronicWarfareSettings>();
+        Settings = settings;
+
+        string currentVersion = EWUpdateNotesUtility.GetCurrentVersion();
+        string sourceLabel = (EWUpdateNotesUtility.IsWorkshopInstall()
+            ? "DMS.EW.UpdateNotesSourceWorkshop"
+            : "DMS.EW.UpdateNotesSourceLocal").Translate();
+        string seenLabel = settings.lastSeenUpdateVersion.NullOrEmpty()
+            ? "DMS.EW.SettingsNeverSeen".Translate()
+            : settings.lastSeenUpdateVersion;
+
+        float width = Mathf.Min(inRect.width, 620f);
+        var listing = new Listing_Standard();
+        listing.Begin(new Rect(inRect.x, inRect.y, width, inRect.height));
+        try
+        {
+            listing.Label("DMS.EW.SettingsCurrentVersion".Translate(currentVersion, sourceLabel));
+            listing.Label("DMS.EW.SettingsLastSeenVersion".Translate(seenLabel));
+            listing.GapLine();
+
+            listing.CheckboxLabeled(
+                "DMS.EW.UpdateNotesAutoShowCheckbox".Translate(),
+                ref settings.showUpdateNotesOnNewVersion,
+                "DMS.EW.UpdateNotesAutoShowTooltip".Translate());
+
+            listing.Gap(12f);
+
+            var buttonRow = listing.GetRect(35f);
+            float gap = 10f;
+            float buttonWidth = (buttonRow.width - gap * 2f) / 3f;
+            if (Widgets.ButtonText(
+                new Rect(buttonRow.x, buttonRow.y, buttonWidth, buttonRow.height),
+                "DMS.EW.SettingsViewUpdateNotes".Translate()))
+            {
+                EWUpdateNotesUtility.OpenDialog(openedAutomatically: false);
+            }
+            if (Widgets.ButtonText(
+                new Rect(buttonRow.x + buttonWidth + gap, buttonRow.y, buttonWidth, buttonRow.height),
+                "DMS.EW.SettingsResetSeenVersion".Translate()))
+            {
+                EWUpdateNotesUtility.ResetSeenVersion();
+            }
+            if (Widgets.ButtonText(
+                new Rect(buttonRow.x + (buttonWidth + gap) * 2f, buttonRow.y, buttonWidth, buttonRow.height),
+                "DMS.EW.SettingsOpenWorkshop".Translate()))
+            {
+                SteamUtility.OpenUrl(EWUpdateNotesUtility.GetWorkshopUrl());
+            }
+        }
+        finally
+        {
+            listing.End();
         }
     }
 

@@ -291,4 +291,11 @@ public static class DebugActions_EW
         bool ok = ResearchDiscoveryUtility.ForceDiscover(iff, suppressLetter: false);
         Messages.Message($"[DEV] ForceDiscover({iff.defName}) = {ok}", MessageTypeDefOf.TaskCompletion, false);
     }
+
+    /// <summary>随时在主菜单或局内预览版本更新说明窗口。</summary>
+    [DebugAction("DMS-EW", "测试：打开版本更新介绍窗口", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.Entry | AllowedGameStates.Playing)]
+    private static void OpenUpdateNotesDialog()
+    {
+        UpdateNotes.EWUpdateNotesUtility.OpenDialog(openedAutomatically: false);
+    }
 }

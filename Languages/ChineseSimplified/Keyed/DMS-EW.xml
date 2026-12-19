@@ -34,4 +34,24 @@
 	<DMS.EW.DroneCellImpassable>无法将无人机部署在不可通过的地形上。</DMS.EW.DroneCellImpassable>
 	<DMS.EW.DroneLandingBlocked>目标位置被不可通过的地形阻挡，无人机未能部署。</DMS.EW.DroneLandingBlocked>
 	<DMS.EW.DroneLandingDiverted>目标位置不可通过，无人机已就近部署到附近的合法位置。</DMS.EW.DroneLandingDiverted>
+	<DMS.EW.SettingsCategory>DMS - 电子战扩展</DMS.EW.SettingsCategory>
+	<DMS.EW.SettingsCurrentVersion>当前版本：v{0}（{1}）</DMS.EW.SettingsCurrentVersion>
+	<DMS.EW.SettingsLastSeenVersion>上次已读更新说明：{0}</DMS.EW.SettingsLastSeenVersion>
+	<DMS.EW.SettingsNeverSeen>尚未查看</DMS.EW.SettingsNeverSeen>
+	<DMS.EW.SettingsViewUpdateNotes>查看更新介绍</DMS.EW.SettingsViewUpdateNotes>
+	<DMS.EW.SettingsResetSeenVersion>下次启动重新弹出</DMS.EW.SettingsResetSeenVersion>
+	<DMS.EW.SettingsOpenWorkshop>打开创意工坊</DMS.EW.SettingsOpenWorkshop>
+	<DMS.EW.UpdateNotesTitle>电子战扩展 - 版本更新介绍</DMS.EW.UpdateNotesTitle>
+	<DMS.EW.UpdateNotesCurrentVersion>当前安装版本：v{0} · {1}</DMS.EW.UpdateNotesCurrentVersion>
+	<DMS.EW.UpdateNotesSourceWorkshop>创意工坊</DMS.EW.UpdateNotesSourceWorkshop>
+	<DMS.EW.UpdateNotesSourceLocal>本地开发版</DMS.EW.UpdateNotesSourceLocal>
+	<DMS.EW.UpdateNotesCurrentTag>（当前）</DMS.EW.UpdateNotesCurrentTag>
+	<DMS.EW.UpdateNotesReleaseDate>发布日期 {0}</DMS.EW.UpdateNotesReleaseDate>
+	<DMS.EW.UpdateNotesFallbackNotice>未找到 v{0} 对应的说明条目，当前显示最新条目（v{1}）。</DMS.EW.UpdateNotesFallbackNotice>
+	<DMS.EW.UpdateNotesEmpty>当前构建未包含更新说明。</DMS.EW.UpdateNotesEmpty>
+	<DMS.EW.UpdateNotesAutoShowCheckbox>检测到新版本时自动弹出更新介绍</DMS.EW.UpdateNotesAutoShowCheckbox>
+	<DMS.EW.UpdateNotesAutoShowTooltip>开启后，每次加载本模组的新版本时仅在主菜单自动弹出一次；关闭后不再自动弹出，可随时在模组设置中重新开启或手动查看。</DMS.EW.UpdateNotesAutoShowTooltip>
+	<DMS.EW.UpdateNotesFirstShowHint>本版本首次自动弹出</DMS.EW.UpdateNotesFirstShowHint>
+	<DMS.EW.UpdateNotesOpenWorkshop>打开创意工坊</DMS.EW.UpdateNotesOpenWorkshop>
+	<DMS.EW.UpdateNotesClose>关闭</DMS.EW.UpdateNotesClose>
 </LanguageData>

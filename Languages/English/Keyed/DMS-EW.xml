@@ -34,4 +34,24 @@
 	<DMS.EW.DroneCellImpassable>Cannot deploy a drone on impassable terrain.</DMS.EW.DroneCellImpassable>
 	<DMS.EW.DroneLandingBlocked>Target cell is blocked by impassable terrain; drone deployment failed.</DMS.EW.DroneLandingBlocked>
 	<DMS.EW.DroneLandingDiverted>Target cell is impassable; drone deployed at the nearest valid cell instead.</DMS.EW.DroneLandingDiverted>
+	<DMS.EW.SettingsCategory>DMS - Electronic Warfare</DMS.EW.SettingsCategory>
+	<DMS.EW.SettingsCurrentVersion>Current version: v{0} ({1})</DMS.EW.SettingsCurrentVersion>
+	<DMS.EW.SettingsLastSeenVersion>Last viewed update notes: {0}</DMS.EW.SettingsLastSeenVersion>
+	<DMS.EW.SettingsNeverSeen>Never</DMS.EW.SettingsNeverSeen>
+	<DMS.EW.SettingsViewUpdateNotes>View Update Notes</DMS.EW.SettingsViewUpdateNotes>
+	<DMS.EW.SettingsResetSeenVersion>Show Again Next Startup</DMS.EW.SettingsResetSeenVersion>
+	<DMS.EW.SettingsOpenWorkshop>Open Workshop Page</DMS.EW.SettingsOpenWorkshop>
+	<DMS.EW.UpdateNotesTitle>Electronic Warfare - Update Notes</DMS.EW.UpdateNotesTitle>
+	<DMS.EW.UpdateNotesCurrentVersion>Installed version: v{0} · {1}</DMS.EW.UpdateNotesCurrentVersion>
+	<DMS.EW.UpdateNotesSourceWorkshop>Steam Workshop</DMS.EW.UpdateNotesSourceWorkshop>
+	<DMS.EW.UpdateNotesSourceLocal>Local</DMS.EW.UpdateNotesSourceLocal>
+	<DMS.EW.UpdateNotesCurrentTag>(Current)</DMS.EW.UpdateNotesCurrentTag>
+	<DMS.EW.UpdateNotesReleaseDate>Released {0}</DMS.EW.UpdateNotesReleaseDate>
+	<DMS.EW.UpdateNotesFallbackNotice>No entry found for v{0}; showing the latest available note (v{1}).</DMS.EW.UpdateNotesFallbackNotice>
+	<DMS.EW.UpdateNotesEmpty>No update notes are bundled with this build.</DMS.EW.UpdateNotesEmpty>
+	<DMS.EW.UpdateNotesAutoShowCheckbox>Show update notes automatically on new versions</DMS.EW.UpdateNotesAutoShowCheckbox>
+	<DMS.EW.UpdateNotesAutoShowTooltip>When enabled, the update notes window pops up once on the main menu whenever you load a new version of this mod. Turn it off here or in Mod Settings at any time.</DMS.EW.UpdateNotesAutoShowTooltip>
+	<DMS.EW.UpdateNotesFirstShowHint>Shown once for this version</DMS.EW.UpdateNotesFirstShowHint>
+	<DMS.EW.UpdateNotesOpenWorkshop>Open Workshop Page</DMS.EW.UpdateNotesOpenWorkshop>
+	<DMS.EW.UpdateNotesClose>Close</DMS.EW.UpdateNotesClose>
 </LanguageData>
