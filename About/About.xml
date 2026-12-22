@@ -7,7 +7,7 @@
 	</authors>
 	<!-- 旧式单作者字段，供发行打包器等只读 <author> 的工具识别；游戏以 authors 列表为准。 -->
 	<author>LZZD</author>
-	<modVersion>1.1.1</modVersion>
+	<modVersion>1.1.2</modVersion>
 	<supportedVersions>
 		<li>1.7</li>
 	</supportedVersions>

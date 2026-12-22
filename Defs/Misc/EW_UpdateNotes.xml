@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 	<DMS.ElectronicWarfare.EWUpdateNoteDef>
+		<defName>DMS_EW_Update_1_1_2</defName>
+		<version>1.1.2</version>
+		<releaseDate>2026-12-23</releaseDate>
+		<order>112</order>
+		<label>v1.1.2 - Synthriada Cascade Dock &amp; Ghost Compat Fixes</label>
+		<description>Highlights in v1.1.2:\n\n- DMS - Synthriada Cascade Dock Compatibility: Added a soft-dependency patch so unoverseen MG-KM "Ghost" units (which operate via native mechanitor trackers rather than Fortified's IOverseer dummy proxy) are recognized as the hack overseer when activating Cascade Control, allowing them to hack and take over hostile mechanoids directly.\n- Ghost Generation Compatibility Fix: Restricted the fallback mechanitor tracker attachment to player-faction Ghosts and deferred control-group initialization until spawned and named, preventing null-reference errors during generation or stasis-capsule spawning alongside third-party mods such as Reinforced Mechanoid 2.</description>
+	</DMS.ElectronicWarfare.EWUpdateNoteDef>
+	<DMS.ElectronicWarfare.EWUpdateNoteDef>
 		<defName>DMS_EW_Update_1_1_1</defName>
 		<version>1.1.1</version>
 		<releaseDate>2026-12-20</releaseDate>

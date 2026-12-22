@@ -512,6 +512,10 @@ class RuntimeContractTests(unittest.TestCase):
         # 而 Pawn_MechanitorTracker.OverseenPawns 直读 pawn.relations。
         self.assertIn('pawn.GetType() != typeof(HumanlikeMech)', tracker)
         self.assertIn("pawn.relations ??= new Pawn_RelationsTracker(pawn)", tracker)
+        # 与 Patch_EWMechanitorGate 口径一致：非玩家阵营不补挂，未登场/未命名不提前调 Notify_PawnSpawned，
+        # 避免触发 RM2 GestaltEngine.dll 对 pawn.Name.ToStringFull 的无判空解引用。
+        self.assertIn("pawn.Faction == null || !pawn.Faction.IsPlayer", tracker)
+        self.assertIn("pawn.Spawned && pawn.Name != null", tracker)
         # 废弃的 dummy 转发组件须已删除（统一路线后无转发对象）。
         self.assertFalse((ROOT / "Source" / "DMS.ElectronicWarfare" / "Comps" / "CompEWOverseerLegacyGizmos.cs").exists())
 
@@ -2697,6 +2701,35 @@ class RuntimeContractTests(unittest.TestCase):
         zh_desc = zh_notes.findtext("DMS_EW_Update_1_1_0.description") or ""
         self.assertIn("殖民者单位", zh_desc)
         self.assertNotIn("死循环", zh_desc)
+
+    def test_dmssr_cascade_dock_overseer_soft_compat_for_ghost(self):
+        patch_path = (
+            ROOT
+            / "Source"
+            / "DMS.ElectronicWarfare"
+            / "Patches"
+            / "Patch_DMSSRCascadeDockOverseer.cs"
+        )
+        self.assertTrue(patch_path.is_file(), patch_path)
+        source = patch_path.read_text(encoding="utf-8")
+        for token in (
+            '"DMSSR.Hediffs.HediffComp_SchizophreniaEmitter"',
+            '"GetHackOverseer"',
+            "AccessTools.Method",
+            "Type.EmptyTypes",
+            '"DMS_Mech_Ghost"',
+            "MechanitorUtility.IsMechanitor(pawn)",
+            "pawn.relations == null",
+            "pawn.mechanitor == null",
+            "HediffComp __instance",
+            "ref Pawn __result",
+        ):
+            self.assertIn(token, source)
+
+        csproj = (ROOT / "Source" / "DMS.ElectronicWarfare" / "DMS.ElectronicWarfare.csproj").read_text(
+            encoding="utf-8"
+        ).lower()
+        self.assertNotIn("dmssr", csproj)
 
 
 if __name__ == "__main__":

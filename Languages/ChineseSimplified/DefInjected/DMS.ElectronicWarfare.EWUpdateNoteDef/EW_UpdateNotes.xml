@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+	<DMS_EW_Update_1_1_2.label>v1.1.2 - Synthriada 级联坞与幽灵兼容修复</DMS_EW_Update_1_1_2.label>
+	<DMS_EW_Update_1_1_2.description>v1.1.2 主要更新内容：\n\n- DMS - Synthriada 级联坞兼容：新增软兼容补丁，使采用原生御械师架构且无上级监管的 MG-KM「幽灵」在启动「级联联控」时能被正确识别为接管御械师，从而正常骇入并接管范围内的敌对机兵。\n- 幽灵生成期兼容修复：将御械追踪器兜底补挂收窄至玩家阵营幽灵，并推迟到登场且已命名后再刷新控制组，修复与第三方机械体模组（如 Reinforced Mechanoid 2）共存时，幽灵在生成或封存舱阶段触发空引用报错的问题。</DMS_EW_Update_1_1_2.description>
 	<DMS_EW_Update_1_1_1.label>v1.1.1 - 独立幽灵控制与同步手环修复</DMS_EW_Update_1_1_1.label>
 	<DMS_EW_Update_1_1_1.description>v1.1.1 主要更新内容：\n\n- 独立幽灵控制按钮：为无监管的 MG-KM「幽灵」补回紧凑控制按钮，支持自定义自动充电阈值（默认 5%～100%，修复无监管时原版默认 100% 就去充电的问题）以及自身工作模式切换（工作 / 充电 / 休眠，排除护卫），设置随存档持久化。\n- 机械指挥同步手环修复：改用自研无状态同图中继替代上游组件，修复新穿戴或脱下重穿后无法稳定扩展任意友方机械体 25 格指令范围的问题（无需读档即刻生效）。\n- Combat Extended（CE）兼容修复：为 MG-KM「幽灵」补齐与 Lady 一致的 Humanoid 碰撞体型（RacePropertiesExtensionCE），修复休眠/倒地等非站立姿态下 CE 报 BodyType Undefined 的错误。</DMS_EW_Update_1_1_1.description>
 	<DMS_EW_Update_1_1_0.label>v1.1.0 - 更新介绍、无人机、斗篷与兼容性</DMS_EW_Update_1_1_0.label>
