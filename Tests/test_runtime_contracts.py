@@ -482,7 +482,7 @@ class RuntimeContractTests(unittest.TestCase):
         # 2026-12-07 用户定稿：御械统一真 tracker 路线（FairyWing 领航员模式）——thingClass 保持
         # 基类 HumanlikeMech，tracker 由 Patch_LegacyGhostOverseerMechanitor 动态补挂、
         # 身份闸门由 Patch_EWMechanitorGate 放行；带宽 20、控制组 1 读自身 statBases。
-        # 不挂 OverseerSubject——自身保持不受控（woken 定位不变）；2026-12-04 的
+        # OverseerSubject 从父类继承，不能重复挂载；2026-12-04 的
         # HumanlikeOverseerMech + CompOverseer dummy 方案已废弃，def 不得再残留其挂点。
         race = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
         thing = race.find(".//ThingDef[defName='DMS_Mech_Ghost']")
@@ -571,10 +571,10 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn('pawn.def.defName != "DMS_Mech_Ghost"', uncontrolled)
         self.assertIn("MechanitorUtility.IsMechanitor(candidate)", uncontrolled)
         self.assertIn("candidate.mechanitor.GetControlGroup(ghost) != null", uncontrolled)
-        self.assertIn("GetFirstDirectRelationPawn", uncontrolled)
+        self.assertIn("pawn.relations?.DirectRelations", uncontrolled)
         self.assertIn("PawnRelationDefOf.Overseer", uncontrolled)
         # The relation rescan predicate must reuse the same strict helper (no weaker duplicate).
-        self.assertIn("candidate => HoldsGhostInControlGroup(candidate, pawn)", uncontrolled)
+        self.assertIn("HoldsGhostInControlGroup(relation.otherPawn, pawn)", uncontrolled)
         # 机械体殖民者 + 意识形态的组合会让 CertaintyChangeFactor 去机兵种族表里找
         # HumanlikeChild/Adult 而红字报错——前置对幽灵钉 1f（与退化曲线行为一致，仅消错）。
         certainty = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWGhostIdeoCertainty.cs").read_text(encoding="utf-8")
@@ -585,6 +585,24 @@ class RuntimeContractTests(unittest.TestCase):
         ghost = ET.parse(ROOT / "Defs" / "ThingDefs_Race" / "EW_Ghost.xml")
         work_types = [li.text for li in ghost.findall(".//ThingDef[defName='DMS_Mech_Ghost']/race/mechEnabledWorkTypes/li")]
         self.assertIn("Research", work_types)
+
+    def test_ghost_awakening_follows_real_control_instead_of_selection(self):
+        source = ROOT / "Source/DMS.ElectronicWarfare"
+        agent = (source / "Comps/CompEWIndependentAgent.cs").read_text()
+        spawn, gizmos = agent.split("public override IEnumerable<Gizmo> CompGetGizmosExtra()")
+        self.assertNotIn("if (!respawningAfterLoad)", spawn)
+        self.assertIn("SyncAwakening();", spawn)
+        self.assertNotIn("SyncAwakening();", gizmos.split("internal void SyncAwakening")[0])
+        self.assertIn("dms.woken = pawn.GetOverseer() == null;", agent)
+        self.assertNotIn("dms.Wake(", agent)
+        patch = (source / "Patches/Patch_EWUncontrolledGhost.cs").read_text()
+        for target in ("CompDeadManSwitch", "CompOverseerSubject"):
+            self.assertIn(f'PropertyGetter(typeof({target}),', patch)
+        for event in ("AddDirectRelation", "TryRemoveDirectRelation"):
+            self.assertIn(f"nameof(Pawn_RelationsTracker.{event})", patch)
+        self.assertIn("def != PawnRelationDefOf.Overseer", patch)
+        self.assertIn("___pawn.GetComp<CompEWIndependentAgent>()?.SyncAwakening()", patch)
+        self.assertIn("otherPawn.GetComp<CompEWIndependentAgent>()?.SyncAwakening()", patch)
 
     def test_ghost_tactical_synergy_has_six_five_day_stages(self):
         # 六阶段 × 每阶段 5 游戏日（征召 ×2）：第 k 阶阈值 (k-1)/6，全程 30 日。

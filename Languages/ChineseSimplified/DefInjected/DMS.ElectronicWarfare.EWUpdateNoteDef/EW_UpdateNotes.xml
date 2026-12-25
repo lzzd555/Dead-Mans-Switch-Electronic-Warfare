@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+	<DMS_EW_Update_1_1_3.label>v1.1.3 - 幽灵红名与未受控制误报修复</DMS_EW_Update_1_1_3.label>
+	<DMS_EW_Update_1_1_3.description>- 修复了 MG-KM「幽灵」独立指挥其他机兵一段时间后，名字变红并触发「机械族未受控制」误报的问题。\n- 御械师或另一台幽灵仍可接管幽灵。断开连接后，幽灵会立即恢复独立行动，原本指挥的机兵仍归她控制。\n- 旧存档可直接使用。读档后，受影响的幽灵会自动恢复，无需手动选中或重新分配机兵。</DMS_EW_Update_1_1_3.description>
 	<DMS_EW_Update_1_1_2.label>v1.1.2 - Synthriada 级联坞与幽灵兼容修复</DMS_EW_Update_1_1_2.label>
 	<DMS_EW_Update_1_1_2.description>v1.1.2 主要更新内容：\n\n- DMS - Synthriada 级联坞兼容：新增软兼容补丁，使采用原生御械师架构且无上级监管的 MG-KM「幽灵」在启动「级联联控」时能被正确识别为接管御械师，从而正常骇入并接管范围内的敌对机兵。\n- 幽灵生成期兼容修复：将御械追踪器兜底补挂收窄至玩家阵营幽灵，并推迟到登场且已命名后再刷新控制组，修复与第三方机械体模组（如 Reinforced Mechanoid 2）共存时，幽灵在生成或封存舱阶段触发空引用报错的问题。</DMS_EW_Update_1_1_2.description>
 	<DMS_EW_Update_1_1_1.label>v1.1.1 - 独立幽灵控制与同步手环修复</DMS_EW_Update_1_1_1.label>

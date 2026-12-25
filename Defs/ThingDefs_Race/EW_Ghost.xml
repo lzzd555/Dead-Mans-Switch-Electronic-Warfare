@@ -14,7 +14,7 @@
 		<!-- 2026-12-07 用户定稿：御械统一走真 Pawn_MechanitorTracker（FairyWing 领航员模式）——
 		     thingClass 保持基类 HumanlikeMech，tracker 由 Patch_LegacyGhostOverseerMechanitor 在
 		     AddAndRemoveDynamicComponents 后置补挂，身份闸门由 Patch_EWMechanitorGate 放行
-		     （IsMechanitor 无需机械链路）。带宽 20、控制组 1；不加 OverseerSubject——幽灵自身不受控。 -->
+		     （IsMechanitor 无需机械链路）。带宽 20、控制组 1；继承父类的 OverseerSubject，允许被接管和断开。 -->
 	<thingClass>Fortified.HumanlikeMech</thingClass>
 		<uiIconPath>Things/Synthroid/Ghost/icon</uiIconPath>
 		<statBases>
@@ -145,7 +145,7 @@
 			<!-- 御械控制（2026-12-04 挂 Fortified.CompProperties_Overseer + HumanlikeOverseerMech；
 			     2026-12-07 用户定稿改统一真 tracker 路线，两个挂点移除——御械 UI/带宽面板/右键指派/
 			     休眠机兵骇入全部走 Patch_EWMechanitorGate + Patch_LegacyGhostOverseerMechanitor）。 -->
-			<!-- 独立作战单元：玩家阵营生成即 woken，脱离御械师指挥链、可直接征召（§3.3）；
+			<!-- 独立作战单元：玩家阵营独立时保持 woken，可直接征召（§3.3）；
 			     canFormCaravan 让它可自行组建远行队（打开 Fortified 的 ICaravanOwner.CanCaravan）；
 			     canPilotShuttle 让它可作穿梭机驾驶员，canAssaultByTransporter 让它乘穿梭机 / 运输舱时
 			     算作机上可作战的殖民者（据点空降、进攻定居点、前往轨道的选项）。建筑自带的右键选项

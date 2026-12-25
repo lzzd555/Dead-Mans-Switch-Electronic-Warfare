@@ -1,3 +1,4 @@
+using DMS.ElectronicWarfare.Comps;
 using HarmonyLib;
 using Verse;
 using DMS.ElectronicWarfare.Colonist;
@@ -18,6 +19,7 @@ public static class Patch_EWSetFaction_RegisterParity
     {
         if (__instance.RaceProps.IsMechanoid)
         {
+            __instance.GetComp<CompEWIndependentAgent>()?.SyncAwakening();
             GameComponent_EWColonistParity.NotifyParityPawnTouched(__instance);
         }
     }

@@ -50,11 +50,8 @@ public class CompProperties_EWIndependentAgent : CompProperties
 }
 
 /// <summary>
-/// 玩家阵营的 Ghost 一旦入队（生成、DEV: Recruit 转阵营、复活、贸易获得等任意途径）
-/// 即置 CompDeadManSwitch.woken：
-/// Patch_Pawn_DraftController_ShowDraftGizmo 与 Patch_InMechanitorCommandRange 均以
-/// woken 为征召按钮与无限指挥半径的开关。直接置位不走 Wake()——避免随机改名与信件。
-/// 敌对阵营的 Ghost 不受影响（保持御械师指挥链的原版行为）。
+/// 玩家幽灵独立时保持觉醒，被接管时由真实控制组管理。直接同步标志，
+/// 避免 Fortified.Wake() 改名、发信或误删与下属的关系。
 /// </summary>
 public class CompEWIndependentAgent : ThingComp
 {
@@ -126,17 +123,12 @@ public class CompEWIndependentAgent : ThingComp
         // 模组更新前已存在于存档里的 Ghost 在登场（含读档重生成，respawningAfterLoad）时补上。
         EnsureSystemCrash();
 
-        if (!respawningAfterLoad)
-        {
-            TryWake(); // 旧存档不追溯，避免改变进行中的关系状态。
-        }
+        // 旧档可能在 Fortified 误清觉醒后保存。按已加载的关系恢复，不重建控制组。
+        SyncAwakening();
     }
 
     public override IEnumerable<Gizmo> CompGetGizmosExtra()
     {
-        // 借 gizmo 获取时机做惰性检查：SetFaction 转玩家阵营后（如原版 DEV: Recruit）
-        // 不触发 SpawnSetup，在下一次被选中时在此补唤醒，征召按钮当帧即出现。
-        TryWake();
         EnsureSystemCrash(); // 世界加载等 PostSpawnSetup 未重跑的路径，借选中时机兜底
         if (parent is Pawn pawn && pawn.Faction == Faction.OfPlayer && !pawn.Drafted && pawn.GetMechControlGroup() == null)
         {
@@ -144,19 +136,19 @@ public class CompEWIndependentAgent : ThingComp
         }
     }
 
-    private void TryWake()
+    internal void SyncAwakening()
     {
-        var pawn = parent as Pawn;
-        if (pawn == null || pawn.Faction != Faction.OfPlayer)
+        if (parent is not Pawn pawn || pawn.Faction != Faction.OfPlayer || pawn.Dead)
         {
             return;
         }
 
-        var dms = parent.GetComp<CompDeadManSwitch>();
-        if (dms != null && !dms.woken)
+        var dms = pawn.GetComp<CompDeadManSwitch>();
+        if (dms != null)
         {
-            dms.woken = true;
-            ElectronicWarfareMod.Log($"independent agent {pawn.LabelShort}: woken on joining player faction");
+            // 禁用延迟的随机觉醒，防止它在已接管时调用 Wake() 主动断开关系。
+            dms.woken_Lurk = false;
+            dms.woken = pawn.GetOverseer() == null;
         }
     }
 

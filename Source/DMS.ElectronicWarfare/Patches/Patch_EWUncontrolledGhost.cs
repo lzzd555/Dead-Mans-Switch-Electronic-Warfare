@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+using System.Reflection;
+using DMS.ElectronicWarfare.Comps;
+using Fortified;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -35,22 +39,84 @@ public static class Patch_EWUncontrolledGhost
         {
             return;
         }
-        if (HoldsGhostInControlGroup(__result, pawn))
+        __result = ResolveOverseer(pawn, __result);
+    }
+
+    // 原版 State 每 tick 多次查询。直接遍历，避免在这里为每次查询分配捕获 pawn 的委托。
+    internal static Pawn ResolveOverseer(Pawn pawn, Pawn first)
+    {
+        if (HoldsGhostInControlGroup(first, pawn))
         {
-            // 真御械师且控制组确有本幽灵：合法的监管关系，放行——控制 / 断开连接链依赖此结果。
-            return;
+            return first;
         }
-        // 解析出的伙伴不是「持有本幽灵的御械师」：可能是幽灵御械师侧的关系（它监管的机兵），
-        // 也可能是失同步的陈旧关系。置空之外再扫一遍真正持有控制组的御械师伙伴，不漏掉真实监管者。
-        __result = pawn.relations?.GetFirstDirectRelationPawn(
-            PawnRelationDefOf.Overseer, candidate => HoldsGhostInControlGroup(candidate, pawn));
+        var relations = pawn.relations?.DirectRelations;
+        if (relations == null)
+        {
+            return null;
+        }
+        foreach (var relation in relations)
+        {
+            if (relation.def == PawnRelationDefOf.Overseer && relation.otherPawn != first
+                && HoldsGhostInControlGroup(relation.otherPawn, pawn))
+            {
+                return relation.otherPawn;
+            }
+        }
+        return null;
     }
 
     /// <summary>候选者是否为「控制组里装着该幽灵的御械师」——监管者的完整语义。</summary>
     private static bool HoldsGhostInControlGroup(Pawn candidate, Pawn ghost)
     {
-        return candidate != null
+        return candidate?.mechanitor != null
             && MechanitorUtility.IsMechanitor(candidate)
             && candidate.mechanitor.GetControlGroup(ghost) != null;
+    }
+}
+
+/// <summary>
+/// 这两个组件都直接读第一条双向关系，绕过 GetOverseer。让 Fortified 的周期检查和
+/// 原版的监管状态读到同一位真实监管者，保留正常的带宽判断和断开功能。
+/// </summary>
+[HarmonyPatch]
+public static class Patch_EWGhostComponentOverseer
+{
+    public static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.PropertyGetter(typeof(CompDeadManSwitch), nameof(CompDeadManSwitch.Overseer));
+        yield return AccessTools.PropertyGetter(typeof(CompOverseerSubject), "Overseer");
+    }
+
+    public static void Postfix(ThingComp __instance, ref Pawn __result)
+    {
+        if (__result != null && __instance.parent is Pawn pawn
+            && pawn.def.defName == CompEWStealthCloak.GhostDefName && pawn.Faction == Faction.OfPlayer)
+        {
+            __result = Patch_EWUncontrolledGhost.ResolveOverseer(pawn, __result);
+        }
+    }
+}
+
+/// <summary>
+/// 关系 worker 在双向关系写入前、删除中执行。等两端关系和控制组都更新完再同步，
+/// 兼容任一方发起的断开、转交，以及两台幽灵互为关系端点的情况。
+/// </summary>
+[HarmonyPatch]
+public static class Patch_EWGhostControlChanged
+{
+    public static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(Pawn_RelationsTracker), nameof(Pawn_RelationsTracker.AddDirectRelation));
+        yield return AccessTools.Method(typeof(Pawn_RelationsTracker), nameof(Pawn_RelationsTracker.TryRemoveDirectRelation));
+    }
+
+    public static void Postfix(Pawn ___pawn, PawnRelationDef def, Pawn otherPawn)
+    {
+        if (def != PawnRelationDefOf.Overseer)
+        {
+            return;
+        }
+        ___pawn.GetComp<CompEWIndependentAgent>()?.SyncAwakening();
+        otherPawn.GetComp<CompEWIndependentAgent>()?.SyncAwakening();
     }
 }
