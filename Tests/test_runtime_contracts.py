@@ -914,6 +914,19 @@ class RuntimeContractTests(unittest.TestCase):
             self.assertEqual("DMS_EW_ElectroFear", op.findtext("value/li/state"))
             self.assertIn("JobGiver_FleeAllPawns", [li.get("Class") for li in op.findall("value//li")])
 
+    def test_controlled_ghost_has_map_wide_commands_without_changing_awakening(self):
+        patch = self.source("Patches", "Patch_InMechanitorCommandRange_MechSyncRelay.cs")
+        self.assertIn("nameof(MechanitorUtility.InMechanitorCommandRange)", patch)
+        self.assertIn("mech.Faction != Faction.OfPlayer", patch)
+        self.assertIn("mech.GetOverseer()", patch)
+        self.assertIn("mech.def.defName == CompEWStealthCloak.GhostDefName", patch)
+        self.assertIn("overseer.MapHeld == map", patch)
+        self.assertIn("overseer.mechanitor.ControlledPawns.Contains(mech)", patch)
+        self.assertIn("target.Cell.InBounds(map)", patch)
+        self.assertIn("target.Thing.MapHeld == map", patch)
+        self.assertNotIn(".woken", patch)
+        self.assertNotIn("SyncAwakening(", patch)
+
     def test_mech_sync_wristband_is_a_wearable_control_relay(self):
         # 2026-12-19 fix: replaced Fortified.CompProperties_SubRelay (which removed dropped
         # apparel from allSubRelays and never re-added it on equip, while skipping same-map

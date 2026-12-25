@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 	<DMS.ElectronicWarfare.EWUpdateNoteDef>
+		<defName>DMS_EW_Update_1_1_4</defName>
+		<version>1.1.4</version>
+		<releaseDate>2026-12-25</releaseDate>
+		<order>114</order>
+		<label>v1.1.4 - Map-wide Commands for Ghosts</label>
+		<description>- Fixed a regression in v1.1.3. When a mechanitor or another Ghost controls an MG-KM “Ghost”, you can once again order it to move or attack anywhere on the same map.\n- Weapon range and bandwidth requirements still apply. Other mechs under the Ghost’s command keep their normal command range.\n- The fix for false red names and uncontrolled mech alerts remains in place. Existing saves work without reconnecting your Ghosts.</description>
+	</DMS.ElectronicWarfare.EWUpdateNoteDef>
+	<DMS.ElectronicWarfare.EWUpdateNoteDef>
 		<defName>DMS_EW_Update_1_1_3</defName>
 		<version>1.1.3</version>
 		<releaseDate>2026-12-25</releaseDate>

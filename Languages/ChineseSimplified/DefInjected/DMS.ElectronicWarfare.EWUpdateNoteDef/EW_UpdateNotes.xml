@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+	<DMS_EW_Update_1_1_4.label>v1.1.4 - 恢复受控幽灵的全图指挥能力</DMS_EW_Update_1_1_4.label>
+	<DMS_EW_Update_1_1_4.description>- 修复了 v1.1.3 中幽灵被接管后指挥距离受限的问题。现在，即使由御械师或另一台幽灵接管，你也可以在同一张地图上向 MG-KM「幽灵」下达任意距离的移动和攻击指令。\n- 武器射程和带宽要求保持不变。幽灵指挥的普通机兵仍受原有指挥范围限制。\n- 保留此前对幽灵红名和「机械族未受控制」误报的修复。旧存档直接生效，无需断开后重新接管。</DMS_EW_Update_1_1_4.description>
 	<DMS_EW_Update_1_1_3.label>v1.1.3 - 幽灵红名与未受控制误报修复</DMS_EW_Update_1_1_3.label>
 	<DMS_EW_Update_1_1_3.description>- 修复了 MG-KM「幽灵」独立指挥其他机兵一段时间后，名字变红并触发「机械族未受控制」误报的问题。\n- 御械师或另一台幽灵仍可接管幽灵。断开连接后，幽灵会立即恢复独立行动，原本指挥的机兵仍归她控制。\n- 旧存档可直接使用。读档后，受影响的幽灵会自动恢复，无需手动选中或重新分配机兵。</DMS_EW_Update_1_1_3.description>
 	<DMS_EW_Update_1_1_2.label>v1.1.2 - Synthriada 级联坞与幽灵兼容修复</DMS_EW_Update_1_1_2.label>
