@@ -6,40 +6,31 @@ using Verse;
 namespace DMS.ElectronicWarfare.Patches;
 
 /// <summary>
-/// 为受控幽灵和机械指挥同步手环扩展指令范围。只放宽目标距离，不修改觉醒或监管关系。
+/// 觉醒幽灵由 Fortified 放行指挥距离，只校验目标和带宽。其它机兵沿用手环的同图中继。
 /// </summary>
 [HarmonyPatch(typeof(MechanitorUtility), nameof(MechanitorUtility.InMechanitorCommandRange))]
 public static class Patch_InMechanitorCommandRange_MechSyncRelay
 {
+    [HarmonyAfter("Fortified")]
     public static void Postfix(Pawn mech, LocalTargetInfo target, ref bool __result)
     {
-        if (__result || mech == null || !target.IsValid)
+        if (CompEWIndependentAgent.IsPlayerGhost(mech))
         {
-            return;
-        }
-        if (mech.Faction != Faction.OfPlayer)
-        {
-            return;
-        }
-        var overseer = mech.GetOverseer();
-        var map = mech.MapHeld;
-        if (overseer == null || map == null)
-        {
+            // 御械师可以在另一地图或远行队中，指令目标必须在幽灵当前地图上。
+            var map = mech.MapHeld;
+            __result = __result && map != null && target.IsValid
+                && (!target.HasThing || target.Thing.MapHeld == map)
+                && target.Cell.InBounds(map)
+                && !Patch_EWGhostAwakening.HasInsufficientBandwidth(mech);
             return;
         }
 
-        // 被接管后仍可全图指挥幽灵本身。下属不继承此能力，带宽不足时也不授予豁免。
-        if (mech.def.defName == CompEWStealthCloak.GhostDefName
-            && overseer.MapHeld == map && overseer.mechanitor != null
-            && overseer.mechanitor.ControlledPawns.Contains(mech)
-            && (!target.HasThing || target.Thing.MapHeld == map)
-            && target.Cell.InBounds(map))
+        if (__result || mech == null || !target.IsValid || mech.Faction != Faction.OfPlayer
+            || mech.GetOverseer() == null || mech.MapHeld == null)
         {
-            __result = true;
             return;
         }
-
-        if (CompEWMechSyncRelay.IsCoveredByAnyWearer(map, target.Cell))
+        if (CompEWMechSyncRelay.IsCoveredByAnyWearer(mech.MapHeld, target.Cell))
         {
             __result = true;
         }

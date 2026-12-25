@@ -68,9 +68,26 @@ public static class Patch_EWUncontrolledGhost
     /// <summary>候选者是否为「控制组里装着该幽灵的御械师」——监管者的完整语义。</summary>
     private static bool HoldsGhostInControlGroup(Pawn candidate, Pawn ghost)
     {
-        return candidate?.mechanitor != null
-            && MechanitorUtility.IsMechanitor(candidate)
-            && candidate.mechanitor.GetControlGroup(ghost) != null;
+        var tracker = candidate?.mechanitor;
+        if (tracker == null || !MechanitorUtility.IsMechanitor(candidate) || ghost.IsGestating())
+        {
+            return false;
+        }
+
+        // 寻路线程和主线程都要查询监管者。原版 GetControlGroup 会清空并重填共享的
+        // MechsForReading 列表，可能导致连续两次读取结果不一致。直接读分配记录，
+        // 保留带宽不足但已分组的幽灵，不把 ControlledPawns 当作监管关系。
+        foreach (var group in tracker.controlGroups)
+        {
+            foreach (var assigned in group.AssignedMechs)
+            {
+                if (assigned.pawn == ghost)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
 
@@ -94,29 +111,5 @@ public static class Patch_EWGhostComponentOverseer
         {
             __result = Patch_EWUncontrolledGhost.ResolveOverseer(pawn, __result);
         }
-    }
-}
-
-/// <summary>
-/// 关系 worker 在双向关系写入前、删除中执行。等两端关系和控制组都更新完再同步，
-/// 兼容任一方发起的断开、转交，以及两台幽灵互为关系端点的情况。
-/// </summary>
-[HarmonyPatch]
-public static class Patch_EWGhostControlChanged
-{
-    public static IEnumerable<MethodBase> TargetMethods()
-    {
-        yield return AccessTools.Method(typeof(Pawn_RelationsTracker), nameof(Pawn_RelationsTracker.AddDirectRelation));
-        yield return AccessTools.Method(typeof(Pawn_RelationsTracker), nameof(Pawn_RelationsTracker.TryRemoveDirectRelation));
-    }
-
-    public static void Postfix(Pawn ___pawn, PawnRelationDef def, Pawn otherPawn)
-    {
-        if (def != PawnRelationDefOf.Overseer)
-        {
-            return;
-        }
-        ___pawn.GetComp<CompEWIndependentAgent>()?.SyncAwakening();
-        otherPawn.GetComp<CompEWIndependentAgent>()?.SyncAwakening();
     }
 }

@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 	<DMS.ElectronicWarfare.EWUpdateNoteDef>
+		<defName>DMS_EW_Update_1_1_5</defName>
+		<version>1.1.5</version>
+		<releaseDate>2026-12-25</releaseDate>
+		<order>115</order>
+		<label>v1.1.5 - Permanent Awakening and Cross-Map Orders for Ghosts</label>
+		<description>- MG-KM “Ghost” units stay awake under the control of a mechanitor or another Ghost. Even if the controller stays at home, you can draft a Ghost and give it movement and attack orders on its own map.\n- Controlled Ghosts can repair themselves, start conversations and form solo caravans. The random event that causes awakened mechs to leave the colony now excludes player-owned Ghosts.\n- You can still take control of a Ghost or disconnect it as usual. Controlled Ghosts use bandwidth, follow their control group’s work mode and trigger an alert if bandwidth runs out.\n- Fixed errors that could occur when switching weapons, cleaning or pathfinding. Existing saves update automatically on load. No reconnection is needed.</description>
+	</DMS.ElectronicWarfare.EWUpdateNoteDef>
+	<DMS.ElectronicWarfare.EWUpdateNoteDef>
 		<defName>DMS_EW_Update_1_1_4</defName>
 		<version>1.1.4</version>
 		<releaseDate>2026-12-25</releaseDate>

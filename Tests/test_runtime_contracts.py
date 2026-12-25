@@ -570,7 +570,13 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("MechanitorUtility.GetOverseer", uncontrolled)
         self.assertIn('pawn.def.defName != "DMS_Mech_Ghost"', uncontrolled)
         self.assertIn("MechanitorUtility.IsMechanitor(candidate)", uncontrolled)
-        self.assertIn("candidate.mechanitor.GetControlGroup(ghost) != null", uncontrolled)
+        # Pathfinding also runs this check on worker threads. GetControlGroup rebuilds
+        # the shared MechsForReading scratch list and cannot be used here.
+        self.assertNotIn(".GetControlGroup(ghost)", uncontrolled)
+        self.assertNotIn(".MechsForReading", uncontrolled)
+        self.assertIn("ghost.IsGestating()", uncontrolled)
+        self.assertIn("group.AssignedMechs", uncontrolled)
+        self.assertIn("assigned.pawn == ghost", uncontrolled)
         self.assertIn("pawn.relations?.DirectRelations", uncontrolled)
         self.assertIn("PawnRelationDefOf.Overseer", uncontrolled)
         # The relation rescan predicate must reuse the same strict helper (no weaker duplicate).
@@ -586,23 +592,36 @@ class RuntimeContractTests(unittest.TestCase):
         work_types = [li.text for li in ghost.findall(".//ThingDef[defName='DMS_Mech_Ghost']/race/mechEnabledWorkTypes/li")]
         self.assertIn("Research", work_types)
 
-    def test_ghost_awakening_follows_real_control_instead_of_selection(self):
+    def test_ghost_stays_awake_without_selection_or_changing_control(self):
         source = ROOT / "Source/DMS.ElectronicWarfare"
         agent = (source / "Comps/CompEWIndependentAgent.cs").read_text()
         spawn, gizmos = agent.split("public override IEnumerable<Gizmo> CompGetGizmosExtra()")
         self.assertNotIn("if (!respawningAfterLoad)", spawn)
         self.assertIn("SyncAwakening();", spawn)
         self.assertNotIn("SyncAwakening();", gizmos.split("internal void SyncAwakening")[0])
-        self.assertIn("dms.woken = pawn.GetOverseer() == null;", agent)
+        self.assertIn("Scribe.mode == LoadSaveMode.PostLoadInit", agent)
+        self.assertIn("dms.woken = true;", agent)
+        self.assertIn("dms.woken_Lurk = false;", agent)
+        self.assertIn("dms.outgoing = false;", agent)
+        self.assertNotIn("dms.woken = pawn.GetOverseer()", agent)
         self.assertNotIn("dms.Wake(", agent)
         patch = (source / "Patches/Patch_EWUncontrolledGhost.cs").read_text()
         for target in ("CompDeadManSwitch", "CompOverseerSubject"):
             self.assertIn(f'PropertyGetter(typeof({target}),', patch)
-        for event in ("AddDirectRelation", "TryRemoveDirectRelation"):
-            self.assertIn(f"nameof(Pawn_RelationsTracker.{event})", patch)
-        self.assertIn("def != PawnRelationDefOf.Overseer", patch)
-        self.assertIn("___pawn.GetComp<CompEWIndependentAgent>()?.SyncAwakening()", patch)
-        self.assertIn("otherPawn.GetComp<CompEWIndependentAgent>()?.SyncAwakening()", patch)
+        self.assertNotIn("RemoveDirectRelation(", agent)
+        self.assertNotIn("AddDirectRelation(", agent)
+
+    def test_ghost_excludes_random_departure_and_preserves_bandwidth(self):
+        patch = self.source("Patches", "Patch_EWGhostAwakening.cs")
+        self.assertIn('typeof(CompDeadManSwitch), "TryTriggerDMS"', patch)
+        self.assertIn("typeof(GameComponent_DMS)", patch)
+        self.assertIn("!CompEWIndependentAgent.IsPlayerGhost", patch)
+        self.assertIn("predicate(", patch)
+        self.assertIn('HarmonyAfter("Fortified")', patch)
+        self.assertIn("OverseerSubjectState.RequiresBandwidth", patch)
+        self.assertIn("nameof(MechanitorUtility.CanDraftMech)", patch)
+        self.assertIn("MechControllerInsufficientBandwidth", patch)
+        self.assertIn("ControlledPawns.Contains", patch)
 
     def test_ghost_tactical_synergy_has_six_five_day_stages(self):
         # 六阶段 × 每阶段 5 游戏日（征召 ×2）：第 k 阶阈值 (k-1)/6，全程 30 日。
@@ -914,14 +933,15 @@ class RuntimeContractTests(unittest.TestCase):
             self.assertEqual("DMS_EW_ElectroFear", op.findtext("value/li/state"))
             self.assertIn("JobGiver_FleeAllPawns", [li.get("Class") for li in op.findall("value//li")])
 
-    def test_controlled_ghost_has_map_wide_commands_without_changing_awakening(self):
+    def test_awakened_ghost_can_receive_orders_on_its_own_map_across_maps(self):
         patch = self.source("Patches", "Patch_InMechanitorCommandRange_MechSyncRelay.cs")
         self.assertIn("nameof(MechanitorUtility.InMechanitorCommandRange)", patch)
         self.assertIn("mech.Faction != Faction.OfPlayer", patch)
         self.assertIn("mech.GetOverseer()", patch)
-        self.assertIn("mech.def.defName == CompEWStealthCloak.GhostDefName", patch)
-        self.assertIn("overseer.MapHeld == map", patch)
-        self.assertIn("overseer.mechanitor.ControlledPawns.Contains(mech)", patch)
+        self.assertIn("CompEWIndependentAgent.IsPlayerGhost(mech)", patch)
+        self.assertIn('HarmonyAfter("Fortified")', patch)
+        self.assertNotIn("overseer.MapHeld == map", patch)
+        self.assertIn("HasInsufficientBandwidth(mech)", patch)
         self.assertIn("target.Cell.InBounds(map)", patch)
         self.assertIn("target.Thing.MapHeld == map", patch)
         self.assertNotIn(".woken", patch)
@@ -2249,21 +2269,18 @@ class RuntimeContractTests(unittest.TestCase):
         # Mech == pawn, so it interrupts the very job that is mid-teardown:
         # b__10_3() -> EndCurrentJob -> CleanupCurrentJob -> JobDriver.Cleanup -> Toil.Cleanup
         # -> b__10_3() -> ... x ~200 (deeper levels NRE on the already-nulled job).
-        # Contract (root fix): a re-entrancy latch on EndCurrentJob - if the tracker is already
-        # inside an EndCurrentJob call, any nested call is a redundant end-of-the-same-job and
-        # is skipped (prefix short-circuit). A Finalizer releases the latch after the original
-        # returns or throws; __state distinguishes the registering invocation (whose finalizer
-        # releases) from blocked nested ones (which must not touch the latch).
+        # Only re-entrance for the same job may be suppressed. An immediate Equip job
+        # started during teardown must be able to complete before the outer call returns.
         guard = (ROOT / "Source" / "DMS.ElectronicWarfare" / "Patches" / "Patch_EWJobLoopGuard.cs").read_text(encoding="utf-8")
         # Latch on EndCurrentJob: registration in the prefix, release in the finalizer.
         self.assertIn('(typeof(Pawn_JobTracker), "EndCurrentJob")', guard)
-        self.assertIn("ref bool __state", guard)
-        self.assertIn("endingTrackers ??= new Dictionary<Pawn_JobTracker, byte>()", guard)
-        self.assertIn("ending[__instance] = 1", guard)
-        self.assertIn("public static void Finalizer(Pawn_JobTracker __instance, bool __state)", guard)
-        self.assertIn("endingTrackers?.Remove(__instance)", guard)
-        # Blocked nested calls must not unregister (only __state==true releases the latch).
-        self.assertIn("if (__state)", guard)
+        self.assertIn("var key = (__instance, __instance.curJob.loadID)", guard)
+        self.assertIn("if (!endingJobs.Add(key))", guard)
+        self.assertIn("__state = default", guard)
+        self.assertIn("__state = key", guard)
+        self.assertIn("public static void Finalizer(", guard)
+        self.assertIn("if (__state.tracker != null)", guard)
+        self.assertIn("endingJobs.Remove(__state)", guard)
         self.assertIn("return false;", guard)
         # Thread-static latch storage (job logic is main-thread; ThreadStatic keeps mod threads apart).
         self.assertIn("[ThreadStatic]", guard)

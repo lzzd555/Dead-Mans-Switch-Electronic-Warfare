@@ -17,11 +17,8 @@ namespace DMS.ElectronicWarfare.Patches;
 /// （21:48 日志：`b__10_3() → EndCurrentJob → CleanupCurrentJob → JobDriver.Cleanup → Toil.Cleanup
 /// → b__10_3() → …`，深处 job 已被置 null 导致 finish action NRE ×~200）。
 /// 修复分两层：
-/// ① **再入闩锁（根治）**——同一 tracker 已在一次 EndCurrentJob 内部时，任何再入调用
-///    （无论来自原版 finish action 还是任何模组）都是对「本就在结束中」的作业的重复结束指令，
-///    直接跳过。正常游玩不存在同 tracker 的同步嵌套 EndCurrentJob（换作业全部走 StartJob），
-///    零误伤；Finalizer 保证闩锁在原方法返回或抛异常后必定释放（__state 区分「本次是登记方
-///    还是被拦方」，被拦的嵌套调用不触碰闩锁）。
+/// ① 只阻止同一 tracker 对同一个作业重复收尾。原版在 EndCurrentJob 返回前可以启动
+///    并完成另一个作业（如脚下的武器立刻装备完成），必须允许新作业正常结束。
 /// ② 计数断路（兜底）——CleanupCurrentJob 计数 + StartJob 阈值短路仍保留，覆盖不经再入、
 ///    经 StartJob 的「派发-瞬败」循环形态。
 /// 另见 Patch_EWGhostNotSidearmCarrier（幽灵不是副武器携带者，SimpleSidearms 侧的静默层）。
@@ -31,43 +28,32 @@ namespace DMS.ElectronicWarfare.Patches;
 public static class Patch_EWJobLoopGuard_End
 {
     [ThreadStatic]
-    private static Dictionary<Pawn_JobTracker, byte> endingTrackers;
+    private static HashSet<(Pawn_JobTracker tracker, int jobId)> endingJobs;
 
-    /// <summary>每个 tracker 只记一次「拦下再入结束」的日志（诊断用，不刷屏）。</summary>
-    [ThreadStatic]
-    private static HashSet<Pawn_JobTracker> loggedOnce;
-
-    /// <summary>
-    /// 再入闩锁：tracker 已在 EndCurrentJob 内部（字典有标记）→ 返回 false 跳过本次调用；
-    /// 否则登记标记、放行。__state 记录本次调用是否为登记方（只有登记方的 Finalizer 负责释放）。
-    /// </summary>
-    public static bool Prefix(Pawn_JobTracker __instance, ref bool __state)
+    // 作业会回收到对象池，用进入时的 loadID 区分同一个对象后来承载的新作业。
+    public static bool Prefix(Pawn_JobTracker __instance, ref (Pawn_JobTracker tracker, int jobId) __state)
     {
-        var ending = endingTrackers ??= new Dictionary<Pawn_JobTracker, byte>();
-        if (ending.ContainsKey(__instance))
+        __state = default;
+        if (__instance.curJob == null)
         {
-            __state = false;
-            var logged = loggedOnce ??= new HashSet<Pawn_JobTracker>();
-            if (logged.Add(__instance))
-            {
-                var pawn = EWJobLoopGuardUtility.PawnOf(__instance);
-                ElectronicWarfareMod.Log(
-                    $"job loop guard: blocked a re-entrant EndCurrentJob on {pawn?.LabelShort ?? __instance.ToString()} "
-                    + "(its current job was already ending - vanilla RepairMech self-repair finish action shape)");
-            }
+            return true;
+        }
+        var key = (__instance, __instance.curJob.loadID);
+        endingJobs ??= new HashSet<(Pawn_JobTracker, int)>();
+        if (!endingJobs.Add(key))
+        {
             return false;
         }
-        ending[__instance] = 1;
-        __state = true;
+        __state = key;
         return true;
     }
 
-    /// <summary>原方法返回或抛异常后释放闩锁（Harmony finalizer 即 finally 语义）。</summary>
-    public static void Finalizer(Pawn_JobTracker __instance, bool __state)
+    public static void Finalizer((Pawn_JobTracker tracker, int jobId) __state)
     {
-        if (__state)
+        // 被拦截的重入调用没有登记，不能提前释放外层的保护。
+        if (__state.tracker != null)
         {
-            endingTrackers?.Remove(__instance);
+            endingJobs.Remove(__state);
         }
     }
 }

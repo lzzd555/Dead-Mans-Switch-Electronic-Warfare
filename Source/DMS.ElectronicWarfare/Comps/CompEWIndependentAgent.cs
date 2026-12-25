@@ -10,7 +10,7 @@ namespace DMS.ElectronicWarfare.Comps;
 
 /// <summary>
 /// 独立作战单元标记：MG-KM "Ghost" 搭载高阶湿件神经计算机（设计文档 §3.3），
-/// 生成即为"觉醒"状态——脱离御械师指挥链，直接可征召、无指挥半径限制。
+/// 玩家幽灵始终觉醒，可接受监管，同时保留独立行动能力。
 /// </summary>
 public class CompProperties_EWIndependentAgent : CompProperties
 {
@@ -50,7 +50,7 @@ public class CompProperties_EWIndependentAgent : CompProperties
 }
 
 /// <summary>
-/// 玩家幽灵独立时保持觉醒，被接管时由真实控制组管理。直接同步标志，
+/// 玩家幽灵的觉醒人格与监管关系相互独立。直接同步标志，
 /// 避免 Fortified.Wake() 改名、发信或误删与下属的关系。
 /// </summary>
 public class CompEWIndependentAgent : ThingComp
@@ -104,6 +104,11 @@ public class CompEWIndependentAgent : ThingComp
         base.PostExposeData();
         Scribe_Defs.Look(ref selfWorkMode, "ewSelfWorkMode");
         Scribe_Values.Look(ref rechargeThresholds, "ewRechargeThresholds", MechanitorControlGroup.DefaultMechRechargeThresholds);
+        // 包括读档时仍在远行队或容器内、没有走 SpawnSetup 的旧幽灵。
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            SyncAwakening();
+        }
     }
 
     public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -123,7 +128,7 @@ public class CompEWIndependentAgent : ThingComp
         // 模组更新前已存在于存档里的 Ghost 在登场（含读档重生成，respawningAfterLoad）时补上。
         EnsureSystemCrash();
 
-        // 旧档可能在 Fortified 误清觉醒后保存。按已加载的关系恢复，不重建控制组。
+        // 登场和重新登场只恢复觉醒，不动控制组。
         SyncAwakening();
     }
 
@@ -136,20 +141,27 @@ public class CompEWIndependentAgent : ThingComp
         }
     }
 
+    internal static bool IsPlayerGhost(Pawn pawn)
+    {
+        return pawn?.def?.defName == CompEWStealthCloak.GhostDefName && pawn.Faction?.IsPlayer == true;
+    }
+
     internal void SyncAwakening()
     {
-        if (parent is not Pawn pawn || pawn.Faction != Faction.OfPlayer || pawn.Dead)
+        if (parent is Pawn pawn && IsPlayerGhost(pawn) && pawn.health?.Dead == false
+            && pawn.GetComp<CompDeadManSwitch>() is { } dms)
         {
-            return;
+            KeepAwake(dms);
         }
+    }
 
-        var dms = pawn.GetComp<CompDeadManSwitch>();
-        if (dms != null)
-        {
-            // 禁用延迟的随机觉醒，防止它在已接管时调用 Wake() 主动断开关系。
-            dms.woken_Lurk = false;
-            dms.woken = pawn.GetOverseer() == null;
-        }
+    internal static void KeepAwake(CompDeadManSwitch dms)
+    {
+        // 旧档可能已有待触发的随机觉醒或离家计时。保留原名、工作模式和监管关系。
+        dms.woken = true;
+        dms.woken_Lurk = false;
+        dms.outgoing = false;
+        dms.outgoingTime = 0;
     }
 
     private AbilityDef systemCrashAbility;
