@@ -169,6 +169,10 @@ public class CompEWStealthCloak : ThingComp
     /// <summary>当前穿戴者的破隐警戒半径：Ghost 4 格，其余取 XML 配置（默认 7）。</summary>
     public float AlertRadius(Pawn wearer)
     {
+        if (EWInterference.Installed(wearer))
+        {
+            return wearer.def.defName == GhostDefName ? 3f : 5f;
+        }
         return wearer.def.defName == GhostDefName ? GhostAlertRadius : Props.alertRadius;
     }
 
@@ -321,6 +325,11 @@ public class CompEWStealthCloak : ThingComp
             return false;
         }
         var jobDef = job?.def;
+        // Only the backpack job is silent. Never exempt a weapon verb via IsQuietJob.
+        if (jobDef == JobDefOf.TakeInventory && EWInterference.Installed(wearer))
+        {
+            return false;
+        }
         if (jobDef != JobDefOf.Goto && jobDef != JobDefOf.Wait_Combat && jobDef != JobDefOf.Wait
             && jobDef != JobDefOf.Wait_MaintainPosture && jobDef != JobDefOf.AttackStatic)
         {

@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="690" viewBox="0 0 840 690" role="img" aria-label="军邮分拣场   /   4,000 点">
+<title>军邮分拣场   /   4,000 点</title>
+<desc>126 × 84 格　驻防 0 台　巡逻 74 台　小塔 4 座　重塔 0 座　周界扫描器 1 台。蓝虚线  主要巡逻线　橙六角  驻防　绿菱形  补给　紫框  扫描　红色  炮塔与主火线</desc>
+<style>text{fill:#203646;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-anchor:middle;dominant-baseline:central;font-weight:500;font-size:16px}</style>
+<rect x="0" y="0" width="840" height="690" fill="#fbfcf8" />
+<rect x="0" y="0" width="6" height="78" fill="#1977af" />
+<text style="font-size:23px;fill:#203646;font-weight:650;text-anchor:start" x="24" y="26">军邮分拣场   /   4,000 点</text>
+<text style="font-size:15px;fill:#52636b;font-weight:500;text-anchor:start" x="24" y="58">126 × 84 格　驻防 0 台　巡逻 74 台　小塔 4 座　重塔 0 座　周界扫描器 1 台</text>
+<g transform="translate(0 84)">
+<rect x="0" y="0" width="840" height="552" fill="#f1f4f1" />
+<defs>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+<path d="M20 0H0V20" stroke="#d4dddc" stroke-width="1" stroke-linejoin="round" fill="none" />
+</pattern>
+<pattern id="rack" width="6" height="6" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="6" height="6" fill="#d4dddc" />
+<path d="M3 0V6" stroke="#52636b" stroke-width="0.8" stroke-linejoin="round" fill="none" />
+</pattern>
+<pattern id="vault" width="7" height="7" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="7" height="7" fill="#d4dddc" />
+<path d="M0 7L7 0" stroke="#52636b" stroke-width="2" stroke-linejoin="round" fill="none" />
+</pattern>
+</defs>
+<rect x="0" y="0" width="840" height="552" fill="url(#grid)" />
+<path d="M247 458L373 545H531Z M429 437L183 545H306Z" fill="#bd4232" opacity=".095"/>
+<path d="M42 268V152H104V62H318V29H577V72H734V224H798V391H739V469H561V518H407M274 518H107V436H42V328 M137 269V97H284V186H320V265H208M180 265H137 M156 170H247V126 M370 70V145H466V224H569 M370 181V295H615V264 M558 151V108H698V213H668M640 213H558V179 M101 363H229V317H273 M445 360H518V407H667V362H719 M170 462V421H240M490 488V451H437" stroke="#52636b" stroke-width="5" stroke-linejoin="round" fill="none" />
+<g transform="translate(194 265) rotate(0)">
+<rect x="-14" y="-3" width="28" height="6" fill="#fbfcf8" stroke="#52636b" stroke-width="1.3"/>
+<path d="M-14 -6V6M14 -6V6" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(558 165) rotate(90)">
+<rect x="-14" y="-3" width="28" height="6" fill="#fbfcf8" stroke="#52636b" stroke-width="1.3"/>
+<path d="M-14 -6V6M14 -6V6" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(654 213) rotate(0)">
+<rect x="-14" y="-3" width="28" height="6" fill="#fbfcf8" stroke="#52636b" stroke-width="1.3"/>
+<path d="M-14 -6V6M14 -6V6" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
+</g>
+<rect x="155" y="112" width="72" height="14" fill="url(#rack)" stroke="#52636b"/>
+<rect x="263" y="205" width="33" height="15" fill="url(#rack)" stroke="#52636b"/>
+<rect x="390" y="87" width="58" height="20" fill="url(#rack)" stroke="#52636b"/>
+<rect x="388" y="246" width="151" height="18" fill="url(#rack)" stroke="#52636b"/>
+<rect x="576" y="119" width="29" height="13" fill="url(#rack)" stroke="#52636b"/>
+<rect x="666" y="127" width="13" height="42" fill="url(#rack)" stroke="#52636b"/>
+<rect x="534" y="376" width="49" height="16" fill="url(#rack)" stroke="#52636b"/>
+<rect x="191" y="385" width="45" height="17" fill="url(#rack)" stroke="#52636b"/>
+<g transform="translate(94 218) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(94 244) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(144 331) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(173 331) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(413 159) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(411 188) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(411 216) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(641 306) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(673 306) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(588 433) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(616 433) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<circle cx="507" cy="110" r="30" fill="#d4dddc" stroke="#52636b" stroke-width="2"/>
+<circle cx="507" cy="110" r="25" fill="#fbfcf8" stroke="#52636b" stroke-width="1"/>
+<path d="M507 110l16.5 -16.5" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
+<circle cx="507" cy="110" r="4" fill="#52636b" stroke="#fbfcf8" stroke-width="1.5"/>
+<circle cx="721" cy="265" r="20" fill="#d4dddc" stroke="#52636b" stroke-width="2"/>
+<circle cx="721" cy="265" r="15" fill="#fbfcf8" stroke="#52636b" stroke-width="1"/>
+<path d="M721 265l11 -11" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
+<circle cx="721" cy="265" r="4" fill="#52636b" stroke="#fbfcf8" stroke-width="1.5"/>
+<path d="M81 187V296H337V57H512 M126 242V78H301V164 M154 230H241V193H174 M383 183V280H591V242H654V187 M488 202V169H577 M713 310V337H481V316H302V393H411V475H258V405H132 M690 232H759V343H737 M650 450H701V421" stroke="#1977af" stroke-width="2.5" stroke-linejoin="round" fill="none" stroke-dasharray="7 5"/>
+<g transform="translate(268 296) rotate(0)">
+<path d="M-6 -6L7 0L-6 6L-3 0Z" fill="#1977af" stroke="#fbfcf8" stroke-width="1.2"/>
+</g>
+<g transform="translate(337 140) rotate(-90)">
+<path d="M-6 -6L7 0L-6 6L-3 0Z" fill="#1977af" stroke="#fbfcf8" stroke-width="1.2"/>
+</g>
+<g transform="translate(197 193) rotate(180)">
+<path d="M-6 -6L7 0L-6 6L-3 0Z" fill="#1977af" stroke="#fbfcf8" stroke-width="1.2"/>
+</g>
+<g transform="translate(422 280) rotate(0)">
+<path d="M-6 -6L7 0L-6 6L-3 0Z" fill="#1977af" stroke="#fbfcf8" stroke-width="1.2"/>
+</g>
+<g transform="translate(540 169) rotate(0)">
+<path d="M-6 -6L7 0L-6 6L-3 0Z" fill="#1977af" stroke="#fbfcf8" stroke-width="1.2"/>
+</g>
+<g transform="translate(579 337) rotate(180)">
+<path d="M-6 -6L7 0L-6 6L-3 0Z" fill="#1977af" stroke="#fbfcf8" stroke-width="1.2"/>
+</g>
+<g transform="translate(332 475) rotate(180)">
+<path d="M-6 -6L7 0L-6 6L-3 0Z" fill="#1977af" stroke="#fbfcf8" stroke-width="1.2"/>
+</g>
+<g transform="translate(510 174) rotate(0)">
+<g data-icon="sensor">
+<rect x="-69" y="-69" width="138" height="138" fill="#8a559e" fill-opacity=".09" stroke="#8a559e" stroke-width="1.8" stroke-dasharray="4 3"/>
+<rect x="-9" y="-9" width="18" height="18" fill="#fbfcf8" stroke="#8a559e" stroke-width="2.5"/>
+<circle cx="0" cy="0" r="5" fill="#8a559e" stroke="#fbfcf8" stroke-width="1.5"/>
+</g>
+</g>
+<g transform="translate(245 458) rotate(-51)">
+<g data-icon="sentry">
+<rect x="-7" y="-7" width="14" height="14" fill="#bd4232" rx="2" stroke="#fbfcf8"/>
+<circle cx="0" cy="0" r="2" fill="#fbfcf8" stroke="#fbfcf8" stroke-width="1.5"/>
+<path d="M0 3V12" stroke="#bd4232" stroke-width="4" stroke-linejoin="round" fill="none" />
+</g>
+</g>
+<g transform="translate(433 438) rotate(38)">
+<g data-icon="sentry">
+<rect x="-7" y="-7" width="14" height="14" fill="#bd4232" rx="2" stroke="#fbfcf8"/>
+<circle cx="0" cy="0" r="2" fill="#fbfcf8" stroke="#fbfcf8" stroke-width="1.5"/>
+<path d="M0 3V12" stroke="#bd4232" stroke-width="4" stroke-linejoin="round" fill="none" />
+</g>
+</g>
+<g transform="translate(612 232) rotate(64)">
+<g data-icon="sentry">
+<rect x="-7" y="-7" width="14" height="14" fill="#bd4232" rx="2" stroke="#fbfcf8"/>
+<circle cx="0" cy="0" r="2" fill="#fbfcf8" stroke="#fbfcf8" stroke-width="1.5"/>
+<path d="M0 3V12" stroke="#bd4232" stroke-width="4" stroke-linejoin="round" fill="none" />
+</g>
+</g>
+<g transform="translate(697 356) rotate(78)">
+<g data-icon="sentry">
+<rect x="-7" y="-7" width="14" height="14" fill="#bd4232" rx="2" stroke="#fbfcf8"/>
+<circle cx="0" cy="0" r="2" fill="#fbfcf8" stroke="#fbfcf8" stroke-width="1.5"/>
+<path d="M0 3V12" stroke="#bd4232" stroke-width="4" stroke-linejoin="round" fill="none" />
+</g>
+</g>
+<g transform="translate(78 395) rotate(0)">
+<path data-icon="loot" d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.4"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(219 142) rotate(0)">
+<path data-icon="loot" d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.4"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(480 206) rotate(0)">
+<path data-icon="loot" d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.4"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(546 364) rotate(0)">
+<path data-icon="loot" d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.4"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(683 416) rotate(0)">
+<path data-icon="loot" d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.4"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(196 207) rotate(0)">
+<rect x="-14" y="-10" width="28" height="20" fill="#8a559e" rx="3"/>
+<path d="M-12 -3H12M-4 3H4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="0" y="26">主邮袋</text>
+</g>
+<g transform="translate(626 145) rotate(0)">
+<rect x="-14" y="-10" width="28" height="20" fill="#8a559e" rx="3"/>
+<path d="M-12 -3H12M-4 3H4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="0" y="26">封存数据匣</text>
+</g>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="40" y="297">西口</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="203" y="84">退件室</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="404" y="43">传送带</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="625" y="90">急件室</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="337" y="537">车行门</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="331" y="364">装卸坪</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="660" y="267">东廊</text>
+<text style="font-size:14px;fill:#52636b;font-weight:500;text-anchor:middle" x="787" y="18">北 ↑</text>
+</g>
+<text style="font-size:15px;fill:#203646;font-weight:500;text-anchor:start" x="20" y="662">蓝虚线  主要巡逻线　橙六角  驻防　绿菱形  补给　紫框  扫描　红色  炮塔与主火线</text>
+</svg>

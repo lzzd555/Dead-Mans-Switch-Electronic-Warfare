@@ -7,11 +7,11 @@
 	</authors>
 	<!-- 旧式单作者字段，供发行打包器等只读 <author> 的工具识别；游戏以 authors 列表为准。 -->
 	<author>LZZD</author>
-	<modVersion>1.1.5</modVersion>
+	<modVersion>1.2.0</modVersion>
 	<supportedVersions>
 		<li>1.7</li>
 	</supportedVersions>
-	<description>Colonial Fleet electronic warfare extension for The Dead Man's Switch: tactical drone belts, one-shot servo-fusion and protocol-override lances, the MG-KM "Ghost" special-ops synthroid and the tactical stealth cloak.</description>
+	<description>Colonial Fleet electronic warfare for The Dead Man's Switch. Choose MG-KM "Ghost" as your storyteller for frequent intelligence reports, or keep your current storyteller and discover installations at a slower pace. Scout with tactical drones, evade patrols, hack interlocked vaults and escape with classified technology. Includes the Ghost synthroid, stealth cloak, cognitive interference upgrades and the optional Left Behind scenario.</description>
 	<modDependenciesByVersion>
 		<v1.7>
 			<li>

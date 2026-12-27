@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<DMS_EW_Site_relay.label>截听哨站</DMS_EW_Site_relay.label>
+	<DMS_EW_Site_relay.description>一座监听军用通信的小型哨站。记录仍在值班室，周围有机兵巡逻。</DMS_EW_Site_relay.description>
+	<DMS_EW_Site_transfer.label>双仓转运站</DMS_EW_Site_transfer.label>
+	<DMS_EW_Site_transfer.description>两座仓库隔着一片有机枪掩护的卸货场。主卷和副卷分别保管，可以单独回收。</DMS_EW_Site_transfer.description>
+	<DMS_EW_Site_archives.label>回廊档案库</DMS_EW_Site_archives.label>
+	<DMS_EW_Site_archives.description>自动巡逻队穿过多层回廊，守着一批管制档案。</DMS_EW_Site_archives.description>
+	<DMS_EW_Site_dispatch.label>军邮分拣场</DMS_EW_Site_dispatch.label>
+	<DMS_EW_Site_dispatch.description>分拣线将退件与急件分开。取走主邮袋后，是否继续深入由你决定。</DMS_EW_Site_dispatch.description>
+	<DMS_EW_Site_refit.label>合成人返修坞</DMS_EW_Site_refit.label>
+	<DMS_EW_Site_refit.description>返修工位之间的短路有重型机兵驻防。诊断室和验收台共同控制隔离库。</DMS_EW_Site_refit.description>
+	<DMS_EW_Site_array.label>阵列监听站</DMS_EW_Site_array.label>
+	<DMS_EW_Site_array.description>收讯室与译码室分守阵列两端。两组终端都要认证才能进入库房。</DMS_EW_Site_array.description>
+	<DMS_EW_Site_range.label>火控校验场</DMS_EW_Site_range.label>
+	<DMS_EW_Site_range.description>试射直道两端仍有重炮。三座授权终端分别归测距、观测与校准部门管理。</DMS_EW_Site_range.description>
+	<DMS_EW_Site_compute.label>奈良重工战略计算中心</DMS_EW_Site_compute.label>
+	<DMS_EW_Site_compute.description>成排的机柜之间是巡逻频繁的检修通道。三处授权通过后才能进入核心机房。</DMS_EW_Site_compute.description>
+	<DMS_EW_Site_blueprint.label>军械蓝图校印厂</DMS_EW_Site_blueprint.label>
+	<DMS_EW_Site_blueprint.description>流水线停了，审签系统却还在运行。重型哨位和炮塔守住了几条主要通路。</DMS_EW_Site_blueprint.description>
+	<DMS_EW_Site_vault.label>先锋战略封存库</DMS_EW_Site_vault.label>
+	<DMS_EW_Site_vault.description>这座罕见的战略设施仍在保管一份完整的具名档案。三处独立终端共同控制封存库。</DMS_EW_Site_vault.description>
+</LanguageData>

@@ -24,7 +24,9 @@ public class HediffCompProperties_EWReconstitution : HediffCompProperties
 /// </summary>
 public class HediffComp_EWReconstitution : HediffComp
 {
-    public int FullChargeTicks => ((HediffCompProperties_EWReconstitution)props).fullChargeTicks;
+    public int FullChargeTicks => EWInterference.Installed(Pawn)
+        ? 360
+        : ((HediffCompProperties_EWReconstitution)props).fullChargeTicks;
 
     public override void CompPostTick(ref float severityAdjustment)
     {
@@ -33,6 +35,8 @@ public class HediffComp_EWReconstitution : HediffComp
         if (parent.Severity < 1f)
         {
             parent.Severity = Mathf.Min(1f, parent.Severity + 1f / FullChargeTicks);
+            // Avoid an extra 30-tick scan interval due to floating-point drift.
+            if (parent.Severity >= 0.99999f && parent.Severity < 1f) parent.Severity = 1f;
         }
     }
 

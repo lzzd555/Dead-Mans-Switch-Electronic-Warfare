@@ -4,6 +4,7 @@ using DMS.ElectronicWarfare.Scenario;
 using Fortified;
 using LudeonTK;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 namespace DMS.ElectronicWarfare;
@@ -28,6 +29,45 @@ public static class DebugActions_EW
         GenSpawn.Spawn(pawn, UI.MouseCell(), Find.CurrentMap);
         CameraJumper.TryJumpAndSelect(pawn);
         Messages.Message("DMS.EW.DevSpawnedGhost".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent, false);
+    }
+
+    [DebugAction("DMS-EW", "EW 生成潜入幽灵 / Spawn infiltration Ghost", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+    private static void SpawnInfiltrationGhost()
+    {
+        SpawnInfiltrationGhostAt(Find.CurrentMap, UI.MouseCell());
+    }
+
+    private static void SpawnInfiltrationGhostAt(Map map, IntVec3 cell)
+    {
+        if (map == null || !cell.InBounds(map) || cell.Fogged(map) || !cell.Standable(map) ||
+            cell.GetFirstPawn(map) != null || map.GetComponent<EWVault>()?.BlocksJump(cell) == true)
+        {
+            Messages.Message("DMS.EW.DevGhostInvalidCell".Translate(), MessageTypeDefOf.RejectInput, false);
+            return;
+        }
+
+        // 沿用「弃子」的斗篷和满装腰带。认知干涉模块只加给这次生成的测试单位。
+        var pawn = EWLeftBehindUtility.MakeSealedGhost(map);
+        var module = EWInterference.DMS_EW_InterferenceModule;
+        if (!EWLeftBehindUtility.SealedGhostApparel.All(name => pawn.apparel.WornApparel.Any(a => a.def.defName == name)) ||
+            !ModificationInstallValidator.TryFindInstallPart(pawn, ThingDef.Named(module.defName), null,
+                out var brain, out _, checkInventory: false) || brain == null)
+        {
+            Find.WorldPawns.PassToWorld(pawn, PawnDiscardDecideMode.Discard);
+            Messages.Message("DMS.EW.DevGhostGearFailed".Translate(), MessageTypeDefOf.RejectInput, false);
+            return;
+        }
+
+        pawn.health.AddHediff(module, brain);
+        pawn.SetFaction(Faction.OfPlayer);
+        GenSpawn.Spawn(pawn, cell, map);
+        if (pawn.needs?.energy != null) pawn.needs.energy.CurLevelPercentage = 1f;
+        // 原版切换征召时会重置自由射击。
+        pawn.drafter.Drafted = true;
+        pawn.drafter.FireAtWill = false;
+        DebugTools.curTool = null;
+        CameraJumper.TryJumpAndSelect(pawn);
+        Messages.Message("DMS.EW.DevGhostReady".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent, false);
     }
 
     /// <summary>

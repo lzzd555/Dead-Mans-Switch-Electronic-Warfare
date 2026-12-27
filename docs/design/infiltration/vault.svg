@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="851" viewBox="0 0 840 851" role="img" aria-label="先锋战略封存库   /   超大型">
+<title>先锋战略封存库   /   超大型</title>
+<desc>200 × 160 格    驻防 40 台    巡逻 84 台    守门人 10 座    哨戒机枪 24 座。绿菱形  补给     紫框  周界扫描     蓝虚线  巡逻     橙六角  驻防     红色  炮塔     斜纹  库墙。核心库需三处授权。具名封存匣 ×1　禁忌数据匣 ×2　集群控制芯片组 ×4　湿件计算机 ×2　火控系统 ×2。</desc>
+<style>text{fill:#203646;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-anchor:middle;dominant-baseline:central;font-weight:500;font-size:16px}</style>
+<rect x="0" y="0" width="840" height="851" fill="#fbfcf8" />
+<rect x="0" y="0" width="6" height="78" fill="#1977af" />
+<text style="font-size:23px;fill:#203646;font-weight:650;text-anchor:start" x="24" y="26">先锋战略封存库   /   超大型</text>
+<text style="font-size:15px;fill:#52636b;font-weight:500;text-anchor:start" x="24" y="58">200 × 160 格    驻防 40 台    巡逻 84 台    守门人 10 座    哨戒机枪 24 座</text>
+<g transform="translate(0 84)">
+<rect x="0" y="0" width="840" height="680" fill="#f1f4f1" />
+<style>text{fill:#203646;font-weight:500;font-size:17px;dominant-baseline:central;text-anchor:middle}.wall{stroke:#52636b;stroke-width:5;fill:none;stroke-linejoin:round}.loop{stroke:#1977af;stroke-width:2.4;fill:none;stroke-dasharray:7 4;stroke-linejoin:round}.small{font-size:14px}.area{font-size:19px}.ter{font-weight:600;font-size:19px}.door{stroke:#52636b;stroke-width:2;stroke-dasharray:3 3;fill:none}</style>
+<defs>
+<pattern id="rv-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+<path d="M20 0H0V20" stroke="#203646" stroke-opacity=".09" fill="none"/>
+</pattern>
+<pattern id="rv-machinery" width="6" height="6" patternUnits="userSpaceOnUse">
+<rect width="6" height="6" fill="#d4dddc"/>
+<path d="M2 0V6" stroke="#52636b" stroke-width="1"/>
+</pattern>
+<pattern id="rv-hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+<rect width="8" height="8" fill="#d4dddc"/>
+<path d="M0 8L8 0" stroke="#52636b" stroke-width="2"/>
+</pattern>
+<g id="rv-loot">
+<path d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.8"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="2"/>
+</g>
+<g id="rv-key">
+<rect x="-15" y="-15" width="30" height="30" rx="4" stroke="#8a559e" stroke-width="3" fill="#fbfcf8"/>
+</g>
+<g id="rv-scan">
+<rect x="-46" y="-46" width="92" height="92" fill="#8a559e" fill-opacity=".14" stroke="#8a559e" stroke-width="2.1" stroke-dasharray="6 3"/>
+<rect x="-9" y="-9" width="18" height="18" fill="#fbfcf8" stroke="#8a559e" stroke-width="2.4"/>
+<circle r="4.6" fill="#8a559e"/>
+</g>
+<g id="rv-small">
+<rect x="-6" y="-6" width="12" height="12" rx="2" fill="#bd4232" stroke="#fbfcf8" stroke-width="1.4"/>
+<circle r="2" fill="#fbfcf8"/>
+<path d="M0 3V10" stroke="#bd4232" stroke-width="3"/>
+</g>
+<g id="rv-large">
+<rect x="-10" y="-10" width="20" height="20" rx="3" fill="#bd4232" stroke="#fbfcf8" stroke-width="1.3"/>
+<circle r="6.4" fill="#fbfcf8"/>
+<path d="M-2.6 0V17M2.6 0V17" stroke="#bd4232" stroke-width="3"/>
+</g>
+<g id="rv-post">
+<path d="M-6 -5H6L9 0L6 5H-6L-9 0Z" fill="#ad650d" stroke="#fbfcf8" stroke-width="1.2"/>
+<path d="M-3 -2V2M2 -2V2" stroke="#fbfcf8" stroke-width="1.4"/>
+</g>
+<g id="rv-pair">
+<use href="#rv-post" x="-10"/>
+<use href="#rv-post" x="10"/>
+</g>
+<g id="rv-tank">
+<circle r="24" fill="#d4dddc" stroke="#52636b" stroke-width="2"/>
+<circle r="18" fill="#fbfcf8" stroke="#52636b"/>
+<path d="M-13 -13L13 13M-13 13L13 -13" stroke="#52636b" stroke-width="2"/>
+<circle r="5" fill="#d4dddc" stroke="#52636b"/>
+</g>
+<g id="rv-crate">
+<rect width="24" height="22" rx="2" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b"/>
+</g>
+</defs>
+<rect x="20" y="20" width="800" height="640" fill="url(#rv-grid)" stroke="#52636b" stroke-dasharray="5 6"/>
+<text x="369" y="45" class="mid">封存区</text>
+<path d="M51 450H164L227 385H379L465 449H539L619 534H793M771 328L695 385H466" stroke="#d4dddc" stroke-width="38" fill="none" stroke-linejoin="round"/>
+<path d="M51 450H164L227 385H379L465 449H539L619 534H793M771 328L695 385H466" stroke="#52636b" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="10 9" fill="none"/>
+<path class="wall" d="M55 369H113V301M111 269V219H160V180H233V133H267V74H466V91H539V75H602V49H717V88H763V223H777V278M777 318V358H751V459H806V504M806 562V594H713L658 552H610M556 603H477V638H396M251 638H169V602H101V563H48V483M48 421V397"/>
+<g stroke="#52636b" fill="url(#rv-machinery)" stroke-width="1.4">
+<rect x="59" y="246" width="70" height="24"/>
+<rect x="111" y="174" width="25" height="26"/>
+<rect x="470" y="104" width="18" height="56"/>
+<rect x="493" y="104" width="18" height="56"/>
+<rect x="630" y="79" width="59" height="15"/>
+<rect x="647" y="114" width="65" height="11"/>
+<rect x="152" y="216" width="14" height="44"/>
+<rect x="195" y="214" width="13" height="32"/>
+<rect x="226" y="291" width="12" height="42"/>
+<rect x="245" y="291" width="12" height="42"/>
+<rect x="551" y="312" width="20" height="32"/>
+<rect x="624" y="312" width="20" height="32"/>
+<rect x="206" y="478" width="36" height="16"/>
+<rect x="208" y="505" width="32" height="15"/>
+<rect x="486" y="563" width="42" height="16"/>
+<rect x="669" y="556" width="42" height="18"/>
+</g>
+<text x="117" y="100" class="area">西卸货区</text>
+<path d="M47 329V170H93M119 170H142V120H222V133" class="wall"/>
+<use href="#rv-crate" x="60" y="183"/>
+<use href="#rv-crate" x="86" y="183"/>
+<use href="#rv-crate" x="150" y="132"/>
+<use href="#rv-crate" x="180" y="132"/>
+<path class="wall" d="M137 251V201H220V274H192M164 274H137 M117 292H193V349H161M218 274H273V353H236M127 321V349H140"/>
+<path class="door" d="M137 251V274M164 274H192M193 349H218"/>
+<use href="#rv-key" x="180" y="250"/>
+<text class="ter" x="180" y="250">A</text>
+<text x="162" y="309">机房</text>
+<use href="#rv-tank" x="304" y="322"/>
+<use href="#rv-tank" x="369" y="321"/>
+<path class="wall" d="M265 132V192H293V231H230 M283 75V117 M475 165H535V121H578M553 98V109M603 81V197H571M539 197H476"/>
+<path d="M338 190H302V93H433V190H382" stroke="#52636b" fill="none" stroke-width="20"/>
+<path d="M338 190H302V93H433V190H382" stroke="url(#rv-hatch)" fill="none" stroke-width="14"/>
+<rect x="338" y="181" width="44" height="18" rx="2" fill="#8a559e"/>
+<path d="M349 185L356 190L349 195M372 185L365 190L372 195" fill="none" stroke="#fbfcf8" stroke-width="2"/>
+<g transform="translate(367 141)" data-icon="core-rewards" data-mass="14.74">
+<rect x="-52" y="-32" width="104" height="64" rx="4" fill="#fff3cf" stroke="#a56a05" stroke-width="2"/>
+<text style="font-size:14px;fill:#744503;font-weight:600" x="0" y="-11">具名封存匣 ×1</text>
+<text style="font-size:14px;fill:#744503;font-weight:600" x="0" y="12">禁忌数据匣 ×2</text>
+</g>
+<path class="wall" d="M625 147V103H730V193H688V228H666M649 228H630V186H625V166M687 193H663 M609 234V212H630 M693 228H734V271H685M651 271H630V245"/>
+<path class="door" d="M625 147V166M630 228V245M649 228H666"/>
+<use href="#rv-key" x="678" y="151"/>
+<text class="ter" x="678" y="151">B</text>
+<text x="670" y="69" class="mid">警卫楼</text>
+<path class="wall" d="M356 213V234H446V209H482V234H518V266H610V234H630 M353 246H506V278H527V304H548V278H622V246H630 M412 191V214H438M451 189V209 M558 249V229H584V220 M407 257V321H460M470 269V308H499"/>
+<path class="door" d="M446 234H482M527 278H548"/>
+<path d="M425 201H635V310H516V257H425Z" stroke="#8a559e" fill="none" stroke-width="1.8" stroke-dasharray="3 4"/>
+<text x="461" y="337" class="mid">折角回廊</text>
+<path class="wall" d="M531 346H492V366H429M551 361H659V303H610M711 362H746M693 349V312H722V279"/>
+<path class="wall" d="M89 414V391H157V414H132M72 476V538H143V506H175V469H139M189 472V535H250V495M126 502H93V530M155 546V578H214V557M248 548H316V512H290 M292 432H343V461H309"/>
+<use href="#rv-crate" x="84" y="486"/>
+<use href="#rv-crate" x="112" y="486"/>
+<use href="#rv-crate" x="175" y="553"/>
+<use href="#rv-crate" x="148" y="477"/>
+<text x="129" y="560" class="small">弃置货场</text>
+<path class="wall" d="M408 396V469H462V519H529V478H551M557 440V414H633V445H661V484H614M587 484H556V462M565 398H662V418 M690 414H730V482H695V449"/>
+<path class="door" d="M557 440V462M587 484H614"/>
+<path d="M561 507H684M701 508H760" stroke="#52636b" stroke-width="2"/>
+<use href="#rv-key" x="591" y="447"/>
+<text class="ter" x="591" y="447">C</text>
+<text x="631" y="460" class="small">调度间</text>
+<use href="#rv-crate" x="468" y="485"/>
+<use href="#rv-crate" x="496" y="485"/>
+<use href="#rv-crate" x="722" y="558"/>
+<use href="#rv-crate" x="750" y="558"/>
+<text x="683" y="619" class="mid">货运场</text>
+<path class="wall" d="M592 576V614H628 M737 614H777V604"/>
+<use href="#rv-crate" x="623" y="565"/>
+<use href="#rv-crate" x="653" y="565"/>
+<path class="wall" d="M206 595H254V574H308M372 554H433V589H461M375 474V515H407M233 414H268V444M392 613V597H440"/>
+<path d="M217 574L445 680H306Z M432 576L170 680H343Z M322 446L249 682H395Z M672 478L820 508V555Z" fill="#bd4232" opacity=".09"/>
+<path class="loop" d="M123 230V283H205V361H276V258H234V185H131V230H123 M291 90V178H286V184 M305 257H343V204H401 M449 169V177H549V154H586 M365 240H512V272H616V240H658V208H640V156H627 M614 151V97H739V105H748V247H756V291H678V371H539V318H512 M175 386H284V405H179V458H63V550H83 M256 563H348V399H368V538H372 M427 407V450H523V530H665V494H684V382H558 M479 546H645V523H789V547H715"/>
+<g fill="#1977af">
+<path d="M119 271L123 282L127 271Z M272 309L276 298L280 309Z M339 243L343 232L347 243Z M484 173L495 177L484 181Z M492 236L503 240L492 244Z M612 264L616 253L620 264Z M752 267L756 278L760 267Z M674 340L678 351L682 340Z M205 382L216 386L205 390Z M96 454L85 458L96 462Z M344 480L348 469L352 480Z M364 505L368 516L372 505Z M573 526L584 530L573 534Z M645 378L634 382L645 386Z M655 519L666 523L655 527Z"/>
+</g>
+<use href="#rv-pair" x="151" y="332"/>
+<use href="#rv-pair" x="216" y="380"/>
+<use href="#rv-pair" x="249" y="244"/>
+<use href="#rv-pair" x="322" y="216"/>
+<use href="#rv-pair" x="393" y="220"/>
+<use href="#rv-pair" x="466" y="139"/>
+<use href="#rv-pair" x="567" y="147"/>
+<use href="#rv-pair" x="711" y="253"/>
+<use href="#rv-pair" x="717" y="387"/>
+<use href="#rv-pair" x="106" y="429"/>
+<use href="#rv-pair" x="188" y="449"/>
+<use href="#rv-pair" x="241" y="548"/>
+<use href="#rv-pair" x="516" y="424"/>
+<use href="#rv-pair" x="696" y="515"/>
+<use href="#rv-pair" x="546" y="562"/>
+<use href="#rv-pair" x="292" y="485"/>
+<use href="#rv-pair" x="362" y="493"/>
+<use href="#rv-pair" x="276" y="602"/>
+<use href="#rv-pair" x="375" y="628"/>
+<use href="#rv-pair" x="428" y="541"/>
+<use href="#rv-large" transform="translate(160 365) rotate(50)"/>
+<use href="#rv-large" transform="translate(288 208) rotate(30)"/>
+<use href="#rv-large" transform="translate(428 212) rotate(-31)"/>
+<use href="#rv-large" transform="translate(729 301) rotate(-50)"/>
+<use href="#rv-large" transform="translate(182 565) rotate(12)"/>
+<use href="#rv-large" transform="translate(676 468) rotate(-73)"/>
+<use href="#rv-large" transform="translate(220 578) rotate(-54)"/>
+<use href="#rv-large" transform="translate(435 573) rotate(52)"/>
+<use href="#rv-large" transform="translate(274 471) rotate(-23)"/>
+<use href="#rv-large" transform="translate(398 481) rotate(27)"/>
+<use href="#rv-small" x="129" y="289"/>
+<use href="#rv-small" x="221" y="281"/>
+<use href="#rv-small" x="237" y="154"/>
+<use href="#rv-small" x="119" y="375"/>
+<use href="#rv-small" x="307" y="240"/>
+<use href="#rv-small" x="420" y="257"/>
+<use href="#rv-small" x="279" y="115"/>
+<use href="#rv-small" x="451" y="108"/>
+<use href="#rv-small" x="734" y="225"/>
+<use href="#rv-small" x="599" y="127"/>
+<use href="#rv-small" x="704" y="98"/>
+<use href="#rv-small" x="759" y="324"/>
+<use href="#rv-small" x="67" y="405"/>
+<use href="#rv-small" x="139" y="475"/>
+<use href="#rv-small" x="196" y="528"/>
+<use href="#rv-small" x="128" y="571"/>
+<use href="#rv-small" x="536" y="480"/>
+<use href="#rv-small" x="642" y="490"/>
+<use href="#rv-small" x="747" y="476"/>
+<use href="#rv-small" x="617" y="558"/>
+<use href="#rv-small" x="270" y="621"/>
+<use href="#rv-small" x="412" y="608"/>
+<use href="#rv-small" x="317" y="537"/>
+<use href="#rv-small" x="368" y="544"/>
+<use href="#rv-loot" x="79" y="259"/>
+<use href="#rv-loot" x="120" y="405"/>
+<use href="#rv-loot" x="111" y="524"/>
+<use href="#rv-loot" x="246" y="343"/>
+<use href="#rv-loot" x="574" y="177"/>
+<use href="#rv-loot" x="239" y="458"/>
+<use href="#rv-loot" x="537" y="291"/>
+<use href="#rv-loot" x="711" y="331"/>
+<use href="#rv-loot" x="714" y="434"/>
+<use href="#rv-loot" x="780" y="571"/>
+<use href="#rv-scan" x="105" y="263"/>
+<use href="#rv-scan" x="557" y="251"/>
+<use href="#rv-scan" x="602" y="539"/>
+<text x="331" y="647" class="area">南正门</text>
+<text x="785" y="43" class="small">北 ↑</text>
+<text x="324" y="401" class="small">前庭</text>
+<path d="M464 648H544M464 642V654M544 642V654" stroke="#52636b" stroke-width="2"/>
+<text x="580" y="647" class="small">20 格</text>
+</g>
+<text style="font-size:15px;fill:#203646;font-weight:500;text-anchor:start" x="20" y="790">绿菱形  补给     紫框  周界扫描     蓝虚线  巡逻     橙六角  驻防     红色  炮塔     斜纹  库墙</text>
+<text style="font-size:16px;fill:#895200;font-weight:600;text-anchor:start" x="20" y="822">核心库　具名封存匣 ×1　禁忌数据匣 ×2　集群控制芯片组 ×4　湿件计算机 ×2　火控系统 ×2</text>
+</svg>

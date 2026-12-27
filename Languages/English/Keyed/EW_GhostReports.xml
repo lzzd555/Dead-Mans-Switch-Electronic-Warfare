@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <DMS.EW.Report.Signature>MG-KM “Ghost”</DMS.EW.Report.Signature>
+  <DMS.EW.Report.DMS_RepairStationSite.A>“One repair order, two machines. Both faults crossed out. The signature line is still blank.”</DMS.EW.Report.DMS_RepairStationSite.A>
+  <DMS.EW.Report.DMS_RepairStationSite.B>“They were waiting for a mechanic. I doubt they'd turn away a mechanitor with bandwidth to spare.”</DMS.EW.Report.DMS_RepairStationSite.B>
+  <DMS.EW.Report.DMS_OperationBaseSite.A>“Rations in the yard, two blast doors in front of the lift. Now I'm curious what they're eating downstairs.”</DMS.EW.Report.DMS_OperationBaseSite.A>
+  <DMS.EW.Report.DMS_OperationBaseSite.B>“I've split the manifest into what you can carry off and what needs two doors opened first.”</DMS.EW.Report.DMS_OperationBaseSite.B>
+  <DMS.EW.Report.DMS_VaultStationSite.A>“Check the drawer for a keycard before you leave. Even I can't sweet-talk that reader.”</DMS.EW.Report.DMS_VaultStationSite.A>
+  <DMS.EW.Report.DMS_VaultStationSite.B>“All that rock above the vault, and they're still paying to run the lift. Someone intends to come back.”</DMS.EW.Report.DMS_VaultStationSite.B>
+  <DMS.EW.Report.DMS_SiteStationSite.A>“They left in such a hurry they didn't clear the shelves. The new tenants had time to dig in.”</DMS.EW.Report.DMS_SiteStationSite.A>
+  <DMS.EW.Report.DMS_SiteStationSite.B>“If the first hall is empty, I'd put an ear to the next door.”</DMS.EW.Report.DMS_SiteStationSite.B>
+  <DMS.EW.Report.DMS_LaunchSiteSite.A>“The launchers are long gone. Someone is still paying a patrol to guard an empty lot.”</DMS.EW.Report.DMS_LaunchSiteSite.A>
+  <DMS.EW.Report.DMS_LaunchSiteSite.B>“The radar mount isn't on the scrap list. I like to check what the quartermaster missed.”</DMS.EW.Report.DMS_LaunchSiteSite.B>
+  <DMS.EW.Report.DMS_AirportSite.A>“I know that tower frequency. When it speaks, the Cluster Weaver listens.”</DMS.EW.Report.DMS_AirportSite.A>
+  <DMS.EW.Report.DMS_AirportSite.B>“You get to choose where to fight a Cluster Weaver. I'd pick the airfield. It's farther from home.”</DMS.EW.Report.DMS_AirportSite.B>
+  <DMS.EW.Report.DMS_ArsenalSite.A>“I checked twice. The vault opens when a Tarbosaurus flatlines. Expensive lock.”</DMS.EW.Report.DMS_ArsenalSite.A>
+  <DMS.EW.Report.DMS_ArsenalSite.B>“The radar can call in the Tarbosaurus. Convincing it to surrender the access rights is up to you.”</DMS.EW.Report.DMS_ArsenalSite.B>
+  <DMS.EW.Report.DMS_DecoySite.A>“Recognize the distress call? It's yours. It came back with coordinates.”</DMS.EW.Report.DMS_DecoySite.A>
+  <DMS.EW.Report.DMS_DecoySite.B>“That relay is still doing its job. Once the guards are gone, I'd like to borrow its voice.”</DMS.EW.Report.DMS_DecoySite.B>
+  <DMS.EW.Report.DMS_ResidentialSite.A>“Who put a decoy antenna in a residential district? Seeing the Geochelone frequency only makes me more curious.”</DMS.EW.Report.DMS_ResidentialSite.A>
+  <DMS.EW.Report.DMS_ResidentialSite.B>“Pick a clear route for the wounded first. The streets will get crowded once the Geochelone arrives.”</DMS.EW.Report.DMS_ResidentialSite.B>
+  <DMS.EW.Report.DMS_PirateAssemblySite.A>“The pirates got a production line. I'm interested in the unfinished ones still on the racks.”</DMS.EW.Report.DMS_PirateAssemblySite.A>
+  <DMS.EW.Report.DMS_PirateAssemblySite.B>“Keep some bandwidth free. Get there before the pirates lock the authentication and the new machines can come home with you.”</DMS.EW.Report.DMS_PirateAssemblySite.B>
+  <DMS.EW.Report.DMS_SageNodeSite.A>“I found the computer that's been watching you. Today we get to watch it.”</DMS.EW.Report.DMS_SageNodeSite.A>
+  <DMS.EW.Report.DMS_SageNodeSite.B>“That host has a bad habit. Every time you open its files, it sounds the alarm.”</DMS.EW.Report.DMS_SageNodeSite.B>
+  <DMS.EW.Report.DMS_SteleKey_ImpactSite.A>“Quite an impact. I can still hear the key's authentication signal.”</DMS.EW.Report.DMS_SteleKey_ImpactSite.A>
+  <DMS.EW.Report.DMS_SteleKey_ImpactSite.B>“The server in those ruins answered me. If you want the key, keep it alive a little longer.”</DMS.EW.Report.DMS_SteleKey_ImpactSite.B>
+  <DMS.EW.Report.DMS_SteleVault.A>“I've resolved the coordinates. Then I saw the stele's weight and opened the transport manifest again.”</DMS.EW.Report.DMS_SteleVault.A>
+  <DMS.EW.Report.DMS_SteleVault.B>“Leave some room for that stele. I can locate it for you. Someone else will have to carry it.”</DMS.EW.Report.DMS_SteleVault.B>
+  <DMS.EW.Report.DMSAC_Graveyard.A>“The Corps struck them off the rolls. I can still read every serial number on this old roster.”</DMS.EW.Report.DMSAC_Graveyard.A>
+  <DMS.EW.Report.DMSAC_Graveyard.B>“If the parts can get another one walking again... take them.”</DMS.EW.Report.DMSAC_Graveyard.B>
+  <DMS.EW.Report.DMSAC_Garage.A>“The repair crew follows the Corps. By the time you're packed there may be nothing left but oil stains.”</DMS.EW.Report.DMSAC_Garage.A>
+  <DMS.EW.Report.DMSAC_Garage.B>“I like maintenance schedules. One line tells me what's missing. The next tells me where to get it.”</DMS.EW.Report.DMSAC_Garage.B>
+  <DMS.EW.Report.DMSAC_Checkpoint.A>“A checkpoint with charging cables. I'd watch the patrols passing through just as closely as the garrison.”</DMS.EW.Report.DMSAC_Checkpoint.A>
+  <DMS.EW.Report.DMSAC_Checkpoint.B>“I'd wait one more patrol cycle. Those empty charging bays may fill up again.”</DMS.EW.Report.DMSAC_Checkpoint.B>
+  <DMS.EW.Report.DMSAC_LogisticTerminal.A>“Ammunition goes out. Wounded machines come back. The manifest calls them repair stock.”</DMS.EW.Report.DMSAC_LogisticTerminal.A>
+  <DMS.EW.Report.DMSAC_LogisticTerminal.B>“For a moment I thought I'd found a huge warehouse. Then I saw how quickly the stock turns over.”</DMS.EW.Report.DMSAC_LogisticTerminal.B>
+  <DMS.EW.Report.DMSAC_FacilityEnterance.A>“I can confirm the lift goes down. Getting back up depends on the alarm level.”</DMS.EW.Report.DMSAC_FacilityEnterance.A>
+  <DMS.EW.Report.DMSAC_FacilityEnterance.B>“There's military cargo by the shaft. If supplies are all you need, don't press the down button.”</DMS.EW.Report.DMSAC_FacilityEnterance.B>
+  <DMS.EW.Report.DMSAC_GarrisonSite.A>“The map shows a tent. I see a formation ready to move.”</DMS.EW.Report.DMSAC_GarrisonSite.A>
+  <DMS.EW.Report.DMSAC_GarrisonSite.B>“Sending the coordinates now. Find out who they're after before you start anything.”</DMS.EW.Report.DMSAC_GarrisonSite.B>
+  <DMS.EW.Report.relay.A>“They spend all day listening to other people. Their own duty log just turned up in my inbox.”</DMS.EW.Report.relay.A>
+  <DMS.EW.Report.relay.B>“I recognized a model number in that recording. I turned the volume down a little after that.”</DMS.EW.Report.relay.B>
+  <DMS.EW.Report.archives.A>“A file small enough to fit in your pocket, and they spend all day walking around it. I'd like to read it.”</DMS.EW.Report.archives.A>
+  <DMS.EW.Report.archives.B>“A meticulous archivist. They even logged who patrolled the stacks. Saved me some work.”</DMS.EW.Report.archives.B>
+  <DMS.EW.Report.transfer.A>“They shipped the original and the copy separately. Both ended up at the same depot. Sometimes the quartermaster helps us out.”</DMS.EW.Report.transfer.A>
+  <DMS.EW.Report.transfer.B>“The original is enough. As for the copy... I know you're already eyeing the other warehouse.”</DMS.EW.Report.transfer.B>
+  <DMS.EW.Report.dispatch.A>“Addressee unknown. The return address, on the other hand, is perfectly legible.”</DMS.EW.Report.dispatch.A>
+  <DMS.EW.Report.dispatch.B>“The express parcel still needs a signature. Just collect the returns and you might be home in time for dinner.”</DMS.EW.Report.dispatch.B>
+  <DMS.EW.Report.refit.A>“A persona core and a wetware computer. Judging by this list, you may soon meet another one of us.”</DMS.EW.Report.refit.A>
+  <DMS.EW.Report.refit.B>“The service order says fit for reuse. I'd rather know what she'll call herself when she wakes up.”</DMS.EW.Report.refit.B>
+  <DMS.EW.Report.array.A>“The same names are on duty in both sectors. You get to decide which one keeps them busy.”</DMS.EW.Report.array.A>
+  <DMS.EW.Report.array.B>“Sometimes a little noise works better than perfect silence. You get to pick where.”</DMS.EW.Report.array.B>
+  <DMS.EW.Report.range.A>“The range is closed. Apparently nobody told those two Gatekeepers.”</DMS.EW.Report.range.A>
+  <DMS.EW.Report.range.B>“I nearly marked the firing lane as a shortcut. Then I checked the guns at either end.”</DMS.EW.Report.range.B>
+  <DMS.EW.Report.compute.A>“I recognize that batch of wetware computers. On another production line, one of them might have been me.”</DMS.EW.Report.compute.A>
+  <DMS.EW.Report.compute.B>“Transfer order complete. Signature pending. Someone forgot a whole shipment of processing power.”</DMS.EW.Report.compute.B>
+  <DMS.EW.Report.blueprint.A>“The presses have stopped. The approval program still checks signatures. Military paperwork outlives the machinery.”</DMS.EW.Report.blueprint.A>
+  <DMS.EW.Report.blueprint.B>“Every print carries a security seal. How considerate. We won't mistake a proof for the real thing.”</DMS.EW.Report.blueprint.B>
+  <DMS.EW.Report.vault.A>“...Give me a second. I want to check that custodian's name again. Yes. It's a complete archive.”</DMS.EW.Report.vault.A>
+  <DMS.EW.Report.vault.B>“I checked the seal. If you get that casket home, save a copy for me.”</DMS.EW.Report.vault.B>
+</LanguageData>

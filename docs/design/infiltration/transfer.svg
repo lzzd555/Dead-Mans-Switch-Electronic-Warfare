@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="618" viewBox="0 0 840 618" role="img" aria-label="双仓转运站   /   基础">
+<title>双仓转运站   /   基础</title>
+<desc>112 × 76 格　机兵 32 台 · 2,000 点　士兵 × 12　游隼 × 6　獒犬 × 14　哨戒机枪 × 3。蓝圆  士兵　青三角  游隼　橙菱形  獒犬　红方形  哨戒机枪　紫色  资料　绿菱形  补给</desc>
+<style>text{fill:#203646;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-anchor:middle;dominant-baseline:central;font-weight:500;font-size:16px}</style>
+<rect x="0" y="0" width="840" height="618" fill="#fbfcf8" />
+<rect x="0" y="0" width="6" height="78" fill="#1977af" />
+<text style="font-size:23px;fill:#203646;font-weight:650;text-anchor:start" x="24" y="26">双仓转运站   /   基础</text>
+<text style="font-size:15px;fill:#52636b;font-weight:500;text-anchor:start" x="24" y="58">112 × 76 格　机兵 32 台 · 2,000 点　士兵 × 12　游隼 × 6　獒犬 × 14　哨戒机枪 × 3</text>
+<g transform="translate(0 84)">
+<rect x="0" y="0" width="840" height="480" fill="#f1f4f1" />
+<defs>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+<path d="M20 0H0V20" stroke="#d4dddc" stroke-width="1" stroke-linejoin="round" fill="none" />
+</pattern>
+<pattern id="rack" width="6" height="6" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="6" height="6" fill="#d4dddc" />
+<path d="M3 0V6" stroke="#52636b" stroke-width="0.8" stroke-linejoin="round" fill="none" />
+</pattern>
+<pattern id="vault" width="7" height="7" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="7" height="7" fill="#d4dddc" />
+<path d="M0 7L7 0" stroke="#52636b" stroke-width="2" stroke-linejoin="round" fill="none" />
+</pattern>
+</defs>
+<rect x="0" y="0" width="840" height="480" fill="url(#grid)" />
+<path d="M38 245V92H156V48H263M318 48H482V90H634V147H794V396H658V437H535M402 437H145V379H38V293 M105 246V140H238V91H340V250H286M258 250H105 M541 276V188H749V347H541V304 M616 196V256M606 292V346 M356 330H409V353 M510 378V358H550 M155 287H221V332H155 M412 150H461V96" stroke="#52636b" stroke-width="5" stroke-linejoin="round" fill="none" />
+<g transform="translate(272 250) rotate(0)">
+<rect x="-14" y="-3" width="28" height="6" fill="#fbfcf8" stroke="#52636b" stroke-width="1.3"/>
+<path d="M-14 -6V6M14 -6V6" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(541 290) rotate(90)">
+<rect x="-14" y="-3" width="28" height="6" fill="#fbfcf8" stroke="#52636b" stroke-width="1.3"/>
+<path d="M-14 -6V6M14 -6V6" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
+</g>
+<rect x="118" y="151" width="78" height="20" fill="url(#rack)" stroke="#52636b"/>
+<rect x="129" y="179" width="15" height="49" fill="url(#rack)" stroke="#52636b"/>
+<rect x="306" y="104" width="18" height="101" fill="url(#rack)" stroke="#52636b"/>
+<rect x="384" y="187" width="18" height="72" fill="url(#rack)" stroke="#52636b"/>
+<rect x="624" y="207" width="91" height="25" fill="url(#rack)" stroke="#52636b"/>
+<rect x="624" y="307" width="91" height="21" fill="url(#rack)" stroke="#52636b"/>
+<rect x="302" y="279" width="62" height="20" fill="url(#rack)" stroke="#52636b"/>
+<g transform="translate(55 147) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(53 191) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(60 329) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(364 120) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(367 149) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(684 391) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(716 391) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(395 300) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(730 164) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(670 272) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(700 272) rotate(0)">
+<rect x="0" y="0" width="24" height="22" fill="#d4dddc" stroke="#52636b"/>
+<path d="M3 3L21 19M3 19L21 3" stroke="#52636b" stroke-width="1" stroke-linejoin="round" fill="none" />
+</g>
+<circle cx="495" cy="152" r="27" fill="#d4dddc" stroke="#52636b" stroke-width="2"/>
+<circle cx="495" cy="152" r="22" fill="#fbfcf8" stroke="#52636b" stroke-width="1"/>
+<path d="M495 152l14.850000000000001 -14.850000000000001" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
+<circle cx="495" cy="152" r="4" fill="#52636b" stroke="#fbfcf8" stroke-width="1.5"/>
+<circle cx="576" cy="125" r="22" fill="#d4dddc" stroke="#52636b" stroke-width="2"/>
+<circle cx="576" cy="125" r="17" fill="#fbfcf8" stroke="#52636b" stroke-width="1"/>
+<path d="M576 125l12.100000000000001 -12.100000000000001" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
+<circle cx="576" cy="125" r="4" fill="#52636b" stroke="#fbfcf8" stroke-width="1.5"/>
+<path d="M85 269V310H129V362H324V407H624V360H775V221H756 M291 60V77H223V123H88V265H273V221H161V191 M431 176V273H490V340H455V405 M566 284V265H733V301H643V281H598V284Z" stroke="#1977af" stroke-width="2.5" stroke-linejoin="round" fill="none" stroke-dasharray="7 5"/>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="72" y="248">西口</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="291" y="24">北门</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="476" y="226">卸货场</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="621" y="171">东仓</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="170" y="118">西仓</text>
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="465" y="456">车行门</text>
+<g transform="translate(381 385) rotate(-30)">
+<g data-icon="sentry">
+<rect x="-7" y="-7" width="14" height="14" fill="#bd4232" rx="2" stroke="#fbfcf8"/>
+<circle cx="0" cy="0" r="2" fill="#fbfcf8" stroke="#fbfcf8" stroke-width="1.5"/>
+<path d="M0 3V12" stroke="#bd4232" stroke-width="4" stroke-linejoin="round" fill="none" />
+</g>
+</g>
+<g transform="translate(565 397) rotate(32)">
+<g data-icon="sentry">
+<rect x="-7" y="-7" width="14" height="14" fill="#bd4232" rx="2" stroke="#fbfcf8"/>
+<circle cx="0" cy="0" r="2" fill="#fbfcf8" stroke="#fbfcf8" stroke-width="1.5"/>
+<path d="M0 3V12" stroke="#bd4232" stroke-width="4" stroke-linejoin="round" fill="none" />
+</g>
+</g>
+<g transform="translate(511 308) rotate(88)">
+<g data-icon="sentry">
+<rect x="-7" y="-7" width="14" height="14" fill="#bd4232" rx="2" stroke="#fbfcf8"/>
+<circle cx="0" cy="0" r="2" fill="#fbfcf8" stroke="#fbfcf8" stroke-width="1.5"/>
+<path d="M0 3V12" stroke="#bd4232" stroke-width="4" stroke-linejoin="round" fill="none" />
+</g>
+</g>
+<g transform="translate(280 116) rotate(0)">
+<path data-icon="loot" d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.4"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(189 309) rotate(0)">
+<path data-icon="loot" d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.4"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(586 207) rotate(0)">
+<path data-icon="loot" d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.4"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(653 387) rotate(0)">
+<path data-icon="loot" d="M0 -10L10 0L0 10L-10 0Z" fill="#0a8768" stroke="#fbfcf8" stroke-width="1.4"/>
+<path d="M-4 0H4M0 -4V4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+</g>
+<g transform="translate(222 161) rotate(0)">
+<rect x="-14" y="-10" width="28" height="20" fill="#8a559e" rx="3"/>
+<path d="M-12 -3H12M-4 3H4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="0" y="26">主卷</text>
+</g>
+<g transform="translate(663 253) rotate(0)">
+<rect x="-14" y="-10" width="28" height="20" fill="#8a559e" rx="3"/>
+<path d="M-12 -3H12M-4 3H4" stroke="#fbfcf8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="0" y="26">副卷</text>
+</g>
+<path d="M431 273V315H481" stroke="#1977af" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>
+<g data-unit="soldat" transform="translate(88 195)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(88 209)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(88 223)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(88 237)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="falcon" transform="translate(190 221)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(204 221)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="soldat" transform="translate(431 198)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(431 212)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(431 226)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(431 240)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="falcon" transform="translate(455 351)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(455 365)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(455 379)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(455 393)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="dogge" transform="translate(437 315)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(451 315)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(465 315)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(479 315)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(577 265)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(591 265)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(605 265)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(666 301)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(680 301)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(694 301)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="soldat" transform="translate(239 362)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(253 362)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(267 362)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(281 362)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="dogge" transform="translate(775 272)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(775 286)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(775 300)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(775 314)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+</g>
+<text style="font-size:15px;fill:#203646;font-weight:500;text-anchor:start" x="20" y="590">蓝圆  士兵　青三角  游隼　橙菱形  獒犬　红方形  哨戒机枪　紫色  资料　绿菱形  补给</text>
+</svg>

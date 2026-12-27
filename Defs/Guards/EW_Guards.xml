@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 分开战斗和常规移动。当敌人出现时，战斗 Goto 可以打断巡逻 Goto。 -->
+  <DutyDef>
+    <defName>DMS_EW_Guard</defName>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="DMS.ElectronicWarfare.JobGiver_EWGuard">
+          <targetAcquireRadius>55</targetAcquireRadius>
+          <targetKeepRadius>55</targetKeepRadius>
+          <needLOSToAcquireNonPawnTargets>true</needLOSToAcquireNonPawnTargets>
+          <chaseTarget>false</chaseTarget>
+        </li>
+        <li Class="DMS.ElectronicWarfare.JobGiver_EWGuardMove" />
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+</Defs>

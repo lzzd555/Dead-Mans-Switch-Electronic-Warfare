@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <DMS_EW_InterferenceModule.label>认知干涉模块</DMS_EW_InterferenceModule.label>
+  <DMS_EW_InterferenceModule.description>供机兵在脑部加装的辅助处理器。与战术隐身斗篷协同后，光学重构缩短至 6 秒，警戒距离缩小至 5 格（幽灵为 3 格），将物品拾入随身背包也能保持隐身。单独安装不会提供隐身能力。</DMS_EW_InterferenceModule.description>
+  <DMS_EW_InterferenceModule.comps.CompUsable.useLabel>安装{0_label}</DMS_EW_InterferenceModule.comps.CompUsable.useLabel>
+  <DMS_EW_InterferenceImplant.label>认知干涉植入体</DMS_EW_InterferenceImplant.label>
+  <DMS_EW_InterferenceImplant.description>安装在人类大脑上的神经接口。与战术隐身斗篷协同后，光学重构缩短至 6 秒，警戒距离缩小至 5 格，将物品拾入随身背包也能保持隐身。保留原有大脑，单独植入不会提供隐身能力。</DMS_EW_InterferenceImplant.description>
+  <DMS_EW_ArchiveMain.label>MG 系列技术档案</DMS_EW_ArchiveMain.label>
+  <DMS_EW_ArchiveMain.description>奈良重工的特种合成人试验记录。完成「生物机械工程」后可破译，为「幽灵」特勤计划增加至多 250 点研究进度。项目完成后可换取一份管制数据匣。</DMS_EW_ArchiveMain.description>
+  <DMS_EW_ArchiveMain.comps.CompUsable.useLabel>破译{0_label}</DMS_EW_ArchiveMain.comps.CompUsable.useLabel>
+  <DMS_EW_ArchiveCopy.label>MG 系列技术档案副卷</DMS_EW_ArchiveCopy.label>
+  <DMS_EW_ArchiveCopy.description>一份不完整的 MG 系列技术档案。完成「生物机械工程」后可破译，为「幽灵」特勤计划增加至多 100 点研究进度。项目完成后可换取一份管制数据匣。</DMS_EW_ArchiveCopy.description>
+  <DMS_EW_ArchiveCopy.comps.CompUsable.useLabel>破译{0_label}</DMS_EW_ArchiveCopy.comps.CompUsable.useLabel>
+  <DMS_EW_VaultGate.label>核心库联锁门</DMS_EW_VaultGate.label>
+  <DMS_EW_VaultGate.description>不可直接骇入或破坏的装甲隔断。骇入全部授权终端才能开门，任何一台终端在授权前被毁都会让这座库房永久锁闭。</DMS_EW_VaultGate.description>
+  <DMS_EW_VaultTerminal.label>核心库授权终端</DMS_EW_VaultTerminal.label>
+  <DMS_EW_VaultTerminal.description>骇入后可向联锁门提交永久签名。签名前终端一旦被毁，核心库将永久锁闭。</DMS_EW_VaultTerminal.description>
+  <DMS_EW_VaultTerminal.comps.0.notHackedInspectString>等待骇入。签名前需保护终端。</DMS_EW_VaultTerminal.comps.0.notHackedInspectString>
+  <DMS_EW_VaultTerminal.comps.0.hackedInspectString>已录入签名。</DMS_EW_VaultTerminal.comps.0.hackedInspectString>
+</LanguageData>

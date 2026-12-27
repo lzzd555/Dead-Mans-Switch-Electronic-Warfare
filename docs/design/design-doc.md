@@ -1,5 +1,7 @@
 # 模组设计文档 — Dead Man's Switch: Electronic Warfare (电子战)
 
+后续设计见 [敌后渗透总览](infiltration.md)、[幽灵叙述者与刷新概率](ghost-storyteller.md)、[幽灵的据点发现台词](ghost-site-dialogue.md)、[基础与终局据点](infiltration-sites.md) 和 [过渡据点方案](infiltration-intermediate.md)。文档区分已定方向、建议参数与现有实现，不代表已发布内容。
+
 ## 1. 背景设定 (Lore & Theme)
 
 殖民舰队（Colonial Fleet）在与高威胁机械体集群的漫长交锋中意识到：单纯依赖传统中重型火力的正面硬碰硬，往往伴随着高昂的弹药、装甲与机体战损代价。为了以更低的战术成本赢取胜利，舰队军工部门（及奈良重工相关技术分支）在中重火力体系之外，立项了**「电子作战（Electronic Warfare, EW）」**计划。

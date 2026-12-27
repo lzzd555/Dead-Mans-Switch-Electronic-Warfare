@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <DMS_EW_InterferenceModule.label>认知干涉模块</DMS_EW_InterferenceModule.label>
+  <DMS_EW_InterferenceModule.description>辅助处理器可持续校正斗篷的光学伪装，并向周围单位施加认知暗示，掩盖将小件物品收入背包的动作。</DMS_EW_InterferenceModule.description>
+  <DMS_EW_InterferenceImplant.label>认知干涉植入体</DMS_EW_InterferenceImplant.label>
+  <DMS_EW_InterferenceImplant.description>神经接口可预判佩戴者的运动意图，提前调整隐身斗篷，并通过微弱的认知暗示掩盖拾取物品的动作。</DMS_EW_InterferenceImplant.description>
+</LanguageData>

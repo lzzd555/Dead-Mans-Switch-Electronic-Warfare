@@ -7,6 +7,9 @@
 	<DMS.EW.CloakCharging>{0}后隐形</DMS.EW.CloakCharging>
 	<DMS.EW.CloakReady>隐形中</DMS.EW.CloakReady>
 	<DMS.EW.DevSpawnedGhost>[DMS-EW] 已生成 {0}（玩家阵营·觉醒）</DMS.EW.DevSpawnedGhost>
+	<DMS.EW.DevGhostInvalidCell>请选择已探明、无人占用且可站立的地点，避开尚未解锁的核心库。</DMS.EW.DevGhostInvalidCell>
+	<DMS.EW.DevGhostGearFailed>潜入装备不全或无法安装认知干涉模块，未生成幽灵。</DMS.EW.DevGhostGearFailed>
+	<DMS.EW.DevGhostReady>{0} 已就位，已征召并关闭自由射击。请等待斗篷完成隐身重构。</DMS.EW.DevGhostReady>
 	<DMS.EW.LockpickDone>已对{0}开锁，门保持敞开。</DMS.EW.LockpickDone>
 	<DMS.EW.LockpickUnlocked>{0}已经敞开。</DMS.EW.LockpickUnlocked>
 	<DMS.EW.LockpickImmune>无法对{0}开锁。</DMS.EW.LockpickImmune>

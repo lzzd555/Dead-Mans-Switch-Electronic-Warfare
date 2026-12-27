@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<DMS.EW.Site.Open>EW 直达 · {0}（{1} 点）</DMS.EW.Site.Open>
+	<DMS.EW.Site.NoHome>当前没有可以返回的家园地图。</DMS.EW.Site.NoHome>
+	<DMS.EW.Site.Discovered>发现据点 · {0}</DMS.EW.Site.Discovered>
+	<DMS.EW.Site.Report>截获的通信指向一处先锋残余设施，距 {0} 约 {1} 个世界格。情报将在 {2} 天后失效。\n\n守军约 {3} 点，炮塔另计。联锁终端 {4} 座。\n可能回收的物资包括{5}。\n\n进入将被视为攻击。可携带已取得的物资自行撤离，无需清剿守军。</DMS.EW.Site.Report>
+	<DMS.EW.Site.Lock>进入核心库必须先骇入全部联锁终端。任何尚未授权的终端被毁，库门都将永久锁闭。</DMS.EW.Site.Lock>
+	<DMS.EW.Site.NoLocation>无法生成据点。请检查地面家园、敌对先锋残余派系、可达地点和奖励候选。</DMS.EW.Site.NoLocation>
+	<DMS.EW.Site.Techprint>技术蓝图</DMS.EW.Site.Techprint>
+</LanguageData>

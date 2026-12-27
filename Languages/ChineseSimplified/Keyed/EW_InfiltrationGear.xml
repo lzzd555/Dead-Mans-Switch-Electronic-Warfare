@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <DMS.EW.ArchiveRequires>需先完成{0}的前置研究，才能破译档案。</DMS.EW.ArchiveRequires>
+  <DMS.EW.ArchiveExchange>「幽灵」特勤计划已完成。将这份档案换成一份{0}？</DMS.EW.ArchiveExchange>
+  <DMS.EW.ArchivePoints>破译后为{0}增加 {1} 点研究进度。超过项目上限的部分不保留。</DMS.EW.ArchivePoints>
+  <DMS.EW.ArchiveApplied>MG 档案破译完成，{0}的研究进度增加了 {1} 点。</DMS.EW.ArchiveApplied>
+  <DMS.EW.ArchiveFailed>档案处理失败，原件已保留。</DMS.EW.ArchiveFailed>
+  <DMS.EW.VaultID>授权终端 {0}</DMS.EW.VaultID>
+  <DMS.EW.VaultProgress>核心库授权 {0}/{1}</DMS.EW.VaultProgress>
+  <DMS.EW.VaultPending>已发现的待授权终端　{0}</DMS.EW.VaultPending>
+  <DMS.EW.VaultOpened>全部签名已录入，核心库联锁门已开启。</DMS.EW.VaultOpened>
+  <DMS.EW.VaultFailed>未授权的终端被摧毁，核心库已永久锁闭。</DMS.EW.VaultFailed>
+</LanguageData>

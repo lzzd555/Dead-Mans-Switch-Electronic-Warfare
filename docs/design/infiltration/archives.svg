@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="570" viewBox="0 0 720 570" role="img" aria-label="回廊档案库   /   基础">
+<title>回廊档案库   /   基础</title>
+<desc>104 × 58 格　机兵 40 台 · 2,000 点　士兵 × 20　游隼 × 10　獒犬 × 10　哨戒机枪 × 2。蓝圆  士兵　青三角  游隼　橙菱形  獒犬　红方形  哨戒机枪　紫色  资料</desc>
+<style>text{fill:#203646;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-anchor:middle;dominant-baseline:central;font-weight:500;font-size:16px}</style>
+<rect x="0" y="0" width="720" height="570" fill="#fbfcf8" />
+<rect x="0" y="0" width="6" height="78" fill="#1977af" />
+<text style="font-size:23px;fill:#203646;font-weight:650;text-anchor:start" x="24" y="26">回廊档案库   /   基础</text>
+<text style="font-size:15px;fill:#52636b;font-weight:500;text-anchor:start" x="24" y="58">104 × 58 格　机兵 40 台 · 2,000 点　士兵 × 20　游隼 × 10　獒犬 × 10　哨戒机枪 × 2</text>
+<g transform="translate(0 84)">
+<rect x="0" y="0" width="720" height="432" fill="#f1f4f1" />
+<style>text{fill:#203646;font-weight:500;text-anchor:middle;dominant-baseline:central}.wall{stroke:#52636b;stroke-width:7;fill:none;stroke-linejoin:round}.track{stroke-width:2.6;fill:none;stroke-linejoin:round}.soldier{stroke:#1977af}.falcon{stroke:#1977af;stroke-dasharray:9 5}.sight{fill:#bd4232;fill-opacity:.115;stroke:#bd4232;stroke-opacity:.28;stroke-width:1}.label{font-size:17px}.detail{font-size:14px}</style>
+<defs>
+<pattern id="edgrid1" width="6" height="6" patternUnits="userSpaceOnUse">
+<path d="M6 0H0V6" stroke="#203646" fill="none" opacity=".07"/>
+</pattern>
+<pattern id="edstore1" width="8" height="8" patternUnits="userSpaceOnUse">
+<rect width="8" height="8" fill="#d4dddc"/>
+<path d="M3 0V8" stroke="#52636b" opacity=".5"/>
+</pattern>
+<g id="edsmall1">
+<rect x="-11" y="-11" width="22" height="22" rx="3" fill="#bd4232" stroke="#fbfcf8" stroke-width="2"/>
+<circle r="4" fill="#fbfcf8"/>
+<path d="M0 5V18" stroke="#bd4232" stroke-width="5"/>
+</g>
+<g id="eddoor1">
+<rect x="-16" y="-3" width="32" height="6" fill="#fbfcf8" stroke="#52636b" stroke-width="1.5"/>
+<path d="M-16 -7V7M16 -7V7" stroke="#52636b" stroke-width="3"/>
+</g>
+<g id="edbox1">
+<rect width="27" height="27" rx="2" fill="#d4dddc" stroke="#52636b"/>
+<path d="M4 4L23 23M4 23L23 4" stroke="#52636b" opacity=".65"/>
+</g>
+</defs>
+<rect x="48" y="36" width="624" height="348" fill="#fbfcf8"/>
+<rect width="720" height="432" fill="url(#edgrid1)"/>
+<path class="sight" d="M276 336L380 432H552Z M444 336L340 432H168Z"/>
+<path class="wall" d="M48 132V36H672V384H444M276 384H48V180M212 140V108H508V264H376M344 264H212V172M108 322H166V360M554 360V322H612"/>
+<use href="#eddoor1" transform="translate(212 156) rotate(90)"/>
+<use href="#eddoor1" transform="translate(360 264)"/>
+<g fill="url(#edstore1)" stroke="#52636b" stroke-width="1">
+<rect x="135" y="119" width="51" height="18"/>
+<rect x="135" y="183" width="51" height="18"/>
+<rect x="534" y="120" width="52" height="20"/>
+<rect x="534" y="150" width="52" height="20"/>
+<rect x="272" y="170" width="40" height="20"/>
+<rect x="408" y="170" width="40" height="20"/>
+<rect x="274" y="48" width="67" height="13"/>
+<rect x="379" y="48" width="67" height="13"/>
+</g>
+<use href="#edbox1" x="129" y="236"/>
+<use href="#edbox1" x="162" y="236"/>
+<use href="#edbox1" x="162" y="204"/>
+<use href="#edbox1" x="532" y="229"/>
+<use href="#edbox1" x="565" y="229"/>
+<use href="#edbox1" x="565" y="196"/>
+<path class="track soldier" d="M96 78H624V300H96Z"/>
+<path d="M364 71L377 78L364 85M356 293L343 300L356 307M89 199L96 186L103 199M617 180L624 193L631 180" class="track soldier"/>
+
+<path class="track falcon" d="M245 135V236H475V135Z"/>
+<path d="M375 128L363 135L375 142M345 229L357 236L345 243" class="track" stroke="#1977af"/>
+<use href="#edsmall1" transform="translate(276 336) rotate(-39)"/>
+<use href="#edsmall1" transform="translate(444 336) rotate(39)"/>
+<rect x="344" y="161" width="32" height="21" rx="3" fill="#8a559e"/>
+<path d="M346 168H374M356 175H364" stroke="#fbfcf8" stroke-width="2"/>
+<text x="360" y="208" class="label">管制资料</text>
+<text x="49" y="155">缺口</text>
+<text x="152" y="159" class="detail">普通侧门</text>
+<text x="360" y="352">南正门</text>
+<text class="detail" x="360" y="408">正面交叉火力</text>
+<text x="665" y="17" class="detail">北 ↑</text>
+<path d="M185 300V361H249 M535 300V361H471" stroke="#1977af" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>
+<g data-unit="soldat" transform="translate(141 78)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(155 78)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(169 78)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(183 78)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(501 78)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(515 78)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(529 78)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(543 78)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(624 219)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(624 233)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(624 247)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(624 261)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(427 300)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(441 300)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(455 300)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(469 300)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(96 223)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(96 237)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(96 251)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="soldat" transform="translate(96 265)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
+<g data-unit="falcon" transform="translate(254 78)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(268 78)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(282 78)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(212 300)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(226 300)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(240 300)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(287 135)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(301 135)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(414 236)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="falcon" transform="translate(428 236)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="dogge" transform="translate(245 188)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(245 202)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(475 160)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(475 174)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(197 361)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(211 361)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(225 361)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(495 361)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(509 361)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+<g data-unit="dogge" transform="translate(523 361)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
+</g>
+<text style="font-size:15px;fill:#203646;font-weight:500;text-anchor:start" x="20" y="542">蓝圆  士兵　青三角  游隼　橙菱形  獒犬　红方形  哨戒机枪　紫色  资料</text>
+</svg>

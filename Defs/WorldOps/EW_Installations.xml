@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<WorldObjectDef ParentName="Site">
+		<defName>DMS_EW_Installation</defName>
+		<label>military installation</label>
+		<worldObjectClass>DMS.ElectronicWarfare.EWInstallationSite</worldObjectClass>
+	</WorldObjectDef>
+	<SitePartDef Name="DMS_EW_InstallationBase" Abstract="True">
+		<siteTexture>UI/Faction/LegacyIcon</siteTexture>
+		<expandingIconTexture>UI/Faction/LegacyIcon</expandingIconTexture>
+		<applyFactionColorToSiteTexture>true</applyFactionColorToSiteTexture>
+		<showFactionInInspectString>true</showFactionInInspectString>
+		<requiresFaction>true</requiresFaction>
+		<wantsThreatPoints>true</wantsThreatPoints>
+		<gravShipsCanLandOn>true</gravShipsCanLandOn>
+		<considerEnteringAsAttack>true</considerEnteringAsAttack>
+		<disallowsAutomaticDetectionTimerStart>true</disallowsAutomaticDetectionTimerStart>
+		<minMapSize>(250,1,250)</minMapSize>
+	</SitePartDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_relay</defName>
+		<label>listening post</label>
+		<description>A listening post with watch logs on military traffic. Patrols still circle the duty room.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_relay</defName>
+		<linkWithSite>DMS_EW_Site_relay</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>relay</key>
+		</genStep>
+	</GenStepDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_transfer</defName>
+		<label>twin-depot transfer station</label>
+		<description>Two warehouses flank a loading yard covered by machine guns. The main file and its duplicate can be retrieved separately.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_transfer</defName>
+		<linkWithSite>DMS_EW_Site_transfer</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>transfer</key>
+		</genStep>
+	</GenStepDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_archives</defName>
+		<label>gallery archive</label>
+		<description>Patrols sweep the galleries surrounding a collection of restricted records.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_archives</defName>
+		<linkWithSite>DMS_EW_Site_archives</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>archives</key>
+		</genStep>
+	</GenStepDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_dispatch</defName>
+		<label>military mail depot</label>
+		<description>The sorting line separates returns from priority mail. Take the main bag and leave or press on for the priority consignment.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_dispatch</defName>
+		<linkWithSite>DMS_EW_Site_dispatch</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>dispatch</key>
+		</genStep>
+	</GenStepDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_refit</defName>
+		<label>synthroid refit dock</label>
+		<description>Heavy automatroids watch the crossing between the service bays. Diagnostics and acceptance control the secure store.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_refit</defName>
+		<linkWithSite>DMS_EW_Site_refit</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>refit</key>
+		</genStep>
+	</GenStepDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_array</defName>
+		<label>array monitoring station</label>
+		<description>The receiver and decoder stand at opposite ends of the array. Both must authorize entry to the store.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_array</defName>
+		<linkWithSite>DMS_EW_Site_array</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>array</key>
+		</genStep>
+	</GenStepDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_range</defName>
+		<label>fire-control proving ground</label>
+		<description>Heavy guns face each other across the firing lane. Ranging, observation and calibration each hold an authorization terminal.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_range</defName>
+		<linkWithSite>DMS_EW_Site_range</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>range</key>
+		</genStep>
+	</GenStepDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_compute</defName>
+		<label>Nara Heavy Industries strategic computing center</label>
+		<description>Patrols use the maintenance passages between the racks. Three authorizations protect the central computer room.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_compute</defName>
+		<linkWithSite>DMS_EW_Site_compute</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>compute</key>
+		</genStep>
+	</GenStepDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_blueprint</defName>
+		<label>ordnance techprint works</label>
+		<description>The lines are idle, but the sign-off system is still live. Heavy sentries and turrets cover the main approaches.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_blueprint</defName>
+		<linkWithSite>DMS_EW_Site_blueprint</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>blueprint</key>
+		</genStep>
+	</GenStepDef>
+	<SitePartDef ParentName="DMS_EW_InstallationBase">
+		<defName>DMS_EW_Site_vault</defName>
+		<label>vanguard strategic archive</label>
+		<description>This rare strategic installation holds a complete attested file. Three separate terminals control the vault.</description>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>DMS_EW_Structure_vault</defName>
+		<linkWithSite>DMS_EW_Site_vault</linkWithSite>
+		<order>400</order>
+		<genStep Class="DMS.ElectronicWarfare.GenStep_EWInstallation">
+			<key>vault</key>
+		</genStep>
+	</GenStepDef>
+</Defs>

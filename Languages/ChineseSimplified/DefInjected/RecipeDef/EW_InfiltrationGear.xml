@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <InstallDMS_EW_InterferenceImplant.label>安装认知干涉植入体</InstallDMS_EW_InterferenceImplant.label>
+  <InstallDMS_EW_InterferenceImplant.description>在脑部安装认知干涉植入体。</InstallDMS_EW_InterferenceImplant.description>
+  <InstallDMS_EW_InterferenceImplant.jobString>正在安装认知干涉植入体。</InstallDMS_EW_InterferenceImplant.jobString>
+  <RemoveDMS_EW_InterferenceImplant.label>取出认知干涉植入体</RemoveDMS_EW_InterferenceImplant.label>
+  <RemoveDMS_EW_InterferenceImplant.description>从脑部取出并回收认知干涉植入体。</RemoveDMS_EW_InterferenceImplant.description>
+  <RemoveDMS_EW_InterferenceImplant.jobString>正在取出认知干涉植入体。</RemoveDMS_EW_InterferenceImplant.jobString>
+</LanguageData>

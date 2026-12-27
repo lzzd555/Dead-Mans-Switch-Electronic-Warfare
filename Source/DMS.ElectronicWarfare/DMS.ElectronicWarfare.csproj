@@ -7,6 +7,7 @@
 		<GameDir Condition="'$(GameDir)' == ''">/Users/lzzd/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</GameDir>
 		<HarmonyDir Condition="'$(HarmonyDir)' == ''">/Users/lzzd/Library/Application Support/Steam/steamapps/workshop/content/294100/2009463077/1.7/Assemblies</HarmonyDir>
 		<FortifiedDir Condition="'$(FortifiedDir)' == ''">/Users/lzzd/Library/Application Support/Steam/steamapps/workshop/content/294100/3498575851/1.7/Assemblies</FortifiedDir>
+		<DMSDir Condition="'$(DMSDir)' == ''">$(FortifiedDir)/../../../3819799478/1.7/Assemblies</DMSDir>
 		<TargetFramework>net10.0</TargetFramework>
 		<AssemblyName>DMS.ElectronicWarfare</AssemblyName>
 		<RootNamespace>DMS.ElectronicWarfare</RootNamespace>
@@ -34,6 +35,10 @@
 		</Reference>
 		<Reference Include="Fortified">
 			<HintPath>$(FortifiedDir)/Fortified.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="DMS">
+			<HintPath>$(DMSDir)/DMS.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
 	</ItemGroup>

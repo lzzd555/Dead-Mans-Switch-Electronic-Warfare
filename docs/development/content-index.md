@@ -1,5 +1,18 @@
 # 内容与引用索引 — DMS: Electronic Warfare
 
+## 追加 · v1.2.0 幽灵行动
+
+| 文件 | 作用 |
+| --- | --- |
+| `Defs/WorldOps/`、`Source/DMS.ElectronicWarfare/WorldOps/` | 叙述者、世界计时器、十种站点及地图移除逻辑。立绘见 `Textures/UI/Storytellers/` |
+| `Defs/Installations/EW_Layouts.xml`、`EW_Substation.xml`、源码 `Installations/` | 图纸、配电、地形处理、地图布置、兵力换算、核心物资和发现通知 |
+| `Defs/Guards/EW_Guards.xml`、源码 `Guards/` | 守军行为、独立巡逻队、周界设备调查及持久化 |
+| `Defs/InfiltrationGear/`、源码 `InfiltrationGear/` | 认知干涉模块与植入体、定向档案、联锁库。入口还有斗篷与重构组件 |
+| `Languages/*/Keyed/EW_GhostReports.xml` | 29 类地点各两条台词。实际的上游地点映射见[设计表](../design/ghost-site-dialogue.md) |
+| `Tools/SimulateGhostStoryteller.py`、`Tests/test_infiltration_*.py` | 离线权重、图纸、台词、装备与联锁契约。进程验证见[检查点](checkpoint.md) |
+
+## 原有索引
+
 自有 Def / 类型 / 程序集身份与文件、上游引用与消费者。只登记本模组相关项。数值以 `Defs/` 与 `Source/` 为准，本页对应 2026-11-29 的工作区状态：无人机腰带合并改版（光学标定并入火控协同、光电致盲并入频谱阻塞，7→5 种）并修复增益光环只打敌人不打友军的目标选择缺陷（详见 `CompEWDroneBeacon.IsEligibleForBeacon`）；此前为 2026-11-28 的工作区状态（含 `0ff4938` 的进阶配件内容、`52d2250` 的恐惧思维树补丁修正、`5ac6659` 的机械指挥同步手环、幽灵自行组建远行队与驾驶、协同能耗 / 维修成本改版、「骇入/开锁」+ 静默骇入，以及同日两项实测 bug 的修复）。骇入/开锁的敌方门部分已有实机日志证据，其余均未进游戏复核。
 
 ## 自有内容

@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Different installation paths. Both effects are read by the cloak itself. -->
+  <ThingDef ParentName="BaseModificationItem">
+    <defName>DMS_EW_InterferenceModule</defName>
+    <label>cognitive interference module</label>
+    <description>A processor upgrade for cloak-capable automatroids. It shortens optical reconstitution to 6 seconds, reduces the alert radius to 5 cells (3 for Ghosts) and conceals picking items up into inventory. Requires a tactical stealth cloak.</description>
+    <graphicData>
+      <texPath>Things/Resource/ComponentCCC</texPath>
+      <color>(197,153,255)</color>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <Mass>0.5</Mass>
+      <Flammability>0.5</Flammability>
+      <WorkToMake>18000</WorkToMake>
+    </statBases>
+    <costList>
+      <Neurocomputer>1</Neurocomputer>
+      <ComponentSpacer>3</ComponentSpacer>
+      <Gold>20</Gold>
+      <Plasteel>30</Plasteel>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>DMS_EW_GhostProject</researchPrerequisite>
+      <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    </recipeMaker>
+    <comps>
+      <li Class="Fortified.CompProperties_AddHediffOnTarget">
+        <compClass>Fortified.CompTargetable_AddHediffOnTarget</compClass>
+        <hediffDef>DMS_EW_InterferenceModule</hediffDef>
+        <soundDef>DMS_EquipGear</soundDef>
+        <targetBodyPartDefs>
+          <li>Brain</li>
+          <li>ArtificialBrain</li>
+          <li>DMS_ChestBrain</li>
+        </targetBodyPartDefs>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <HediffDef>
+    <defName>DMS_EW_InterferenceModule</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>cognitive interference module</label>
+    <description>The auxiliary processor fine-tunes a tactical stealth cloak and masks the movement of small objects into inventory.</description>
+    <spawnThingOnRemoved>DMS_EW_InterferenceModule</spawnThingOnRemoved>
+    <isBad>false</isBad>
+    <countsAsAddedPartOrImplant>true</countsAsAddedPartOrImplant>
+    <comps>
+      <li Class="Fortified.HediffCompProperties_Modification">
+        <applyJob>FFF_ModificationRemove</applyJob>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <ThingDef ParentName="BodyPartBionicBase">
+    <defName>DMS_EW_InterferenceImplant</defName>
+    <label>cognitive interference implant</label>
+    <description>A neural implant calibrated for a human brain. A tactical stealth cloak reconstitutes in 6 seconds, has a 5-cell alert radius and remains active when picking items up into inventory. Does not replace the brain or confer invisibility on its own.</description>
+    <graphicData>
+      <texPath>Things/Misc/DMS_Neurochord</texPath>
+      <color>(197,153,255)</color>
+    </graphicData>
+    <statBases><Mass>0.3</Mass></statBases>
+    <costList>
+      <Neurocomputer>1</Neurocomputer>
+      <ComponentSpacer>3</ComponentSpacer>
+      <Gold>20</Gold>
+      <Plasteel>10</Plasteel>
+      <Artifuscle>10</Artifuscle>
+      <Neutroamine>10</Neutroamine>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>DMS_EW_GhostProject</researchPrerequisite>
+    </recipeMaker>
+  </ThingDef>
+
+  <HediffDef ParentName="ImplantHediffBase">
+    <defName>DMS_EW_InterferenceImplant</defName>
+    <label>cognitive interference implant</label>
+    <description>A neural link predicts the wearer's movements and obscures the act of picking up items while wearing a tactical stealth cloak.</description>
+    <spawnThingOnRemoved>DMS_EW_InterferenceImplant</spawnThingOnRemoved>
+  </HediffDef>
+
+  <RecipeDef ParentName="SurgeryInstallImplantBase">
+    <defName>InstallDMS_EW_InterferenceImplant</defName>
+    <workerClass>DMS.ElectronicWarfare.Recipe_InstallEWInterference</workerClass>
+    <label>install cognitive interference implant</label>
+    <description>Install a cognitive interference implant in the brain.</description>
+    <jobString>Installing cognitive interference implant.</jobString>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>DMS_EW_InterferenceImplant</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>DMS_EW_InterferenceImplant</li></thingDefs></fixedIngredientFilter>
+    <appliedOnFixedBodyParts><li>Brain</li></appliedOnFixedBodyParts>
+    <addsHediff>DMS_EW_InterferenceImplant</addsHediff>
+  </RecipeDef>
+
+  <RecipeDef ParentName="SurgeryRemoveImplantBase">
+    <defName>RemoveDMS_EW_InterferenceImplant</defName>
+    <label>remove cognitive interference implant</label>
+    <description>Remove and recover the cognitive interference implant.</description>
+    <jobString>Removing cognitive interference implant.</jobString>
+    <removesHediff>DMS_EW_InterferenceImplant</removesHediff>
+  </RecipeDef>
+
+  <ThingDef ParentName="ResourceBase" Name="DMS_EW_FileBase" Abstract="True">
+    <thingClass>ThingWithComps</thingClass>
+    <graphicData>
+      <texPath>Things/Misc/DataCache</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>1</stackLimit>
+    <tradeability>None</tradeability>
+    <statBases>
+      <Mass>0.2</Mass>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Flammability>0.2</Flammability>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>Decode {0_label}</useLabel>
+        <useDuration>1200</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+    </comps>
+  </ThingDef>
+  <ThingDef ParentName="DMS_EW_FileBase">
+    <defName>DMS_EW_ArchiveMain</defName>
+    <label>MG technical archive</label>
+    <description>Records of Nara Heavy Industries' Ghost program. After Hybrid Engineering, decode for up to 250 points toward the Ghost project. If finished, exchange the file for a restricted data cache.</description>
+    <graphicData><color>(203,145,255)</color></graphicData>
+    <statBases><MarketValue>650</MarketValue></statBases>
+    <comps>
+      <li Class="DMS.ElectronicWarfare.CompProperties_EWArchive">
+        <points>250</points>
+        <project>DMS_EW_GhostProject</project>
+        <replacement>DMS_DataCache_Restricted</replacement>
+      </li>
+    </comps>
+  </ThingDef>
+  <ThingDef ParentName="DMS_EW_FileBase">
+    <defName>DMS_EW_ArchiveCopy</defName>
+    <label>MG archive supplement</label>
+    <description>A partial copy of an MG technical archive. After Hybrid Engineering, decode for up to 100 points toward the Ghost project. If finished, exchange the file for a restricted data cache.</description>
+    <graphicData><color>(137,192,255)</color></graphicData>
+    <statBases><MarketValue>280</MarketValue></statBases>
+    <comps>
+      <li Class="DMS.ElectronicWarfare.CompProperties_EWArchive">
+        <points>100</points>
+        <project>DMS_EW_GhostProject</project>
+        <replacement>DMS_DataCache_Restricted</replacement>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>DMS_EW_VaultGate</defName>
+    <label>interlocked vault gate</label>
+    <description>A sealed armor barrier. Hack all linked terminals to open the vault. Destroying any unsigned terminal permanently seals it.</description>
+    <thingClass>DMS.ElectronicWarfare.Building_EWVaultGate</thingClass>
+    <graphicData>
+      <texPath>Things/Building/DMS_Building_DoorLarge/icon</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(218,178,255)</color>
+    </graphicData>
+    <passability>Impassable</passability>
+    <fillPercent>1</fillPercent>
+    <holdsRoof>true</holdsRoof>
+    <blockWind>true</blockWind>
+    <rotatable>false</rotatable>
+    <destroyable>false</destroyable>
+    <useHitPoints>false</useHitPoints>
+    <statBases>
+      <MaxHitPoints>999999</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <isTargetable>false</isTargetable>
+      <neverBuildable>true</neverBuildable>
+      <isAirtight>true</isAirtight>
+    </building>
+  </ThingDef>
+  <ThingDef ParentName="DMS_ConsoleBase">
+    <defName>DMS_EW_VaultTerminal</defName>
+    <label>vault authorization terminal</label>
+    <description>Hack to register a permanent signature at the vault gate. Destruction before authorization permanently disables the lock.</description>
+    <thingClass>DMS.ElectronicWarfare.Building_EWVaultTerminal</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Consoles/DMS_ConsoleSingle_Neutral</texPath>
+    </graphicData>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,1)</interactionCellOffset>
+    <statBases><MaxHitPoints>400</MaxHitPoints></statBases>
+    <comps>
+      <li Class="CompProperties_Hackable">
+        <defence>1200</defence>
+        <effectHacking>HackingTerminal</effectHacking>
+        <intellectualSkillPrerequisite>5</intellectualSkillPrerequisite>
+        <notHackedInspectString>Hack to authorize. Protect this terminal until the signature is registered.</notHackedInspectString>
+        <hackedInspectString>Signature registered.</hackedInspectString>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

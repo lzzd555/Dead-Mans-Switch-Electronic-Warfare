@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 	<DMS.ElectronicWarfare.EWUpdateNoteDef>
+		<defName>DMS_EW_Update_1_2_0</defName>
+		<version>1.2.0</version>
+		<releaseDate>2026-12-26</releaseDate>
+		<order>120</order>
+		<label>v1.2.0 - Ghost Operations</label>
+		<description>- Choose MG-KM “Ghost” for more frequent reports on ten new installations. Other storytellers can also reveal sites. The mix of sites follows your home map’s threat points.\n- Decode MG archives to advance the Ghost project. Cognitive interference modules for machines and implants for humans allow cloaked inventory pickup.\n- Perimeter scanners summon patrols to investigate. Heavy defenders hold their posts until they spot a threat. Hack every terminal to open the vault. Destroying an unsigned terminal seals the vault permanently.\n- Ghost adds her own remarks to discovery letters for Electronic Warfare, The Dead Man’s Switch and Ancient Corps.</description>
+	</DMS.ElectronicWarfare.EWUpdateNoteDef>
+	<DMS.ElectronicWarfare.EWUpdateNoteDef>
 		<defName>DMS_EW_Update_1_1_5</defName>
 		<version>1.1.5</version>
 		<releaseDate>2026-12-25</releaseDate>

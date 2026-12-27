@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <DMS.EW.ArchiveRequires>Complete the prerequisites for {0} before decoding this file.</DMS.EW.ArchiveRequires>
+  <DMS.EW.ArchiveExchange>The Ghost project is complete. Exchange this file for {0}?</DMS.EW.ArchiveExchange>
+  <DMS.EW.ArchivePoints>Decoding will add {1} research points to {0}. Any excess is lost.</DMS.EW.ArchivePoints>
+  <DMS.EW.ArchiveApplied>Decoded the MG archive. {0} gained {1} research points.</DMS.EW.ArchiveApplied>
+  <DMS.EW.ArchiveFailed>Could not decode the MG archive. The file is intact.</DMS.EW.ArchiveFailed>
+  <DMS.EW.VaultID>Terminal {0}</DMS.EW.VaultID>
+  <DMS.EW.VaultProgress>Vault authorizations {0}/{1}</DMS.EW.VaultProgress>
+  <DMS.EW.VaultPending>Awaiting authorization — {0}</DMS.EW.VaultPending>
+  <DMS.EW.VaultOpened>All signatures received. The vault is open.</DMS.EW.VaultOpened>
+  <DMS.EW.VaultFailed>An unsigned terminal was destroyed. The vault is permanently sealed.</DMS.EW.VaultFailed>
+</LanguageData>
