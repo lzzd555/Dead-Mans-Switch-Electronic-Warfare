@@ -128,7 +128,7 @@ public sealed class EWGuardSearchZone : IExposable
             if (scanner.thingIDNumber != lastScanner || now >= rotateAt)
             {
                 if (scanner.thingIDNumber != lastScanner)
-                    foreach (var pawn in responders) InterruptMovement(pawn);
+                    foreach (var pawn in responders) EWGuardAI.InterruptMovement(pawn);
                 lastScanner = scanner.thingIDNumber;
                 center = scanner.Position;
                 radius = comp.Props.range;
@@ -147,21 +147,12 @@ public sealed class EWGuardSearchZone : IExposable
         if (!center.IsValid) return;
         if (releaseAt == 0) releaseAt = now + Rand.RangeInclusive(900, 1500);
         if (now < releaseAt) return;
-        foreach (var pawn in responders) InterruptMovement(pawn);
+        foreach (var pawn in responders) EWGuardAI.InterruptMovement(pawn);
         responders.Clear();
         center = IntVec3.Invalid;
         lastScanner = -1;
         releaseAt = rotateAt = nextAttempt = 0;
         dispatched = false;
-    }
-
-    // Pawn_JobTracker 会把同一个决策节点给出的两个 Goto 视为延续，忽略新目的地。
-    // 只在调动、转区或解除搜索时取消本节点的移动，不干扰战斗、装备或其他模组的作业。
-    private static void InterruptMovement(Pawn pawn)
-    {
-        var current = pawn.CurJob;
-        if (current?.def == JobDefOf.Goto && current.jobGiver is JobGiver_EWGuardMove)
-            pawn.jobs.EndCurrentJob(JobCondition.InterruptForced, startNewJob: false);
     }
 
     private static bool Eligible(Pawn pawn, Map map, int now)
@@ -194,7 +185,7 @@ public sealed class EWGuardSearchZone : IExposable
         for (int i = 0; i < candidates.Count && responders.Count < SquadSize; i++)
         {
             responders.Add(candidates[i].pawn);
-            InterruptMovement(candidates[i].pawn);
+            EWGuardAI.InterruptMovement(candidates[i].pawn);
         }
     }
 

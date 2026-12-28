@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Fortified;
 using RimWorld;
 using Verse;
 
@@ -9,16 +10,17 @@ namespace DMS.ElectronicWarfare;
 /// <summary>Grid plans use x,y from the top left of the sheet, before rotation.</summary>
 public sealed class EWLayoutDef : Def
 {
-    public int width, height, points;
-    [NoTranslate] public string roster, patrolMix;
-    [NoTranslate] public List<string> walls = new(), frames = new(), patrols = new();
-    [NoTranslate] public string doors, vault, terminals, archives, supplies, scanners;
-    [NoTranslate] public string sentries, cannons, posts, containers, equipment, racks;
+    public int width, height, points, perimeterLines;
+    [NoTranslate] public string roster, patrolPriority;
+    [NoTranslate] public List<string> walls = new(), frames = new(), patrols = new(), aprons = new();
+    [NoTranslate] public List<string> serviceRoads = new();
+    [NoTranslate] public string doors, passages, vault, terminals, archives, supplies, scanners;
+    [NoTranslate] public string sentries, cannons, posts, loadingBays, radars, vents;
+    [NoTranslate] public string controlRooms, dataRooms, workshops, stores, crewRooms, powerRooms;
 
     internal static readonly string[] Kinds = { "Tarbosaurus", "Gravekeeper", "Iguana", "Dogge", "Soldat", "Falcon" };
     internal int[] Counts => roster.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
-    internal int[][] Mix => patrolMix?.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-        .Select(token => token.Split(',').Select(int.Parse).ToArray()).ToArray();
+    internal int[] Priorities => patrolPriority.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
     internal static IEnumerable<IntVec3> Parse(string line)
     {
         if (line.NullOrEmpty()) yield break;
@@ -35,14 +37,15 @@ public sealed class EWLayoutDef : Def
         if (Counts.Length != Kinds.Length || Counts.Any(i => i < 0) || Counts.Take(3).Sum() != Parse(posts).Count())
             yield return "Invalid EW garrison roster";
         if (patrols.Count == 0 || patrols.Any(p => Parse(p).Count() < 2)) yield return "Missing patrol route";
-        var mix = Mix;
-        if (mix != null && (mix.Length != patrols.Count || mix.Any(r => r.Length != 3) ||
-            Enumerable.Range(0,3).Any(k => mix.Sum(r => r[k]) != Counts[k + 3])))
-            yield return "EW patrol mix does not match roster";
+        if (patrolPriority.NullOrEmpty() || Priorities.Length != patrols.Count || Priorities.Any(x => x <= 0))
+            yield return "Every patrol route needs a positive priority";
         if (Parse(vault).Any() != (Parse(terminals).Count() is 2 or 3)) yield return "Invalid vault configuration";
-        var strings = new[] { doors, vault, terminals, archives, supplies, scanners,
-            sentries, cannons, posts, containers, equipment, racks };
-        foreach (var p in walls.Concat(frames).Concat(patrols).Concat(strings).SelectMany(Parse))
+        if (perimeterLines < 1 || perimeterLines > walls.Count) yield return "Invalid perimeter length";
+        if (aprons.Any(a => Parse(a).Count() != 2)) yield return "Each apron needs two corners";
+        var strings = new[] { doors, passages, vault, terminals, archives, supplies, scanners,
+            sentries, cannons, posts, loadingBays, radars, vents,
+            controlRooms, dataRooms, workshops, stores, crewRooms, powerRooms };
+        foreach (var p in walls.Concat(frames).Concat(patrols).Concat(aprons).Concat(serviceRoads).Concat(strings).SelectMany(Parse))
             if (p.x < 0 || p.z < 0 || p.x >= width || p.z >= height) yield return "Out-of-bounds cell: " + p;
     }
 }
@@ -50,6 +53,8 @@ public sealed class EWLayoutDef : Def
 public sealed class GenStep_EWInstallation : GenStep
 {
     [NoTranslate] public string key;
+    internal const string Fixtures = "DMS_EW_PlacedFixtures";
+    internal const string Footprint = "DMS_EW_InstallationFootprint";
     public override int SeedPart => 87176503;
 
     public override void Generate(Map map, GenStepParams parms)
@@ -58,10 +63,19 @@ public sealed class GenStep_EWInstallation : GenStep
         var plan = DefDatabase<EWLayoutDef>.GetNamed("DMS_EW_Plan_" + key);
         new EWInstallationBuilder(map, site.Faction, plan).Build(key, site.coreLoot);
     }
+
+    // Keep the early structure step (400) so vanilla reserves the site before
+    // landing and spawn selection. Plants (900) and chunks (970) come later.
+    public override void PostMapInitialized(Map map, GenStepParams parms)
+    {
+        if (map.Parent is EWInstallationSite &&
+            MapGenerator.TryGetVar<HashSet<IntVec3>>(Footprint, out var cells))
+            EWInstallationBuilder.ClearDebris(map, cells, MapGenerator.GetVar<HashSet<Thing>>(Fixtures));
+    }
 }
 
 /// <summary>All generation state is scoped to a single map, never cached on a shared GenStep.</summary>
-internal sealed class EWInstallationBuilder
+internal sealed partial class EWInstallationBuilder
 {
     private readonly Map map;
     private readonly Faction faction;
@@ -69,6 +83,9 @@ internal sealed class EWInstallationBuilder
     private readonly Rot4 rotation;
     private readonly CellRect area;
     private readonly HashSet<IntVec3> walls = new(), reserved = new(), streets = new();
+    private readonly HashSet<IntVec3> ground = new(), indoor = new(), clearance = new();
+    private readonly List<List<IntVec3>> rooms = new();
+    private readonly HashSet<Thing> fixtures = new();
     private readonly List<IntVec3> sensors = new();
     private readonly List<CompPowerTrader> devices = new();
     private CellRect vault;
@@ -141,6 +158,7 @@ internal sealed class EWInstallationBuilder
     {
         siteKey = key;
         MapGenerator.UsedRects.Add(area);
+        MapGenerator.SetVar(GenStep_EWInstallation.Fixtures, fixtures);
         foreach (string line in plan.walls.Concat(plan.frames)) Trace(line, walls);
         foreach (string line in plan.patrols) Trace(line, streets);
         var doors = Cells(plan.doors).ToHashSet();
@@ -154,95 +172,142 @@ internal sealed class EWInstallationBuilder
         }
         foreach (var pos in terminals.Concat(Cells(plan.archives)).Concat(Cells(plan.supplies)))
             reserved.Add(pos);
+        var passages = Cells(plan.passages).ToHashSet();
+        walls.UnionWith(doors);
+        walls.UnionWith(passages);
+        walls.ExceptWith(reserved);
         PrepareGround();
-        var steel = ThingDefOf.Steel;
-        foreach (var pos in walls.Union(doors))
+
+        // Only the original checkpoints belong to the enemy. Subdividing
+        // an office must not require a new hack at every partition.
+        var shutter = ThingDef.Named("DMS_RollingDoor_Single");
+        foreach (var pos in walls)
         {
-            if (reserved.Contains(pos)) continue;
-            bool isDoor = doors.Contains(pos);
-            Place(isDoor ? ThingDefOf.Door : ThingDefOf.Wall, pos, steel, isDoor ? faction : null);
+            if (doors.Contains(pos))
+                Place(shutter, pos, null, faction, walls.Contains(pos + IntVec3.East) ? Rot4.South : Rot4.East);
+            else if (passages.Contains(pos))
+                Place(ThingDefOf.Door, pos, ThingDefOf.Steel);
+            else
+                Place(ThingDefOf.Wall, pos, ThingDefOf.Steel);
         }
+        foreach (var pos in doors.Concat(passages))
+            foreach (var d in GenAdj.CardinalDirections) clearance.Add(pos + d);
+        foreach (var pos in Cells(plan.supplies).Concat(Cells(plan.archives)))
+            foreach (var d in GenAdj.AdjacentCells) clearance.Add(pos + d);
         if (hasVault)
         {
             var gate = vault.CenterCell + new IntVec3(0,0,-5).RotatedBy(rotation);
             EWVault.Build(map, faction, vault, gate, terminals);
-            foreach (var cell in vault) map.terrainGrid.SetTerrain(cell, TerrainDef.Named("MetalTile"));
             foreach (var c in terminals)
                 foreach (var d in GenAdj.CardinalDirections) reserved.Add(c+d);
         }
-        foreach (var cell in Cells(plan.cannons)) Powered("DMS_Turret_GateKeeper", cell);
-        foreach (var cell in Cells(plan.sentries)) Powered("DMS_Turret_Sentry", cell);
-        foreach (var cell in Cells(plan.scanners)) Powered("DMS_PerimeterScanner", cell);
-        // An installation is already operating when the caravan arrives. Vanilla
-        // otherwise waits up to 200 ticks to switch each new connector on.
-        map.powerNetManager.UpdatePowerNetsAndConnections_First();
-        foreach (var comp in devices)
-        {
-            if (comp is CompPowerPlant plant) plant.UpdateDesiredPowerOutput();
-            else if (comp.PowerNet != null && !map.gameConditionManager.ElectricityDisabled(map))
-                comp.PowerOn = true;
-        }
-        Furnish(plan.containers, "AncientCrate");
-        Furnish(plan.equipment, "AncientMachine");
-        Furnish(plan.racks, "AncientDisplayBank");
-        RoofRooms(doors);
+        RoofRooms();
+        MarkLoadingBays();
+        PlaceDefenses();
+        ConnectPower();
         Supply(payload);
+        Furnish();
         SpawnGuards();
+    }
+
+    internal static void ClearDebris(Map map, IEnumerable<IntVec3> cells, HashSet<Thing> keep = null)
+    {
+        foreach (var c in cells)
+        {
+            var things = c.GetThingList(map);
+            for (int i = things.Count - 1; i >= 0; i--)
+            {
+                var t = things[i];
+                if (keep?.Contains(t) == true) continue;
+                // The Ideology road debris and junk scatterers may ignore UsedRects.
+                bool derelict = t is Building && t.Faction == null && t.def.destroyable &&
+                    (t.def.defName.StartsWith("Ancient", StringComparison.Ordinal) ||
+                     t.def == ThingDefOf.SteamGeyser || t.def.building.isNaturalRock);
+                if (derelict || t is Plant or Filth || t.def.IsWithinCategory(ThingCategoryDefOf.Chunks))
+                    t.Destroy(DestroyMode.Vanish);
+            }
+        }
+    }
+
+    private List<IntVec3> Flood(IEnumerable<IntVec3> seeds, HashSet<IntVec3> blocked)
+    {
+        var cells = new List<IntVec3>();
+        void Visit(IntVec3 c)
+        {
+            if (area.Contains(c) && blocked.Add(c)) cells.Add(c);
+        }
+        foreach (var c in seeds) Visit(c);
+        for (int i = 0; i < cells.Count; i++)
+            foreach (var d in GenAdj.CardinalDirections) Visit(cells[i] + d);
+        return cells;
     }
 
     private void PrepareGround()
     {
-        var paved = TerrainDef.Named("PavedTile");
-        var concrete = TerrainDef.Named("Concrete");
-        foreach (var c in area.ExpandedBy(1))
+        // Close the open entrance lanes only for the paving mask. Preserve the
+        // original landscape in the corners outside the irregular perimeter.
+        var perimeter = new HashSet<IntVec3>();
+        Trace(string.Join(" ", plan.walls.Take(plan.perimeterLines)) + " " + plan.walls[0].Split(' ')[0], perimeter);
+        var outside = Flood(area.EdgeCells, perimeter).ToHashSet();
+        ground.UnionWith(area.Where(c => !outside.Contains(c)));
+        foreach (var apron in plan.aprons)
         {
-            var edifice = c.GetEdifice(map);
-            if (edifice?.def.building is { isNaturalRock: true } or { isResourceRock: true }) edifice.Destroy();
+            var corners = Cells(apron).ToArray();
+            ground.UnionWith(CellRect.FromLimits(corners[0], corners[1]));
+        }
+        ground.UnionWith(walls);
+        ground.UnionWith(streets);
+        ground.UnionWith(reserved);
+        // One slab across rooms, vault, courtyards and roads. Guard routes
+        // are not paths to paint on the ground or reveal to the player.
+        var pad = new HashSet<IntVec3>(ground);
+        foreach (var c in ground)
+            foreach (var d in GenAdj.AdjacentCells) pad.Add(c + d);
+        MapGenerator.SetVar(GenStep_EWInstallation.Footprint, pad);
+        ClearDebris(map, pad);
+        foreach (var c in pad)
+        {
             if (c.Roofed(map)) map.roofGrid.SetRoof(c, null);
-            var plant = c.GetPlant(map);
-            if (plant != null && plant.def.plant.IsTree) plant.Destroy();
+            var edifice = c.GetEdifice(map);
+            if (edifice?.def.building is { isResourceRock: true })
+                edifice.Destroy(DestroyMode.Vanish);
             var terrain = c.GetTerrain(map);
             if (terrain.IsWater || !terrain.affordances.Contains(TerrainAffordanceDefOf.Heavy))
                 map.terrainGrid.SetTerrain(c, TerrainDefOf.Soil);
-            if (walls.Contains(c) || reserved.Contains(c)) map.terrainGrid.SetTerrain(c, concrete);
-            else if (streets.Contains(c)) map.terrainGrid.SetTerrain(c, paved);
+            if (ground.Contains(c))
+                map.terrainGrid.SetTerrain(c, TerrainDefOf.Concrete);
         }
     }
 
-    // Find enclosed rooms from the walls themselves. Only roof cells supported
-    // by a nearby wall; leave the open parade ground and firing lanes uncovered.
-    private void RoofRooms(HashSet<IntVec3> doors)
+    private void RoofRooms()
     {
-        var outside = new HashSet<IntVec3>();
-        var queue = new Queue<IntVec3>();
-        void Visit(IntVec3 c)
-        {
-            if (!area.Contains(c) || walls.Contains(c) || doors.Contains(c) ||
-                (hasVault && vault.Contains(c)) || !outside.Add(c)) return;
-            queue.Enqueue(c);
-        }
-        foreach (var c in area.EdgeCells) Visit(c);
-        while (queue.Count > 0)
-        {
-            var current = queue.Dequeue();
-            foreach (var d in GenAdj.CardinalDirections) Visit(current + d);
-        }
-        var floor = TerrainDef.Named("Concrete");
+        // Trace actual compartments, including the new partitions. Their spans
+        // are checked against vanilla's 6.9-cell roof limit in the plan tests.
+        var seen = new HashSet<IntVec3>(walls);
+        if (hasVault) seen.UnionWith(vault);
+        Flood(area.EdgeCells, seen);
         foreach (var c in area)
         {
-            if (outside.Contains(c) || (hasVault && vault.Contains(c))) continue;
-            map.terrainGrid.SetTerrain(c, floor);
-            if (GenRadial.RadialCellsAround(c, 5f, true).Any(w => walls.Contains(w) &&
-                w.GetEdifice(map)?.def == ThingDefOf.Wall))
-                map.roofGrid.SetRoof(c, RoofDefOf.RoofConstructed);
+            if (seen.Contains(c)) continue;
+            var room = Flood(new[] { c }, seen);
+            rooms.Add(room);
+            indoor.UnionWith(room);
+            foreach (var v in room)
+                map.roofGrid.SetRoof(v, RoofDefOf.RoofConstructed);
         }
+        foreach (var c in walls)
+            if (GenAdj.AdjacentCells.Any(d => indoor.Contains(c + d)))
+                map.roofGrid.SetRoof(c, RoofDefOf.RoofConstructed);
     }
 
     private Thing Place(ThingDef def, IntVec3 pos, ThingDef stuff = null, Faction owner = null, Rot4? rot = null)
     {
         var thing = ThingMaker.MakeThing(def, stuff);
         if (def.CanHaveFaction && owner != null) thing.SetFactionDirect(owner);
-        return GenSpawn.Spawn(thing, pos, map, rot ?? Rot4.North, WipeMode.VanishOrMoveAside);
+        var placed = GenSpawn.Spawn(thing, pos, map, rot ?? Rot4.North, WipeMode.VanishOrMoveAside);
+        if (placed.def.defName.StartsWith("Ancient", StringComparison.Ordinal))
+            fixtures.Add(placed);
+        return placed;
     }
 
     private bool Free(IntVec3 c) => area.Contains(c) && !reserved.Contains(c)
@@ -255,45 +320,34 @@ internal sealed class EWInstallationBuilder
         return IntVec3.Invalid;
     }
 
-    private void Furnish(string line, string name)
+    private void MarkLoadingBays()
     {
-        var def = Def(name);
-        if (def == null) return;
-        foreach (var mark in Cells(line))
+        var paint = DefDatabase<ColorDef>.GetNamed("Structure_OrangePastel");
+        foreach (var center in Cells(plan.loadingBays))
         {
-            var pos = Nearby(mark, 2.8f, c => GenAdj.OccupiedRect(c,rotation,def.size).All(v => Free(v) && !streets.Contains(v)));
-            if (pos.IsValid) Place(def, pos, null, null, rotation);
-        }
-    }
-
-    private void Powered(string name, IntVec3 mark)
-    {
-        var def = Def(name);
-        if (def == null) return; // DMS scanners only load with Royalty or Anomaly.
-        var pos = Nearby(mark, 8, c => GenAdj.OccupiedRect(c,Rot4.North,def.size).All(Free));
-        if (!pos.IsValid) throw new InvalidOperationException("EW: no space for " + name);
-        Thing thing = Place(def, pos, null, faction);
-        // An independent local power tap gives each emplacement a destructible supply.
-        var tap = Nearby(pos, 5, c => Free(c) && !streets.Contains(c));
-        if (!tap.IsValid) tap = Nearby(pos, 5, Free);
-        if (!tap.IsValid) throw new InvalidOperationException("No free power junction next to " + name);
-        var box = Place(Def("DMS_EW_Substation"), tap, null, faction);
-        devices.Add(box.TryGetComp<CompPowerPlant>());
-        if (thing.TryGetComp<CompPowerTrader>() is { } consumer) devices.Add(consumer);
-        if (name == "DMS_PerimeterScanner")
-        {
-            sensors.Add(pos);
-            EWGuardAI.RegisterScanner(thing, siteKey == "array" ? 0 : sensors.Count - 1);
+            // A continuous U-shaped loading line, open towards the apron.
+            for (int x = -4; x <= 4; x++)
+                for (int z = -2; z <= 2; z++)
+                {
+                    if (Math.Abs(x) != 4 && z != 2) continue;
+                    var c = center + new IntVec3(x, 0, z).RotatedBy(rotation);
+                    if (ground.Contains(c) && !c.Roofed(map))
+                        map.terrainGrid.SetTerrainColor(c, paint);
+                }
         }
     }
 
     private void Supply(List<Thing> payload)
     {
-        var targets = Cells(plan.archives).ToList();
-        for (var i = 0; i < payload.Count; i++)
+        if (hasVault)
         {
-            var pos = hasVault ? vault.CenterCell + new IntVec3(i % 3 - 1,0,i / 3) : targets[i];
-            GenSpawn.Spawn(payload[i], pos, map, WipeMode.VanishOrMoveAside);
+            StockCrate(vault.CenterCell, "DMS_CrateSmall_Parts", payload);
+        }
+        else
+        {
+            int i = 0;
+            foreach (var target in Cells(plan.archives))
+                StockCrate(target, "DMS_CrateSmall_Parts", new[] { payload[i++] });
         }
         payload.Clear();
         var goods = new[] { "DMS_EW_BeaconDrone", "MedicineIndustrial", "ComponentIndustrial",
@@ -305,8 +359,22 @@ internal sealed class EWInstallationBuilder
             var def = Def(choice) ?? ThingDefOf.Steel;
             var item = ThingMaker.MakeThing(def);
             item.stackCount = Math.Min(def.stackLimit, choice == "ComponentSpacer" ? 1 : Rand.RangeInclusive(2,5));
-            GenSpawn.Spawn(item,cell,map,WipeMode.VanishOrMoveAside);
+            var crate = choice == "MealSurvivalPack" ? "DMS_CrateSmall_Ration" : "DMS_CrateSmall_Material";
+            StockCrate(cell, crate, new[] { item });
         }
+    }
+
+    private void StockCrate(IntVec3 cell, string name, IEnumerable<Thing> contents)
+    {
+        // Suppress Fortified's random loot roll before SpawnSetup. Transfer
+        // the original instances so named archive caskets retain their project.
+        var crate = (Building_SurplusContainer)ThingMaker.MakeThing(ThingDef.Named(name));
+        crate.initialized = true;
+        var holder = crate.GetDirectlyHeldThings();
+        foreach (var item in contents)
+            if (!holder.TryAddOrTransfer(item, canMergeWithExistingStacks: false))
+                throw new InvalidOperationException($"Failed to store {item} at {cell}");
+        GenSpawn.Spawn(crate, cell, map, rotation, WipeMode.VanishOrMoveAside);
     }
 
     private int Zone(IntVec3 c)
@@ -356,11 +424,12 @@ internal sealed class EWInstallationBuilder
 
     private void SpawnGuards()
     {
-        var routes = plan.patrols.Select(PatrolPath).ToList();
-        var fallback = routes.First(r => r.Count >= 2);
+        var priorities = plan.Priorities;
+        var routes = plan.patrols.Select((line, i) => PatrolPath(line, priorities[i]))
+            .Where(r => r.points.Count >= 2).ToList();
         var kindsByRole = EWLayoutDef.Kinds.Select(k => PawnKindDef.Named("DMS_Mech_" + k)).ToArray();
         var counts = AdjustRoster(kindsByRole);
-        List<PawnKindDef> Roster(int start,int end)
+        List<PawnKindDef> Roster(int start, int end)
         {
             var kinds = new List<PawnKindDef>();
             for (var i = start; i < end; i++)
@@ -373,9 +442,16 @@ internal sealed class EWInstallationBuilder
         var posts = Cells(plan.posts).ToList();
         if (posts.Count > heavy.Count) posts.Shuffle();
         int actual = 0;
-        Pawn Spawn(PawnKindDef kind, IntVec3 anchor)
+        Pawn Spawn(PawnKindDef kind, IntVec3 anchor, bool patrol = false)
         {
-            var pos = Nearby(anchor, 25, Free);
+            // Keep a newly arrived team in the same room as its first waypoint.
+            // Never put two members on one tile, even in a narrow passage.
+            bool InSight(IntVec3 c) => Free(c) && ground.Contains(c) && indoor.Contains(c) == indoor.Contains(anchor) &&
+                GenSight.LineOfSight(anchor, c, map, skipFirstCell: true);
+            var pos = patrol ? Nearby(anchor, 5, c => InSight(c) &&
+                GenAdj.AdjacentCells.All(d => (c + d).GetFirstPawn(map) == null)) : IntVec3.Invalid;
+            if (!pos.IsValid) pos = Nearby(anchor, 6, InSight);
+            if (!pos.IsValid) pos = Nearby(anchor, 25, Free);
             if (!pos.IsValid) throw new InvalidOperationException("EW: blocked deployment at "+anchor);
             Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction, PawnGenerationContext.NonPlayer,
                 map.Tile, forceGenerateNewPawn: true, canGeneratePawnRelations: false, worldPawnFactionDoesntMatter: true));
@@ -388,60 +464,34 @@ internal sealed class EWInstallationBuilder
             var guard = Spawn(heavy[i],posts[i]);
             EWGuardAI.Assign(map,faction,new List<Pawn> {guard},null,true,Zone(guard.Position));
         }
-        var byRoute = routes.Select(_ => new List<PawnKindDef>()).ToArray();
-        if (plan.Mix is { } mix)
+        EWPatrolPlan.Distribute(routes, Roster(3, 5), Roster(5, 6));
+        foreach (var route in routes)
         {
-            // Scale the planned squads cumulatively so rounding never loses a guard.
-            var baseline = plan.Counts;
-            for (int role = 3; role < counts.Length; role++)
+            for (int i = 0; i < route.teams.Count; i++)
             {
-                if (counts[role] == 0) continue;
-                int total = 0, deployed = 0;
-                for (int j = 0; j < routes.Count; j++)
-                {
-                    total += mix[j][role - 3];
-                    int target = (int)Math.Round((double)total * counts[role] / baseline[role]);
-                    byRoute[j].AddRange(Enumerable.Repeat(kindsByRole[role], target - deployed));
-                    deployed = target;
-                }
+                var path = route.StaggeredPath(i);
+                var members = route.teams[i].Select(kind => Spawn(kind, path[0], patrol: true)).ToList();
+                EWGuardAI.Assign(map, faction, members, path, false, Zone(path[0]), route.checkpoints);
             }
         }
-        else
-        {
-            int i = 0;
-            foreach (var kind in Roster(3, 6)) byRoute[i++ % routes.Count].Add(kind);
-        }
-        for (int j = 0; j < routes.Count; j++)
-        {
-            var route = routes[j].Count >= 2 ? routes[j] : fallback;
-            var team = byRoute[j];
-            int groups = (team.Count + 3) / 4;
-            for (int k = 0; k < groups; k++)
-            {
-                int offset = route.Count * k / groups;
-                var path = route.Skip(offset).Concat(route.Take(offset)).ToList();
-                var members = new List<Pawn>();
-                for (int i = k * team.Count / groups; i < (k + 1) * team.Count / groups; i++)
-                    members.Add(Spawn(team[i], path[0]));
-                EWGuardAI.Assign(map, faction, members, path, false, Zone(path[0]));
-            }
-        }
-        ElectronicWarfareMod.Log($"Built {siteKey}: {actual}/{plan.points} points, {heavy.Count} posts, {byRoute.Sum(r => r.Count)} patrols.");
+        ElectronicWarfareMod.Log($"Built {siteKey}: {actual}/{plan.points} points, {heavy.Count} posts, {counts.Skip(3).Sum()} patrols.");
     }
 
     // Long lanes need intermediate points to stagger squads. Follow an open
     // path back through its bends instead of taking a shortcut to its start.
-    private List<IntVec3> PatrolPath(string path)
+    private EWPatrolPlan PatrolPath(string path, int priority)
     {
         var marks = Cells(path).ToList();
-        var result = new List<IntVec3>();
-        void AddPoint(IntVec3 c)
+        var circuit = new EWPatrolPlan(priority);
+        var result = circuit.points;
+        void AddPoint(IntVec3 c, bool checkpoint = false)
         {
             var point = Nearby(c, 6, Free);
-            if (point.IsValid && (result.Count == 0 || result[^1] != point))
-                result.Add(point);
+            if (!point.IsValid) return;
+            if (checkpoint) circuit.checkpoints.Add(point);
+            if (result.Count == 0 || result[^1] != point) result.Add(point);
         }
-        AddPoint(marks[0]);
+        AddPoint(marks[0], true);
         for (int i = 1; i < marks.Count; i++)
         {
             var a = marks[i-1];
@@ -449,12 +499,12 @@ internal sealed class EWInstallationBuilder
             int steps = Math.Max(Math.Abs(a.x-b.x), Math.Abs(a.z-b.z));
             for (int t = 10; t < steps - 2; t += 10)
                 AddPoint(new IntVec3(a.x + (b.x-a.x)*t/steps, 0, a.z + (b.z-a.z)*t/steps));
-            AddPoint(b);
+            AddPoint(b, true);
         }
         if (marks[0] == marks[^1] && result.Count > 1)
             result.RemoveAt(result.Count-1);
         else
             for (int i = result.Count-2; i > 0; i--) result.Add(result[i]);
-        return result;
+        return circuit;
     }
 }

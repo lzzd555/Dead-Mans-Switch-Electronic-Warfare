@@ -5,8 +5,12 @@
 | 文件 | 作用 |
 | --- | --- |
 | `Defs/WorldOps/`、`Source/DMS.ElectronicWarfare/WorldOps/` | 叙述者、世界计时器、十种站点及地图移除逻辑。立绘见 `Textures/UI/Storytellers/` |
-| `Defs/Installations/EW_Layouts.xml`、`EW_Substation.xml`、源码 `Installations/` | 图纸、配电、地形处理、地图布置、兵力换算、核心物资和发现通知 |
+| `Defs/Installations/EW_Layouts.xml`、源码 `Installations/` | 图纸、地形处理、地图布置、兵力换算、核心物资和发现通知 |
+| `Installations/EWInstallationFurnishing.cs`、`GenStep_EWInstallation.cs` | 图纸的 `perimeterLines` 和 `aprons` 定义施工范围，`passages` 标记内门，`serviceRoads` 为防御部署保留作业道路。六种室内用途由标记指定，独立的 `loadingBays`、`radars`、`vents` 控制露天陈设。用 Fortified 的 `Building_SurplusContainer` 预装原奖励，认知干涉只对电子战据点内的此类箱子豁免开箱破隐 |
+| `Installations/EWInstallationDefenses.cs`、`EWInstallationPower.cs` | 每个重炮防区分配一座，区内比较射界。DMS 原生 `DMS_SubstationCabinet` 在室内供电，原版明线、暗线连接至各设备 |
+| `Guards/EWGuardFormation.cs`、`EWGuardState.cs` | 共享路点、独立站位、过门与同向让行，重型守军以哨位为中心短距离巡看 |
 | `Defs/Guards/EW_Guards.xml`、源码 `Guards/` | 守军行为、独立巡逻队、周界设备调查及持久化 |
+| `Installations/EWPatrolPlan.cs`、`Guards/EWPatrol.cs` | 按路线长度和图纸权重分派兵力，区分空中及地面编组。小队共享巡逻进度、停留与归队时间，个体独立响应交战和扫描器 |
 | `Defs/InfiltrationGear/`、源码 `InfiltrationGear/` | 认知干涉模块与植入体、定向档案、联锁库。入口还有斗篷与重构组件 |
 | `Languages/*/Keyed/EW_GhostReports.xml` | 29 类地点各两条台词。实际的上游地点映射见[设计表](../design/ghost-site-dialogue.md) |
 | `Tools/SimulateGhostStoryteller.py`、`Tests/test_infiltration_*.py` | 离线权重、图纸、台词、装备与联锁契约。进程验证见[检查点](checkpoint.md) |

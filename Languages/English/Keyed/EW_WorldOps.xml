@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-	<DMS.EW.Site.Open>EW open · {0} ({1} pts)</DMS.EW.Site.Open>
+	<DMS.EW.Site.Place>EW place site · {0} ({1} pts)</DMS.EW.Site.Place>
 	<DMS.EW.Site.NoHome>No home map is available.</DMS.EW.Site.NoHome>
 	<DMS.EW.Site.Discovered>Installation located — {0}</DMS.EW.Site.Discovered>
 	<DMS.EW.Site.Report>Intercepted traffic places a remnant installation about {1} world tiles from {0}. The location will be lost in {2} days.\n\nEstimated defenders: {3} points plus turrets. Interlock terminals: {4}.\nThe manifest lists {5}.\n\nEntry counts as an attack. You can leave with what you have recovered without clearing the site.</DMS.EW.Site.Report>

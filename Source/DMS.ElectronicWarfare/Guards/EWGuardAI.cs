@@ -10,6 +10,10 @@ namespace DMS.ElectronicWarfare;
 public static class EWGuardAI
 {
     public static void Assign(Map map, Faction faction, List<Pawn> pawns, List<IntVec3> route, bool stationary, int zone)
+        => Assign(map, faction, pawns, route, stationary, zone, route);
+
+    internal static void Assign(Map map, Faction faction, List<Pawn> pawns, List<IntVec3> route, bool stationary,
+        int zone, List<IntVec3> checkpoints)
     {
         if (map == null || faction == null || faction.IsPlayer || pawns == null) return;
         var members = new List<Pawn>();
@@ -27,7 +31,16 @@ public static class EWGuardAI
                 if (c.InBounds(map) && (points.Count == 0 || points[points.Count - 1] != c))
                     points.Add(c);
         }
-        LordMaker.MakeNewLord(faction, new LordJob_EWGuard(points, stationary, zone), map, members);
+        LordMaker.MakeNewLord(faction, new LordJob_EWGuard(points, stationary, zone, checkpoints), map, members);
+    }
+
+    // Goto from the same think node otherwise continues to the old target.
+    // Never interrupt an unrelated job or the higher-priority combat node.
+    internal static void InterruptMovement(Pawn pawn)
+    {
+        var job = pawn.CurJob;
+        if (job?.jobGiver is JobGiver_EWGuardMove && (job.def == JobDefOf.Goto || job.def == JobDefOf.Wait))
+            pawn.jobs.EndCurrentJob(JobCondition.InterruptForced, startNewJob: false);
     }
 
     public static void RegisterScanner(Thing scanner, int zone)
@@ -37,8 +50,8 @@ public static class EWGuardAI
     }
 }
 
-/// <summary>一支小队一个 Lord。路线索引和哨位属于个体，领队阵亡不重排整队。</summary>
-public sealed class LordJob_EWGuard : LordJob
+/// <summary>一支小队共用巡逻进度与停留时间。哨位、战斗和调查状态仍属于个体。</summary>
+public sealed partial class LordJob_EWGuard : LordJob
 {
     internal List<IntVec3> route = new();
     internal bool stationary;
@@ -47,9 +60,15 @@ public sealed class LordJob_EWGuard : LordJob
 
     public LordJob_EWGuard() { }
 
-    internal LordJob_EWGuard(List<IntVec3> route, bool stationary, int zone)
+    internal LordJob_EWGuard(List<IntVec3> route, bool stationary, int zone, List<IntVec3> checkpoints)
     {
         this.route = route;
+        if (!stationary)
+        {
+            stops = new List<IntVec3>(checkpoints ?? route);
+            // Teams spawn at the first point. Start moving instead of waiting at spawn.
+            waypoint = route.Count > 1 ? 1 : 0;
+        }
         this.stationary = stationary;
         this.zone = zone;
     }
@@ -63,7 +82,7 @@ public sealed class LordJob_EWGuard : LordJob
     {
         foreach (var state in members)
             if (state.id == pawn.thingIDNumber) return state;
-        var added = new EWGuardState { id = pawn.thingIDNumber, post = pawn.Position, rejoin = true };
+        var added = new EWGuardState { id = pawn.thingIDNumber, post = pawn.Position };
         members.Add(added);
         return added;
     }
@@ -71,6 +90,7 @@ public sealed class LordJob_EWGuard : LordJob
     public override void Notify_PawnLost(Pawn pawn, PawnLostCondition condition)
     {
         members.RemoveAll(s => s.id == pawn.thingIDNumber);
+        plannedAt = -1;
     }
 
     public override void LordJobTick()
@@ -84,6 +104,7 @@ public sealed class LordJob_EWGuard : LordJob
             var state = StateFor(pawn);
             state.CheckEngagement(pawn, this, now);
         }
+        if (!stationary && route.Count > 1) TickPatrol(now);
     }
 
     public override void ExposeData()
@@ -92,6 +113,7 @@ public sealed class LordJob_EWGuard : LordJob
         Scribe_Collections.Look(ref members, "ewGuards", LookMode.Deep);
         Scribe_Values.Look(ref stationary, "ewStationary");
         Scribe_Values.Look(ref zone, "ewZone");
+        if (!stationary) ExposePatrol();
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             route ??= new();

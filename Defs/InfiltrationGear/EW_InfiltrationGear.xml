@@ -4,7 +4,7 @@
   <ThingDef ParentName="BaseModificationItem">
     <defName>DMS_EW_InterferenceModule</defName>
     <label>cognitive interference module</label>
-    <description>A processor upgrade for cloak-capable automatroids. It shortens optical reconstitution to 6 seconds, reduces the alert radius to 5 cells (3 for Ghosts) and conceals picking items up into inventory. Requires a tactical stealth cloak.</description>
+    <description>A processor upgrade for cloak-capable automatroids. It shortens optical reconstitution to 6 seconds, reduces the alert radius to 5 cells (3 for Ghosts) and conceals both opening supply crates at EW installations and picking up items. Requires a tactical stealth cloak.</description>
     <graphicData>
       <texPath>Things/Resource/ComponentCCC</texPath>
       <color>(197,153,255)</color>
@@ -43,7 +43,7 @@
     <defName>DMS_EW_InterferenceModule</defName>
     <hediffClass>HediffWithComps</hediffClass>
     <label>cognitive interference module</label>
-    <description>The auxiliary processor fine-tunes a tactical stealth cloak and masks the movement of small objects into inventory.</description>
+    <description>The auxiliary processor fine-tunes a tactical stealth cloak and masks opening EW supply crates and picking up items.</description>
     <spawnThingOnRemoved>DMS_EW_InterferenceModule</spawnThingOnRemoved>
     <isBad>false</isBad>
     <countsAsAddedPartOrImplant>true</countsAsAddedPartOrImplant>
@@ -57,7 +57,7 @@
   <ThingDef ParentName="BodyPartBionicBase">
     <defName>DMS_EW_InterferenceImplant</defName>
     <label>cognitive interference implant</label>
-    <description>A neural implant calibrated for a human brain. A tactical stealth cloak reconstitutes in 6 seconds, has a 5-cell alert radius and remains active when picking items up into inventory. Does not replace the brain or confer invisibility on its own.</description>
+    <description>A neural implant calibrated for a human brain. A tactical stealth cloak reconstitutes in 6 seconds, has a 5-cell alert radius and stays active when opening supply crates at EW installations or picking up items. Does not replace the brain or confer invisibility on its own.</description>
     <graphicData>
       <texPath>Things/Misc/DMS_Neurochord</texPath>
       <color>(197,153,255)</color>
@@ -79,7 +79,7 @@
   <HediffDef ParentName="ImplantHediffBase">
     <defName>DMS_EW_InterferenceImplant</defName>
     <label>cognitive interference implant</label>
-    <description>A neural link predicts the wearer's movements and obscures the act of picking up items while wearing a tactical stealth cloak.</description>
+    <description>A neural link predicts the wearer's movements and conceals opening EW supply crates and picking up items while wearing a tactical stealth cloak.</description>
     <spawnThingOnRemoved>DMS_EW_InterferenceImplant</spawnThingOnRemoved>
   </HediffDef>
 

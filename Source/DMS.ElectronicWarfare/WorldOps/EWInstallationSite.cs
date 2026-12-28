@@ -8,12 +8,13 @@ namespace DMS.ElectronicWarfare;
 public sealed class EWInstallationSite : Site
 {
     public List<Thing> coreLoot = new();
-    internal bool debugPreview;
+    internal bool debugPlaced;
 
     public override void ExposeData()
     {
         base.ExposeData();
-        Scribe_Values.Look(ref debugPreview, "ewDebugPreview");
+        // Keep the original save key for existing developer sites.
+        Scribe_Values.Look(ref debugPlaced, "ewDebugPreview");
         Scribe_Collections.Look(ref coreLoot, "coreLoot", LookMode.Deep);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
             coreLoot ??= new List<Thing>();
@@ -21,13 +22,6 @@ public sealed class EWInstallationSite : Site
 
     public override bool ShouldRemoveMapNow(out bool alsoRemoveWorldObject)
     {
-        // An empty site normally unloads immediately. Only keep a developer
-        // preview alive while it's being viewed, then return to vanilla cleanup.
-        if (debugPreview && Prefs.DevMode && HasMap && Map == Find.CurrentMap)
-        {
-            alsoRemoveWorldObject = false;
-            return false;
-        }
         if (!base.ShouldRemoveMapNow(out alsoRemoveWorldObject))
             return false;
 

@@ -119,14 +119,14 @@ public sealed class EWSiteSchedule : GameComponent
 
     private bool TryDiscover(string forced) => TryPlaceSite(forced, false, out _);
 
-    private bool TryPlaceSite(string forced, bool preview, out EWInstallationSite created)
+    private bool TryPlaceSite(string forced, bool debugPlacement, out EWInstallationSite created)
     {
         created = null;
         var active = new HashSet<string>();
         int count = 0;
         foreach (var site in Find.WorldObjects.Sites)
         {
-            if (site is EWInstallationSite { debugPreview: false } && !site.Destroyed && site.parts.Count > 0)
+            if (site is EWInstallationSite { debugPlaced: false } && !site.Destroyed && site.parts.Count > 0)
             {
                 count++;
                 string name = site.MainSitePartDef.defName;
@@ -146,7 +146,7 @@ public sealed class EWSiteSchedule : GameComponent
         // an impassable fallback tile on the other side of a mountain range.
         IEnumerable<Map> origins = Find.Maps.Where(IsEligibleHome)
             .OrderBy(m => m.uniqueID <= lastHome).ThenBy(m => m.uniqueID);
-        if (preview && Find.CurrentMap is { } current && current.Tile.Valid &&
+        if (debugPlacement && Find.CurrentMap is { } current && current.Tile.Valid &&
             current.Tile.LayerDef == PlanetLayerDefOf.Surface && !IsEligibleHome(current))
             origins = origins.Append(current);
         foreach (Map home in origins)
@@ -158,7 +158,7 @@ public sealed class EWSiteSchedule : GameComponent
             int distance = Find.WorldGrid.TraversalDistanceBetween(home.Tile, tile, passImpassable: false, maxDist: 15);
             if (distance < 3 || distance > 15)
                 continue;
-            float threat = preview ? 0f : StorytellerUtility.DefaultThreatPointsNow(home);
+            float threat = debugPlacement ? 0f : StorytellerUtility.DefaultThreatPointsNow(home);
             string key = forced ?? Choose(threat, active);
             if (key == null)
                 return false;
@@ -171,17 +171,17 @@ public sealed class EWSiteSchedule : GameComponent
             var installation = (EWInstallationSite)SiteMaker.MakeSite(def, tile, faction,
                 ifHostileThenMustRemainHostile: false, threatPoints: Points[tier], worldObjectDef: worldDef);
 
-            EWInstallationLoot.Prepare(key, installation.coreLoot, preview);
+            EWInstallationLoot.Prepare(key, installation.coreLoot, debugPlacement);
             if (installation.coreLoot.Count == 0)
                 return false;
 
             int days = GhostMode ? Rand.RangeInclusive(15, 25) : Rand.RangeInclusive(12, 20);
             installation.GetComponent<TimeoutComp>().StartTimeout(days * GenDate.TicksPerDay);
-            installation.debugPreview = preview;
+            installation.debugPlaced = debugPlacement;
             Find.WorldObjects.Add(installation);
             created = installation;
-            // Direct previews never consume a scheduled opportunity or a line of dialogue.
-            if (preview) return true;
+            // Debug markers never consume a scheduled opportunity or a line of dialogue.
+            if (debugPlacement) return true;
             if (forced == null)
             {
                 int now = Find.TickManager.TicksGame;
@@ -283,7 +283,7 @@ public sealed class EWSiteSchedule : GameComponent
 
     // Top-level actions so the dev menu can filter by the localized site name or point budget.
     [DebugActionYielder]
-    private static IEnumerable<DebugActionNode> DebugOpenSites()
+    private static IEnumerable<DebugActionNode> DebugSiteMarkers()
     {
         for (int i = 0; i < Groups.Length; i++)
         {
@@ -292,13 +292,10 @@ public sealed class EWSiteSchedule : GameComponent
             {
                 var def = DefDatabase<SitePartDef>.GetNamedSilentFail(SitePrefix + key);
                 if (def == null) continue;
-                // Queue after the menu closes. A nonempty loading label waits for a
-                // repaint, which never arrives in a headless developer session.
-                yield return new DebugActionNode("EW open " + key, action: () =>
-                    LongEventHandler.QueueLongEvent(() => OpenPreview(key), null, false, null))
+                yield return new DebugActionNode("EW place site " + key, action: () => PlaceDebugSite(key))
                 {
                     category = "DMS-EW",
-                    labelGetter = () => "DMS.EW.Site.Open".Translate(def.LabelCap, points.ToString()),
+                    labelGetter = () => "DMS.EW.Site.Place".Translate(def.LabelCap, points.ToString()),
                     visibilityGetter = () => Current.ProgramState == ProgramState.Playing,
                     displayPriority = 10 - i
                 };
@@ -306,21 +303,18 @@ public sealed class EWSiteSchedule : GameComponent
         }
     }
 
-    private static void OpenPreview(string key)
+    private static void PlaceDebugSite(string key)
     {
         if (!Prefs.DevMode || Current.ProgramState != ProgramState.Playing) return;
-        var site = Find.WorldObjects.Sites.OfType<EWInstallationSite>().FirstOrDefault(s =>
-            s.debugPreview && s.HasMap && s.MainSitePartDef.defName == SitePrefix + key);
-        if (site == null && !Current.Game.GetComponent<EWSiteSchedule>().TryPlaceSite(key, true, out site))
+        if (!Current.Game.GetComponent<EWSiteSchedule>().TryPlaceSite(key, true, out var site))
         {
             Messages.Message("DMS.EW.Site.NoLocation".Translate(), MessageTypeDefOf.RejectInput, false);
             return;
         }
 
-        var map = GetOrGenerateMapUtility.GetOrGenerateMap(site.Tile, site.PreferredMapSize, site.def);
-        map.fogGrid.ClearAllFog();
-        CameraJumper.TryJump(new GlobalTargetInfo(map.Center, map), CameraJumper.MovementMode.Cut);
-        Find.TickManager.Pause();
+        // Select only the world object. Vanilla VisitSite generates the map
+        // and reveals the arrival area when the caravan actually enters.
+        CameraJumper.TryJumpAndSelect(site);
     }
 
     [DebugAction("DMS-EW", "EW return home / 返回家园", allowedGameStates = AllowedGameStates.Playing)]

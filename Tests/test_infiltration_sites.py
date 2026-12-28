@@ -34,7 +34,153 @@ def cells(s):
     return [tuple(map(int, token.split(","))) for token in s.split()]
 
 
+def trace_lines(lines):
+    result = set()
+    for line in lines:
+        (x, y), *rest = cells(line)
+        result.add((x, y))
+        for tx, ty in rest:
+            while (x, y) != (tx, ty):
+                x += (tx > x) - (tx < x)
+                y += (ty > y) - (ty < y)
+                result.add((x, y))
+    return result
+
+
+def components(free):
+    while free:
+        region = [free.pop()]
+        for x, y in region:
+            for c in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)):
+                if c in free:
+                    region.append(c)
+                    free.remove(c)
+        yield set(region)
+
+
 class InstallationContracts(unittest.TestCase):
+    def test_floors_are_independent_of_patrol_routes_and_room_assignment(self):
+        builder = (SOURCE / "Installations/GenStep_EWInstallation.cs").read_text()
+        decor = (SOURCE / "Installations/EWInstallationFurnishing.cs").read_text()
+        self.assertIn("SetTerrain(c, TerrainDefOf.Concrete)", builder)
+        self.assertNotIn("SetTerrain(", decor)
+        for floor in ("PavedTile", "AncientTile", "AncientConcrete", "MetalTile"):
+            self.assertNotIn("TerrainDefOf." + floor, builder)
+        self.assertIn("KeepAisles(room, exits)", decor)
+        self.assertIn("plan.loadingBays", builder.split("private void MarkLoadingBays()", 1)[1])
+        self.assertIn("keep?.Contains(t)", builder)
+
+    def test_turrets_use_open_sightlines_before_short_range_sites(self):
+        builder = (SOURCE / "Installations/GenStep_EWInstallation.cs").read_text()
+        guns = (SOURCE / "Installations/EWInstallationDefenses.cs").read_text()
+        self.assertLess(builder.index("RoofRooms();"), builder.index("PlaceDefenses();"))
+        self.assertIn("GenSight.LineOfSight", guns)
+        self.assertIn("GenAdj.OccupiedRect(c, Rot4.North, cannon.size)", guns)
+        self.assertNotIn("heavyMarks.Concat(Cells(plan.sentries))", guns)
+        self.assertIn("nearest < separation * separation", guns)
+        self.assertLess(guns.index("PlaceDevice(cannon,"), guns.index("PlaceDevice(sentry,"))
+        for p in LAYOUTS.getroot():
+            heavy = cells(p.findtext("cannons", ""))
+            anchors = heavy + cells(p.findtext("sentries"))
+            self.assertEqual(len(anchors), len(set(anchors)), p.findtext("defName"))
+            if not heavy:
+                continue
+            mid_x, mid_y = int(p.findtext("width")) // 2, int(p.findtext("height")) // 2
+            quadrants = [0] * 4
+            for i, (x, y) in enumerate(heavy):
+                quadrants[(x >= mid_x) + 2 * (y >= mid_y)] += 1
+                for u, v in heavy[:i]:
+                    self.assertGreaterEqual((x-u)**2 + (y-v)**2, 28**2)
+            self.assertGreater(min(quadrants), 0)
+            self.assertLessEqual(max(quadrants) - min(quadrants), 1)
+
+    def test_debug_markers_defer_local_map_and_fog_to_vanilla(self):
+        schedule = (SOURCE / "WorldOps/EWSiteSchedule.cs").read_text()
+        site = (SOURCE / "WorldOps/EWInstallationSite.cs").read_text()
+        self.assertIn("TryPlaceSite(key, true, out var site)", schedule)
+        self.assertIn("CameraJumper.TryJumpAndSelect(site)", schedule)
+        self.assertIn("if (debugPlacement) return true;", schedule)
+        self.assertIn('Scribe_Values.Look(ref debugPlaced, "ewDebugPreview")', site)
+        for text in (schedule, site):
+            self.assertNotIn("GetOrGenerateMap", text)
+            self.assertNotIn("ClearAllFog", text)
+        self.assertNotIn("Prefs.DevMode", site.split("ShouldRemoveMapNow", 1)[1])
+        for language in ("English", "ChineseSimplified"):
+            strings = ET.parse(ROOT / "Languages" / language / "Keyed/EW_WorldOps.xml")
+            label = strings.findtext("DMS.EW.Site.Place")
+            self.assertIn("{0}", label)
+            self.assertIn("{1}", label)
+
+    def test_crates_preserve_original_rewards_and_skip_random_rolls(self):
+        code = (SOURCE / "Installations/GenStep_EWInstallation.cs").read_text()
+        supply = code.split("private void Supply(", 1)[1].split("private int Zone(", 1)[0]
+        self.assertIn('StockCrate(vault.CenterCell, "DMS_CrateSmall_Parts", payload)', supply)
+        self.assertIn('StockCrate(target, "DMS_CrateSmall_Parts"', supply)
+        self.assertIn("StockCrate(cell, crate", supply)
+        self.assertIn("payload.Clear()", supply)
+        self.assertNotIn("GenSpawn.Spawn(item", supply)
+        self.assertNotIn("GenSpawn.Spawn(payload", supply)
+        spawn = supply.index("GenSpawn.Spawn(crate")
+        self.assertLess(supply.index("crate.initialized = true"), spawn)
+        self.assertLess(supply.index("holder.TryAddOrTransfer(item, canMergeWithExistingStacks: false)"), spawn)
+
+    def test_roof_spans_room_access_and_compound_footprint(self):
+        for p in LAYOUTS.getroot():
+            with self.subTest(site=p.findtext("defName")):
+                at = lambda name: set(cells(p.findtext(name, "")))
+                area = {(x, y) for x in range(int(p.findtext("width")))
+                        for y in range(int(p.findtext("height")))}
+                lines = [v.text for v in p.findall("walls/li")]
+                ring = lines[:int(p.findtext("perimeterLines"))]
+                boundary = trace_lines([" ".join(ring) + " " + ring[0].split()[0]])
+                footprint = area - next(c for c in components(area - boundary) if (0, 0) in c)
+                for apron in p.findall("aprons/li"):
+                    (x, y), (u, v) = cells(apron.text)
+                    footprint.update((i, j) for i in range(x, u+1) for j in range(y, v+1))
+                reserve = lambda r: {(i, j) for x, y in at("vault") for i in range(x-r, x+r+1)
+                                     for j in range(y-r, y+r+1)}
+                walls = trace_lines(lines + [v.text for v in p.findall("frames/li")]) - reserve(6)
+                objectives = at("terminals") | at("archives") | at("supplies")
+                self.assertFalse(walls & objectives)
+                self.assertFalse((objectives | walls | at("posts")) - footprint)
+                doors = at("doors") | at("passages")
+                self.assertFalse(doors - walls)
+                walkable = area - walls - reserve(5)
+                self.assertEqual(len(list(components(walkable | doors))), 1)
+                rooms = [c for c in components(walkable) if (0, 0) not in c]
+                self.assertGreaterEqual(len(rooms), 6)
+                self.assertLessEqual(max(map(len, rooms)), 225)
+                # Room uses and docks are authored per site, never rolled per
+                # empty cell. The supplies in the side wings need roof cover too.
+                assignments = [cell for tag in ("controlRooms", "dataRooms", "workshops",
+                                                 "stores", "crewRooms", "powerRooms")
+                               for cell in cells(p.findtext(tag, ""))]
+                self.assertEqual(len(assignments), len(rooms))
+                self.assertTrue(all(len(room.intersection(assignments)) == 1 for room in rooms))
+                inside = set.union(*rooms)
+                self.assertTrue((at("supplies") | at("archives")) <= inside)
+                self.assertTrue(p.findall("serviceRoads/li"))
+                path = trace_lines([v.text for v in p.findall("patrols/li")])
+                exterior = footprint - inside - walls - path - reserve(6)
+                for tag, dx, dy in (("loadingBays", 4, 2), ("radars", 1, 1), ("vents", 1, 1)):
+                    for x, y in at(tag):
+                        plot = {(i, j) for i in range(x-dx, x+dx+1) for j in range(y-dy, y+dy+1)}
+                        self.assertFalse(plot - exterior, (tag, x, y))
+                        self.assertFalse(plot & (at("sentries") | at("cannons") | at("posts")))
+                        exterior -= plot
+                # Each assigned sector has at least its planned 3x3 fallback
+                # even if the terrain outside the perimeter blocks long shots.
+                roads = trace_lines(v.text for v in p.findall("serviceRoads/li"))
+                protected = at("posts") | doors | objectives | at("scanners")
+                for x, y in at("cannons"):
+                    pad = {(x+dx, y+dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+                    self.assertFalse(pad - (exterior - roads - protected), (x, y))
+                # Vanilla RoofMaxSupportDistance is 6.9 cells. Restrict to
+                # cardinally connected rooms and count only structural supports.
+                supported = {(x+i, y+j) for x, y in walls | reserve(5)
+                             for i in range(-6, 7) for j in range(-6, 7) if i*i+j*j <= 47}
+                self.assertFalse(inside - supported)
+
     def test_all_world_sites_have_one_linked_generator_and_layout(self):
         keys = {k for group in FREQUENCY.GROUPS for k in group} | {FREQUENCY.VAULT}
         self.assertEqual(keys, set(BUDGET))
@@ -73,12 +219,12 @@ class InstallationContracts(unittest.TestCase):
                 self.assertTrue(routes)
                 for route in routes:
                     self.assertGreaterEqual(len(set(cells(route.text))), 2)
-                mix = at("patrolMix")
-                if mix:
-                    self.assertEqual(len(mix), len(routes))
-                    self.assertEqual(list(map(sum, zip(*mix))), counts[3:])
+                priorities = list(map(int, plan.findtext("patrolPriority").split()))
+                self.assertEqual(len(priorities), len(routes))
+                self.assertTrue(all(weight > 0 for weight in priorities))
+                self.assertIsNone(plan.find("patrolMix"))
                 for node in plan.iter():
-                    if node.tag == "patrolMix" or not node.text or "," not in node.text:
+                    if not node.text or "," not in node.text:
                         continue
                     for x, z in cells(node.text):
                         self.assertTrue(0 <= x < size[0] and 0 <= z < size[1])
@@ -86,6 +232,21 @@ class InstallationContracts(unittest.TestCase):
                     vx, vz = at("vault")[0]
                     for x, z in at("terminals") + at("supplies") + at("doors"):
                         self.assertGreater(max(abs(vx-x),abs(vz-z)), 5)
+
+    def test_patrol_stops_belong_to_squads_and_yield_to_search(self):
+        movement = (SOURCE / "Guards/EWGuardState.cs").read_text()
+        patrol = (SOURCE / "Guards/EWPatrol.cs").read_text()
+        guards = (SOURCE / "Guards/EWGuardAI.cs").read_text()
+        search = (SOURCE / "Guards/MapComponent_EWGuardSearch.cs").read_text()
+        self.assertLess(movement.index("search.TryGetArea"), movement.index("squad.PatrolTarget"))
+        self.assertIn("Move(dest, LocomotionUrgency.Walk)", movement)
+        self.assertIn("Move(searchSpot, LocomotionUrgency.Jog)", movement)
+        self.assertIn("job.def == JobDefOf.Wait", guards)
+        self.assertIn("EWGuardAI.InterruptMovement(candidates[i].pawn)", search)
+        self.assertIn("route[previous] == route[next]", patrol)
+        self.assertIn("stops.Contains(route[waypoint])", patrol)
+        for field in ("stops", "waypoint", "departAt", "regroupUntil", "lastProgress"):
+            self.assertIn(f"Look(ref {field},", patrol)
 
     def test_runtime_curve_matches_model(self):
         source = (SOURCE / "WorldOps/EWSiteSchedule.cs").read_text()

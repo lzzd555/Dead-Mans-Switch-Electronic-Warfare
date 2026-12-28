@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <DMS_EW_InterferenceModule.label>认知干涉模块</DMS_EW_InterferenceModule.label>
-  <DMS_EW_InterferenceModule.description>供机兵在脑部加装的辅助处理器。与战术隐身斗篷协同后，光学重构缩短至 6 秒，警戒距离缩小至 5 格（幽灵为 3 格），将物品拾入随身背包也能保持隐身。单独安装不会提供隐身能力。</DMS_EW_InterferenceModule.description>
+  <DMS_EW_InterferenceModule.description>供机兵在脑部加装的辅助处理器。与战术隐身斗篷协同后，光学重构缩短至 6 秒，警戒距离缩小至 5 格（幽灵为 3 格），在电子战据点打开物资箱、将物品收入背包时也能保持隐身。敌人靠近仍会破隐。单独安装不会提供隐身能力。</DMS_EW_InterferenceModule.description>
   <DMS_EW_InterferenceModule.comps.CompUsable.useLabel>安装{0_label}</DMS_EW_InterferenceModule.comps.CompUsable.useLabel>
   <DMS_EW_InterferenceImplant.label>认知干涉植入体</DMS_EW_InterferenceImplant.label>
-  <DMS_EW_InterferenceImplant.description>安装在人类大脑上的神经接口。与战术隐身斗篷协同后，光学重构缩短至 6 秒，警戒距离缩小至 5 格，将物品拾入随身背包也能保持隐身。保留原有大脑，单独植入不会提供隐身能力。</DMS_EW_InterferenceImplant.description>
+  <DMS_EW_InterferenceImplant.description>安装在人类大脑上的神经接口。与战术隐身斗篷协同后，光学重构缩短至 6 秒，警戒距离缩小至 5 格，在电子战据点打开物资箱、将物品收入背包时也能保持隐身。敌人靠近仍会破隐。保留原有大脑，单独植入不会提供隐身能力。</DMS_EW_InterferenceImplant.description>
   <DMS_EW_ArchiveMain.label>MG 系列技术档案</DMS_EW_ArchiveMain.label>
   <DMS_EW_ArchiveMain.description>奈良重工的特种合成人试验记录。完成「生物机械工程」后可破译，为「幽灵」特勤计划增加至多 250 点研究进度。项目完成后可换取一份管制数据匣。</DMS_EW_ArchiveMain.description>
   <DMS_EW_ArchiveMain.comps.CompUsable.useLabel>破译{0_label}</DMS_EW_ArchiveMain.comps.CompUsable.useLabel>

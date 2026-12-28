@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LanguageData>
-  <DMS_EW_Substation.label>驻军配电箱</DMS_EW_Substation.label>
-  <DMS_EW_Substation.description>连接地下军用电网的加固配电箱。摧毁它可切断附近防御设备的供电。带有内置电池的哨戒机枪在断电后仍可工作一段时间。</DMS_EW_Substation.description>
-</LanguageData>

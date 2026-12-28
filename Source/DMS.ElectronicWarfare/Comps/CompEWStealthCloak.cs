@@ -325,7 +325,13 @@ public class CompEWStealthCloak : ThingComp
             return false;
         }
         var jobDef = job?.def;
-        // Only the backpack job is silent. Never exempt a weapon verb via IsQuietJob.
+        // Keep the installation's new unpacking step as quiet as taking the
+        // contents. Do not exempt unrelated IOpenable targets such as pods.
+        if (jobDef == JobDefOf.Open && wearer.Map?.Parent is EWInstallationSite &&
+            job.targetA.Thing is Fortified.Building_SurplusContainer && EWInterference.Installed(wearer))
+        {
+            return false;
+        }
         if (jobDef == JobDefOf.TakeInventory && EWInterference.Installed(wearer))
         {
             return false;

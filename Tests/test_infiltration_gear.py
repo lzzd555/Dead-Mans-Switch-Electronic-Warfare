@@ -72,6 +72,9 @@ class InfiltrationGearTests(unittest.TestCase):
         self.assertIn("jobDef == JobDefOf.TakeInventory && EWInterference.Installed(wearer)",
                       cloak.split("private bool WearerActionBlocked", 1)[1])
         self.assertNotIn("TakeInventory", cloak.split("private bool WearerActionBlocked", 1)[0])
+        self.assertIn("jobDef == JobDefOf.Open && wearer.Map?.Parent is EWInstallationSite", cloak)
+        self.assertIn("job.targetA.Thing is Fortified.Building_SurplusContainer && EWInterference.Installed(wearer)", cloak)
+        self.assertNotIn("JobDefOf.Open", cloak.split("private bool WearerActionBlocked", 1)[0])
         self.assertIn("GhostDefName ? 3f : 5f", cloak)
         self.assertRegex(progress, r"EWInterference\.Installed\(Pawn\)\s*\? 360\b")
 
