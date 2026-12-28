@@ -4,7 +4,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `Defs/WorldOps/`、`Source/DMS.ElectronicWarfare/WorldOps/` | 叙述者、世界计时器、十种站点及地图移除逻辑。立绘见 `Textures/UI/Storytellers/` |
+| `Defs/WorldOps/`、`Source/DMS.ElectronicWarfare/WorldOps/` | 叙述者、世界计时器、十种站点及地图移除逻辑。立绘见 `Textures/UI/Storytellers/`，六阶段原稿见 [MG-KM-Ghost](../artwork/MG-KM-Ghost/) |
 | `Defs/Installations/EW_Layouts.xml`、源码 `Installations/` | 图纸、地形处理、地图布置、兵力换算、核心物资和发现通知 |
 | `Installations/EWInstallationFurnishing.cs`、`GenStep_EWInstallation.cs` | 图纸的 `perimeterLines` 和 `aprons` 定义施工范围，`passages` 标记内门，`serviceRoads` 为防御部署保留作业道路。六种室内用途由标记指定，独立的 `loadingBays`、`radars`、`vents` 控制露天陈设。用 Fortified 的 `Building_SurplusContainer` 预装原奖励，认知干涉只对电子战据点内的此类箱子豁免开箱破隐 |
 | `Installations/EWInstallationDefenses.cs`、`EWInstallationPower.cs` | 每个重炮防区分配一座，区内比较射界。DMS 原生 `DMS_SubstationCabinet` 在室内供电，原版明线、暗线连接至各设备 |
