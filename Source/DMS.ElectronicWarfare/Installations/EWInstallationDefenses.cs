@@ -31,9 +31,25 @@ internal sealed partial class EWInstallationBuilder
 
     private void PlaceDefenses()
     {
+        // DMS attachments face the supporting wall. Fortified scans in the
+        // opposite direction. Transform both cells with the rest of the plan.
+        var cameras = new List<Thing>();
+        foreach (var line in plan.cameras)
+        {
+            var pair = Cells(line).ToArray();
+            var pos = pair[0];
+            var wall = pair[1];
+            if (wall.GetEdifice(map)?.def != ThingDefOf.Wall || !Free(pos) || clearance.Contains(pos))
+                throw new InvalidOperationException($"EW: invalid camera mount in {siteKey} at {line}");
+            var facing = Rot4.FromIntVec3(wall - pos);
+            cameras.Add(PlaceDevice(ThingDef.Named("DMS_Building_Camera"), pos, facing));
+            // Keep the lens clear of cabinets, yard props and nearby guns.
+            for (int step = 0; step <= 2; step++) reserved.Add(pos - facing.FacingCell * step);
+        }
+
         // Keep all of the marked service areas and door approaches usable.
         var avoid = Cells(plan.posts).ToHashSet();
-        foreach (var c in Cells(plan.radars).Concat(Cells(plan.vents)))
+        foreach (var c in Cells(plan.heavyBerths).Concat(Cells(plan.mediumBerths)).Concat(Cells(plan.lightBerths)))
             avoid.UnionWith(CellRect.CenteredOn(c, 3, 3));
         foreach (var c in Cells(plan.loadingBays))
             avoid.UnionWith(CellRect.CenteredOn(c, rotation.IsHorizontal ? 5 : 9, rotation.IsHorizontal ? 9 : 5));
@@ -41,6 +57,21 @@ internal sealed partial class EWInstallationBuilder
         foreach (var line in plan.serviceRoads) Trace(line, lanes);
         bool Available(IntVec3 c) => ground.Contains(c) && !avoid.Contains(c) && !clearance.Contains(c) && Free(c);
 
+        // The DMS tower scans visible hostiles with line of sight. It shares
+        // the real power grid, but not the cloak detector's targeting rules.
+        void Towers(string marks, string defName)
+        {
+            var tower = ThingDef.Named(defName);
+            foreach (var mark in Cells(marks))
+            {
+                var pos = Nearby(mark, 9, c => GenAdj.OccupiedRect(c, Rot4.North, tower.size)
+                    .All(v => Available(v) && !v.Roofed(map) && !lanes.Contains(v)));
+                if (!pos.IsValid) throw new InvalidOperationException("EW: no watchtower position near " + mark);
+                var thing = PlaceDevice(tower, pos);
+                avoid.UnionWith(thing.OccupiedRect().ExpandedBy(1));
+                map.GetComponent<MapComponent_EWGuardSearch>().Register(thing, Zone(pos));
+            }
+        }
         var scanner = Def("DMS_PerimeterScanner");
         if (scanner != null)
         {
@@ -54,6 +85,11 @@ internal sealed partial class EWInstallationBuilder
                 EWGuardAI.RegisterScanner(thing, siteKey == "array" ? 0 : sensors.Count - 1);
             }
         }
+        Towers(plan.largeTowers, "DMS_Building_Scanner_Large");
+        Towers(plan.smallTowers, "DMS_Building_Scanner_Small");
+        // Zone selection depends on the final perimeter scanner positions.
+        foreach (var camera in cameras)
+            map.GetComponent<MapComponent_EWGuardSearch>().Register(camera, Zone(camera.Position));
 
         var cannon = ThingDef.Named("DMS_Turret_GateKeeper");
         var sentry = ThingDef.Named("DMS_Turret_Sentry");
@@ -130,9 +166,9 @@ internal sealed partial class EWInstallationBuilder
         }
     }
 
-    private Thing PlaceDevice(ThingDef def, IntVec3 pos)
+    private Thing PlaceDevice(ThingDef def, IntVec3 pos, Rot4? facing = null)
     {
-        var device = Place(def, pos, null, faction);
+        var device = Place(def, pos, owner: faction, rot: facing);
         devices.Add(device.TryGetComp<CompPowerTrader>() ??
             throw new InvalidOperationException("EW: missing power consumer on " + def.defName));
         return device;

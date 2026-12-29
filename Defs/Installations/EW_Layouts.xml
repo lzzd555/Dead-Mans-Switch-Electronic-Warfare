@@ -4,7 +4,9 @@
        perimeterLines counts the leading polylines of the open outer fence.
        doors are controlled entrances, passages are ordinary doors between new rooms.
        One coordinate per enclosed room identifies its use. Service roads are independent of patrol routes.
+       Each camera pairs a floor cell with its adjacent supporting wall. It looks away from that wall.
        Each cannon anchor owns one sector. Nearby firing positions stay in the same quadrant.
+       supplyRoles follows supplies in order. Repeated berth marks share a loading area.
        Guard counts: tarbosaurus, gravekeeper, iguana, dogge, soldat, falcon.
        Patrol priority (%) by route: 100 normal, higher near objectives, lower on outer approaches. -->
   <DMS.ElectronicWarfare.EWLayoutDef>
@@ -62,6 +64,12 @@
       <li>99,32 95,32</li>
     </frames>
     <passages>15,59 22,64 24,29 26,32 31,22 34,61 36,32 59,39 59,42 65,18 65,34 70,39 70,42 77,65 78,16 85,39 85,42 88,65 89,24 94,20 98,24 99,66 99,68 58,65 47,61 51,66 104,45 94,42 100,42 66,29 28,71 19,73</passages>
+    <cameras>
+      <li>103,25 104,25</li>
+      <li>47,31 48,31</li>
+      <li>100,55 100,54</li>
+      <li>16,10 15,10</li>
+    </cameras>
     <doors>29,40 83,25 97,32</doors>
     <archives>29,31 93,22</archives>
     <supplies>16,57 33,21 71,35 81,62 98,63</supplies>
@@ -93,7 +101,12 @@
     <crewRooms>82,65 105,42</crewRooms>
     <powerRooms>60,16 63,28</powerRooms>
     <loadingBays>24,50 56,54 89,56</loadingBays>
-    <vents>71,61</vents>
+    <supplyRoles>store data store crew store</supplyRoles>
+    <armaments>weapon weapon armory</armaments>
+    <yards>24,47 56,51</yards>
+    <lightBerths>83,56 83,56</lightBerths>
+    <smallTowers>71,65</smallTowers>
+    <wreckSites>107,33</wreckSites>
   </DMS.ElectronicWarfare.EWLayoutDef>
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_refit</defName>
@@ -164,6 +177,14 @@
       <li>109,82 104,82</li>
     </frames>
     <passages>15,72 20,53 26,32 32,72 33,53 34,27 37,32 39,77 58,29 62,17 81,25 84,62 87,29 101,59 110,55 115,39 115,60 119,34 122,63 28,16 41,19 35,15 67,52 79,49 72,47 32,86 28,81 128,66 124,70 132,70 101,24 104,30</passages>
+    <cameras>
+      <li>108,37 107,37</li>
+      <li>20,31 19,31</li>
+      <li>101,81 100,81</li>
+      <li>48,56 49,56</li>
+      <li>55,30 54,30</li>
+      <li>36,78 35,78</li>
+    </cameras>
     <doors>19,35 32,39 40,57 70,41 107,35 106,82</doors>
     <vault>74,22</vault>
     <terminals>31,29 116,36</terminals>
@@ -200,8 +221,13 @@
     <crewRooms>20,73 28,88</crewRooms>
     <powerRooms>32,14 60,23 87,23 122,34 136,70</powerRooms>
     <loadingBays>136,41 54,65</loadingBays>
-    <radars>100,15</radars>
-    <vents>58,85 78,90 88,89</vents>
+    <supplyRoles>workshop data crew workshop workshop store workshop</supplyRoles>
+    <armaments>weapon armory gear</armaments>
+    <wreckSites>16,64 75,89</wreckSites>
+    <lightBerths>56,65 56,65</lightBerths>
+    <mediumBerths>115,66</mediumBerths>
+    <yards>133,38</yards>
+    <smallTowers>90,45</smallTowers>
   </DMS.ElectronicWarfare.EWLayoutDef>
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_array</defName>
@@ -288,6 +314,15 @@
       <li>131,88 126,88</li>
     </frames>
     <passages>21,81 30,37 30,76 33,87 34,30 34,32 36,50 40,97 42,37 44,41 51,73 53,70 56,78 62,71 62,82 67,68 69,84 71,21 72,103 74,68 75,84 77,25 77,97 79,97 80,69 80,85 80,88 86,102 87,77 88,34 89,28 90,84 92,69 92,78 92,88 103,77 103,84 116,30 117,58 125,38 129,25 129,29 129,60 130,62 131,30 146,74 49,21 33,15 41,16 51,14 27,105 24,99 87,26 97,23 91,23 126,68 116,72 41,84 45,90 108,95 104,101 71,47 65,52</passages>
+    <cameras>
+      <li>112,31 111,31</li>
+      <li>35,35 34,35</li>
+      <li>63,89 62,89</li>
+      <li>93,76 93,77</li>
+      <li>7,96 6,96</li>
+      <li>144,106 144,107</li>
+      <li>76,31 77,31</li>
+    </cameras>
     <doors>37,46 111,35 93,64 74,90 128,88</doors>
     <vault>71,75</vault>
     <terminals>38,34 122,33</terminals>
@@ -328,8 +363,12 @@
     <crewRooms>29,82 34,42 79,102 108,100 127,94</crewRooms>
     <powerRooms>37,16 53,67 71,66 82,33 119,68 123,58 137,58</powerRooms>
     <loadingBays>24,17</loadingBays>
-    <radars>81,55 116,15 94,103</radars>
-    <vents>12,59 82,95 113,79</vents>
+    <supplyRoles>crew store control data control power power crew</supplyRoles>
+    <armaments>weapon weapon armory gear</armaments>
+    <yards>26,17 113,79</yards>
+    <wreckSites>46,55 94,103</wreckSites>
+    <largeTowers>81,52 116,15</largeTowers>
+    <smallTowers>140,64</smallTowers>
   </DMS.ElectronicWarfare.EWLayoutDef>
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_range</defName>
@@ -418,6 +457,16 @@
       <li>149,106 155,106</li>
     </frames>
     <passages>23,94 29,45 30,37 31,65 33,31 36,89 39,45 42,50 44,37 45,90 46,66 49,18 51,44 56,99 58,16 58,42 58,71 61,104 68,71 82,32 92,64 93,38 98,31 106,38 107,93 108,64 112,102 114,88 123,64 137,64 139,34 140,38 144,27 150,34 150,101 22,56 26,65 17,60 17,71 62,20 73,25 70,18 110,74 118,77 106,77 140,16 129,13 137,13 162,63 165,71 41,111 31,108</passages>
+    <cameras>
+      <li>62,98 62,97</li>
+      <li>145,23 145,22</li>
+      <li>43,52 42,52</li>
+      <li>151,91 151,90</li>
+      <li>83,27 83,26</li>
+      <li>119,103 120,103</li>
+      <li>8,25 7,25</li>
+      <li>59,11 59,10</li>
+    </cameras>
     <doors>21,41 56,53 138,22 156,33 51,104 99,113 152,106</doors>
     <vault>99,96</vault>
     <terminals>40,32 145,30 62,106</terminals>
@@ -460,8 +509,13 @@
     <crewRooms>133,13 144,98</crewRooms>
     <powerRooms>14,71 32,49 63,68 100,65 100,77</powerRooms>
     <loadingBays>85,125 120,126</loadingBays>
-    <radars>98,50 119,36</radars>
-    <vents>69,83 114,16 153,113</vents>
+    <supplyRoles>power control control control store workshop store store crew control</supplyRoles>
+    <armaments>weapon weapon armory heavy heavy</armaments>
+    <wreckSites>43,59 120,36 156,61</wreckSites>
+    <largeTowers>98,50</largeTowers>
+    <mediumBerths>153,113</mediumBerths>
+    <yards>122,126</yards>
+    <smallTowers>66,88</smallTowers>
   </DMS.ElectronicWarfare.EWLayoutDef>
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_relay</defName>
@@ -501,6 +555,10 @@
       <li>68,42 65,42</li>
     </frames>
     <passages>14,31 20,24 20,37 24,27 34,24 36,19 43,24 55,23 62,28 21,46 28,51 43,40 46,47</passages>
+    <cameras>
+      <li>76,41 77,41</li>
+      <li>25,7 25,6</li>
+    </cameras>
     <doors>27,20 40,31 66,42</doors>
     <archives>40,20</archives>
     <supplies>19,47 64,38 67,27</supplies>
@@ -526,8 +584,11 @@
     <stores>68,38</stores>
     <crewRooms>19,30</crewRooms>
     <powerRooms>46,42 62,22</powerRooms>
-    <radars>71,30</radars>
-    <vents>51,39</vents>
+    <supplyRoles>workshop store power</supplyRoles>
+    <armaments>weapon</armaments>
+    <wreckSites>71,29</wreckSites>
+    <smallTowers>52,39</smallTowers>
+    <yards>17,43</yards>
   </DMS.ElectronicWarfare.EWLayoutDef>
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_transfer</defName>
@@ -577,6 +638,11 @@
       <li>71,43 71,48</li>
     </frames>
     <passages>20,49 22,29 27,35 31,25 35,21 36,29 38,44 43,50 48,38 54,29 75,43 81,41 88,47 90,34 90,41 97,43 64,20 76,26 72,22 68,36 63,40 25,59 34,62</passages>
+    <cameras>
+      <li>89,30 89,29</li>
+      <li>15,28 14,28</li>
+      <li>55,24 55,23</li>
+    </cameras>
     <doors>36,39 71,45</doors>
     <archives>29,25 88,40</archives>
     <supplies>37,18 25,48 77,32 86,53</supplies>
@@ -604,7 +670,11 @@
     <crewRooms>24,48 28,62</crewRooms>
     <powerRooms>38,18 68,21</powerRooms>
     <loadingBays>51,16 49,46 12,54</loadingBays>
-    <vents>69,28</vents>
+    <supplyRoles>power crew store store</supplyRoles>
+    <armaments>weapon weapon armory</armaments>
+    <yards>12,51 50,49</yards>
+    <lightBerths>62,26</lightBerths>
+    <wreckSites>88,59</wreckSites>
   </DMS.ElectronicWarfare.EWLayoutDef>
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_compute</defName>
@@ -711,6 +781,17 @@
       <li>113,113 107,113</li>
     </frames>
     <passages>20,102 22,86 23,115 28,105 30,73 30,123 32,58 32,115 34,82 38,59 38,105 46,51 49,39 54,33 54,79 55,49 59,39 61,45 62,80 70,83 78,80 86,54 88,83 91,43 95,54 95,80 97,99 103,83 104,104 105,48 109,44 111,80 111,106 141,80 142,46 143,36 143,85 144,51 146,42 149,30 150,75 153,36 153,46 153,115 156,51 158,80 158,124 164,116 66,99 53,108 63,105 58,106 68,106 63,116 57,121 34,38 24,48 27,35 27,42 22,40 30,40 171,51 181,55 179,48 177,60 89,28 86,39 84,30 117,38 113,29 150,138 141,142 147,144 115,119 100,116 103,120 151,100 159,103 161,100 135,102 139,99</passages>
+    <cameras>
+      <li>147,37 146,37</li>
+      <li>119,107 120,107</li>
+      <li>67,38 68,38</li>
+      <li>87,44 87,43</li>
+      <li>167,89 168,89</li>
+      <li>69,81 70,81</li>
+      <li>50,55 49,55</li>
+      <li>51,123 50,123</li>
+      <li>176,56 176,55</li>
+    </cameras>
     <doors>56,53 88,60 145,59 150,90 85,88 110,113</doors>
     <vault>100,28</vault>
     <terminals>56,38 150,37 107,108</terminals>
@@ -757,8 +838,13 @@
     <crewRooms>22,36 26,59 35,59 144,143 162,120</crewRooms>
     <powerRooms>26,127 30,78 58,102 58,109 58,116 81,52 85,25 111,48 112,35 132,99 138,85 162,52 168,100 181,60</powerRooms>
     <loadingBays>53,144 169,131 25,136</loadingBays>
-    <radars>51,17</radars>
-    <vents>112,19 148,119 125,73 29,67 65,90</vents>
+    <supplyRoles>crew data control data data workshop data power crew power</supplyRoles>
+    <armaments>weapon weapon armory gear gear</armaments>
+    <wreckSites>51,17</wreckSites>
+    <largeTowers>120,22</largeTowers>
+    <yards>29,67 125,73 171,131</yards>
+    <mediumBerths>55,144</mediumBerths>
+    <smallTowers>148,119</smallTowers>
   </DMS.ElectronicWarfare.EWLayoutDef>
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_blueprint</defName>
@@ -862,6 +948,18 @@
       <li>159,131 153,131</li>
     </frames>
     <passages>26,70 26,72 27,43 27,118 31,36 32,106 32,122 35,33 36,110 38,66 40,118 41,70 41,72 45,40 46,114 48,66 49,36 50,66 57,70 57,72 62,102 77,102 97,63 103,57 107,98 108,90 110,98 112,39 115,27 116,97 116,104 120,104 122,31 122,35 128,27 128,104 145,107 154,110 158,123 163,65 166,75 168,81 169,70 170,60 178,65 178,75 165,100 182,96 177,100 177,106 171,103 183,103 50,141 66,147 54,145 103,72 99,84 100,76 84,24 96,28 91,21 120,72 124,60 126,69 150,80 140,70 145,77 81,56 87,66 82,68 96,126 103,137 101,130 172,35 176,48 176,41 31,55 41,60 34,58 25,95 37,100 30,99 63,55 50,59 159,42</passages>
+    <cameras>
+      <li>60,103 59,103</li>
+      <li>36,35 35,35</li>
+      <li>180,76 181,76</li>
+      <li>115,99 116,99</li>
+      <li>121,29 122,29</li>
+      <li>59,42 60,42</li>
+      <li>136,59 137,59</li>
+      <li>89,82 90,82</li>
+      <li>161,111 162,111</li>
+      <li>42,152 42,153</li>
+    </cameras>
     <doors>49,43 107,30 103,99 158,56 165,87 69,113 156,131</doors>
     <vault>112,70</vault>
     <terminals>41,33 170,77 69,105</terminals>
@@ -914,7 +1012,12 @@
     <crewRooms>25,99 41,112 49,146 152,124 176,36</crewRooms>
     <powerRooms>30,59 34,71 82,62 110,94 124,102 125,74 160,38 176,59</powerRooms>
     <loadingBays>27,85 152,98 123,135 185,48</loadingBays>
-    <vents>11,49 145,29 137,127 69,90</vents>
+    <supplyRoles>control store power workshop data control workshop power crew data store store</supplyRoles>
+    <armaments>weapon weapon armory armory heavy gear</armaments>
+    <yards>29,85 187,48 125,135</yards>
+    <smallTowers>69,90 93,121</smallTowers>
+    <lightBerths>145,29 145,29</lightBerths>
+    <wreckSites>154,98</wreckSites>
   </DMS.ElectronicWarfare.EWLayoutDef>
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_vault</defName>
@@ -956,7 +1059,7 @@
       <li>164,53 174,53 174,63 162,63</li>
       <li>154,63 149,63 149,57</li>
       <li>84,50 84,55 106,55 106,49 114,49 114,55 123,55 123,62 145,62 145,55 149,55</li>
-      <li>84,58 120,58 120,65 125,65 125,71 130,71 130,65 147,65 147,58 149,58</li>
+      <li>84,58 120,58 120,65 125,65 125,71 132,71 132,65 147,65 147,58 149,58</li>
       <li>98,45 98,50 104,50</li>
       <li>107,44 107,49</li>
       <li>132,58 132,54 138,54 138,51</li>
@@ -1063,6 +1166,20 @@
       <li>145,113 139,113</li>
     </frames>
     <passages>21,94 25,111 26,97 31,118 35,51 38,75 41,55 48,55 49,75 50,110 52,117 54,75 58,35 58,69 71,108 72,41 76,33 88,134 96,138 103,61 104,93 108,70 109,102 109,105 113,34 119,110 120,28 124,110 135,78 139,104 141,71 144,103 144,109 146,78 152,43 155,33 156,43 160,28 160,38 168,33 68,71 84,65 78,68 78,75 74,72 82,72 78,81 72,87 95,27 99,42 99,32 18,67 23,75 17,74 19,56 23,47 70,141 78,137 166,17 155,20 158,17 137,116 128,118 138,119 124,90 128,93 119,94 50,36 42,39 90,97 92,107 106,118 102,123 49,103 55,105 177,131 172,134</passages>
+    <cameras>
+      <li>143,105 144,105</li>
+      <li>33,57 32,57</li>
+      <li>172,34 173,34</li>
+      <li>150,52 149,52</li>
+      <li>108,94 108,93</li>
+      <li>18,125 17,125</li>
+      <li>36,96 37,96</li>
+      <li>122,56 123,56</li>
+      <li>85,54 85,55</li>
+      <li>47,81 46,81</li>
+      <li>161,130 160,130</li>
+      <li>128,29 128,28</li>
+    </cameras>
     <doors>32,61 42,64 49,82 148,37 149,55 156,53 110,55 127,65 132,105 142,113</doors>
     <vault>87,33</vault>
     <terminals>43,58 161,35 140,105</terminals>
@@ -1110,8 +1227,14 @@
     <crewRooms>18,78 35,49 75,104 96,134 150,106</crewRooms>
     <powerRooms>73,68 76,39 92,100 116,93 128,68 162,17</powerRooms>
     <loadingBays>50,144 123,136 35,102</loadingBays>
-    <radars>80,22 166,117</radars>
-    <vents>121,52 150,138 105,129 54,79</vents>
+    <supplyRoles>workshop control store workshop data control power data crew store</supplyRoles>
+    <armaments>weapon weapon armory heavy gear gear</armaments>
+    <yards>37,102 52,144</yards>
+    <wreckSites>54,79 167,66</wreckSites>
+    <largeTowers>80,22 166,117</largeTowers>
+    <heavyBerths>125,52</heavyBerths>
+    <mediumBerths>125,136 125,136</mediumBerths>
+    <smallTowers>100,90</smallTowers>
   </DMS.ElectronicWarfare.EWLayoutDef>
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_archives</defName>
@@ -1151,6 +1274,11 @@
       <li>54,35 49,35</li>
     </frames>
     <passages>16,29 21,23 21,36 27,20 35,25 40,31 43,18 52,25 59,18 63,31 68,25 76,30 79,24 81,36 86,20 84,44 81,47 46,43 49,46</passages>
+    <cameras>
+      <li>44,24 43,24</li>
+      <li>62,33 63,33</li>
+      <li>8,50 7,50</li>
+    </cameras>
     <doors>30,21 52,35</doors>
     <archives>52,23</archives>
     <supplies>31,15 83,28 17,35</supplies>
@@ -1176,6 +1304,9 @@
     <crewRooms>81,30</crewRooms>
     <powerRooms>22,18</powerRooms>
     <loadingBays>31,45</loadingBays>
-    <vents>69,45 21,8</vents>
+    <supplyRoles>data crew store</supplyRoles>
+    <armaments>weapon</armaments>
+    <yards>21,8 34,45</yards>
+    <wreckSites>74,45</wreckSites>
   </DMS.ElectronicWarfare.EWLayoutDef>
 </Defs>

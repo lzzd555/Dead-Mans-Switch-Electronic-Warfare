@@ -174,6 +174,7 @@ public sealed class EWSiteSchedule : GameComponent
             EWInstallationLoot.Prepare(key, installation.coreLoot, debugPlacement);
             if (installation.coreLoot.Count == 0)
                 return false;
+            installation.supplies = EWStock.Prepare(key, DefDatabase<EWLayoutDef>.GetNamed("DMS_EW_Plan_" + key));
 
             int days = GhostMode ? Rand.RangeInclusive(15, 25) : Rand.RangeInclusive(12, 20);
             installation.GetComponent<TimeoutComp>().StartTimeout(days * GenDate.TicksPerDay);

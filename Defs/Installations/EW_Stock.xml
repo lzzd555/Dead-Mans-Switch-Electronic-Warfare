@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Inventory is rolled once by the world site. There are no loot generators on these containers. -->
+  <ThingDef Name="EW_StockBase" Abstract="True" ParentName="DMS_BaseLootBox">
+    <thingClass>DMS.ElectronicWarfare.Building_EWCache</thingClass>
+    <building>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+      <neverBuildable>true</neverBuildable>
+    </building>
+    <fillPercent>0.5</fillPercent>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_WeaponSlot</defName>
+    <label>weapon recess</label>
+    <description>A ready weapon hangs on a wall bracket. Take it into your pack or equip it immediately.</description>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <graphicData>
+      <texPath>Things/Building/LauncherCase/building</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <passability>Standable</passability>
+    <building>
+      <isEdifice>false</isEdifice>
+      <isAttachment>true</isAttachment>
+    </building>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_Armory</defName>
+    <label>armory cabinet</label>
+    <description>A quartermaster’s cabinet for squad weapons and field equipment.</description>
+    <size>(2,1)</size>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Building/MachineCabinet</texPath>
+      <graphicClass>Graphic_Random</graphicClass>
+      <drawSize>(3,2)</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_HeavyRack</defName>
+    <label>heavy ordnance rack</label>
+    <description>A reinforced rack for heavy weapons. Check carrying capacity before extraction.</description>
+    <size>(3,1)</size>
+    <rotatable>true</rotatable>
+    <graphicData>
+      <texPath>Things/Building/DMS_Personallocker_Large/Personallocker</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <color>(220,147,124)</color>
+      <drawSize>(3.6,2.4)</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_GearSafe</defName>
+    <label>sealed equipment safe</label>
+    <description>This equipment safe has an independent lock. Hack it locally to recover the contents.</description>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Building/AlertCaller/FacilityServerCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(231,179,142)</color>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <comps>
+      <li Class="CompProperties_Hackable">
+        <defence>650</defence>
+        <intellectualSkillPrerequisite>4</intellectualSkillPrerequisite>
+        <effectHacking>HackingTerminal</effectHacking>
+        <notHackedInspectString>Independent equipment lock</notHackedInspectString>
+        <hackedInspectString>Equipment lock released</hackedInspectString>
+      </li>
+    </comps>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_ArchiveStand</defName>
+    <label>archive cradle</label>
+    <description>A sealed archive in a vibration-damped transport cradle.</description>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Building/AlertCaller/DMS_OccultechPedestal</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_DataSafe</defName>
+    <label>classified data terminal</label>
+    <description>Retrievable research records and techprints are kept here.</description>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Building/AlertCaller/SiteServerCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_PartsSafe</defName>
+    <label>command component safe</label>
+    <description>A protected reserve of critical mech control components.</description>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <graphicData>
+      <texPath>Things/Building/DMS_Personallocker/Personallocker</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <color>(192,206,230)</color>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_CoreSafe</defName>
+    <label>persona core case</label>
+    <description>Shockproof storage for an AI persona core.</description>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Building/AlertCaller/SiteServerCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(217,164,253)</color>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_GoldSafe</defName>
+    <label>bullion safe</label>
+    <description>Gold ingots held in strategic reserve.</description>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <graphicData>
+      <texPath>Things/Building/DMS_Personallocker/Personallocker</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <color>(245,193,86)</color>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_RadioSafe</defName>
+    <label>electronics safe</label>
+    <description>Shielded storage for T/R components and control chips.</description>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Building/AlertCaller/SiteServerCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(138,205,252)</color>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="EW_StockBase">
+    <defName>DMS_EW_ChemicalSafe</defName>
+    <label>reagent safe</label>
+    <description>A temperature-controlled container holding neutroamine.</description>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <graphicData>
+      <texPath>Things/Building/DMS_Personallocker/Personallocker</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <color>(132,216,196)</color>
+      <drawSize>(2.4,2.4)</drawSize>
+    </graphicData>
+  </ThingDef>
+</Defs>

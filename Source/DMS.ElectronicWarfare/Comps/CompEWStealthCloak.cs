@@ -328,7 +328,7 @@ public class CompEWStealthCloak : ThingComp
         // Keep the installation's new unpacking step as quiet as taking the
         // contents. Do not exempt unrelated IOpenable targets such as pods.
         if (jobDef == JobDefOf.Open && wearer.Map?.Parent is EWInstallationSite &&
-            job.targetA.Thing is Fortified.Building_SurplusContainer && EWInterference.Installed(wearer))
+            (job.targetA.Thing is Fortified.Building_SurplusContainer or Building_EWCache) && EWInterference.Installed(wearer))
         {
             return false;
         }

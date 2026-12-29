@@ -69,6 +69,9 @@ class SitePowerTests(unittest.TestCase):
                 ground |= walls | streets | reserved | crates | terminals
 
                 forbidden = reserved | streets | marked('posts') | doors | terminals
+                for camera in plan.findall('cameras/li'):
+                    (x, y), (a, b) = cells(camera.text)
+                    forbidden.update((x + i*(x-a), y + i*(y-b)) for i in range(3))
                 for mark in doors | terminals:
                     forbidden |= around(mark, cardinal=True)
                 for mark in crates | marked('cannons'):
@@ -85,6 +88,7 @@ class SitePowerTests(unittest.TestCase):
                 # Cables may pass through ordinary walls but never a vault.
                 connected = set().union(*(r for r in components(ground - vault) if r & marks))
                 self.assertEqual(connected, ground - vault)
+                self.assertTrue(all(cells(cam.text)[0] in connected for cam in plan.findall('cameras/li')))
 
     def test_real_transmitters_and_once_only_startup(self):
         source = (SOURCE / 'Installations/EWInstallationPower.cs').read_text()

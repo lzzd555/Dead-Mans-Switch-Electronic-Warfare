@@ -112,16 +112,19 @@ class InstallationContracts(unittest.TestCase):
             self.assertIn("{1}", label)
 
     def test_crates_preserve_original_rewards_and_skip_random_rolls(self):
-        code = (SOURCE / "Installations/GenStep_EWInstallation.cs").read_text()
-        supply = code.split("private void Supply(", 1)[1].split("private int Zone(", 1)[0]
-        self.assertIn('StockCrate(vault.CenterCell, "DMS_CrateSmall_Parts", payload)', supply)
-        self.assertIn('StockCrate(target, "DMS_CrateSmall_Parts"', supply)
-        self.assertIn("StockCrate(cell, crate", supply)
+        supply = (SOURCE / "Installations/EWInstallationStock.cs").read_text()
+        self.assertIn('StockVault(payload)', supply)
+        self.assertIn('StockCrate(targets[i], "DMS_CrateSmall_Parts"', supply)
+        self.assertIn("StockCrate(marks[n++], name, batch.items", supply)
         self.assertIn("payload.Clear()", supply)
-        self.assertNotIn("GenSpawn.Spawn(item", supply)
+        self.assertIn("site.supplies.Clear()", supply)
+        self.assertIn("stack.SplitOff", supply)
+        self.assertIn('Scribe_Collections.Look(ref supplies, "ewSupplies", LookMode.Deep)',
+                      (SOURCE / "WorldOps/EWInstallationSite.cs").read_text())
+        self.assertNotIn("GenSpawn.Spawn(item", supply.split("private void StockShelves()", 1)[0])
         self.assertNotIn("GenSpawn.Spawn(payload", supply)
         spawn = supply.index("GenSpawn.Spawn(crate")
-        self.assertLess(supply.index("crate.initialized = true"), spawn)
+        self.assertLess(supply.index("surplus.initialized = true"), spawn)
         self.assertLess(supply.index("holder.TryAddOrTransfer(item, canMergeWithExistingStacks: false)"), spawn)
 
     def test_roof_spans_room_access_and_compound_footprint(self):
@@ -152,17 +155,38 @@ class InstallationContracts(unittest.TestCase):
                 self.assertLessEqual(max(map(len, rooms)), 225)
                 # Room uses and docks are authored per site, never rolled per
                 # empty cell. The supplies in the side wings need roof cover too.
-                assignments = [cell for tag in ("controlRooms", "dataRooms", "workshops",
-                                                 "stores", "crewRooms", "powerRooms")
-                               for cell in cells(p.findtext(tag, ""))]
+                purposes = {"controlRooms": "control", "dataRooms": "data", "workshops": "workshop",
+                            "stores": "store", "crewRooms": "crew", "powerRooms": "power"}
+                assignments = [cell for tag in purposes for cell in cells(p.findtext(tag, ""))]
                 self.assertEqual(len(assignments), len(rooms))
                 self.assertTrue(all(len(room.intersection(assignments)) == 1 for room in rooms))
                 inside = set.union(*rooms)
                 self.assertTrue((at("supplies") | at("archives")) <= inside)
+                # An in-bounds position is insufficient if the ordered role list
+                # now puts the medical supplies in the power room, for example.
+                roles = [next(role for tag, role in purposes.items() if at(tag) & room)
+                         for point in cells(p.findtext("supplies")) for room in rooms if point in room]
+                self.assertEqual(roles, p.findtext("supplyRoles").split())
                 self.assertTrue(p.findall("serviceRoads/li"))
                 path = trace_lines([v.text for v in p.findall("patrols/li")])
                 exterior = footprint - inside - walls - path - reserve(6)
-                for tag, dx, dy in (("loadingBays", 4, 2), ("radars", 1, 1), ("vents", 1, 1)):
+                # The DMS camera occupies the floor and faces its backing
+                # wall. Scan offset 2 looks back down the lane for 21 cells.
+                cameras = set()
+                for mount in p.findall("cameras/li"):
+                    (x, y), (a, b) = cells(mount.text)
+                    dx, dy = x - a, y - b
+                    self.assertIn((a, b), walls - doors)
+                    self.assertEqual(abs(dx) + abs(dy), 1)
+                    self.assertTrue(any((x + n*dy, y - n*dx) in walls - doors for n in (-2, -1, 1, 2)))
+                    self.assertNotIn((x, y), path | objectives | at("posts") | reserve(6))
+                    self.assertTrue(all((x-u)**2 + (y-v)**2 >= 14**2 for u, v in cameras))
+                    cameras.add((x, y))
+                    ray = {(x + n*dx, y + n*dy) for n in range(8)}
+                    self.assertTrue(ray <= footprint - walls - reserve(5), (mount.text, ray - walkable))
+                self.assertTrue(cameras & inside)
+                self.assertTrue(cameras & exterior)
+                for tag, dx, dy in (("loadingBays", 4, 2), ("largeTowers", 1, 1), ("smallTowers", 0, 0)):
                     for x, y in at(tag):
                         plot = {(i, j) for i in range(x-dx, x+dx+1) for j in range(y-dy, y+dy+1)}
                         self.assertFalse(plot - exterior, (tag, x, y))

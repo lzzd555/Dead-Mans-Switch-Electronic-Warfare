@@ -22,12 +22,12 @@ public sealed class MapComponent_EWGuardSearch : MapComponent
     internal void Register(Thing scanner, int zone)
     {
         var comp = scanner.TryGetComp<CompPerimeterScanner>();
-        if (comp == null) return;
+        if (comp == null && scanner.TryGetComp<CompAlertScanner>() == null) return;
         EWGuardSearchZone group = null;
         foreach (var other in zones)
         {
             if (other.devices.Contains(scanner)) return;
-            if (other.zone == zone || other.Overlaps(scanner, comp.Props.range)) group = other;
+            if (other.zone == zone || (comp != null && other.Overlaps(scanner, comp.Props.range))) group = other;
         }
         if (group == null)
         {
@@ -35,6 +35,14 @@ public sealed class MapComponent_EWGuardSearch : MapComponent
             zones.Add(group);
         }
         group.devices.Add(scanner);
+    }
+
+    internal bool SignalAlarm(CompAlertScanner scanner)
+    {
+        var group = zones.Find(z => z.devices.Contains(scanner.parent));
+        if (group == null) return false;
+        group.Pulse(this, scanner, GenTicks.TicksGame);
+        return true;
     }
 
     public override void MapComponentTick()
@@ -93,6 +101,31 @@ public sealed class EWGuardSearchZone : IExposable
     private int lastScanner = -1;
     private int nextAttempt;
     private bool dispatched;
+
+    internal void Pulse(MapComponent_EWGuardSearch owner, CompAlertScanner scanner, int now)
+    {
+        // A perimeter search in progress takes priority. A camera reports a
+        // fixed stretch of its lane, never a pawn or its actual location.
+        if (center.IsValid) return;
+        var device = scanner.parent;
+        var props = scanner.Props;
+        center = device.Position;
+        radius = (int)System.Math.Ceiling(props.radius);
+        if (props.scanWidth > 0 && props.scanHeight > 0)
+        {
+            var forward = new Rot4(device.Rotation.AsInt + props.scanRotationOffset).FacingCell;
+            radius = props.scanWidth / 2;
+            for (int i = 1; i <= 6 && i < props.scanHeight; i++)
+            {
+                var next = device.Position + forward * i;
+                if (!next.InBounds(owner.map) || !next.CanBeSeenOverFast(owner.map)) break;
+                if (next.Walkable(owner.map)) center = next;
+            }
+        }
+        releaseAt = now + Rand.RangeInclusive(900, 1500);
+        Dispatch(owner, device, now);
+        dispatched = responders.Count != 0;
+    }
 
     internal bool Overlaps(Thing scanner, int range)
     {

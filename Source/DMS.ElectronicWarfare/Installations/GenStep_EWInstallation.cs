@@ -13,14 +13,18 @@ public sealed class EWLayoutDef : Def
     public int width, height, points, perimeterLines;
     [NoTranslate] public string roster, patrolPriority;
     [NoTranslate] public List<string> walls = new(), frames = new(), patrols = new(), aprons = new();
-    [NoTranslate] public List<string> serviceRoads = new();
+    [NoTranslate] public List<string> serviceRoads = new(), cameras = new();
     [NoTranslate] public string doors, passages, vault, terminals, archives, supplies, scanners;
-    [NoTranslate] public string sentries, cannons, posts, loadingBays, radars, vents;
+    [NoTranslate] public string sentries, cannons, posts, loadingBays, largeTowers, smallTowers;
+    [NoTranslate] public string yards, wreckSites, lightBerths, mediumBerths, heavyBerths;
+    [NoTranslate] public string supplyRoles, armaments;
     [NoTranslate] public string controlRooms, dataRooms, workshops, stores, crewRooms, powerRooms;
 
     internal static readonly string[] Kinds = { "Tarbosaurus", "Gravekeeper", "Iguana", "Dogge", "Soldat", "Falcon" };
     internal int[] Counts => roster.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
     internal int[] Priorities => patrolPriority.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+    internal List<string> InventoryRoles => (supplyRoles + " " + armaments)
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
     internal static IEnumerable<IntVec3> Parse(string line)
     {
         if (line.NullOrEmpty()) yield break;
@@ -42,10 +46,19 @@ public sealed class EWLayoutDef : Def
         if (Parse(vault).Any() != (Parse(terminals).Count() is 2 or 3)) yield return "Invalid vault configuration";
         if (perimeterLines < 1 || perimeterLines > walls.Count) yield return "Invalid perimeter length";
         if (aprons.Any(a => Parse(a).Count() != 2)) yield return "Each apron needs two corners";
+        foreach (string line in cameras)
+        {
+            var pair = Parse(line).ToArray();
+            if (pair.Length != 2 || pair[0].DistanceToSquared(pair[1]) != 1)
+                yield return "Each EW camera needs a floor cell and an adjacent supporting wall: " + line;
+        }
+        if (supplyRoles.NullOrEmpty() || supplyRoles.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length != Parse(supplies).Count())
+            yield return "Each supply point must specify its room use";
         var strings = new[] { doors, passages, vault, terminals, archives, supplies, scanners,
-            sentries, cannons, posts, loadingBays, radars, vents,
+            sentries, cannons, posts, loadingBays, largeTowers, smallTowers, yards, wreckSites,
+            lightBerths, mediumBerths, heavyBerths,
             controlRooms, dataRooms, workshops, stores, crewRooms, powerRooms };
-        foreach (var p in walls.Concat(frames).Concat(patrols).Concat(aprons).Concat(serviceRoads).Concat(strings).SelectMany(Parse))
+        foreach (var p in walls.Concat(frames).Concat(patrols).Concat(aprons).Concat(serviceRoads).Concat(cameras).Concat(strings).SelectMany(Parse))
             if (p.x < 0 || p.z < 0 || p.x >= width || p.z >= height) yield return "Out-of-bounds cell: " + p;
     }
 }
@@ -207,6 +220,8 @@ internal sealed partial class EWInstallationBuilder
         ConnectPower();
         Supply(payload);
         Furnish();
+        StockShelves();
+        DressYards();
         SpawnGuards();
     }
 
@@ -305,7 +320,7 @@ internal sealed partial class EWInstallationBuilder
         var thing = ThingMaker.MakeThing(def, stuff);
         if (def.CanHaveFaction && owner != null) thing.SetFactionDirect(owner);
         var placed = GenSpawn.Spawn(thing, pos, map, rot ?? Rot4.North, WipeMode.VanishOrMoveAside);
-        if (placed.def.defName.StartsWith("Ancient", StringComparison.Ordinal))
+        if (placed?.def.defName.StartsWith("Ancient", StringComparison.Ordinal) == true)
             fixtures.Add(placed);
         return placed;
     }
@@ -335,46 +350,6 @@ internal sealed partial class EWInstallationBuilder
                         map.terrainGrid.SetTerrainColor(c, paint);
                 }
         }
-    }
-
-    private void Supply(List<Thing> payload)
-    {
-        if (hasVault)
-        {
-            StockCrate(vault.CenterCell, "DMS_CrateSmall_Parts", payload);
-        }
-        else
-        {
-            int i = 0;
-            foreach (var target in Cells(plan.archives))
-                StockCrate(target, "DMS_CrateSmall_Parts", new[] { payload[i++] });
-        }
-        payload.Clear();
-        var goods = new[] { "DMS_EW_BeaconDrone", "MedicineIndustrial", "ComponentIndustrial",
-            "ComponentStamped", "ComponentSpacer", "Artifuscle", "Plasfiber", "MealSurvivalPack" };
-        int index = 0;
-        foreach (var cell in Cells(plan.supplies))
-        {
-            string choice = index++ == 0 ? goods[0] : goods.RandomElement();
-            var def = Def(choice) ?? ThingDefOf.Steel;
-            var item = ThingMaker.MakeThing(def);
-            item.stackCount = Math.Min(def.stackLimit, choice == "ComponentSpacer" ? 1 : Rand.RangeInclusive(2,5));
-            var crate = choice == "MealSurvivalPack" ? "DMS_CrateSmall_Ration" : "DMS_CrateSmall_Material";
-            StockCrate(cell, crate, new[] { item });
-        }
-    }
-
-    private void StockCrate(IntVec3 cell, string name, IEnumerable<Thing> contents)
-    {
-        // Suppress Fortified's random loot roll before SpawnSetup. Transfer
-        // the original instances so named archive caskets retain their project.
-        var crate = (Building_SurplusContainer)ThingMaker.MakeThing(ThingDef.Named(name));
-        crate.initialized = true;
-        var holder = crate.GetDirectlyHeldThings();
-        foreach (var item in contents)
-            if (!holder.TryAddOrTransfer(item, canMergeWithExistingStacks: false))
-                throw new InvalidOperationException($"Failed to store {item} at {cell}");
-        GenSpawn.Spawn(crate, cell, map, rotation, WipeMode.VanishOrMoveAside);
     }
 
     private int Zone(IntVec3 c)

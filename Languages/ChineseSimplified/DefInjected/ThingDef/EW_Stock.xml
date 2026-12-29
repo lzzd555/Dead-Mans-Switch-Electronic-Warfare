@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <DMS_EW_WeaponSlot.label>武器储藏格</DMS_EW_WeaponSlot.label>
+    <DMS_EW_WeaponSlot.description>值勤用单兵武器挂在墙架上，可直接装备或收进背包。</DMS_EW_WeaponSlot.description>
+    <DMS_EW_Armory.label>标准军械柜</DMS_EW_Armory.label>
+    <DMS_EW_Armory.description>存放小队配发武器和战术装备的军械柜。</DMS_EW_Armory.description>
+    <DMS_EW_HeavyRack.label>重型武器储藏架</DMS_EW_HeavyRack.label>
+    <DMS_EW_HeavyRack.description>存放机兵重武器的加固架。撤离前请留意负重。</DMS_EW_HeavyRack.description>
+    <DMS_EW_GearSafe.label>密封高级装备柜</DMS_EW_GearSafe.label>
+    <DMS_EW_GearSafe.description>高级装备由独立锁具保护。破解柜锁即可取物，无需核心库授权。</DMS_EW_GearSafe.description>
+    <DMS_EW_GearSafe.comps.0.notHackedInspectString>独立柜锁尚未破解</DMS_EW_GearSafe.comps.0.notHackedInspectString>
+    <DMS_EW_GearSafe.comps.0.hackedInspectString>装备柜已解锁</DMS_EW_GearSafe.comps.0.hackedInspectString>
+    <DMS_EW_ArchiveStand.label>中央档案封存装置</DMS_EW_ArchiveStand.label>
+    <DMS_EW_ArchiveStand.description>减震托架上封存着一份具名研究档案。</DMS_EW_ArchiveStand.description>
+    <DMS_EW_DataSafe.label>机密数据保管终端</DMS_EW_DataSafe.label>
+    <DMS_EW_DataSafe.description>可取走的研究数据和技术蓝图。库门授权后直接打开即可。</DMS_EW_DataSafe.description>
+    <DMS_EW_PartsSafe.label>指挥部件柜</DMS_EW_PartsSafe.label>
+    <DMS_EW_PartsSafe.description>密封保存首领级控制部件及机械备件。</DMS_EW_PartsSafe.description>
+    <DMS_EW_CoreSafe.label>人格核心保管箱</DMS_EW_CoreSafe.label>
+    <DMS_EW_CoreSafe.description>防震箱，用于运输和保管 AI 人格核心。</DMS_EW_CoreSafe.description>
+    <DMS_EW_GoldSafe.label>黄金储藏柜</DMS_EW_GoldSafe.label>
+    <DMS_EW_GoldSafe.description>封存的战略储备金。</DMS_EW_GoldSafe.description>
+    <DMS_EW_RadioSafe.label>精密电子元件柜</DMS_EW_RadioSafe.label>
+    <DMS_EW_RadioSafe.description>存放 T/R 组件及集群控制芯片组的屏蔽柜。</DMS_EW_RadioSafe.description>
+    <DMS_EW_ChemicalSafe.label>化学品储藏柜</DMS_EW_ChemicalSafe.label>
+    <DMS_EW_ChemicalSafe.description>恒温保存的中性胺储备。</DMS_EW_ChemicalSafe.description>
+</LanguageData>

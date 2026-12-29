@@ -8,6 +8,7 @@ namespace DMS.ElectronicWarfare;
 public sealed class EWInstallationSite : Site
 {
     public List<Thing> coreLoot = new();
+    public List<EWStock> supplies = new();
     internal bool debugPlaced;
 
     public override void ExposeData()
@@ -16,6 +17,7 @@ public sealed class EWInstallationSite : Site
         // Keep the original save key for existing developer sites.
         Scribe_Values.Look(ref debugPlaced, "ewDebugPreview");
         Scribe_Collections.Look(ref coreLoot, "coreLoot", LookMode.Deep);
+        Scribe_Collections.Look(ref supplies, "ewSupplies", LookMode.Deep);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
             coreLoot ??= new List<Thing>();
     }
