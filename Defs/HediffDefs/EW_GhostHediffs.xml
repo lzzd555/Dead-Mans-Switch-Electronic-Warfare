@@ -10,6 +10,9 @@
 		<description>Adaptive optical camouflage engaged: this unit's visual and thermal signatures are mimicked away in real time.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<isBad>false</isBad>
+		<renderNodeProperties>
+			<li Class="DMS.ElectronicWarfare.Rendering.CamoNodeProperties"/>
+		</renderNodeProperties>
 		<comps>
 			<li Class="HediffCompProperties_Invisibility">
 				<visibleToPlayer>true</visibleToPlayer>

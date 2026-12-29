@@ -322,6 +322,37 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("parent.Severity = Mathf.Min(1f, parent.Severity + 1f / FullChargeTicks)", progress)
         self.assertNotIn("Scribe_", progress)
 
+    def test_hex_camo_is_bound_only_to_the_two_invisibility_effects(self):
+        node_class = "DMS.ElectronicWarfare.Rendering.CamoNodeProperties"
+        bindings = []
+        for path in (ROOT / "Defs/HediffDefs").glob("*.xml"):
+            for hediff in ET.parse(path).findall("HediffDef"):
+                for node in hediff.findall(f"renderNodeProperties/li[@Class='{node_class}']"):
+                    bindings.append(hediff.findtext("defName"))
+                    self.assertEqual(hediff.findtext(
+                        "comps/li[@Class='HediffCompProperties_Invisibility']/visibleToPlayer"
+                    ), "true")
+        self.assertCountEqual(bindings, ["DMS_EW_H_ActiveCamouflage", "DMS_EW_H_StealthCloaked"])
+
+        program = ET.parse(ROOT / "Defs/Effects/EW_OpticalCamo.xml").find(
+            "ShaderDef[defName='DMS_EW_OpticalCamo']/shaderProgram"
+        )
+        self.assertEqual(program.findtext("depthWrite"), "false")
+        for stage in ("vertex", "fragment"):
+            shader = ROOT / "Shaders" / program.findtext(stage + "ShaderFileName")
+            self.assertTrue(shader.is_file(), shader)
+
+    def test_active_camo_wins_even_if_the_cloak_was_equipped_first(self):
+        source = (ROOT / "Source/DMS.ElectronicWarfare/Rendering/OpticalCamo.cs").read_text()
+        self.assertIn("pawnType = RenderNodePawnType.Any", source)
+        self.assertIn("!parms.flags.FlagSet(PawnRenderFlags.Invisible)", source)
+        self.assertIn(
+            "set.GetFirstHediffOfDef(CamoDefOf.DMS_EW_H_ActiveCamouflage) "
+            "?? set.GetFirstHediffOfDef(CamoDefOf.DMS_EW_H_StealthCloaked)",
+            " ".join(source.split()),
+        )
+        self.assertIn("return node.hediff == winner", source)
+
     def test_beacon_drone_item_reloads_and_crafts_drone_belts(self):
         beacons = ET.parse(ROOT / "Defs" / "ThingDefs_Misc" / "EW_DroneBeacons.xml")
         item = beacons.find(".//ThingDef[defName='DMS_EW_BeaconDrone']")

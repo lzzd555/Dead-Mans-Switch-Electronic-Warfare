@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<!-- 在原版 Invisible（2501）写入轮廓深度后，只给最外层加上迷彩。 -->
+	<ShaderDef>
+		<defName>DMS_EW_OpticalCamo</defName>
+		<shaderProgram>
+			<vertexShaderFileName>EW_OpticalCamo.vert.glsl</vertexShaderFileName>
+			<fragmentShaderFileName>EW_OpticalCamo.frag.glsl</fragmentShaderFileName>
+			<flipTextureST>false</flipTextureST>
+			<transparent>true</transparent>
+			<depthWrite>false</depthWrite>
+			<renderQueue>2502</renderQueue>
+		</shaderProgram>
+	</ShaderDef>
+</Defs>
