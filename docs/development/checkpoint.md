@@ -33,9 +33,19 @@ RimWorld 1.7.5041 隔离无界面测试，未启用 CE。四个朝向共 40 张�
 
 独立存读档测试核对了地标至地图的实物转移、开过的武器格保持空置，以及认知干涉幽灵静默开箱、取枪入包、直接装备和授权后回收具名封存匣。原生大型哨塔扫描忽略隐身幽灵，解除隐身后同一防区派出四名守卫，再次扫描未重复派人。尚未目测贴图叠放、验证 CE 体积或完整实战难度。
 
+## 2026-12-29 · 幽灵回眸封面
+
+[第五版封面](../artwork/Electronic-Warfare/v5-Lookback/)采用[回眸六阶段原稿](../artwork/Electronic-Warfare/Ghost-Lookback/)中的光学迷彩成图。[棱堡和电子惊惧无人机](../artwork/Electronic-Warfare/Sources/)分别作为背景和前景。斗篷背面保留一条冰蓝饰线，前襟银扣在这个角度不可见。
+
+`Cover.ora` 是 1664 × 936 的八层源文件，`Cover.png` 和 `Cover-Art.png` 分别为带字和无字版。已核对图层合成结果与带字版逐像素一致。1280 × 720 的 `Preview.png` 与本机模组的 `About/Preview.png` 完全相同，共 987712 字节。
+
 ## 2026-12-29 · 幽灵叙述者立绘
 
-[六阶段原稿](../artwork/MG-KM-Ghost/)每阶段保留一张 1448 × 1086 的定稿。幽灵佩戴电子惊惧无人机腰带，正面可见五个发射盒。保留三块独立头饰、耳后发束的前后遮挡和手套压出的衣褶，右侧斗篷的光学迷彩逐渐透出背景。
+[六阶段原稿](../artwork/MG-KM-Ghost/)每阶段保留一张 1448 × 1086 的定稿。幽灵佩戴电子惊惧无人机腰带，正面可见五个发射盒。保留手套压出的衣褶，右侧斗篷的光学迷彩逐渐透出背景。
+
+从[第三阶段](../artwork/MG-KM-Ghost/03-character.png)起，头部控制器按 [Blender 头模](../artwork/MG-KM-Ghost/Model/Ghost-Head.blend)的投影绘制。模型以[游戏正面、侧面和背面贴图](../artwork/MG-KM-Ghost/Model/Texture-comparison.png)为参考，简化了脸和发束，用于核对遮挡。两根尖角后方各伸出一截短杆，在脑后通过弧杆相连。侧臂从短杆的转轴向下接入两段式外壳。[支架拆分与装配图](../artwork/MG-KM-Ghost/Model/Controller-views.png)的每一列使用相同机位。
+
+[立绘视角](../artwork/MG-KM-Ghost/Model/Portrait-view.png)采用正交投影，估计偏转 26°、俯角 8°、画面倾角 7°。模型中的 `study` 和 `register` 相机分别用于观察整头和对齐连接处。这个角度只看得到近侧支架和转轴的窄边。脑后横杆被头部与近侧尖角挡住，两角之间保留原发缝。彩稿沿用原来的侧壳、发夹和透明轮廓。
 
 `DMS_EW_GhostStoryteller` 的两张透明贴图均取自[第六阶段成图](../artwork/MG-KM-Ghost/06-ghost-electrofear-optical-camo.png)。以左上角为原点，主图从 (144, 1) 取 1015 × 1085，等比缩至 580 × 620。小头像从 (235, 4) 取 783 × 837，等比缩至 116 × 124。
 
