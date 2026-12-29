@@ -42,6 +42,16 @@ def light_hues(image):
 
 
 class TextureContractTests(unittest.TestCase):
+    def test_ghost_tiny_portrait_is_a_transparent_close_up(self):
+        story = ET.parse(ROOT / "Defs/WorldOps/EW_GhostStoryteller.xml").find("StorytellerDef")
+        with Image.open(TEXTURES / (story.findtext("portraitTiny") + ".png")) as icon:
+            self.assertEqual(icon.mode, "RGBA")
+            self.assertEqual(icon.size, (116, 124))
+            alpha = icon.getchannel("A").histogram()
+            self.assertGreater(alpha[0], 0)
+            # The original scaled-down bust occupied only 56% of the canvas.
+            self.assertGreater(sum(alpha[240:]), icon.width * icon.height * 0.8)
+
     def test_nartex_compat_is_optional_and_only_repoints_ghost_head_graphics(self):
         patch_path = ROOT / "Patches/EW_GhostNARTexCompat.xml"
         self.assertTrue(patch_path.is_file(), patch_path)

@@ -3,6 +3,7 @@
   <!-- Layout cells: x east, y south from top left. Each wall/patrol line is a polyline.
        perimeterLines counts the leading polylines of the open outer fence.
        doors are controlled entrances, passages are ordinary doors between new rooms.
+       On 20000-point layouts, realityAnchors pair with terminals in A/B/C order.
        One coordinate per enclosed room identifies its use. Service roads are independent of patrol routes.
        Each camera pairs a floor cell with its adjacent supporting wall. It looks away from that wall.
        Each cannon anchor owns one sector. Nearby firing positions stay in the same quadrant.
@@ -795,6 +796,7 @@
     <doors>56,53 88,60 145,59 150,90 85,88 110,113</doors>
     <vault>100,28</vault>
     <terminals>56,38 150,37 107,108</terminals>
+    <realityAnchors>55,35 147,40 107,112</realityAnchors>
     <supplies>19,33 45,27 87,50 157,42 165,73 26,110 61,84 133,101 159,120 62,120</supplies>
     <scanners>48,67 134,63 103,90</scanners>
     <sentries>13,65 39,49 62,51 44,86 77,32 94,51 109,51 133,43 160,55 171,36 141,66 175,79 119,85 70,90 38,123 48,116 78,112 127,122 166,127 81,147 126,147 104,130</sentries>
@@ -963,6 +965,7 @@
     <doors>49,43 107,30 103,99 158,56 165,87 69,113 156,131</doors>
     <vault>112,70</vault>
     <terminals>41,33 170,77 69,105</terminals>
+    <realityAnchors>41,27 169,83 72,103</realityAnchors>
     <supplies>29,42 59,71 27,75 52,58 115,33 169,54 163,82 115,91 156,127 78,100 62,142 34,117</supplies>
     <scanners>84,50 152,62 96,100</scanners>
     <sentries>12,56 23,73 44,45 69,38 87,44 127,46 144,34 167,85 183,77 146,90 137,108 106,109 76,91 55,106 43,127 61,125 91,133 145,131 94,146 113,147</sentries>
@@ -1183,6 +1186,7 @@
     <doors>32,61 42,64 49,82 148,37 149,55 156,53 110,55 127,65 132,105 142,113</doors>
     <vault>87,33</vault>
     <terminals>43,58 161,35 140,105</terminals>
+    <realityAnchors>46,56 161,40 140,112</realityAnchors>
     <supplies>17,55 28,95 26,123 69,80 126,38 57,104 127,68 155,77 156,105 180,134</supplies>
     <scanners>25,61 132,59 143,126</scanners>
     <sentries>31,68 52,66 56,36 28,88 73,56 100,60 66,27 107,25 174,53 142,30 167,23 180,76 16,95 33,111 46,123 30,134 127,112 152,115 177,111 146,130 64,145 98,142 75,126 87,127</sentries>

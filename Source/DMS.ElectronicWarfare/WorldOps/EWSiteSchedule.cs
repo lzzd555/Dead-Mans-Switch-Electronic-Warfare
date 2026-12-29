@@ -24,7 +24,6 @@ public sealed class EWSiteSchedule : GameComponent
         new[] { "compute", "blueprint" }, new[] { "vault" }
     };
     private static readonly int[] Points = { 2000, 4000, 7000, 11000, 15000, 20000, 20000 };
-    private static readonly int[] Gates = { 0, 0, 2, 2, 3, 3, 3 };
     private static readonly int[] Breakpoints = { 500, 1500, 3000, 4500, 6000, 8000, 10000 };
     private static readonly int[,] Curve =
     {
@@ -117,11 +116,8 @@ public sealed class EWSiteSchedule : GameComponent
             && !Find.WorldGrid[tile].WaterCovered && TileFinder.IsValidTileForNewSettlement(tile);
     }
 
-    private bool TryDiscover(string forced) => TryPlaceSite(forced, false, out _);
-
-    private bool TryPlaceSite(string forced, bool debugPlacement, out EWInstallationSite created)
+    private bool TryDiscover(string forced, bool debugPlacement = false)
     {
-        created = null;
         var active = new HashSet<string>();
         int count = 0;
         foreach (var site in Find.WorldObjects.Sites)
@@ -174,15 +170,14 @@ public sealed class EWSiteSchedule : GameComponent
             EWInstallationLoot.Prepare(key, installation.coreLoot, debugPlacement);
             if (installation.coreLoot.Count == 0)
                 return false;
-            installation.supplies = EWStock.Prepare(key, DefDatabase<EWLayoutDef>.GetNamed("DMS_EW_Plan_" + key));
+            var plan = DefDatabase<EWLayoutDef>.GetNamed("DMS_EW_Plan_" + key);
+            installation.supplies = EWStock.Prepare(key, plan);
 
             int days = GhostMode ? Rand.RangeInclusive(15, 25) : Rand.RangeInclusive(12, 20);
             installation.GetComponent<TimeoutComp>().StartTimeout(days * GenDate.TicksPerDay);
             installation.debugPlaced = debugPlacement;
             Find.WorldObjects.Add(installation);
-            created = installation;
-            // Debug markers never consume a scheduled opportunity or a line of dialogue.
-            if (debugPlacement) return true;
+            // Forced discoveries send the same letter without advancing the natural schedule.
             if (forced == null)
             {
                 int now = Find.TickManager.TicksGame;
@@ -197,10 +192,7 @@ public sealed class EWSiteSchedule : GameComponent
                 nextTick = now + Interval();
             }
             TaggedString label = "DMS.EW.Site.Discovered".Translate(def.LabelCap);
-            TaggedString body = "DMS.EW.Site.Report".Translate(home.Parent.LabelCap, distance, days,
-                Points[tier], Gates[tier], Manifest(installation.coreLoot));
-            if (Gates[tier] > 0)
-                body += "\n\n" + "DMS.EW.Site.Lock".Translate();
+            var body = DiscoveryReport(plan, home.Parent.LabelCap, distance, days, installation.coreLoot);
             if (GhostMode)
                 body = GhostReports.Annotate(body, key);
             Find.LetterStack.ReceiveLetter(label, body, LetterDefOf.NeutralEvent, installation);
@@ -209,6 +201,18 @@ public sealed class EWSiteSchedule : GameComponent
             return true;
         }
         return false;
+    }
+
+    private static TaggedString DiscoveryReport(EWLayoutDef plan, TaggedString origin, int distance, int days,
+        IEnumerable<Thing> loot)
+    {
+        TaggedString body = "DMS.EW.Site.Report".Translate(origin, distance, days, plan.points);
+        if (!plan.realityAnchors.NullOrEmpty())
+            body += "\n\n" + "DMS.EW.Site.AnchorWarning".Translate();
+        int terminals = EWLayoutDef.Parse(plan.terminals).Count();
+        if (terminals > 0)
+            body += "\n\n" + "DMS.EW.Site.Lock".Translate(terminals);
+        return body + "\n\n" + "DMS.EW.Site.Manifest".Translate(Manifest(loot));
     }
 
     // Use the real roll, including substitutions, but hide the technology in a
@@ -293,7 +297,7 @@ public sealed class EWSiteSchedule : GameComponent
             {
                 var def = DefDatabase<SitePartDef>.GetNamedSilentFail(SitePrefix + key);
                 if (def == null) continue;
-                yield return new DebugActionNode("EW place site " + key, action: () => PlaceDebugSite(key))
+                yield return new DebugActionNode("EW place site " + key, action: () => DiscoverDebugSite(key))
                 {
                     category = "DMS-EW",
                     labelGetter = () => "DMS.EW.Site.Place".Translate(def.LabelCap, points.ToString()),
@@ -304,18 +308,11 @@ public sealed class EWSiteSchedule : GameComponent
         }
     }
 
-    private static void PlaceDebugSite(string key)
+    private static void DiscoverDebugSite(string key)
     {
         if (!Prefs.DevMode || Current.ProgramState != ProgramState.Playing) return;
-        if (!Current.Game.GetComponent<EWSiteSchedule>().TryPlaceSite(key, true, out var site))
-        {
+        if (!Current.Game.GetComponent<EWSiteSchedule>().TryDiscover(key, debugPlacement: true))
             Messages.Message("DMS.EW.Site.NoLocation".Translate(), MessageTypeDefOf.RejectInput, false);
-            return;
-        }
-
-        // Select only the world object. Vanilla VisitSite generates the map
-        // and reveals the arrival area when the caravan actually enters.
-        CameraJumper.TryJumpAndSelect(site);
     }
 
     [DebugAction("DMS-EW", "EW return home / 返回家园", allowedGameStates = AllowedGameStates.Playing)]

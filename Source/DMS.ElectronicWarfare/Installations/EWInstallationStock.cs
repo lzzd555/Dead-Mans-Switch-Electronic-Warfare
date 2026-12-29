@@ -135,7 +135,7 @@ internal sealed partial class EWInstallationBuilder
 
     private Building_Casket StockCrate(IntVec3 cell, string name, IEnumerable<Thing> contents, Rot4 facing)
     {
-        var crate = (Building_Casket)ThingMaker.MakeThing(ThingDef.Named(name));
+        var crate = (Building_Casket)MakeBuilding(ThingDef.Named(name), faction);
         if (crate is Building_SurplusContainer surplus) surplus.initialized = true;
         var holder = crate.GetDirectlyHeldThings();
         foreach (var item in contents)

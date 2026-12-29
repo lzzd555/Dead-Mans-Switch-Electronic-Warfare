@@ -6,6 +6,7 @@
   <DMS.EW.ArchiveApplied>Decoded the MG archive. {0} gained {1} research points.</DMS.EW.ArchiveApplied>
   <DMS.EW.ArchiveFailed>Could not decode the MG archive. The file is intact.</DMS.EW.ArchiveFailed>
   <DMS.EW.VaultID>Terminal {0}</DMS.EW.VaultID>
+  <DMS.EW.AnchorFeed>Dedicated supply for the reality anchor at terminal {0}</DMS.EW.AnchorFeed>
   <DMS.EW.VaultProgress>Vault authorizations {0}/{1}</DMS.EW.VaultProgress>
   <DMS.EW.VaultPending>Awaiting authorization — {0}</DMS.EW.VaultPending>
   <DMS.EW.VaultOpened>All signatures received. The vault is open.</DMS.EW.VaultOpened>

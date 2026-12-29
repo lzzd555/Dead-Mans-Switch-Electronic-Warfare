@@ -9,6 +9,7 @@ else:
 
 
 DIRS = ((1, 0), (0, 1), (-1, 0), (0, -1))
+ANCHOR_RADIUS = 14.9  # DMS_Anchor in DMS_ExplorationBuildings_Occultech.xml
 
 
 def around(pos, cardinal=False):
@@ -80,6 +81,26 @@ class SitePowerTests(unittest.TestCase):
                 marks = marked('powerRooms')
                 self.assertTrue(marks)
                 rooms = list(components(domain - walls - vault))
+                anchors = cells(plan.findtext('realityAnchors', ''))
+                if int(plan.findtext('points')) >= 20000:
+                    self.assertEqual(len(anchors), 3)
+                    self.assertEqual(len(set(anchors)), 3)
+                    self.assertEqual(len(terminals), 3)
+                else:
+                    # The 15,000-point proving ground also has three terminals.
+                    self.assertEqual(anchors, [])
+                for anchor, terminal in zip(anchors, cells(plan.findtext('terminals', ''))):
+                    self.assertNotIn(anchor, forbidden)
+                    room = next(r for r in rooms if terminal in r)
+                    self.assertIn(anchor, room)
+                    self.assertFalse(room & boundary)
+                    ax, az = anchor
+                    field = {(x, z) for x, z in ground
+                             if (x-ax)**2 + (z-az)**2 <= ANCHOR_RADIUS**2}
+                    self.assertEqual(terminals & field, {terminal})
+                    self.assertTrue(around(terminal, cardinal=True) <= field)
+                    # Exclude the whole field before fitting either tile or the interaction cell.
+                    forbidden |= field
                 for marker in marks:
                     room = next(room for room in rooms if marker in room)
                     self.assertFalse(room & boundary, marker)
@@ -88,7 +109,46 @@ class SitePowerTests(unittest.TestCase):
                 # Cables may pass through ordinary walls but never a vault.
                 connected = set().union(*(r for r in components(ground - vault) if r & marks))
                 self.assertEqual(connected, ground - vault)
+                self.assertTrue(set(anchors) <= connected)
                 self.assertTrue(all(cells(cam.text)[0] in connected for cam in plan.findall('cameras/li')))
+
+    def test_anchors_use_live_fields_and_protect_cabinet_access(self):
+        builder = (SOURCE / 'Installations/GenStep_EWInstallation.cs').read_text()
+        defenses = (SOURCE / 'Installations/EWInstallationDefenses.cs').read_text()
+        power = (SOURCE / 'Installations/EWInstallationPower.cs').read_text()
+        self.assertLess(builder.index('PlaceRealityAnchors(terminals);'), builder.index('ConnectPower();'))
+        self.assertIn('ThingDef.Named("DMS_Anchor")', defenses)
+        self.assertIn('PlaceDevice(def, pos).TryGetComp<CompRealityAnchor>()', defenses)
+        self.assertIn('anchor.Covers(terminal.Position)', defenses)
+        self.assertIn('anchor.Covers(terminal.InteractionCell)', defenses)
+        self.assertIn('!realityAnchors.Any(anchor => anchor.Covers(c))', power)
+        self.assertIn('!free.Contains(access) || !area.All(free.Contains)', power)
+
+    def test_dedicated_anchor_circuits_leave_a_gap_between_transmitters(self):
+        power = (SOURCE / 'Installations/EWInstallationPower.cs').read_text()
+        self.assertIn('d.parent.TryGetComp<CompRealityAnchor>() == null', power)
+        self.assertIn('foreach (var consumer in shared)', power)
+        self.assertIn('foreach (var consumer in devices)', power)
+        self.assertLess(power.index('WireAnchors(cabinet,'), power.index('FeedRoutes(slots.Select'))
+        self.assertIn('foreach (var d in GenAdj.CardinalDirections) cells.Add(pos + d)', power)
+        self.assertIn('!slot.Footprint.Any(blocked.Contains)', power)
+        self.assertIn('branch.Concat(slot.Footprint)', power)
+        self.assertIn('blocked.UnionWith(isolated)', power)
+        self.assertIn('slot.Footprint.Any(isolated.Contains)', power)
+        self.assertIn('blocked.Contains(next)', power)
+
+        # Each fixed consumer gets a transmitter under its own tile. Edge contact
+        # with a camera once merged two anchor branches into the defense grid.
+        for plan in LAYOUTS.getroot():
+            anchors = cells(plan.findtext('realityAnchors', ''))
+            fixed = {cells(c.text)[0] for c in plan.findall('cameras/li')}
+            for tag in ('scanners', 'sentries', 'cannons', 'largeTowers', 'smallTowers'):
+                fixed.update(cells(plan.findtext(tag, '')))
+            for anchor in anchors:
+                with self.subTest(site=plan.findtext('defName'), anchor=anchor):
+                    neighbors = around(anchor, cardinal=True) | {anchor}
+                    self.assertFalse(neighbors & fixed)
+                    self.assertEqual(neighbors & set(anchors), {anchor})
 
     def test_real_transmitters_and_once_only_startup(self):
         source = (SOURCE / 'Installations/EWInstallationPower.cs').read_text()
@@ -100,7 +160,8 @@ class SitePowerTests(unittest.TestCase):
         for def_name in ('DMS_SubstationCabinet', 'HiddenConduit'):
             self.assertIn('"' + def_name + '"', source)
         self.assertNotIn('PowerConduit', source)
-        self.assertIn('Place(buried, c, owner: faction)', source)
+        self.assertIn('Place(buried, c)', source)
+        self.assertIn('MakeBuilding(def, faction, stuff)', builder)
         self.assertIn('consumer.ConnectToTransmitter(end)', source)
         self.assertIn('vault.Contains(', source)
         self.assertIn('GenAdj.CardinalDirections', source)

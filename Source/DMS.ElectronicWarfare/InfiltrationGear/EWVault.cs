@@ -39,8 +39,9 @@ public sealed class EWVault : MapComponent
         var gateRotation = southDoor.x == outer.minX || southDoor.x == outer.maxX ? Rot4.East : Rot4.North;
         foreach (var cell in outer.EdgeCells)
         {
-            if (cell == southDoor) GenSpawn.Spawn(gateDef, cell, map, gateRotation);
-            else GenSpawn.Spawn(wallDef, cell, map);
+            bool isGate = cell == southDoor;
+            var barrier = EWInstallationBuilder.MakeBuilding(isGate ? gateDef : wallDef, faction);
+            GenSpawn.Spawn(barrier, cell, map, isGate ? gateRotation : Rot4.North);
         }
         foreach (var cell in outer)
         {
@@ -57,8 +58,7 @@ public sealed class EWVault : MapComponent
                 direction = Rot4.FromIntVec3(delta);
                 break;
             }
-            var console = ThingMaker.MakeThing(terminalDef);
-            if (faction != null) console.SetFactionDirect(faction);
+            var console = EWInstallationBuilder.MakeBuilding(terminalDef, faction);
             GenSpawn.Spawn(console, cell, map, direction);
         }
     }
@@ -126,6 +126,26 @@ public sealed class EWVault : MapComponent
     }
 
     internal bool BlocksJump(IntVec3 cell) => gate.IsValid && !opened && bounds.Contains(cell);
+
+    internal int TerminalCoveredBy(CompRealityAnchor anchor) => terminals?.FindIndex(anchor.Covers) ?? -1;
+}
+
+// Hidden wires cannot be followed visually. Read the actual circuit so the
+// label survives a save/load and disappears if the dedicated line is severed.
+[HarmonyPatch(typeof(Fortified.CompSubstationPower), nameof(Fortified.CompSubstationPower.CompInspectStringExtra))]
+public static class Patch_EWAnchorCabinet
+{
+    public static void Postfix(Fortified.CompSubstationPower __instance, ref string __result)
+    {
+        var map = __instance.parent.Map;
+        if (map?.Parent is not EWInstallationSite || __instance.PowerNet?.powerComps is not { Count: 2 } devices) return;
+        var load = devices[0] == __instance ? devices[1] : devices[0];
+        var anchor = load.parent.TryGetComp<CompRealityAnchor>();
+        if (anchor == null) return;
+        int index = map.GetComponent<EWVault>().TerminalCoveredBy(anchor);
+        if (index >= 0)
+            __result += "\n" + "DMS.EW.AnchorFeed".Translate(((char)('A' + index)).ToString());
+    }
 }
 
 public sealed class Building_EWVaultGate : Building

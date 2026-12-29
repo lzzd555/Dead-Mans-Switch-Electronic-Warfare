@@ -3,8 +3,10 @@
 	<DMS.EW.Site.Place>EW place site · {0} ({1} pts)</DMS.EW.Site.Place>
 	<DMS.EW.Site.NoHome>No home map is available.</DMS.EW.Site.NoHome>
 	<DMS.EW.Site.Discovered>Installation located — {0}</DMS.EW.Site.Discovered>
-	<DMS.EW.Site.Report>Intercepted traffic places a remnant installation about {1} world tiles from {0}. The location will be lost in {2} days.\n\nEstimated defenders: {3} points plus turrets. Interlock terminals: {4}.\nThe manifest lists {5}.\n\nEntry counts as an attack. You can leave with what you have recovered without clearing the site.</DMS.EW.Site.Report>
-	<DMS.EW.Site.Lock>Hack every interlock terminal to open the vault. Losing an unauthorized terminal seals the vault permanently.</DMS.EW.Site.Lock>
+	<DMS.EW.Site.Report>Intercepted traffic places a remnant installation about {1} world tiles from {0}. The location will be lost in {2} days. Expect roughly {3} points of defenders plus turrets.</DMS.EW.Site.Report>
+	<DMS.EW.Site.AnchorWarning>Infiltration warning\nTerminals A, B and C each have a reality anchor. Entering a powered field breaks invisibility. Hack the matching substation cabinet outside the field and wait for the anchor to shut down before approaching. Each cabinet powers only one anchor.</DMS.EW.Site.AnchorWarning>
+	<DMS.EW.Site.Lock>Opening the vault\nHack all {0} authorization terminals in any order. The gate opens automatically after the last hack. Destroying a terminal before authorization permanently seals the vault.</DMS.EW.Site.Lock>
+	<DMS.EW.Site.Manifest>The manifest lists {0}.\n\nEntry counts as an attack. You can leave with what you have recovered without clearing the site.</DMS.EW.Site.Manifest>
 	<DMS.EW.Site.NoLocation>No installation created. Check for a surface home, hostile remnants, reachable tiles and eligible loot.</DMS.EW.Site.NoLocation>
 	<DMS.EW.Site.Techprint>techprint</DMS.EW.Site.Techprint>
 </LanguageData>

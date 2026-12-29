@@ -6,6 +6,7 @@
   <DMS.EW.ArchiveApplied>MG 档案破译完成，{0}的研究进度增加了 {1} 点。</DMS.EW.ArchiveApplied>
   <DMS.EW.ArchiveFailed>档案处理失败，原件已保留。</DMS.EW.ArchiveFailed>
   <DMS.EW.VaultID>授权终端 {0}</DMS.EW.VaultID>
+  <DMS.EW.AnchorFeed>专供授权终端 {0} 旁的现实稳定锚</DMS.EW.AnchorFeed>
   <DMS.EW.VaultProgress>核心库授权 {0}/{1}</DMS.EW.VaultProgress>
   <DMS.EW.VaultPending>已发现的待授权终端　{0}</DMS.EW.VaultPending>
   <DMS.EW.VaultOpened>全部签名已录入，核心库联锁门已开启。</DMS.EW.VaultOpened>

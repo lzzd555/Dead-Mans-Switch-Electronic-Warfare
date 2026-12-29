@@ -9,7 +9,7 @@ namespace DMS.ElectronicWarfare;
 internal sealed partial class EWInstallationBuilder
 {
     private readonly record struct CabinetSlot(IntVec3 Cell, Rot4 Facing, CellRect Footprint, IntVec3 Access);
-    private readonly record struct Feed(IntVec3 Previous, int Room, int Cost);
+    private readonly record struct Feed(IntVec3 Previous, int Source, int Cost);
 
     // Lay the complete network once at generation. Vanilla owns the cables,
     // power outages, reconnections and saved connector references from then on.
@@ -32,45 +32,37 @@ internal sealed partial class EWInstallationBuilder
         if (slots.Count == 0)
             throw new InvalidOperationException($"[DMS-EW] {siteKey}: no usable indoor power room.");
 
-        // One shortest-path forest, shared by all consumers. Trace only branches
-        // which actually lead to a load, so empty rooms don't get dummy generators.
-        var feeds = FeedRoutes(slots);
         var cable = new HashSet<IntVec3>();
+        var plants = new List<CompPowerPlant>();
+        var shared = devices.Where(d => d.parent.TryGetComp<CompRealityAnchor>() == null).ToList();
+        var isolated = WireAnchors(cabinet, slots, shared, cable, plants);
+
+        // The remaining defenses share room feeders. Only build branches with a load.
+        var feeds = FeedRoutes(slots.Select(room => room[0].Cell), isolated);
         var loads = new float[slots.Count];
-        void Wire(IntVec3 cell)
-        {
-            while (cable.Add(cell))
-            {
-                var parent = feeds[cell].Previous;
-                if (parent == cell) break;
-                cell = parent;
-            }
-        }
-        foreach (var consumer in devices)
+        foreach (var consumer in shared)
         {
             var end = consumer.parent.Position;
-            int room = feeds[end].Room;
+            if (!feeds.TryGetValue(end, out var feed))
+                throw new InvalidOperationException($"[DMS-EW] {siteKey}: no shared power route to {end}.");
+            int room = feed.Source;
             // Sentries can draw extra power when recharging their on-board battery.
             loads[room] += Math.Max(100f, consumer.Props.PowerConsumption);
-            Wire(end);
+            Wire(end, feeds, cable);
         }
 
-        var plants = new List<CompPowerPlant>();
         for (int i = 0; i < slots.Count; i++)
         {
             float remaining = loads[i];
             if (remaining <= 0f) continue;
             foreach (var slot in slots[i])
             {
-                if (feeds[slot.Cell].Room != i) continue;
+                if (!feeds.TryGetValue(slot.Cell, out var feed) || feed.Source != i) continue;
                 // Additional cabinets share their room's feeder, within hacking reach
                 // of a protected work cell. Never place a panel across a doorway.
-                var thing = Place(cabinet, slot.Cell, owner: faction, rot: slot.Facing);
-                clearance.UnionWith(slot.Footprint);
-                clearance.Add(slot.Access);
-                var plant = thing.TryGetComp<CompPowerPlant>();
+                var plant = PlaceCabinet(cabinet, slot);
                 plants.Add(plant);
-                Wire(slot.Cell);
+                Wire(slot.Cell, feeds, cable);
                 remaining += plant.Props.PowerConsumption;
                 if (remaining <= 0f) break;
             }
@@ -82,7 +74,7 @@ internal sealed partial class EWInstallationBuilder
         {
             // Multi-cell DMS cabinets already transmit on both of their tiles.
             if (c.GetTransmitter(map) != null) continue;
-            Place(buried, c, owner: faction);
+            Place(buried, c);
         }
 
         map.powerNetManager.UpdatePowerNetsAndConnections_First();
@@ -103,9 +95,74 @@ internal sealed partial class EWInstallationBuilder
         }
     }
 
+    private CompPowerPlant PlaceCabinet(ThingDef def, CabinetSlot slot)
+    {
+        var thing = Place(def, slot.Cell, rot: slot.Facing);
+        clearance.UnionWith(slot.Footprint);
+        clearance.Add(slot.Access);
+        return thing.TryGetComp<CompPowerPlant>();
+    }
+
+    private static void Wire(IntVec3 cell, Dictionary<IntVec3, Feed> feeds, HashSet<IntVec3> cable)
+    {
+        while (cable.Add(cell))
+        {
+            var parent = feeds[cell].Previous;
+            if (parent == cell) break;
+            cell = parent;
+        }
+    }
+
+    private HashSet<IntVec3> WireAnchors(ThingDef cabinet, List<List<CabinetSlot>> slots,
+        List<CompPowerTrader> shared, HashSet<IntVec3> cable, List<CompPowerPlant> plants)
+    {
+        var isolated = new HashSet<IntVec3>();
+        if (realityAnchors.Count == 0) return isolated;
+
+        // PowerNetMaker merges transmitters touching along any edge, including
+        // either tile of a cabinet. Keep one empty cell between separate circuits.
+        static void Exclude(HashSet<IntVec3> cells, IntVec3 pos)
+        {
+            cells.Add(pos);
+            foreach (var d in GenAdj.CardinalDirections) cells.Add(pos + d);
+        }
+
+        var blocked = new HashSet<IntVec3>();
+        foreach (var device in shared) Exclude(blocked, device.parent.Position);
+        // An earlier generation step may already have laid a line through the site.
+        foreach (var thing in map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingArtificial))
+            if (thing.def.EverTransmitsPower)
+                foreach (var c in thing.OccupiedRect()) Exclude(blocked, c);
+
+        foreach (var anchor in realityAnchors)
+        {
+            var end = anchor.parent.Position;
+            var candidates = slots.SelectMany(room => room)
+                .Where(slot => !slot.Footprint.Any(blocked.Contains)).ToList();
+            var routes = FeedRoutes(candidates.Select(s => s.Cell), blocked, end);
+            if (!routes.TryGetValue(end, out var route))
+                throw new InvalidOperationException($"[DMS-EW] {siteKey}: no isolated circuit to anchor at {end}.");
+
+            var slot = candidates[route.Source];
+            plants.Add(PlaceCabinet(cabinet, slot));
+            var branch = new HashSet<IntVec3>();
+            Wire(end, routes, branch);
+            cable.UnionWith(branch);
+            foreach (var c in branch.Concat(slot.Footprint)) Exclude(isolated, c);
+            blocked.UnionWith(isolated);
+        }
+
+        foreach (var room in slots) room.RemoveAll(slot => slot.Footprint.Any(isolated.Contains));
+        slots.RemoveAll(room => room.Count == 0);
+        return isolated;
+    }
+
     private List<CabinetSlot> CabinetSlots(ThingDef def, List<IntVec3> room, IntVec3 mark, HashSet<IntVec3> avoid)
     {
-        var free = room.Where(c => Free(c) && !avoid.Contains(c) && c.Roofed(map)).ToHashSet();
+        // Both cabinet tiles and the operator's cell must be outside every field,
+        // including fields that will only switch on once the grid is connected.
+        var free = room.Where(c => Free(c) && !avoid.Contains(c) && c.Roofed(map)
+            && !realityAnchors.Any(anchor => anchor.Covers(c))).ToHashSet();
         var slots = new List<CabinetSlot>();
         // Fill the edge before the middle, with the work space facing into the room.
         foreach (var cell in free.OrderBy(c => c.DistanceToSquared(mark)).ToList())
@@ -129,14 +186,15 @@ internal sealed partial class EWInstallationBuilder
         return selected;
     }
 
-    private Dictionary<IntVec3, Feed> FeedRoutes(List<List<CabinetSlot>> slots)
+    private Dictionary<IntVec3, Feed> FeedRoutes(IEnumerable<IntVec3> starts, HashSet<IntVec3> blocked,
+        IntVec3? destination = null)
     {
         var routes = new Dictionary<IntVec3, Feed>();
         var queue = new PriorityQueue<IntVec3, int>();
-        for (int i = 0; i < slots.Count; i++)
+        int index = 0;
+        foreach (var start in starts)
         {
-            var start = slots[i][0].Cell;
-            routes.Add(start, new Feed(start, i, 0));
+            routes.Add(start, new Feed(start, index++, 0));
             queue.Enqueue(start, 0);
         }
         // Buried cables use cardinal connections and favor routes under walls.
@@ -144,14 +202,15 @@ internal sealed partial class EWInstallationBuilder
         {
             var head = routes[cell];
             if (head.Cost != cost) continue;
+            if (cell == destination) break;
             foreach (var delta in GenAdj.CardinalDirections)
             {
                 var next = cell + delta;
-                if (!ground.Contains(next) || (hasVault && vault.Contains(next))) continue;
+                if (!ground.Contains(next) || blocked.Contains(next) || (hasVault && vault.Contains(next))) continue;
                 int step = walls.Contains(next) ? 4 : indoor.Contains(next) ? 7 : 10;
                 int total = cost + step;
                 if (routes.TryGetValue(next, out var old) && old.Cost <= total) continue;
-                routes[next] = new Feed(cell, head.Room, total);
+                routes[next] = new Feed(cell, head.Source, total);
                 queue.Enqueue(next, total);
             }
         }

@@ -71,7 +71,7 @@ internal sealed partial class EWInstallationBuilder
                     if (Available(c)) { access = c; break; }
                 if (!access.IsValid) continue;
             }
-            var placed = Place(def, pos, owner: mothballed ? faction : null, rot: facing);
+            var placed = Place(def, pos, rot: facing);
             if (placed == null || !placed.Spawned || placed.Destroyed) return false;
             clearance.UnionWith(bounds);
             if (access.IsValid) clearance.Add(access);

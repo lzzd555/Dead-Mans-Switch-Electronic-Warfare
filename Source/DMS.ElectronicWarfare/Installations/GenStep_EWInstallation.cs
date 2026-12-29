@@ -14,7 +14,7 @@ public sealed class EWLayoutDef : Def
     [NoTranslate] public string roster, patrolPriority;
     [NoTranslate] public List<string> walls = new(), frames = new(), patrols = new(), aprons = new();
     [NoTranslate] public List<string> serviceRoads = new(), cameras = new();
-    [NoTranslate] public string doors, passages, vault, terminals, archives, supplies, scanners;
+    [NoTranslate] public string doors, passages, vault, terminals, realityAnchors, archives, supplies, scanners;
     [NoTranslate] public string sentries, cannons, posts, loadingBays, largeTowers, smallTowers;
     [NoTranslate] public string yards, wreckSites, lightBerths, mediumBerths, heavyBerths;
     [NoTranslate] public string supplyRoles, armaments;
@@ -44,6 +44,10 @@ public sealed class EWLayoutDef : Def
         if (patrolPriority.NullOrEmpty() || Priorities.Length != patrols.Count || Priorities.Any(x => x <= 0))
             yield return "Every patrol route needs a positive priority";
         if (Parse(vault).Any() != (Parse(terminals).Count() is 2 or 3)) yield return "Invalid vault configuration";
+        var anchors = Parse(realityAnchors).ToList();
+        if (anchors.Count != (points >= 20000 ? 3 : 0) || anchors.Distinct().Count() != anchors.Count ||
+            (anchors.Count > 0 && anchors.Count != Parse(terminals).Count()))
+            yield return "High-tier installations need three distinct reality anchors, one per terminal.";
         if (perimeterLines < 1 || perimeterLines > walls.Count) yield return "Invalid perimeter length";
         if (aprons.Any(a => Parse(a).Count() != 2)) yield return "Each apron needs two corners";
         foreach (string line in cameras)
@@ -54,7 +58,7 @@ public sealed class EWLayoutDef : Def
         }
         if (supplyRoles.NullOrEmpty() || supplyRoles.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length != Parse(supplies).Count())
             yield return "Each supply point must specify its room use";
-        var strings = new[] { doors, passages, vault, terminals, archives, supplies, scanners,
+        var strings = new[] { doors, passages, vault, terminals, realityAnchors, archives, supplies, scanners,
             sentries, cannons, posts, loadingBays, largeTowers, smallTowers, yards, wreckSites,
             lightBerths, mediumBerths, heavyBerths,
             controlRooms, dataRooms, workshops, stores, crewRooms, powerRooms };
@@ -76,6 +80,7 @@ public sealed class GenStep_EWInstallation : GenStep
         if (map.Parent is not EWInstallationSite site || site.coreLoot.NullOrEmpty()) return;
         var plan = DefDatabase<EWLayoutDef>.GetNamed("DMS_EW_Plan_" + key);
         new EWInstallationBuilder(map, site.Faction, plan).Build(key, site.coreLoot);
+        site.buildingsAssigned = true;
     }
 
     // Keep the early structure step (400) so vanilla reserves the site before
@@ -197,13 +202,12 @@ internal sealed partial class EWInstallationBuilder
         walls.ExceptWith(reserved);
         PrepareGround();
 
-        // Only the original checkpoints belong to the enemy. Subdividing
-        // an office must not require a new hack at every partition.
+        // Both checkpoint shutters and interior doors use the garrison's access rules.
         var shutter = ThingDef.Named("DMS_RollingDoor_Single");
         foreach (var pos in walls)
         {
             if (doors.Contains(pos))
-                Place(shutter, pos, null, faction, walls.Contains(pos + IntVec3.East) ? Rot4.South : Rot4.East);
+                Place(shutter, pos, rot: walls.Contains(pos + IntVec3.East) ? Rot4.South : Rot4.East);
             else if (passages.Contains(pos))
                 Place(ThingDefOf.Door, pos, ThingDefOf.Steel);
             else
@@ -222,6 +226,7 @@ internal sealed partial class EWInstallationBuilder
         }
         RoofRooms();
         MarkLoadingBays();
+        PlaceRealityAnchors(terminals);
         PlaceDefenses();
         ConnectPower();
         Supply(payload);
@@ -322,10 +327,17 @@ internal sealed partial class EWInstallationBuilder
                 map.roofGrid.SetRoof(c, RoofDefOf.RoofConstructed);
     }
 
-    private Thing Place(ThingDef def, IntVec3 pos, ThingDef stuff = null, Faction owner = null, Rot4? rot = null)
+    // Assign ownership before SpawnSetup registers doors, power and storage with the map.
+    internal static Thing MakeBuilding(ThingDef def, Faction faction, ThingDef stuff = null)
     {
         var thing = ThingMaker.MakeThing(def, stuff);
-        if (def.CanHaveFaction && owner != null) thing.SetFactionDirect(owner);
+        if (def.CanHaveFaction) thing.SetFactionDirect(faction);
+        return thing;
+    }
+
+    private Thing Place(ThingDef def, IntVec3 pos, ThingDef stuff = null, Rot4? rot = null)
+    {
+        var thing = MakeBuilding(def, faction, stuff);
         var placed = GenSpawn.Spawn(thing, pos, map, rot ?? Rot4.North, WipeMode.VanishOrMoveAside);
         if (placed?.def.defName.StartsWith("Ancient", StringComparison.Ordinal) == true)
             fixtures.Add(placed);

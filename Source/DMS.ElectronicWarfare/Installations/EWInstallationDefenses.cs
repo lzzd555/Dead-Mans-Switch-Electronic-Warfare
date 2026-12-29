@@ -8,6 +8,27 @@ namespace DMS.ElectronicWarfare;
 
 internal sealed partial class EWInstallationBuilder
 {
+    private readonly List<CompRealityAnchor> realityAnchors = new();
+
+    private void PlaceRealityAnchors(List<IntVec3> terminals)
+    {
+        if (plan.realityAnchors.NullOrEmpty()) return;
+        var def = ThingDef.Named("DMS_Anchor");
+        foreach (var pos in Cells(plan.realityAnchors))
+        {
+            var terminal = terminals[realityAnchors.Count].GetFirstThing<Building_EWVaultTerminal>(map);
+            if (terminal == null || !indoor.Contains(pos) || !Free(pos) || clearance.Contains(pos) || streets.Contains(pos))
+                throw new InvalidOperationException($"[DMS-EW] {siteKey}: invalid reality anchor position {pos}.");
+
+            var anchor = PlaceDevice(def, pos).TryGetComp<CompRealityAnchor>();
+            // Covers uses the native field radius even before the network is powered.
+            if (anchor == null || !anchor.Covers(terminal.Position) || !anchor.Covers(terminal.InteractionCell))
+                throw new InvalidOperationException($"[DMS-EW] {siteKey}: anchor at {pos} misses terminal {terminal.Position}.");
+            realityAnchors.Add(anchor);
+            reserved.Add(pos);
+        }
+    }
+
     // DMS GateKeeper and Sentry have quite different ranges (59.9 and 15.9).
     // Test actual lines past the compound walls, including the random terrain.
     private static IntVec3[] SightRing(int radius) => Enumerable.Range(0, 32)
@@ -168,7 +189,7 @@ internal sealed partial class EWInstallationBuilder
 
     private Thing PlaceDevice(ThingDef def, IntVec3 pos, Rot4? facing = null)
     {
-        var device = Place(def, pos, owner: faction, rot: facing);
+        var device = Place(def, pos, rot: facing);
         devices.Add(device.TryGetComp<CompPowerTrader>() ??
             throw new InvalidOperationException("EW: missing power consumer on " + def.defName));
         return device;

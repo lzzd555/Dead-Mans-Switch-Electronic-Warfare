@@ -59,6 +59,44 @@ def components(free):
 
 
 class InstallationContracts(unittest.TestCase):
+    def test_all_installations_build_for_the_hostile_garrison(self):
+        steps = SITES.findall("./GenStepDef/genStep[@Class='DMS.ElectronicWarfare.GenStep_EWInstallation']")
+        self.assertCountEqual([s.findtext("key") for s in steps], BUDGET)
+        schedule = (SOURCE / "WorldOps/EWSiteSchedule.cs").read_text()
+        self.assertIn("!faction.HostileTo(Faction.OfPlayer)", schedule)
+        self.assertIn("SiteMaker.MakeSite(def, tile, faction,", schedule)
+
+        builder = (SOURCE / "Installations/GenStep_EWInstallation.cs").read_text()
+        self.assertIn("new EWInstallationBuilder(map, site.Faction, plan)", builder)
+        self.assertIn("site.buildingsAssigned = true", builder)
+        self.assertIn("Place(shutter, pos,", builder)
+        self.assertIn("Place(ThingDefOf.Door, pos, ThingDefOf.Steel)", builder)
+        self.assertIn("Place(ThingDefOf.Wall, pos, ThingDefOf.Steel)", builder)
+        self.assertIn("if (def.CanHaveFaction) thing.SetFactionDirect(faction)", builder)
+        place = builder.split("private Thing Place(", 1)[1].split("private bool Free(", 1)[0]
+        self.assertNotIn("Faction owner", place)
+        self.assertLess(place.index("MakeBuilding(def, faction, stuff)"), place.index("GenSpawn.Spawn(thing"))
+
+        stock = (SOURCE / "Installations/EWInstallationStock.cs").read_text()
+        self.assertIn("(Building_Casket)MakeBuilding(ThingDef.Named(name), faction)", stock)
+        vault = (SOURCE / "InfiltrationGear/EWVault.cs").read_text()
+        self.assertIn("MakeBuilding(isGate ? gateDef : wallDef, faction)", vault)
+        self.assertIn("MakeBuilding(terminalDef, faction)", vault)
+
+    def test_legacy_ownership_repair_preserves_captured_buildings(self):
+        site = (SOURCE / "WorldOps/EWInstallationSite.cs").read_text()
+        self.assertIn('Scribe_Values.Look(ref buildingsAssigned, "ewBuildingsAssigned")', site)
+        repair = site.split("override void FinalizeLoading()", 1)[1].split("override bool ShouldRemoveMapNow", 1)[0]
+        self.assertIn("if (buildingsAssigned ||", repair)
+        self.assertIn("!Faction.HostileTo(Faction.OfPlayer)", repair)
+        self.assertIn("ThingRequestGroup.BuildingArtificial", repair)
+        self.assertIn("b.Faction == Faction || b is Fortified.Building_RollingDoor", repair)
+        self.assertIn("TopTerrainAt(cell) == TerrainDefOf.Concrete", repair)
+        self.assertIn(".Where(Paved)", repair)
+        self.assertIn("b.Faction == null && slab.Contains(b.Position)", repair)
+        self.assertLess(repair.index("building.SetFaction(Faction)"), repair.index("buildingsAssigned = true"))
+        self.assertNotIn("SetFactionDirect", repair)
+
     def test_floors_are_independent_of_patrol_routes_and_room_assignment(self):
         builder = (SOURCE / "Installations/GenStep_EWInstallation.cs").read_text()
         decor = (SOURCE / "Installations/EWInstallationFurnishing.cs").read_text()
@@ -98,12 +136,20 @@ class InstallationContracts(unittest.TestCase):
             self.assertGreater(min(quadrants), 0)
             self.assertLessEqual(max(quadrants) - min(quadrants), 1)
 
-    def test_debug_markers_defer_local_map_and_fog_to_vanilla(self):
+    def test_debug_markers_use_discovery_without_jumping_or_advancing_schedule(self):
         schedule = (SOURCE / "WorldOps/EWSiteSchedule.cs").read_text()
         site = (SOURCE / "WorldOps/EWInstallationSite.cs").read_text()
-        self.assertIn("TryPlaceSite(key, true, out var site)", schedule)
-        self.assertIn("CameraJumper.TryJumpAndSelect(site)", schedule)
-        self.assertIn("if (debugPlacement) return true;", schedule)
+        self.assertIn("TryDiscover(null)", schedule)
+        self.assertIn("TryDiscover(key, debugPlacement: true)", schedule)
+        self.assertNotIn("CameraJumper.TryJumpAndSelect", schedule)
+        self.assertNotIn("if (debugPlacement) return true;", schedule)
+        self.assertIn("installation.debugPlaced = debugPlacement", schedule)
+        self.assertIn("EWInstallationSite { debugPlaced: false }", schedule)
+        placed = schedule.split("Find.WorldObjects.Add(installation);", 1)[1].split("return true;", 1)[0]
+        self.assertLess(placed.index("if (forced == null)"), placed.index("discoveries++"))
+        self.assertLess(placed.index("nextTick = now + Interval();"), placed.index("DiscoveryReport("))
+        self.assertIn("GhostReports.Annotate(body, key)", placed)
+        self.assertEqual(placed.count("ReceiveLetter(label, body, LetterDefOf.NeutralEvent, installation)"), 1)
         self.assertIn('Scribe_Values.Look(ref debugPlaced, "ewDebugPreview")', site)
         for text in (schedule, site):
             self.assertNotIn("GetOrGenerateMap", text)
@@ -114,6 +160,24 @@ class InstallationContracts(unittest.TestCase):
             label = strings.findtext("DMS.EW.Site.Place")
             self.assertIn("{0}", label)
             self.assertIn("{1}", label)
+
+    def test_discovery_warns_about_actual_anchors_then_explains_vault_access(self):
+        schedule = (SOURCE / "WorldOps/EWSiteSchedule.cs").read_text()
+        report = schedule.split("private static TaggedString DiscoveryReport", 1)[1].split("private static string Manifest", 1)[0]
+        self.assertIn("if (!plan.realityAnchors.NullOrEmpty())", report)
+        self.assertIn("EWLayoutDef.Parse(plan.terminals).Count()", report)
+        self.assertIn("if (terminals > 0)", report)
+        self.assertLess(report.index("Site.AnchorWarning"), report.index("Site.Lock"))
+        self.assertLess(report.index("Site.Lock"), report.index("Site.Manifest"))
+        for language, keywords in (("ChineseSimplified", ("现实稳定锚", "破除隐身", "配电柜")),
+                                   ("English", ("reality anchor", "breaks invisibility", "substation cabinet"))):
+            strings = ET.parse(ROOT / "Languages" / language / "Keyed/EW_WorldOps.xml")
+            for key, args in (("Report", 4), ("AnchorWarning", 0), ("Lock", 1), ("Manifest", 1)):
+                line = strings.findtext("DMS.EW.Site." + key)
+                self.assertEqual(sorted(re.findall(r"\{(\d+)\}", line)), list(map(str, range(args))))
+            warning = strings.findtext("DMS.EW.Site.AnchorWarning")
+            for keyword in keywords:
+                self.assertIn(keyword, warning)
 
     def test_crates_preserve_original_rewards_and_skip_random_rolls(self):
         supply = (SOURCE / "Installations/EWInstallationStock.cs").read_text()
