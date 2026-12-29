@@ -164,16 +164,23 @@
     <label>interlocked vault gate</label>
     <description>A sealed armor barrier. Hack all linked terminals to open the vault. Destroying any unsigned terminal permanently seals it.</description>
     <thingClass>DMS.ElectronicWarfare.Building_EWVaultGate</thingClass>
+    <!-- Use the DMS sealed panel at native scale. The end plates sit over the
+         reinforced jambs. Only the central cell is removed on authorization. -->
     <graphicData>
-      <texPath>Things/Building/DMS_Building_DoorLarge/icon</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <color>(218,178,255)</color>
+      <texPath>Things/Building/Door/DMS_SealedRollingDoorTriple</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3,1)</drawSize>
+      <drawRotated>false</drawRotated>
+      <allowFlip>false</allowFlip>
+      <linkFlags><li>Wall</li></linkFlags>
     </graphicData>
+    <uiIconPath>Things/Building/Door/DMS_SealedRollingDoorTriple_north</uiIconPath>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <rotatable>true</rotatable>
     <passability>Impassable</passability>
     <fillPercent>1</fillPercent>
     <holdsRoof>true</holdsRoof>
     <blockWind>true</blockWind>
-    <rotatable>false</rotatable>
     <destroyable>false</destroyable>
     <useHitPoints>false</useHitPoints>
     <statBases>
@@ -194,7 +201,11 @@
     <description>Hack to register a permanent signature at the vault gate. Destruction before authorization permanently disables the lock.</description>
     <thingClass>DMS.ElectronicWarfare.Building_EWVaultTerminal</thingClass>
     <graphicData>
-      <texPath>Things/Building/Consoles/DMS_ConsoleSingle_Neutral</texPath>
+      <texPath>Things/Building/EWVault/Authorization</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,2)</drawSize>
+      <drawOffset>(0,0,0.15)</drawOffset>
+      <drawRotated>false</drawRotated>
     </graphicData>
     <hasInteractionCell>true</hasInteractionCell>
     <interactionCellOffset>(0,0,1)</interactionCellOffset>
@@ -204,8 +215,20 @@
         <defence>1200</defence>
         <effectHacking>HackingTerminal</effectHacking>
         <intellectualSkillPrerequisite>5</intellectualSkillPrerequisite>
+        <glowIfHacked>true</glowIfHacked>
+        <hackedGraphicData>
+          <texPath>Things/Building/EWVault/Signed</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2,2)</drawSize>
+          <drawOffset>(0,0,0.15)</drawOffset>
+          <drawRotated>false</drawRotated>
+        </hackedGraphicData>
         <notHackedInspectString>Hack to authorize. Protect this terminal until the signature is registered.</notHackedInspectString>
         <hackedInspectString>Signature registered.</hackedInspectString>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>2.4</glowRadius>
+        <glowColor>(240,228,191,0)</glowColor>
       </li>
     </comps>
   </ThingDef>

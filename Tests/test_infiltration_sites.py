@@ -63,6 +63,10 @@ class InstallationContracts(unittest.TestCase):
         builder = (SOURCE / "Installations/GenStep_EWInstallation.cs").read_text()
         decor = (SOURCE / "Installations/EWInstallationFurnishing.cs").read_text()
         self.assertIn("SetTerrain(c, TerrainDefOf.Concrete)", builder)
+        self.assertIn("SetVar(GenStep_EWInstallation.Slab, ground)", builder)
+        cleanup = builder.split("override void PostMapInitialized", 1)[1].split("internal sealed", 1)[0]
+        self.assertIn("GetVar<HashSet<IntVec3>>(Slab)", cleanup)
+        self.assertIn("SetTerrain(c, TerrainDefOf.Concrete)", cleanup)
         self.assertNotIn("SetTerrain(", decor)
         for floor in ("PavedTile", "AncientTile", "AncientConcrete", "MetalTile"):
             self.assertNotIn("TerrainDefOf." + floor, builder)

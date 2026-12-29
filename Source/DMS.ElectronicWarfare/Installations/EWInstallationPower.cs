@@ -18,7 +18,6 @@ internal sealed partial class EWInstallationBuilder
         if (devices.Count == 0) return;
 
         var cabinet = ThingDef.Named("DMS_SubstationCabinet");
-        var exposed = ThingDef.Named("PowerConduit");
         var buried = ThingDef.Named("HiddenConduit");
         var roomMarks = Cells(plan.powerRooms).ToHashSet();
         var slots = new List<List<CabinetSlot>>();
@@ -37,7 +36,6 @@ internal sealed partial class EWInstallationBuilder
         // which actually lead to a load, so empty rooms don't get dummy generators.
         var feeds = FeedRoutes(slots);
         var cable = new HashSet<IntVec3>();
-        var visible = new HashSet<IntVec3>();
         var loads = new float[slots.Count];
         void Wire(IntVec3 cell)
         {
@@ -55,7 +53,6 @@ internal sealed partial class EWInstallationBuilder
             // Sentries can draw extra power when recharging their on-board battery.
             loads[room] += Math.Max(100f, consumer.Props.PowerConsumption);
             Wire(end);
-            foreach (var c in GenRadial.RadialCellsAround(end, 3f, true)) visible.Add(c);
         }
 
         var plants = new List<CompPowerPlant>();
@@ -71,7 +68,6 @@ internal sealed partial class EWInstallationBuilder
                 var thing = Place(cabinet, slot.Cell, owner: faction, rot: slot.Facing);
                 clearance.UnionWith(slot.Footprint);
                 clearance.Add(slot.Access);
-                foreach (var c in GenRadial.RadialCellsAround(slot.Cell, 3f, true)) visible.Add(c);
                 var plant = thing.TryGetComp<CompPowerPlant>();
                 plants.Add(plant);
                 Wire(slot.Cell);
@@ -86,7 +82,7 @@ internal sealed partial class EWInstallationBuilder
         {
             // Multi-cell DMS cabinets already transmit on both of their tiles.
             if (c.GetTransmitter(map) != null) continue;
-            Place(visible.Contains(c) || walls.Contains(c) ? exposed : buried, c, owner: faction);
+            Place(buried, c, owner: faction);
         }
 
         map.powerNetManager.UpdatePowerNetsAndConnections_First();
@@ -143,8 +139,7 @@ internal sealed partial class EWInstallationBuilder
             routes.Add(start, new Feed(start, i, 0));
             queue.Enqueue(start, 0);
         }
-        // Only cardinal neighbours carry power. Route under walls first; use
-        // buried trunk lines where an open courtyard has to be crossed.
+        // Buried cables use cardinal connections and favor routes under walls.
         while (queue.TryDequeue(out var cell, out int cost))
         {
             var head = routes[cell];

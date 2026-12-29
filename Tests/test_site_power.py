@@ -97,8 +97,11 @@ class SitePowerTests(unittest.TestCase):
         self.assertLess(builder.index('PlaceDefenses();'), builder.index('ConnectPower();'))
         self.assertLess(builder.index('ConnectPower();'), builder.index('Furnish();'))
         self.assertNotIn('"DMS_EW_Substation"', builder + source)
-        for def_name in ('DMS_SubstationCabinet', 'PowerConduit', 'HiddenConduit'):
+        for def_name in ('DMS_SubstationCabinet', 'HiddenConduit'):
             self.assertIn('"' + def_name + '"', source)
+        self.assertNotIn('PowerConduit', source)
+        self.assertIn('Place(buried, c, owner: faction)', source)
+        self.assertIn('consumer.ConnectToTransmitter(end)', source)
         self.assertIn('vault.Contains(', source)
         self.assertIn('GenAdj.CardinalDirections', source)
         self.assertIn('ThingUtility.InteractionCellWhenAt', source)

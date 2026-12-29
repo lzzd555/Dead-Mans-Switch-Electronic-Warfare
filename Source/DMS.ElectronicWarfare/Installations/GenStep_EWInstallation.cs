@@ -68,6 +68,7 @@ public sealed class GenStep_EWInstallation : GenStep
     [NoTranslate] public string key;
     internal const string Fixtures = "DMS_EW_PlacedFixtures";
     internal const string Footprint = "DMS_EW_InstallationFootprint";
+    internal const string Slab = "DMS_EW_InstallationSlab";
     public override int SeedPart => 87176503;
 
     public override void Generate(Map map, GenStepParams parms)
@@ -81,9 +82,14 @@ public sealed class GenStep_EWInstallation : GenStep
     // landing and spawn selection. Plants (900) and chunks (970) come later.
     public override void PostMapInitialized(Map map, GenStepParams parms)
     {
-        if (map.Parent is EWInstallationSite &&
-            MapGenerator.TryGetVar<HashSet<IntVec3>>(Footprint, out var cells))
-            EWInstallationBuilder.ClearDebris(map, cells, MapGenerator.GetVar<HashSet<Thing>>(Fixtures));
+        if (map.Parent is not EWInstallationSite ||
+            !MapGenerator.TryGetVar<HashSet<IntVec3>>(Footprint, out var cells)) return;
+        EWInstallationBuilder.ClearDebris(map, cells, MapGenerator.GetVar<HashSet<Thing>>(Fixtures));
+        // A later ruin sketch can lay its own floor even inside a used rect.
+        // Restore only the paved cells, never the surrounding cleanup margin.
+        foreach (var c in MapGenerator.GetVar<HashSet<IntVec3>>(Slab))
+            if (c.GetTerrain(map) != TerrainDefOf.Concrete)
+                map.terrainGrid.SetTerrain(c, TerrainDefOf.Concrete);
     }
 }
 
@@ -279,6 +285,7 @@ internal sealed partial class EWInstallationBuilder
         foreach (var c in ground)
             foreach (var d in GenAdj.AdjacentCells) pad.Add(c + d);
         MapGenerator.SetVar(GenStep_EWInstallation.Footprint, pad);
+        MapGenerator.SetVar(GenStep_EWInstallation.Slab, ground);
         ClearDebris(map, pad);
         foreach (var c in pad)
         {

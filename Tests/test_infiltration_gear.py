@@ -1,6 +1,7 @@
 """Contracts for the EW archive, two installation paths, cloak and vault."""
 
 import re
+import struct
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -25,6 +26,36 @@ def definition(kind, name):
 
 
 class InfiltrationGearTests(unittest.TestCase):
+    def test_interlock_sprites_and_terminal_states(self):
+        gate = definition("ThingDef", "DMS_EW_VaultGate")
+        terminal = definition("ThingDef", "DMS_EW_VaultTerminal")
+        housing = gate.find("graphicData")
+        pending = terminal.find("graphicData")
+        signed = terminal.find("comps/li[@Class='CompProperties_Hackable']/hackedGraphicData")
+
+        def sprite(graphic, direction, size):
+            self.assertEqual(graphic.findtext("graphicClass"), "Graphic_Multi")
+            self.assertEqual(graphic.findtext("drawRotated"), "false")
+            path = ROOT / "Textures" / (graphic.findtext("texPath") + "_" + direction + ".png")
+            data = path.read_bytes()
+            self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">IIBB", data[16:26]), (*size, 8, 6), path)
+            return data
+
+        self.assertEqual(gate.findtext("rotatable"), "true")
+        self.assertEqual(housing.findtext("linkFlags/li"), "Wall")
+        self.assertEqual(housing.findtext("graphicClass"), "Graphic_Multi")
+        self.assertEqual(housing.findtext("drawSize"), "(3,1)")
+        self.assertEqual(housing.findtext("texPath"), "Things/Building/Door/DMS_SealedRollingDoorTriple")
+        self.assertEqual(gate.findtext("uiIconPath"), housing.findtext("texPath") + "_north")
+        self.assertEqual(pending.findtext("drawSize"), "(2,2)")
+        self.assertEqual(pending.findtext("drawOffset"), "(0,0,0.15)")
+        for field in ("drawSize", "drawOffset"):
+            self.assertEqual(pending.findtext(field), signed.findtext(field))
+        for direction in ("north", "south", "east", "west"):
+            self.assertNotEqual(sprite(pending, direction, (256, 256)),
+                                sprite(signed, direction, (256, 256)))
+
     def test_infiltration_debug_tool_is_separate_and_starts_silent(self):
         actions = (SOURCE / "DebugActions_EW.cs").read_text()
         self.assertIn("void SpawnPlayerGhost()", actions)

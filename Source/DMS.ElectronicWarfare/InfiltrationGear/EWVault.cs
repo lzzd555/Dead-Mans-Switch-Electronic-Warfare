@@ -36,9 +36,11 @@ public sealed class EWVault : MapComponent
         state.gate = southDoor;
         state.bounds = outer;
         state.terminals = new List<IntVec3>(terminals);
+        var gateRotation = southDoor.x == outer.minX || southDoor.x == outer.maxX ? Rot4.East : Rot4.North;
         foreach (var cell in outer.EdgeCells)
         {
-            GenSpawn.Spawn(cell == southDoor ? gateDef : wallDef, cell, map);
+            if (cell == southDoor) GenSpawn.Spawn(gateDef, cell, map, gateRotation);
+            else GenSpawn.Spawn(wallDef, cell, map);
         }
         foreach (var cell in outer)
         {
@@ -128,6 +130,27 @@ public sealed class EWVault : MapComponent
 
 public sealed class Building_EWVaultGate : Building
 {
+    // The interlock is neither a vanilla door nor a linked wall atlas. Register
+    // its Wall flag explicitly so both adjoining walls use their continuous edge.
+    private void RefreshJambs(Map map)
+    {
+        map.linkGrid.Notify_LinkerCreatedOrDestroyed(this);
+        map.mapDrawer.MapMeshDirty(Position, MapMeshFlagDefOf.Things, regenAdjacentCells: true, regenAdjacentSections: false);
+    }
+
+    public override void SpawnSetup(Map map, bool respawningAfterLoad)
+    {
+        base.SpawnSetup(map, respawningAfterLoad);
+        RefreshJambs(map);
+    }
+
+    public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+    {
+        var map = Map;
+        base.DeSpawn(mode);
+        RefreshJambs(map);
+    }
+
     public override string GetInspectString() => Map?.GetComponent<EWVault>()?.Report(Position) ?? base.GetInspectString();
 }
 
