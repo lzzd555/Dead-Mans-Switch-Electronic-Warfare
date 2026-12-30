@@ -1,0 +1,15 @@
+v1.2.0 · 幽灵行动
+
+- 新增十种可潜入的军事据点。发现据点会自动接取任务，带走物资即可撤离。选择幽灵担任叙述者可更频繁地收到情报，署名短评仅出现在发现信中。
+- 三处基础据点采用地面巡逻，不设摄像头。中高级据点新增四级警戒、守军增援和倒计时。联锁核心库需要全部终端授权，高级据点还需留意反隐锚场和独立配电柜。
+- 回收 MG 技术档案，推进「幽灵」特勤计划。脑机科技解锁认知干涉模块和植入体，配合斗篷可静默开箱和拾取。更新幽灵立绘、头像与光学迷彩特效。
+- 幽灵可在非 CE 基地按数量拾取物资、解密封存数据匣，并可自行安装 Synthriada 的级联坞。CE 保留原有拾取和容量规则。
+- 适配 SynFA 1.0.2，新增独立的四向 Ghost 发型。幽灵可选八款合成人通用发型，染发保留发卡和控制器原色。
+
+v1.2.0 · Ghost Operations
+
+- Infiltrate ten new military installations. Each discovery adds a quest. Leave with your loot whenever you like. Ghost sends more leads as storyteller and saves her comments for discovery letters.
+- Three starter sites use ground patrols without cameras. Larger sites have four alert levels, reinforcements and a countdown. Hack every vault terminal and cut power to the reality anchors at high-tier sites.
+- Recover MG files to advance the Ghost Special Project. Brain-Machine Interface unlocks cognitive interference upgrades for silent looting under cloak. Updated Ghost’s artwork and optical camouflage effects.
+- Ghost can pick up supplies at home without CE, decrypt sealed data caches and install Synthriada’s cascade dock on herself. CE retains its own pickup and inventory rules.
+- Updated SynFA 1.0.2 support. Ghost can wear eight synthroid hairstyles. The new four-direction Ghost style supports dye without recoloring the clips or hardware.

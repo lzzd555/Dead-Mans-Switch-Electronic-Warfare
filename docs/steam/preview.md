@@ -1,174 +1,149 @@
-# 创意工坊页面重构预览（`The Dead Man's Switch - Electronic Warfare`）
+# 幽灵行动 · 1.2.0 工坊介绍
 
-> **图床说明（方案 A：现有仓库公开后直链托管）**
->
-> 目前仓库 `lzzd555/Dead-Mans-Switch-Electronic-Warfare` 已公开作为图床，以下预览引用本地图片 [`./feature-overview.png`](./feature-overview.png)（630×1140 px）与 [`./compat-facial.png`](./compat-facial.png)（630×246 px），均直接对齐《失能机关 2》创意工坊描述栏宽度。
->
-> `description.schinese.json` 与 `description.english.txt` 已同步写入以下 jsDelivr 直链：
-> - **特性总览图（jsDelivr 首选）**：`https://cdn.jsdelivr.net/gh/lzzd555/Dead-Mans-Switch-Electronic-Warfare@main/docs/steam/feature-overview.png`
-> - **外观兼容图（jsDelivr 首选）**：`https://cdn.jsdelivr.net/gh/lzzd555/Dead-Mans-Switch-Electronic-Warfare@main/docs/steam/compat-facial.png`
-> - **GitHub Raw 备用直链**：`https://raw.githubusercontent.com/lzzd555/Dead-Mans-Switch-Electronic-Warfare/main/docs/steam/<文件名>.png`
+[简体中文](#简体中文)　·　[English](#english)　·　[变更说明](./changelog.txt)　·　[文件与图床清单](./README.md)
+
+> 本页预览工坊中英文介绍。图片使用仓库内的相对路径，前置和加载顺序按 About.xml 生成。
 
 ---
 
-## 一、简体中文创意工坊预览
+## 简体中文
 
-重型机兵赢得了战斗，却往往先压垮殖民地的补给线——合金、燃料、零件与带宽在一次次出击中消耗殆尽。
+**失能机关 - 电子战**
 
-因此，奈良重工 MG 线转向了另一条路：与其用绝对火力硬碰硬，不如用电子战与特种渗透，在开火之前就瓦解敌军的防线。
+**《失能机关 - 电子战》** 为《失能机关》加入战术无人机、单兵电子战装备和特种合成人 MG-KM「幽灵」。派出无人机侦察，扰乱敌方火力，或者让一名披着战术隐身斗篷的队员潜入敌后，带着档案和伤员一起撤离。
 
-# 简介
+**仅支持 RimWorld 1.7。支持简体中文和英文。**
 
-面向[失能机关 2 - The Dead Man's Switch II](https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478) 的电子战与特种渗透扩展。模组新增了可部署的战术无人机腰带、单兵电子战配件、特种渗透合成人 **MG-KM「幽灵」**、战术隐身斗篷、封存科技分支与生物合成脑——让你以更少代价掌控战场节奏，用非对称手段撕开重装防线。
+### 1.2.0 · 幽灵行动
 
-# 前置需求
+![新叙述者「幽灵」与新增敌方据点](./ghost-operations.png)
 
-- [Harmony](https://steamcommunity.com/workshop/filedetails/?id=2009463077)
-- 生物技术 DLC（Biotech）
-- [失能机关 2 - The Dead Man's Switch II](https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478)
+*「我在截获的值班记录里看到了自己的机型编号。殖民舰队当年下令见即上报，如今只剩几台巡逻机兵守着这座哨站——去把值班室里的东西拿走。」*
+**MG-KM「幽灵」**　截听哨站发现信
+
+选择**幽灵担任叙述者**，可以更频繁地收到敌方据点情报。她会在电子战、失能机关本体和古代机兵的发现信末尾附上一句短评，任务页只保留行动简报。保留原来的叙述者也能发现新据点。
+
+**新增十种敌方据点。** 发现后自动接取任务，出发前就能查看距离、守军规模和剩余时间。普通殖民者也能潜入。拿到想要的东西就能撤离，无需清场，错过期限也没有惩罚。
+
+中高级据点的守军会循着枪声搜查，发现入侵者后会呼叫增援。周界扫描器能察觉隐身单位的踪迹，引来巡逻队。脱离交战并避开视线，警戒会逐级消退，剩余时间显示在右侧警报栏。想进入核心库，记得保护好尚未骇入的授权终端，毁掉一座就会让库门永久锁闭。遇到反隐锚场，先在场外骇入对应的配电柜。
+
+### 如何获得幽灵
+
+选择幽灵担任叙述者只会建立情报联系。要让她加入殖民地，先完成「生物机械工程」，再解读回收的 MG 技术档案。主档案提供 250 点管制知识，副卷提供 100 点。「幽灵」特勤计划需要 750 点，研究完成后可培育幽灵并制造战术隐身斗篷。
+
+**幽灵可以独立行动，也可以指挥其他机兵。** 她能独自组建远行队，用战术长跳越过掩体，骇开敌方门锁，再开启主动光学迷彩背走伤员。「系统过载」能眩晕敌方机兵，或让敌人的高级义体短暂失灵。即使交给御械师监管，她也会保持觉醒。长期穿戴斗篷可以积累「电子战术协同」。
+
+#### 战术无人机与单兵装备
+
+![无人机腰带、电子战配件与幽灵的能力](./feature-overview.png)
+
+- **压制火力**　频谱阻塞削弱射手，伺服锁死减缓冲锋。电子惊惧在落点释放一次脉冲，诱饵吸引敌人集火，火控协同提高友军射击效率。
+- **调动无人机**　悬停期间可重新指定位置。机械体会在解除征召、空闲时寻找信标无人机补充腰带，也可以右键手动装填。
+- **突破防线**　贴身使用伺服熔断器或逻辑狂暴器，瘫痪机兵或让它攻击周围单位。远处可用光学弱点标记枪协助集火，或用炮塔接管发射器永久夺取敌方自动炮塔。
+- **协调机群**　机械指挥同步手环戴在左手，让不同御械师的机兵都能在佩戴者附近接受命令。
+
+**研究顺序很重要。** 初期无人机只影响机械体，部分干扰效果也会波及友军。研究「协同式识别」可过滤友方，并解锁火控协同和诱饵腰带。「脑机科技」将无人机效果扩展至有机单位，还能解锁生物合成脑、认知干涉模块和认知干涉植入体。生物合成脑可增强意识和御械带宽，赋予「系统过载」，但需要处理周期性排异。
+
+#### 怎样把东西悄悄带走？
+
+战术隐身斗篷在征召后逐渐完成光学重构。穿门、瞄准、骇入、救援背人和部署无人机都能保持隐身。开火或敌人靠得太近会让你现形。
+
+给机械体安装**认知干涉模块**，或给人类植入**认知干涉植入体**。配合斗篷，穿戴者可在电子战据点内静默开箱、拾取物资。撤退前别忘了检查负重。
+
+#### 「弃子」开局 · 需要 Odyssey DLC
+
+突袭失败，只剩一名重伤的幸存者。机库里的封存舱还通着电，旁边的穿梭机却没油了。骇开封存舱唤醒幽灵，找够这趟飞行的燃料，把伤员送进机舱，再让幽灵登机驾驶。探索常规据点无需奥德赛。
+
+### 外观与兼容
+
+![幽灵的基础外观、美化与面部表情兼容](./compat-facial.png)
+
+- **合成人形面部表情（SynFA）**　幽灵有独立的四向紫发、非对称发卡和动态眉形。启用「文化」DLC 后，解除征召并右键梳妆台。幽灵可自由选择八款合成人通用发型，其他支持换发的合成人也能选 Ghost。染发消耗一份染料，发卡和机械控制器保留原色。
+- **合成人形美化（NARTex）**　可单独使用，提供幽灵专属四向头图和侧脸图标，也可与 SynFA 同时启用。
+- **Combat Extended**　内置护甲、射程和幽灵战斗属性适配。启用 CE 时沿用其拾取菜单和容量限制。未启用 CE 时，幽灵也能在基地按数量拾取物资。
+- **其他联动**　幽灵可解密封存数据匣。安装 [Synthriada](https://steamcommunity.com/sharedfiles/filedetails/?id=3835512735) 后还可自行安装级联坞。支持 Vehicle Framework 和机动龙骑兵。
+
+在模组设置中点击「查看更新介绍」回顾各版本改动。
+
+**必需**
+- [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
+- RimWorld - Biotech（DLC）
+- [The Dead Man's Switch](https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478)
 - [The Dead Man's Switch - Synthetic](https://steamcommunity.com/sharedfiles/filedetails/?id=3374615241)
 
-奥德赛 DLC（Odyssey）为可选，启用后解锁新开局剧本**「弃子」**。
-**仅支持环世界 1.7。**
-
-# 内容
-
-![特性总览](./feature-overview.png)
-
-## 战术无人机腰带
-向目标位置投放悬浮无人机（可中途转移位置；机械体闲置时会自动装填）：
-- **火控协同**：为友方机械体提供数据链增益，加快瞄准与射击并提升精度。
-- **频谱阻塞**：压制敌方远程火力集群的观瞄与射速，削弱射击精度。
-- **伺服锁死**：投射谐波干扰场锁滞关节伺服，大幅拖慢近战并压制意识与移动，反冲锋利器。
-- **电子惊惧**：抵达即引爆电磁惊惧脉冲并自毁，驱散范围内的机械体目标。
-- **诱饵无人机**：重甲悬停单位，出厂即内置敌我识别，强制周围敌对目标优先向其集火。
-
-## 单兵电子战配件
-- **伺服熔断器**：贴身注入不可逆的伺服降频病毒，持续削弱目标机械体直至彻底瘫痪倒地（一次性）。
-- **逻辑狂暴器**：贴身覆写目标机械体的敌我协议，令其保持原阵营但无差别狂暴攻击最近目标（一次性）。
-- **光学弱点标记枪**：远距离锁定视线中的任意单位，高亮其结构弱点使其承受大幅增伤。
-- **炮塔接管发射器**：静默覆写并永久接管敌方自动防御塔，可单独唤醒休眠炮塔而不破隐（一次性）。
-- **机械指挥同步手环**：戴于左手且穿戴不遮挡外观，令周围区域内的所有己方机械体跨越所属御械师统一接受指令。
-
-## MG-KM「幽灵」与战术隐身斗篷
-- **天生觉醒的渗透者**：搭载高阶湿件神经计算机与 AI 人格核心，完全脱离御械师指挥链独立行动，同时自身具备御械能力，可直接指挥其他机械体。
-- **渗透与独立作战套件**：胜任殖民地全系工作与远征驾驶（穿梭机、重力飞船、载具等），并自带**主动光学迷彩**、**战术长跳**、**骇入/开锁**（接管密封门与敌方门）、**静默救援**与**系统过载**。
-- **战术隐身斗篷**：征召经短暂重构后常驻光学隐身，并在失败时提供扎实护甲；**通过门与瞄准期间均不会提前破隐（仅在实际开火射击瞬间破隐）**，且**骇入、开锁、救援背人、部署无人机、炮塔接管与系统过载均不破隐**。幽灵长期穿戴还可积累**「电子战术协同」**持续成长。
-
-## 封存科技与生物合成脑
-- **协同式识别**：为无人机搭载友方应答机，解锁火控协同与诱饵腰带，并让减益无人机不再波及己方。
-- **脑机科技**：将全部无人机效果扩展至有机生命，并解锁人用植入体**「生物合成脑」**。
-- **生物合成脑**：以定期仿生排异为代价替换天然大脑，大幅强化意识、降低痛觉与休息消耗、提供更高脑部耐久防护、扩展御械带宽，并授予携带者**「系统过载」**技能。
-
-## 新剧本「弃子」（需 Odyssey DLC）
-- 突袭遗民前进基地的小队全军覆没，只剩一名身受重伤的幸存者被困敌阵。孤注一掷骇开机库封存舱唤醒「幽灵」，在守军眼皮底下潜行搜集燃料与物资，背上伤员驾驶穿梭机逃出生天。
-
-## 兼容性
-- 战斗扩展（Combat Extended）：斗篷护甲与远程配件射程均已按 CE 生态重新标定。
-- [The Dead Man's Switch - Synthetic - [NL]FA Retexture](https://steamcommunity.com/sharedfiles/filedetails/?id=3587353919)：自动为「幽灵」切换专属的四向面部重绘贴图与侧脸图标。
-- [The Dead Man's Switch - Synthetic Facial Animation](https://steamcommunity.com/sharedfiles/filedetails/?id=3845260548)：自动接入动态表情渲染树，并配备「幽灵」专属紫发分层与紫色动态眉贴图。
-- 载具与外骨骼：Mobile Dragoon、Vehicle Framework
-- 语言：简体中文、English
-
-![幽灵外观与动态表情兼容预览](./compat-facial.png)
-
-亲自部署试试吧——在电子战面前，厚重的装甲未必能救得了它们。
-
-# 常见问题
-
-**Q：为什么初期无人机只影响机械体，有时还会波及自己人？**
-A：初代无人机仅识别机械体频段，且减益场默认不分敌我；分别在管制/封存科技中解锁**「协同式识别」**与**「脑机科技」**即可补齐敌我识别与有机单位覆盖。
-
-**Q：穿戴战术隐身斗篷时，哪些操作不会破隐？**
-A：除移动、通过门、原地待命与瞄准（仅在实际开火射击瞬间破隐）外，**骇入作业、幽灵的骇入/开锁、救援背人、腰带部署无人机、炮塔接管发射器**以及**「系统过载」**均为静默动作，不会打断隐身。
-
-**Q：机械体穿戴无人机腰带后怎么补充充能？**
-A：未征召时机械体会自动前往补充信标无人机；也可以选中穿戴者右键信标无人机堆手动装填。
-
-**Q：支持 Combat Extended（CE）吗？**
-A：支持，现已内置 Combat Extended 兼容补丁（涵盖战术隐身斗篷护甲、远程电子战配件/无人机释放射程与「幽灵」种族战斗数据）。
-
-**Q：支持环世界 1.6 或初代 DMS 吗？**
-A：不支持，本模组仅面向 **RimWorld 1.7** 与 **The Dead Man's Switch II** 制作。
+**加载顺序（非必需）**
+- [Fortified Features Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3498575851)
+- [The Dead Man's Switch - Synthetic - [NL]FA Retexture](https://steamcommunity.com/sharedfiles/filedetails/?id=3587353919)
+- [The Dead Man's Switch - Synthetic Facial Animation](https://steamcommunity.com/sharedfiles/filedetails/?id=3845260548)
 
 ---
 
-## 二、English Steam Workshop Preview
+## English
 
-Heavy mechs win battles, yet often bleed a colony dry first — burning through alloy, fuel, components, and bandwidth on every sortie.
+**The Dead Man's Switch - Electronic Warfare**
 
-So Nara Heavy Industries' MG line took a smarter route: win through electronic warfare and infiltration, dismantling enemy formations before a single heavy salvo is fired.
+**Electronic Warfare** adds tactical drones, field equipment and the MG-KM “Ghost” special-ops synthroid to The Dead Man's Switch. Scout with a drone, jam enemy fire or send one cloaked operative behind the lines to bring back the files and a wounded ally.
 
-# Overview
+**RimWorld 1.7 only. Available in English and Simplified Chinese.**
 
-An electronic-warfare and infiltration extension for [The Dead Man's Switch II](https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478). Adds deployable tactical drone belts, handheld EW tools, the **MG-KM "Ghost"** special-ops synthroid, the tactical stealth cloak, sealed technologies, and the biosynthetic brain — giving your colony surgical, low-footprint ways to break fortified mech lines.
+### 1.2.0 · Ghost Operations
 
-# Requirements
+![Ghost storyteller and new enemy sites](./ghost-operations.png)
 
-- [Harmony](https://steamcommunity.com/workshop/filedetails/?id=2009463077)
-- Biotech DLC
-- [The Dead Man's Switch II](https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478)
+*“I spotted my own model number in their watch logs. The fleet ordered every sighting reported, and now only a handful of patrol mechs guard this post—clear out their duty room.”*
+**MG-KM “Ghost”**  /  Listening post report
+
+Choose **Ghost** as your storyteller for more frequent reports. She adds a personal note to discovery letters for Electronic Warfare, The Dead Man’s Switch and Ancient Corps. The quest log keeps the briefing. You can also discover new sites with your current storyteller.
+
+**Ten new enemy installations** can appear on the world map. Each discovery adds a quest with the distance, estimated defenses and time remaining. Ordinary colonists can make the run. Take what you need and leave without clearing the site. There’s no penalty for letting a lead expire.
+
+At mid- and high-tier sites, guards investigate gunfire and call for backup when they spot intruders. Even a cloaked scout can trip a perimeter scanner. Break contact and stay out of sight to bring down the alert level. Watch the timer on the right. Hack every terminal to open a vault. Destroying even one before authorization seals the gate permanently. Where reality anchors block stealth, cut their power at the matching cabinets outside the field.
+
+### Recruiting Ghost
+
+Choosing Ghost as storyteller puts you in radio contact. To grow a Ghost of your own, complete Hybrid Engineering and decode the MG files you bring home. A main archive grants 250 points of restricted knowledge and a supplement grants 100. The 750-point Ghost Special Project unlocks synthroid gestation and the tactical stealth cloak.
+
+**Ghost can work independently or lead other mechs.** She can form a solo caravan, leap over cover, pick enemy locks and carry a casualty out under active camouflage. System Crash stuns hostile mechs or temporarily disables advanced prosthetics. She stays awake even under a mechanitor’s control. Wearing the cloak over time builds Electronic Tactical Synergy.
+
+#### Tactical drones and field equipment
+
+![Tactical drone belts, field equipment and Ghost’s abilities](./feature-overview.png)
+
+- **Control the fight.** Jam enemy shooters or slow a charge with Servo-Lock. Electro-Fear fires a single pulse on arrival. Decoys draw fire while Fire-Control improves friendly aim and rate of fire.
+- **Move your drones.** Redirect hovering drones as the fight shifts. Idle, undrafted mechs fetch beacon drones to reload their belts. Right-click a stack to reload manually.
+- **Break a defensive line.** Get close to disable a mech with a servo fuser or send it berserk. From cover, mark a weak point for concentrated fire or permanently take over an enemy automated turret.
+- **Coordinate multiple squads.** The left-hand sync wristband lets mechs take orders near the wearer, even when they belong to different mechanitors.
+
+**Research matters.** Early drones affect only mechs, and some debuffs can hit friendlies. Cooperative Identification protects allies and unlocks Fire-Control and Decoy belts. Brain-Machine Interface extends drone effects to organic targets and unlocks cognitive interference upgrades and the biosynthetic brain. The brain improves consciousness, adds bandwidth and grants System Crash. Recipients need care for periodic rejection.
+
+#### Getting out unseen
+
+Draft the wearer and let the tactical stealth cloak charge. Moving through doors, aiming, hacking, carrying a casualty and launching drones preserve stealth. Firing or letting a guard get too close reveals you.
+
+Fit a **cognitive interference module** to a mech or an **implant** to a human. With a cloak, either can open supply crates at EW installations and pick up loot without breaking stealth. Check your carrying capacity before heading out.
+
+#### Left Behind · Odyssey DLC
+
+One badly wounded survivor. A powered stasis capsule. An empty shuttle tank. Hack the capsule to wake Ghost, scavenge enough fuel for the flight and get the casualty aboard before Ghost takes the controls. Odyssey is optional for the rest of the mod.
+
+### Appearance and compatibility
+
+![Ghost with default, retextured and animated faces](./compat-facial.png)
+
+- **Synthetic Facial Animation (SynFA).** Ghost has four directional hair sprites, asymmetric clips and animated brows. With Ideology, undraft her and right-click a styling station. She can wear all eight synthroid styles regardless of ideology. Other supported synthroids can wear Ghost’s style too. One unit of dye changes the hair color. The clips and hardware keep their original colors.
+- **Synthetic FA Retexture (NARTex).** Gives Ghost custom head graphics and a profile icon. Works alone or alongside SynFA.
+- **Combat Extended.** Includes adjustments to armor, ranges and Ghost’s combat stats. CE keeps its pickup menu and inventory limits. Without CE, Ghost can still take a chosen quantity of supplies at home.
+- **Other integrations.** Ghost can decrypt sealed data caches and, with [Synthriada](https://steamcommunity.com/sharedfiles/filedetails/?id=3835512735), install a cascade dock on herself. Vehicle Framework and Mobile Dragoon are supported.
+
+Select **View Update Notes** in mod settings for the full change history.
+
+**Required**
+- [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
+- RimWorld - Biotech (DLC)
+- [The Dead Man's Switch](https://steamcommunity.com/sharedfiles/filedetails/?id=3819799478)
 - [The Dead Man's Switch - Synthetic](https://steamcommunity.com/sharedfiles/filedetails/?id=3374615241)
 
-Odyssey DLC is optional and unlocks the **"Left Behind"** starting scenario.
-**RimWorld 1.7 only.**
-
-# Features
-
-![Feature Overview](./feature-overview.png)
-
-## Tactical Drone Belts
-Deploy hovering tactical drones to the battlefield (relocatable mid-flight; mechanoid wearers auto-reload when idle):
-- **Fire-Control**: Links friendly mechanoids into a targeting datalink that sharpens accuracy and firing speed.
-- **Spectrum Jamming**: Blankets enemy fire clusters in wide-spectrum interference to degrade aim and rate of fire.
-- **Servo-Lock**: Projects a harmonic field that seizes joint servos, stalling melee rushes and suppressing movement and consciousness.
-- **Electro-Fear**: Detonates an electromagnetic fear pulse on arrival and destroys itself, scattering mechanoids in brief terror.
-- **Decoy**: Armored hover decoy with built-in IFF that forces nearby hostiles to prioritize attacking it.
-
-## Handheld EW Tools & Relay
-- **Servo Fuser**: Point-blank single-use injector that progressively shuts down a mechanoid until collapse.
-- **Logic Berserker**: Point-blank single-use override that drives a mechanoid indiscriminately berserk with overclocked fire control.
-- **Optical Weakness Marker**: Long-range designator that highlights any unit's weak points, heavily amplifying incoming damage.
-- **Turret Override Emitter**: Single-use silent emitter that permanently hijacks hostile automated turrets — even waking dormant ones — without breaking stealth.
-- **Mech Command Sync Wristband**: Worn invisibly on the left hand; extends command reach around the wearer to mechanoids of every mechanitor.
-
-## MG-KM "Ghost" & Tactical Stealth Cloak
-- **Born Awakened**: Built around a wetware neurocomputer and AI persona core, Ghost operates outside the mechanitor chain while carrying its own mechanitor command capability to lead other mechs.
-- **Infiltration & Independent Ops**: Handles all colony work, caravans, shuttles, gravships, and vehicles, equipped with **Active Camouflage**, **Tactical Longjump**, **Hack/Lockpick**, **Silent Rescue Carry**, and **System Crash**.
-- **Tactical Stealth Cloak**: Reconstitutes permanent optical stealth while drafted and still backs you up with solid armor; **passing through doors and aiming do not break stealth (cloak drops only when firing)**, and **hacking, lockpicking, rescue carry, drone launches, turret overrides, and System Crash never break cloak**. Long wear by Ghost builds **Electronic Tactical Synergy**.
-
-## Sealed Tech & Biosynthetic Brain
-- **Cooperative Identification**: Fits drones with friendly transponders, unlocking fire-control and decoy belts while keeping debuffs off your own side.
-- **Brain-Machine Interface**: Extends every drone effect to organic creatures and unlocks the **Biosynthetic Brain**.
-- **Biosynthetic Brain**: Replaces the natural brain at the cost of periodic synthetic rejection — elevating consciousness, blunting pain, cutting rest drain, reinforcing brain durability, expanding mechanitor bandwidth, and granting **System Crash**.
-
-## Scenario: Left Behind (Requires Odyssey DLC)
-- A raid on a remnant forward base ends in a wipeout, leaving one gravely wounded survivor trapped behind enemy lines. Gamble everything on hacking open the hangar stasis capsule to wake the "Ghost" inside, scavenge fuel and supplies in stealth, carry the survivor aboard the shuttle, and escape.
-
-## Compatibility
-- Combat Extended: Cloak armor and ranged EW emitter ranges are calibrated for CE.
-- [The Dead Man's Switch - Synthetic - [NL]FA Retexture](https://steamcommunity.com/sharedfiles/filedetails/?id=3587353919): Automatically switches MG-KM "Ghost" to custom four-direction retextured faces and side-profile icon.
-- [The Dead Man's Switch - Synthetic Facial Animation](https://steamcommunity.com/sharedfiles/filedetails/?id=3845260548): Automatically integrates Ghost into the animated facial rig with custom purple layered hair and dynamic purple eyebrows.
-- Vehicles & Exosuits: Mobile Dragoon, Vehicle Framework
-- Languages: English, Simplified Chinese
-
-![Ghost Facial Retexture & Animation Compatibility](./compat-facial.png)
-
-Field-test them yourself — thick armor won't save an enemy whose systems are already yours.
-
-# FAQ
-
-**Q: Why do early drones only affect mechanoids and sometimes hit my own units?**
-A: First-generation drones only read mechanoid bands and lack friend-or-foe filtering. Research **Cooperative Identification** for IFF and **Brain-Machine Interface** to extend drone fields to organics.
-
-**Q: Which actions do not break the Tactical Stealth Cloak?**
-A: Besides moving, passing through doors, holding position, and aiming (cloak drops only at the moment you actually fire), **hacking work, Ghost's hack/lockpick, rescue carry, drone belt deployments, turret override emitters, and System Crash** are all silent and preserve cloak.
-
-**Q: How do mechanoids reload their drone belts?**
-A: While undrafted and idle, mechanoid wearers automatically fetch beacon drones to reload, or you can right-click a beacon drone stack to reload manually.
-
-**Q: Is this compatible with Combat Extended (CE)?**
-A: Yes — built-in Combat Extended compatibility is now included (covering Tactical Stealth Cloak armor, ranged EW emitter/drone deployment ranges, and MG-KM "Ghost" combat stats).
-
-**Q: Does this support RimWorld 1.6 or the original DMS?**
-A: No. It is built exclusively for **RimWorld 1.7** and **The Dead Man's Switch II**.
+**Load order (optional)**
+- [Fortified Features Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3498575851)
+- [The Dead Man's Switch - Synthetic - [NL]FA Retexture](https://steamcommunity.com/sharedfiles/filedetails/?id=3587353919)
+- [The Dead Man's Switch - Synthetic Facial Animation](https://steamcommunity.com/sharedfiles/filedetails/?id=3845260548)
