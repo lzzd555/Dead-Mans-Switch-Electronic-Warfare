@@ -30,6 +30,12 @@ public sealed class GhostReports : GameComponent
     private static string SiteKey(WorldObject location)
     {
         if (location?.def?.defName == "DMSAC_Garrison") return "DMSAC_GarrisonSite";
+        if (location is EWInstallationSite ewSite && ewSite.MainSitePartDef is { } ewDef
+            && ewDef.defName.StartsWith(EWSiteSchedule.SitePrefix, StringComparison.Ordinal))
+        {
+            string ewKey = ewDef.defName.Substring(EWSiteSchedule.SitePrefix.Length);
+            if (("DMS.EW.Report." + ewKey + ".A").CanTranslate()) return ewKey;
+        }
         if (location is not Site { sitePartsKnown: true } site) return null;
         foreach (var part in site.parts)
         {
@@ -68,21 +74,16 @@ public sealed class GhostReports : GameComponent
                 .FirstOrDefault(k => k != null);
             if (key == null) return;
             var stamp = "\n\n" + Signature;
-            var description = quest.description.RawText ?? "";
-            int existing = description.LastIndexOf(stamp, StringComparison.Ordinal);
-            if (existing < 0)
-            {
-                quest.description = Annotate(quest.description, key);
-                existing = description.Length;
-            }
             if (note.Text.RawText?.Contains(stamp) != true)
-                note.Text += quest.description.RawText.Substring(existing);
+                note.Text = Annotate(note.Text, key);
             return;
         }
 
         // The corps camp can be announced without a Quest or a Site instance.
         var camp = letter.lookTargets?.PrimaryTarget.WorldObject;
-        if (camp?.def?.defName == "DMSAC_Garrison" && camp.ID >= 0 &&
+        if (camp is { ID: >= 0 } && camp is not MapParent { HasMap: true } && camp.def?.defName == "DMSAC_Garrison" &&
+            letter.def != LetterDefOf.NegativeEvent && letter.def != LetterDefOf.ThreatBig &&
+            letter.def != LetterDefOf.ThreatSmall &&
             Current.Game.GetComponent<GhostReports>().reportedCamps.Add(camp.ID))
             note.Text = Annotate(note.Text, "DMSAC_GarrisonSite");
     }

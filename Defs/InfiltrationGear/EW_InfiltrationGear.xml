@@ -22,7 +22,7 @@
       <Plasteel>30</Plasteel>
     </costList>
     <recipeMaker>
-      <researchPrerequisite>DMS_EW_GhostProject</researchPrerequisite>
+      <researchPrerequisite>DMS_EW_BioSignal</researchPrerequisite>
       <skillRequirements><Crafting>8</Crafting></skillRequirements>
     </recipeMaker>
     <comps>
@@ -72,7 +72,7 @@
       <Neutroamine>10</Neutroamine>
     </costList>
     <recipeMaker>
-      <researchPrerequisite>DMS_EW_GhostProject</researchPrerequisite>
+      <researchPrerequisite>DMS_EW_BioSignal</researchPrerequisite>
     </recipeMaker>
   </ThingDef>
 

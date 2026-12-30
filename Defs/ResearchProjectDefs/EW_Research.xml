@@ -53,7 +53,7 @@
 	<ResearchProjectDef>
 		<defName>DMS_EW_BioSignal</defName>
 		<label>Brain-Machine Interface</label>
-		<description>Through neural bioelectric frequency modulation, tactical drone auras now also affect organic creatures such as humans, animals and bionics — buffs on organic friendlies, debuffs on organic hostiles. Also unlocks the biosynthetic brain at the machine printer: a cultivated biosynthetic organ that grants expanded mechanitor bandwidth alongside greatly enhanced consciousness and rest efficiency.\n\nApproved by ███████ and ███, brain-machine interface and its related technologies are designated class II sealed technology. Direct coupling of wide-area emitters to living nervous systems is prohibited under the colonial humanitarian conventions, and existing modulation libraries are to be sealed in fleet archives.</description>
+		<description>Through neural bioelectric frequency modulation, tactical drone auras now also affect organic creatures such as humans, animals and bionics — buffs on organic friendlies, debuffs on organic hostiles. Also unlocks the biosynthetic brain at the machine printer, as well as the cognitive interference module and cognitive interference implant for stealth infiltration.\n\nApproved by ███████ and ███, brain-machine interface and its related technologies are designated class II sealed technology. Direct coupling of wide-area emitters to living nervous systems is prohibited under the colonial humanitarian conventions, and existing modulation libraries are to be sealed in fleet archives.</description>
 		<tab>DMS_ExpeditionalKnowledge</tab>
 		<knowledgeCategory>DMS_Sealed</knowledgeCategory>
 		<knowledgeCost>1000</knowledgeCost>
@@ -65,9 +65,11 @@
 		<researchViewX>5.00</researchViewX>
 		<researchViewY>4.00</researchViewY>
 		<discoveredLetterTitle>Sealed file II: brain-machine interface</discoveredLetterTitle>
-		<discoveredLetterText>Researchers have finished decoding the sealed neural interface modulation protocol.\n\nAll tactical drone auras now extend to humans, animals and other organic units in addition to mechanoids — buffs on organic friendlies, debuffs on organic hostiles. The biosynthetic brain is now craftable at the machine printer.</discoveredLetterText>
+		<discoveredLetterText>Researchers have finished decoding the sealed neural interface modulation protocol.\n\nAll tactical drone auras now extend to humans, animals and other organic units in addition to mechanoids — buffs on organic friendlies, debuffs on organic hostiles. You can now craft the biosynthetic brain, cognitive interference module, and cognitive interference implant.</discoveredLetterText>
 		<descriptionHyperlinks>
 			<ThingDef>DMS_EW_BiosyntheticBrain</ThingDef>
+			<ThingDef>DMS_EW_InterferenceModule</ThingDef>
+			<ThingDef>DMS_EW_InterferenceImplant</ThingDef>
 		</descriptionHyperlinks>
 	</ResearchProjectDef>
 

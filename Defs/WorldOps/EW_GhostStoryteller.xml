@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 	<!-- BaseStoryteller carries the global events. Per-incident tuning follows Cassandra 1.7.5041. Site reports run on the shared game clock. -->
+	<IncidentDef ParentName="GiveQuestBase">
+		<defName>DMS_EW_GiveQuest_UpstreamSite</defName>
+		<label>intercepted site lead</label>
+		<workerClass>DMS.ElectronicWarfare.IncidentWorker_EWSiteQuest</workerClass>
+		<baseChance>0</baseChance>
+	</IncidentDef>
 	<StorytellerDef ParentName="BaseStoryteller">
 		<defName>DMS_EW_GhostStoryteller</defName>
 		<label>MG-KM “Ghost”</label>
-		<description>Ghost listens to military traffic long after the last duty officer has gone home. A repair ticket here, an unsigned manifest there, and suddenly there are coordinates on your map.\n\nShe follows Cassandra Classic’s pace but uncovers nearby installations more often and comments on intercepted leads. She stays on the radio. Selecting her does not add a synthroid to your colony.</description>
+		<description>A lone recon synthroid drifting beyond faction perimeters under a shimmering optical cloak. Watchful and sparing with words, she slips through blind spots and encrypted military traffic to uncover what others leave buried—intercepting, decrypting, pinning the coordinates, dropping them onto a quiet band, and pulling her cloak shut before the wind settles.\n\nOn her frequency, threats and breathing room still arrive in steady, measured waves, except fresh remnant facilities and military outposts keep lighting up on your world map, each discovery letter carrying a brief, sharp note from her on the perimeter. Don’t expect her to step out of the haze and join your ranks—she leaves the intel at the door and vanishes back into the dark.\n\n“They always think a welded door and an encrypted band are enough to stay unseen.”</description>
 		<portraitLarge>UI/Storytellers/EW_Ghost</portraitLarge>
 		<portraitTiny>UI/Storytellers/EW_GhostTiny</portraitTiny>
 		<listOrder>205</listOrder>
@@ -175,6 +181,40 @@
 			<li Class="StorytellerCompProperties_Triggered">
 				<incident>StrangerInBlackJoin</incident>
 				<delayTicks>180</delayTicks>
+			</li>
+			<li Class="DMS.ElectronicWarfare.StorytellerCompProperties_EWSiteQuest">
+				<incident>DMS_EW_GiveQuest_UpstreamSite</incident>
+				<minDaysPassed>8</minDaysPassed>
+				<onDays>14</onDays>
+				<offDays>0</offDays>
+				<minSpacingDays>10</minSpacingDays>
+				<numIncidentsRange>1</numIncidentsRange>
+				<allowedTargetTags>
+					<li>World</li>
+				</allowedTargetTags>
+				<questDefNames>
+					<li>DMS_LegacyInstallationAssault</li>
+					<li>DMS_AirportAssault</li>
+					<li>DMS_ArsenalAssault</li>
+					<li>DMS_PirateAssemblyRaid</li>
+					<li>DMS_FleetNetworkSite</li>
+				</questDefNames>
+			</li>
+			<li Class="DMS.ElectronicWarfare.StorytellerCompProperties_EWSiteQuest" MayRequire="Aoba.DeadManSwitch.AncientCorps">
+				<incident>DMS_EW_GiveQuest_UpstreamSite</incident>
+				<minDaysPassed>10</minDaysPassed>
+				<onDays>18</onDays>
+				<offDays>0</offDays>
+				<minSpacingDays>12</minSpacingDays>
+				<numIncidentsRange>1</numIncidentsRange>
+				<allowedTargetTags>
+					<li>World</li>
+				</allowedTargetTags>
+				<questDefNames>
+					<li>DMSAC_Installation_Field</li>
+					<li>DMSAC_Installation_Logistic</li>
+					<li>DMSAC_Installation_Facility</li>
+				</questDefNames>
 			</li>
 		</comps>
 	</StorytellerDef>

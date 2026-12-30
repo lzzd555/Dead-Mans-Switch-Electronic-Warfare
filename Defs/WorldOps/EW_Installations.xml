@@ -147,4 +147,26 @@
 			<key>vault</key>
 		</genStep>
 	</GenStepDef>
+	<QuestScriptDef>
+		<defName>DMS_EW_InstallationQuest</defName>
+		<rootSelectionWeight>0</rootSelectionWeight>
+		<randomlySelectable>false</randomlySelectable>
+		<isRootSpecial>true</isRootSpecial>
+		<autoAccept>true</autoAccept>
+		<sendAvailableLetter>true</sendAvailableLetter>
+		<questAvailableLetterDef>NeutralEvent</questAvailableLetterDef>
+		<questAvailableLetterTextIsDescription>true</questAvailableLetterTextIsDescription>
+		<defaultChallengeRating>1</defaultChallengeRating>
+		<questNameRules>
+			<rulesStrings>
+				<li>questName->installation</li>
+			</rulesStrings>
+		</questNameRules>
+		<questDescriptionRules>
+			<rulesStrings>
+				<li>questDescription->installation</li>
+			</rulesStrings>
+		</questDescriptionRules>
+		<root Class="DMS.ElectronicWarfare.QuestNode_Root_EWInstallation" />
+	</QuestScriptDef>
 </Defs>

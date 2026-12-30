@@ -3,10 +3,14 @@
 	<DMS.EW.Site.Place>EW 放置地标 · {0}（{1} 点）</DMS.EW.Site.Place>
 	<DMS.EW.Site.NoHome>当前没有可以返回的家园地图。</DMS.EW.Site.NoHome>
 	<DMS.EW.Site.Discovered>发现据点 · {0}</DMS.EW.Site.Discovered>
-	<DMS.EW.Site.Report>截获的通信指向一处先锋残余设施，距 {0} 约 {1} 个世界格。情报将在 {2} 天后失效。守军约 {3} 点，炮塔另计。</DMS.EW.Site.Report>
-	<DMS.EW.Site.AnchorWarning>潜入警告\nA、B、C 三座授权终端各有一座现实稳定锚守护。进入通电的锚场会破除隐身。先在锚场外骇入标有对应终端编号的专用配电柜，确认稳定锚停机后再靠近。每台柜只给一座锚供电。</DMS.EW.Site.AnchorWarning>
-	<DMS.EW.Site.Lock>开启核心库\n按任意顺序骇入全部 {0} 座授权终端，库门就会自动开启。若有终端在授权前被毁，库门将永久锁闭。</DMS.EW.Site.Lock>
-	<DMS.EW.Site.Manifest>可能回收的物资包括{0}。\n\n进入将被视为攻击。可携带已取得的物资自行撤离，无需清剿守军。</DMS.EW.Site.Manifest>
+	<DMS.EW.Site.Report>距 {0} 约 {1} 格发现先锋残余设施，守军约 {3} 点（炮塔另计），情报 {2} 天后失效。进入视为攻击，取得物资后可随时撤离，无需清剿守军。</DMS.EW.Site.Report>
+	<DMS.EW.Site.Lock>核心库需骇入全部 {0} 座授权终端解锁，未授权终端被毁将永久锁闭。</DMS.EW.Site.Lock>
+	<DMS.EW.Site.LockAnchored>核心库需骇入全部 {0} 座授权终端解锁，未授权终端被毁将永久锁闭。各终端受现实稳定锚反隐保护，需先在锚场外骇入对应配电柜断电。</DMS.EW.Site.LockAnchored>
 	<DMS.EW.Site.NoLocation>无法生成据点。请检查地面家园、敌对先锋残余派系、可达地点和奖励候选。</DMS.EW.Site.NoLocation>
-	<DMS.EW.Site.Techprint>技术蓝图</DMS.EW.Site.Techprint>
+	<DMS.EW.Site.QuestName>渗透据点 · {0}</DMS.EW.Site.QuestName>
+	<DMS.EW.Site.RulesHeader>据点机制：</DMS.EW.Site.RulesHeader>
+	<DMS.EW.Site.RulesBase>穿戴战术隐身斗篷并配备认知干涉模块/植入体，可在据点内静默开箱并拾取物资；重型机兵发现敌人前留守哨位。</DMS.EW.Site.RulesBase>
+	<DMS.EW.Site.RulesScanner>场内布有周界扫描器，触发后会引来巡逻队搜查。</DMS.EW.Site.RulesScanner>
+	<DMS.EW.Site.ExpiredLabel>情报失效 · {0}</DMS.EW.Site.ExpiredLabel>
+	<DMS.EW.Site.ExpiredText>{0} 的坐标情报已过期，设施位置已失去追踪。</DMS.EW.Site.ExpiredText>
 </LanguageData>

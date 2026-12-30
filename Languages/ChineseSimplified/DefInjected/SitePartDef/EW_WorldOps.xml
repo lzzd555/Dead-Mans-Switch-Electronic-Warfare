@@ -9,7 +9,7 @@
 	<DMS_EW_Site_dispatch.label>军邮分拣场</DMS_EW_Site_dispatch.label>
 	<DMS_EW_Site_dispatch.description>分拣线将退件与急件分开。取走主邮袋后，是否继续深入由你决定。</DMS_EW_Site_dispatch.description>
 	<DMS_EW_Site_refit.label>合成人返修坞</DMS_EW_Site_refit.label>
-	<DMS_EW_Site_refit.description>返修工位之间的短路有重型机兵驻防。诊断室和验收台共同控制隔离库。</DMS_EW_Site_refit.description>
+	<DMS_EW_Site_refit.description>返修工位之间的通道有重型机兵驻防。诊断室和验收台共同控制隔离库。</DMS_EW_Site_refit.description>
 	<DMS_EW_Site_array.label>阵列监听站</DMS_EW_Site_array.label>
 	<DMS_EW_Site_array.description>收讯室与译码室分守阵列两端。两组终端都要认证才能进入库房。</DMS_EW_Site_array.description>
 	<DMS_EW_Site_range.label>火控校验场</DMS_EW_Site_range.label>

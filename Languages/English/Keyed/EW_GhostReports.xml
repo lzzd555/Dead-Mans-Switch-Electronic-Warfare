@@ -1,62 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <DMS.EW.Report.Signature>MG-KM “Ghost”</DMS.EW.Report.Signature>
-  <DMS.EW.Report.DMS_RepairStationSite.A>“One repair order, two machines. Both faults crossed out. The signature line is still blank.”</DMS.EW.Report.DMS_RepairStationSite.A>
-  <DMS.EW.Report.DMS_RepairStationSite.B>“They were waiting for a mechanic. I doubt they'd turn away a mechanitor with bandwidth to spare.”</DMS.EW.Report.DMS_RepairStationSite.B>
-  <DMS.EW.Report.DMS_OperationBaseSite.A>“Rations in the yard, two blast doors in front of the lift. Now I'm curious what they're eating downstairs.”</DMS.EW.Report.DMS_OperationBaseSite.A>
-  <DMS.EW.Report.DMS_OperationBaseSite.B>“I've split the manifest into what you can carry off and what needs two doors opened first.”</DMS.EW.Report.DMS_OperationBaseSite.B>
-  <DMS.EW.Report.DMS_VaultStationSite.A>“Check the drawer for a keycard before you leave. Even I can't sweet-talk that reader.”</DMS.EW.Report.DMS_VaultStationSite.A>
-  <DMS.EW.Report.DMS_VaultStationSite.B>“All that rock above the vault, and they're still paying to run the lift. Someone intends to come back.”</DMS.EW.Report.DMS_VaultStationSite.B>
-  <DMS.EW.Report.DMS_SiteStationSite.A>“They left in such a hurry they didn't clear the shelves. The new tenants had time to dig in.”</DMS.EW.Report.DMS_SiteStationSite.A>
-  <DMS.EW.Report.DMS_SiteStationSite.B>“If the first hall is empty, I'd put an ear to the next door.”</DMS.EW.Report.DMS_SiteStationSite.B>
-  <DMS.EW.Report.DMS_LaunchSiteSite.A>“The launchers are long gone. Someone is still paying a patrol to guard an empty lot.”</DMS.EW.Report.DMS_LaunchSiteSite.A>
-  <DMS.EW.Report.DMS_LaunchSiteSite.B>“The radar mount isn't on the scrap list. I like to check what the quartermaster missed.”</DMS.EW.Report.DMS_LaunchSiteSite.B>
-  <DMS.EW.Report.DMS_AirportSite.A>“I know that tower frequency. When it speaks, the Cluster Weaver listens.”</DMS.EW.Report.DMS_AirportSite.A>
-  <DMS.EW.Report.DMS_AirportSite.B>“You get to choose where to fight a Cluster Weaver. I'd pick the airfield. It's farther from home.”</DMS.EW.Report.DMS_AirportSite.B>
-  <DMS.EW.Report.DMS_ArsenalSite.A>“I checked twice. The vault opens when a Tarbosaurus flatlines. Expensive lock.”</DMS.EW.Report.DMS_ArsenalSite.A>
-  <DMS.EW.Report.DMS_ArsenalSite.B>“The radar can call in the Tarbosaurus. Convincing it to surrender the access rights is up to you.”</DMS.EW.Report.DMS_ArsenalSite.B>
-  <DMS.EW.Report.DMS_DecoySite.A>“Recognize the distress call? It's yours. It came back with coordinates.”</DMS.EW.Report.DMS_DecoySite.A>
-  <DMS.EW.Report.DMS_DecoySite.B>“That relay is still doing its job. Once the guards are gone, I'd like to borrow its voice.”</DMS.EW.Report.DMS_DecoySite.B>
-  <DMS.EW.Report.DMS_ResidentialSite.A>“Who put a decoy antenna in a residential district? Seeing the Geochelone frequency only makes me more curious.”</DMS.EW.Report.DMS_ResidentialSite.A>
-  <DMS.EW.Report.DMS_ResidentialSite.B>“Pick a clear route for the wounded first. The streets will get crowded once the Geochelone arrives.”</DMS.EW.Report.DMS_ResidentialSite.B>
-  <DMS.EW.Report.DMS_PirateAssemblySite.A>“The pirates got a production line. I'm interested in the unfinished ones still on the racks.”</DMS.EW.Report.DMS_PirateAssemblySite.A>
-  <DMS.EW.Report.DMS_PirateAssemblySite.B>“Keep some bandwidth free. Get there before the pirates lock the authentication and the new machines can come home with you.”</DMS.EW.Report.DMS_PirateAssemblySite.B>
-  <DMS.EW.Report.DMS_SageNodeSite.A>“I found the computer that's been watching you. Today we get to watch it.”</DMS.EW.Report.DMS_SageNodeSite.A>
-  <DMS.EW.Report.DMS_SageNodeSite.B>“That host has a bad habit. Every time you open its files, it sounds the alarm.”</DMS.EW.Report.DMS_SageNodeSite.B>
-  <DMS.EW.Report.DMS_SteleKey_ImpactSite.A>“Quite an impact. I can still hear the key's authentication signal.”</DMS.EW.Report.DMS_SteleKey_ImpactSite.A>
-  <DMS.EW.Report.DMS_SteleKey_ImpactSite.B>“The server in those ruins answered me. If you want the key, keep it alive a little longer.”</DMS.EW.Report.DMS_SteleKey_ImpactSite.B>
-  <DMS.EW.Report.DMS_SteleVault.A>“I've resolved the coordinates. Then I saw the stele's weight and opened the transport manifest again.”</DMS.EW.Report.DMS_SteleVault.A>
-  <DMS.EW.Report.DMS_SteleVault.B>“Leave some room for that stele. I can locate it for you. Someone else will have to carry it.”</DMS.EW.Report.DMS_SteleVault.B>
-  <DMS.EW.Report.DMSAC_Graveyard.A>“The Corps struck them off the rolls. I can still read every serial number on this old roster.”</DMS.EW.Report.DMSAC_Graveyard.A>
-  <DMS.EW.Report.DMSAC_Graveyard.B>“If the parts can get another one walking again... take them.”</DMS.EW.Report.DMSAC_Graveyard.B>
-  <DMS.EW.Report.DMSAC_Garage.A>“The repair crew follows the Corps. By the time you're packed there may be nothing left but oil stains.”</DMS.EW.Report.DMSAC_Garage.A>
-  <DMS.EW.Report.DMSAC_Garage.B>“I like maintenance schedules. One line tells me what's missing. The next tells me where to get it.”</DMS.EW.Report.DMSAC_Garage.B>
-  <DMS.EW.Report.DMSAC_Checkpoint.A>“A checkpoint with charging cables. I'd watch the patrols passing through just as closely as the garrison.”</DMS.EW.Report.DMSAC_Checkpoint.A>
-  <DMS.EW.Report.DMSAC_Checkpoint.B>“I'd wait one more patrol cycle. Those empty charging bays may fill up again.”</DMS.EW.Report.DMSAC_Checkpoint.B>
-  <DMS.EW.Report.DMSAC_LogisticTerminal.A>“Ammunition goes out. Wounded machines come back. The manifest calls them repair stock.”</DMS.EW.Report.DMSAC_LogisticTerminal.A>
-  <DMS.EW.Report.DMSAC_LogisticTerminal.B>“For a moment I thought I'd found a huge warehouse. Then I saw how quickly the stock turns over.”</DMS.EW.Report.DMSAC_LogisticTerminal.B>
-  <DMS.EW.Report.DMSAC_FacilityEnterance.A>“I can confirm the lift goes down. Getting back up depends on the alarm level.”</DMS.EW.Report.DMSAC_FacilityEnterance.A>
-  <DMS.EW.Report.DMSAC_FacilityEnterance.B>“There's military cargo by the shaft. If supplies are all you need, don't press the down button.”</DMS.EW.Report.DMSAC_FacilityEnterance.B>
-  <DMS.EW.Report.DMSAC_GarrisonSite.A>“The map shows a tent. I see a formation ready to move.”</DMS.EW.Report.DMSAC_GarrisonSite.A>
-  <DMS.EW.Report.DMSAC_GarrisonSite.B>“Sending the coordinates now. Find out who they're after before you start anything.”</DMS.EW.Report.DMSAC_GarrisonSite.B>
-  <DMS.EW.Report.relay.A>“They spend all day listening to other people. Their own duty log just turned up in my inbox.”</DMS.EW.Report.relay.A>
-  <DMS.EW.Report.relay.B>“I recognized a model number in that recording. I turned the volume down a little after that.”</DMS.EW.Report.relay.B>
-  <DMS.EW.Report.archives.A>“A file small enough to fit in your pocket, and they spend all day walking around it. I'd like to read it.”</DMS.EW.Report.archives.A>
-  <DMS.EW.Report.archives.B>“A meticulous archivist. They even logged who patrolled the stacks. Saved me some work.”</DMS.EW.Report.archives.B>
-  <DMS.EW.Report.transfer.A>“They shipped the original and the copy separately. Both ended up at the same depot. Sometimes the quartermaster helps us out.”</DMS.EW.Report.transfer.A>
-  <DMS.EW.Report.transfer.B>“The original is enough. As for the copy... I know you're already eyeing the other warehouse.”</DMS.EW.Report.transfer.B>
-  <DMS.EW.Report.dispatch.A>“Addressee unknown. The return address, on the other hand, is perfectly legible.”</DMS.EW.Report.dispatch.A>
-  <DMS.EW.Report.dispatch.B>“The express parcel still needs a signature. Just collect the returns and you might be home in time for dinner.”</DMS.EW.Report.dispatch.B>
-  <DMS.EW.Report.refit.A>“A persona core and a wetware computer. Judging by this list, you may soon meet another one of us.”</DMS.EW.Report.refit.A>
-  <DMS.EW.Report.refit.B>“The service order says fit for reuse. I'd rather know what she'll call herself when she wakes up.”</DMS.EW.Report.refit.B>
-  <DMS.EW.Report.array.A>“The same names are on duty in both sectors. You get to decide which one keeps them busy.”</DMS.EW.Report.array.A>
-  <DMS.EW.Report.array.B>“Sometimes a little noise works better than perfect silence. You get to pick where.”</DMS.EW.Report.array.B>
-  <DMS.EW.Report.range.A>“The range is closed. Apparently nobody told those two Gatekeepers.”</DMS.EW.Report.range.A>
-  <DMS.EW.Report.range.B>“I nearly marked the firing lane as a shortcut. Then I checked the guns at either end.”</DMS.EW.Report.range.B>
-  <DMS.EW.Report.compute.A>“I recognize that batch of wetware computers. On another production line, one of them might have been me.”</DMS.EW.Report.compute.A>
-  <DMS.EW.Report.compute.B>“Transfer order complete. Signature pending. Someone forgot a whole shipment of processing power.”</DMS.EW.Report.compute.B>
-  <DMS.EW.Report.blueprint.A>“The presses have stopped. The approval program still checks signatures. Military paperwork outlives the machinery.”</DMS.EW.Report.blueprint.A>
-  <DMS.EW.Report.blueprint.B>“Every print carries a security seal. How considerate. We won't mistake a proof for the real thing.”</DMS.EW.Report.blueprint.B>
-  <DMS.EW.Report.vault.A>“...Give me a second. I want to check that custodian's name again. Yes. It's a complete archive.”</DMS.EW.Report.vault.A>
-  <DMS.EW.Report.vault.B>“I checked the seal. If you get that casket home, save a copy for me.”</DMS.EW.Report.vault.B>
+  <DMS.EW.Report.DMS_RepairStationSite.A>“Two repaired remnant mechs are clamped inside the bay, waiting behind a security console. I'm not returning them to the fleet—they're yours if you hack the lock.”</DMS.EW.Report.DMS_RepairStationSite.A>
+  <DMS.EW.Report.DMS_RepairStationSite.B>“Bring a mechanitor with spare bandwidth. Those two machines are still waiting on a crew that no longer exists—better they walk out with you than rust on the racks.”</DMS.EW.Report.DMS_RepairStationSite.B>
+  <DMS.EW.Report.DMS_OperationBaseSite.A>“The surface dump is out in the open; the real prize is down the freight lift behind two blast doors. Typical remnant habit—bury anything worth keeping.”</DMS.EW.Report.DMS_OperationBaseSite.A>
+  <DMS.EW.Report.DMS_OperationBaseSite.B>“The yard is easy enough to crack, but reaching the vault below means forcing two blast doors. Grab the surface stock or push all the way down—your call.”</DMS.EW.Report.DMS_OperationBaseSite.B>
+  <DMS.EW.Report.DMS_VaultStationSite.A>“Bring an access keycard before you head out. The lift reader runs a hardware check I can't spoof from the perimeter.”</DMS.EW.Report.DMS_VaultStationSite.A>
+  <DMS.EW.Report.DMS_VaultStationSite.B>“The vault is buried deep, yet the freight lift is still powered. Whatever the remnants left down there for later, the coordinates are yours now.”</DMS.EW.Report.DMS_VaultStationSite.B>
+  <DMS.EW.Report.DMS_SiteStationSite.A>“A half-collapsed pre-war station with supplies still on the shelves and remnants dug into every wing. The moment shots ring out they'll converge—watch your flanks.”</DMS.EW.Report.DMS_SiteStationSite.A>
+  <DMS.EW.Report.DMS_SiteStationSite.B>“This place is all blind corners and linked halls. I've marked the outer coordinates; clear the side rooms before you start hauling crates.”</DMS.EW.Report.DMS_SiteStationSite.B>
+  <DMS.EW.Report.DMS_LaunchSiteSite.A>“The missile launchers are long gone, yet a remnant patrol still guards the crater. Clear them out and strip whatever military salvage they missed.”</DMS.EW.Report.DMS_LaunchSiteSite.A>
+  <DMS.EW.Report.DMS_LaunchSiteSite.B>“Open ground, plenty of cover, and a patrol stuck on a rigid loop. While they're busy guarding a dead site for absent masters, go strip it bare.”</DMS.EW.Report.DMS_LaunchSiteSite.B>
+  <DMS.EW.Report.DMS_AirportSite.A>“The tower radio is tuned to the Cluster Weaver's command band. Wipe the drone garrison and you can lure the carrier here to finish it.”</DMS.EW.Report.DMS_AirportSite.A>
+  <DMS.EW.Report.DMS_AirportSite.B>“Rare chance to pick where you fight a Cluster Weaver. Coordinates are yours—better to dismantle it on a remnant runway than over your own roofs.”</DMS.EW.Report.DMS_AirportSite.B>
+  <DMS.EW.Report.DMS_ArsenalSite.A>“The vault lock is tied to a Tarbosaurus's vitals. Call it in with the pad radar and put it down to open the doors—only old-era fanatics wire a heavy mech as a padlock.”</DMS.EW.Report.DMS_ArsenalSite.A>
+  <DMS.EW.Report.DMS_ArsenalSite.B>“If you want the heavy gear sealed inside, you'll have to go through a Tarbosaurus first. I've marked the lure radar; taking the beast down is your show.”</DMS.EW.Report.DMS_ArsenalSite.B>
+  <DMS.EW.Report.DMS_DecoySite.A>“This remnant relay bounced your falsified distress call, so I traced the return ping. Clear the garrison and you can use its array to bait high-value mechs.”</DMS.EW.Report.DMS_DecoySite.A>
+  <DMS.EW.Report.DMS_DecoySite.B>“The relay's security monitor starts counting down the second you step in. If you want to hijack that transmitter for bait, hit hard and fast.”</DMS.EW.Report.DMS_DecoySite.B>
+  <DMS.EW.Report.DMS_ResidentialSite.A>“Remnants planted a Geochelone lure antenna inside an abandoned residential block. Clear the street garrison before you flip it, or you'll be caught in a crossfire.”</DMS.EW.Report.DMS_ResidentialSite.A>
+  <DMS.EW.Report.DMS_ResidentialSite.B>“Tight streets and cluttered cover—once the Geochelone rolls in, your exits will vanish. Pick your fallback route before you pull that trigger.”</DMS.EW.Report.DMS_ResidentialSite.B>
+  <DMS.EW.Report.DMS_PirateAssemblySite.A>“Pirates seized an old assembly line and haven't even locked the factory auth yet. Rush them before they sound the alarm and you can claim the fresh mechs off the racks.”</DMS.EW.Report.DMS_PirateAssemblySite.A>
+  <DMS.EW.Report.DMS_PirateAssemblySite.B>“Pirates have no business running a military assembly yard, though they're quick on the alarm. Keep spare bandwidth ready, hit fast, and walk off with their stock.”</DMS.EW.Report.DMS_PirateAssemblySite.B>
+  <DMS.EW.Report.DMS_SageNodeSite.A>“Found the SAGE command node coordinating the colony fleet's hunt. I despise these orbital watchdogs—bleed its database dry, then smash it.”</DMS.EW.Report.DMS_SageNodeSite.A>
+  <DMS.EW.Report.DMS_SageNodeSite.B>“That SAGE host can be hacked multiple times for blueprints and sealed caches, but every pull triggers another fire-support alarm. Decide how greedy you feel before you blow it.”</DMS.EW.Report.DMS_SageNodeSite.B>
+  <DMS.EW.Report.DMS_SteleKey_ImpactSite.A>“A falling fleet glyph capsule flattened this remnant post, yet the sealed key is still pinging. Coordinates sent—don't let the remnants haul it back into lockup.”</DMS.EW.Report.DMS_SteleKey_ImpactSite.A>
+  <DMS.EW.Report.DMS_SteleKey_ImpactSite.B>“The glyph is held inside a surviving server in the wreckage. Watch your fire—shatter that server and you walked all that way for nothing.”</DMS.EW.Report.DMS_SteleKey_ImpactSite.B>
+  <DMS.EW.Report.DMS_SteleVault.A>“Vault coordinates decoded. Behind that tungsteel wall sits the stele the fleet tried so hard to bury. Fair warning—it weighs a ton, so bring proper lift capacity.”</DMS.EW.Report.DMS_SteleVault.A>
+  <DMS.EW.Report.DMS_SteleVault.B>“I dug up the stele's exact vault, and the remnant guard won't hand it over politely. I mark the door; hauling that dead weight home is strictly on you.”</DMS.EW.Report.DMS_SteleVault.B>
+  <DMS.EW.Report.DMSAC_Graveyard.A>“The Ancient Corps dumped their decommissioned mechs in an open yard and still posted guards to stop scavengers. If any of those parts can put another machine back on its feet, take them.”</DMS.EW.Report.DMSAC_Graveyard.A>
+  <DMS.EW.Report.DMSAC_Graveyard.B>“The Corps writes damaged mechs off as scrap, though the parts and guard stocks left on site are still valuable. Watch the alarm timer—strip what you need and pull out.”</DMS.EW.Report.DMSAC_Graveyard.B>
+  <DMS.EW.Report.DMSAC_Garage.A>“A mobile Corps field garage packed with frontline spares and mechs up on the lifts. It moves with their task force and won't stay long—hit it early or miss it.”</DMS.EW.Report.DMSAC_Garage.A>
+  <DMS.EW.Report.DMSAC_Garage.B>“A Corps repair unit won't sit still while you gear up. Catch them before they pack out and those spare parts will save you weeks of fabrication.”</DMS.EW.Report.DMSAC_Garage.B>
+  <DMS.EW.Report.DMSAC_Checkpoint.A>“A Corps road checkpoint stocked for passing patrols. Stay sharp—besides the local garrison, another patrol can roll through at any moment.”</DMS.EW.Report.DMSAC_Checkpoint.A>
+  <DMS.EW.Report.DMSAC_Checkpoint.B>“The Corps wired this checkpoint straight into their response net, so reinforcements won't take long. Take the supplies and clear the road before they box you in.”</DMS.EW.Report.DMSAC_Checkpoint.B>
+  <DMS.EW.Report.DMSAC_LogisticTerminal.A>“Ammo goes out, wrecked mechs come back—to the Corps, they're all expendable stock. Turrets and patrols are live; silence the guns before you loot the terminal.”</DMS.EW.Report.DMSAC_LogisticTerminal.A>
+  <DMS.EW.Report.DMSAC_LogisticTerminal.B>“An automated supply hub for Corps company squads. Stock turns over fast, and there's a fresh load sitting there now—just don't overstay the alarm countdown.”</DMS.EW.Report.DMSAC_LogisticTerminal.B>
+  <DMS.EW.Report.DMSAC_FacilityEnterance.A>“Corps supplies are stacked right around the shaft, and the lift drops straight underground. Max out the alarm down there and the elevator seals both ways—you'll have to hack or kill the command core yourself to get back up, because I'm not opening it for you.”</DMS.EW.Report.DMSAC_FacilityEnterance.A>
+  <DMS.EW.Report.DMSAC_FacilityEnterance.B>“If supplies are all you need, strip the surface shaft and walk away. Press that down button into a Corps complex and you'd better be ready to fight your way back up.”</DMS.EW.Report.DMSAC_FacilityEnterance.B>
+  <DMS.EW.Report.DMSAC_GarrisonSite.A>“This isn't some backwater outpost—it's a fully armed Corps strike formation ready to march. I'm putting the warning on your map; hit them first or steer clear.”</DMS.EW.Report.DMSAC_GarrisonSite.A>
+  <DMS.EW.Report.DMSAC_GarrisonSite.B>“A full Corps formation has pitched camp nearby with serious firepower. Unless you're certain you can break them before they deploy, leave this hornets' nest alone.”</DMS.EW.Report.DMSAC_GarrisonSite.B>
+  <DMS.EW.Report.relay.A>“A remnant listening post with restricted fleet files locked in the duty room. They spend all day eavesdropping and never noticed me mapping their patrols—go take them.”</DMS.EW.Report.relay.A>
+  <DMS.EW.Report.relay.B>“I spotted my own model number in their watch logs. The fleet ordered every sighting reported, and now only a handful of patrol mechs guard this post—clear out their duty room.”</DMS.EW.Report.relay.B>
+  <DMS.EW.Report.archives.A>“Restricted military files sit behind layered galleries while patrol mechs walk the same rigid loops. Don't pick a fight—slip through the blind spots, grab the stock, and get out.”</DMS.EW.Report.archives.A>
+  <DMS.EW.Report.archives.B>“The remnants built all these corridors just to hide what they locked away. I've pinned the coordinates; getting past the patrols to read it is up to you.”</DMS.EW.Report.archives.B>
+  <DMS.EW.Report.transfer.A>“Two warehouses flank a loading yard covered by machine guns, splitting the core stock into two lots. You can extract with one—crossing that kill zone for the second is your gamble.”</DMS.EW.Report.transfer.A>
+  <DMS.EW.Report.transfer.B>“The loading yard is a straight machine-gun kill zone—don't walk down the middle. Flank for the main depot first, and hit the second only if you have room to spare.”</DMS.EW.Report.transfer.B>
+  <DMS.EW.Report.dispatch.A>“This remnant mail depot splits returns from priority cargo. Grab the main bag in the outer return area for a quick exit; push deeper only if you're ready to fight for the sealed consignment.”</DMS.EW.Report.dispatch.A>
+  <DMS.EW.Report.dispatch.B>“The fleet that sent it is long gone, yet the sorting line still locks priority parcels in the back. Grab the main bag and leave, or force the inner bay—your choice.”</DMS.EW.Report.dispatch.B>
+  <DMS.EW.Report.refit.A>“The isolation vault holds a persona core, wetware neurocomputers, and synthroid prosthetics—hack both the diagnostics and acceptance terminals to open it. Don't leave parts of my kind locked in remnant hands.”</DMS.EW.Report.refit.A>
+  <DMS.EW.Report.refit.B>“Heavy mechs guard the crossings between service bays, so a frontal fight is a waste. Slip past them, hack both terminals, and get those cores out of cold storage.”</DMS.EW.Report.refit.B>
+  <DMS.EW.Report.array.A>“The receiver and decoder terminals sit at opposite ends of the array, and both are needed to unlock the vault. Their patrols are stretched thin—pull them to one side instead of kicking in the door.”</DMS.EW.Report.array.A>
+  <DMS.EW.Report.array.B>“Stations like this hate fighting on two fronts. I've sent the coordinates—which terminal you hit first and how you draw the guards off is up to you.”</DMS.EW.Report.array.B>
+  <DMS.EW.Report.range.A>“Don't treat the central firing lane as a shortcut—heavy guns at both ends are still live. Work the flanks, hack the ranging, observation, and calibration terminals, and take the fire-control stock.”</DMS.EW.Report.range.A>
+  <DMS.EW.Report.range.B>“I nearly stepped into that firing lane myself before spotting the cannons at both ends. Don't let any of the three terminals get destroyed, or the vault seals shut for good.”</DMS.EW.Report.range.B>
+  <DMS.EW.Report.compute.A>“A Nara Heavy Industries computing center with wetware neurocomputers and persona cores locked in the core room. On another line, one of those racks could have been me—get them out.”</DMS.EW.Report.compute.A>
+  <DMS.EW.Report.compute.B>“All three auth terminals sit under anti-stealth anchors—walk straight in under a cloak and you'll light right up. Cut their power boxes from outside the field first, then hack them clean.”</DMS.EW.Report.compute.B>
+  <DMS.EW.Report.blueprint.A>“The lines are dead, yet remnant sign-off locks and heavy turrets still guard the techprints. They'd rather let those blueprints rot in a vault than lose control—so I'm pointing you straight at them.”</DMS.EW.Report.blueprint.A>
+  <DMS.EW.Report.blueprint.B>“Heavy sentries and turrets lock down every main corridor—pushing straight in is suicide. Bypass the choke points, clear the auth terminals, and those ordnance techprints are worth every step.”</DMS.EW.Report.blueprint.B>
+  <DMS.EW.Report.vault.A>“I verified it three times—this is a top-tier vanguard archive holding a complete sealed casket. The fleet tried to bury these files forever; today you get to pry the lid off.”</DMS.EW.Report.vault.A>
+  <DMS.EW.Report.vault.B>“Three terminals, anti-stealth anchors, and heavy guards—destroy a single terminal before it's hacked and the vault locks forever. This is the deepest secret I can hand you; whether you walk out with it is on you.”</DMS.EW.Report.vault.B>
 </LanguageData>

@@ -5,6 +5,7 @@ using DMS.ElectronicWarfare.Scenario;
 using LudeonTK;
 using RimWorld;
 using RimWorld.Planet;
+using RimWorld.QuestGen;
 using Verse;
 
 namespace DMS.ElectronicWarfare;
@@ -14,6 +15,7 @@ public sealed class EWSiteSchedule : GameComponent
 {
     public const string StorytellerName = "DMS_EW_GhostStoryteller";
     public const string SitePrefix = "DMS_EW_Site_";
+    public const string QuestScriptName = "DMS_EW_InstallationQuest";
 
     // Probabilities mirror Tools/SimulateGhostStoryteller.py; site troop strength
     // is fixed by the map generator and never fed back into this curve.
@@ -174,28 +176,62 @@ public sealed class EWSiteSchedule : GameComponent
             installation.supplies = EWStock.Prepare(key, plan);
 
             int days = GhostMode ? Rand.RangeInclusive(15, 25) : Rand.RangeInclusive(12, 20);
-            installation.GetComponent<TimeoutComp>().StartTimeout(days * GenDate.TicksPerDay);
             installation.debugPlaced = debugPlacement;
-            Find.WorldObjects.Add(installation);
-            // Forced discoveries send the same letter without advancing the natural schedule.
-            if (forced == null)
+            var body = DiscoveryReport(def, plan, home.Parent.LabelCap, distance, days);
+            var questDef = DefDatabase<QuestScriptDef>.GetNamedSilentFail(QuestScriptName);
+            if (questDef != null)
             {
-                int now = Find.TickManager.TicksGame;
-                if (key == "vault")
-                    vaultAfter = now + 90 * GenDate.TicksPerDay;
-                if (key == "refit")
-                    offeredRefit = true;
-                lastHome = home.uniqueID;
-                discoveries++;
-                previous = key;
-                withoutArchive = tier <= 1 ? 0 : withoutArchive + 1;
-                nextTick = now + Interval();
+                var slate = new Slate();
+                slate.Set("points", (float)Points[tier]);
+                slate.Set("site", installation);
+                slate.Set("siteFaction", faction);
+                slate.Set("timeoutTicks", days * GenDate.TicksPerDay);
+                slate.Set("challengeRating", tier <= 1 ? 1 : tier <= 4 ? 2 : 3);
+                slate.Set("expiredLabel", (string)"DMS.EW.Site.ExpiredLabel".Translate(def.LabelCap));
+                slate.Set("expiredText", (string)"DMS.EW.Site.ExpiredText".Translate(def.LabelCap));
+                Quest quest = QuestGen.Generate(questDef, slate);
+                quest.name = "DMS.EW.Site.QuestName".Translate(def.LabelCap);
+                quest.description = body;
+                Find.QuestManager.Add(quest);
+                // Forced discoveries send the same letter without advancing the natural schedule.
+                if (forced == null)
+                {
+                    int now = Find.TickManager.TicksGame;
+                    if (key == "vault")
+                        vaultAfter = now + 90 * GenDate.TicksPerDay;
+                    if (key == "refit")
+                        offeredRefit = true;
+                    lastHome = home.uniqueID;
+                    discoveries++;
+                    previous = key;
+                    withoutArchive = tier <= 1 ? 0 : withoutArchive + 1;
+                    nextTick = now + Interval();
+                }
+                QuestUtility.SendLetterQuestAvailable(quest);
             }
-            TaggedString label = "DMS.EW.Site.Discovered".Translate(def.LabelCap);
-            var body = DiscoveryReport(plan, home.Parent.LabelCap, distance, days, installation.coreLoot);
-            if (GhostMode)
-                body = GhostReports.Annotate(body, key);
-            Find.LetterStack.ReceiveLetter(label, body, LetterDefOf.NeutralEvent, installation);
+            else
+            {
+                if (GhostMode)
+                    body = GhostReports.Annotate(body, key);
+                installation.GetComponent<TimeoutComp>().StartTimeout(days * GenDate.TicksPerDay);
+                Find.WorldObjects.Add(installation);
+                // Forced discoveries send the same letter without advancing the natural schedule.
+                if (forced == null)
+                {
+                    int now = Find.TickManager.TicksGame;
+                    if (key == "vault")
+                        vaultAfter = now + 90 * GenDate.TicksPerDay;
+                    if (key == "refit")
+                        offeredRefit = true;
+                    lastHome = home.uniqueID;
+                    discoveries++;
+                    previous = key;
+                    withoutArchive = tier <= 1 ? 0 : withoutArchive + 1;
+                    nextTick = now + Interval();
+                }
+                TaggedString label = "DMS.EW.Site.Discovered".Translate(def.LabelCap);
+                Find.LetterStack.ReceiveLetter(label, body, LetterDefOf.NeutralEvent, installation);
+            }
             if (Prefs.DevMode)
                 Log.Message($"[DMS-EW] Site {key} near {home.uniqueID}, threat={threat}, distance={distance}, {days}d, forced={forced != null}");
             return true;
@@ -203,27 +239,27 @@ public sealed class EWSiteSchedule : GameComponent
         return false;
     }
 
-    private static TaggedString DiscoveryReport(EWLayoutDef plan, TaggedString origin, int distance, int days,
-        IEnumerable<Thing> loot)
+    private static TaggedString DiscoveryReport(SitePartDef def, EWLayoutDef plan, TaggedString origin, int distance, int days)
     {
-        TaggedString body = "DMS.EW.Site.Report".Translate(origin, distance, days, plan.points);
-        if (!plan.realityAnchors.NullOrEmpty())
-            body += "\n\n" + "DMS.EW.Site.AnchorWarning".Translate();
+        var sections = new List<string>();
+        if (!def.description.NullOrEmpty())
+            sections.Add(def.description);
+        sections.Add("DMS.EW.Site.Report".Translate(origin, distance, days, plan.points));
+        var rules = new List<string>
+        {
+            "DMS.EW.Site.RulesHeader".Translate(),
+            "- " + "DMS.EW.Site.RulesBase".Translate()
+        };
+        if (!plan.scanners.NullOrEmpty())
+            rules.Add("- " + "DMS.EW.Site.RulesScanner".Translate());
         int terminals = EWLayoutDef.Parse(plan.terminals).Count();
         if (terminals > 0)
-            body += "\n\n" + "DMS.EW.Site.Lock".Translate(terminals);
-        return body + "\n\n" + "DMS.EW.Site.Manifest".Translate(Manifest(loot));
-    }
-
-    // Use the real roll, including substitutions, but hide the technology in a
-    // named casket and the identity of individual research projects.
-    private static string Manifest(IEnumerable<Thing> loot)
-    {
-        return loot.GroupBy(item => item.def.defName.StartsWith("Techprint_", StringComparison.Ordinal)
-                ? "DMS.EW.Site.Techprint".Translate().Resolve()
-                : item.def.label)
-            .Select(group => group.Key + " × " + group.Sum(item => item.stackCount))
-            .ToCommaList();
+        {
+            string key = !plan.realityAnchors.NullOrEmpty() ? "DMS.EW.Site.LockAnchored" : "DMS.EW.Site.Lock";
+            rules.Add("- " + key.Translate(terminals));
+        }
+        sections.Add(string.Join("\n", rules));
+        return string.Join("\n\n", sections);
     }
 
     private static bool IsTop(string key) => key == "compute" || key == "blueprint" || key == "vault";

@@ -9,9 +9,9 @@
 
 	<!-- 2026-12-04 用户定稿：脑机科技（原「生物信号识别」改名），前置改为幽灵特务计划 + 基础战术无人机，新增生物合成脑。 -->
 	<DMS_EW_BioSignal.label>脑机科技</DMS_EW_BioSignal.label>
-	<DMS_EW_BioSignal.description>通过神经电信号频段调制，使战术无人机光环对人类、动物与仿生体等有机生物同样生效——减益作用于有机敌军，增益作用于有机友军；并在机械打印机解锁生物合成脑。\n\n经 ███████ 及 ███ 之审批，将脑机科技及相关技术列为II级封存技术，依据殖民人道公约禁止将广域辐射源直接耦合至活体神经系统，现有调制频段库一律封存于舰队档案。</DMS_EW_BioSignal.description>
+	<DMS_EW_BioSignal.description>通过神经电信号频段调制，使战术无人机光环对人类、动物与仿生体等有机生物同样生效——减益作用于有机敌军，增益作用于有机友军；并解锁生物合成脑、认知干涉模块与认知干涉植入体。\n\n经 ███████ 及 ███ 之审批，将脑机科技及相关技术列为II级封存技术，依据殖民人道公约禁止将广域辐射源直接耦合至活体神经系统，现有调制频段库一律封存于舰队档案。</DMS_EW_BioSignal.description>
 	<DMS_EW_BioSignal.discoveredLetterTitle>封存档案 II：脑机科技</DMS_EW_BioSignal.discoveredLetterTitle>
-	<DMS_EW_BioSignal.discoveredLetterText>研究员已完成了封存的神经接口调制协议解译。\n\n所有战术无人机光环现已扩展至对人类、动物及其他有机生物生效——减益作用于有机敌军，增益作用于有机友军。现在可以在机械打印机制作生物合成脑。</DMS_EW_BioSignal.discoveredLetterText>
+	<DMS_EW_BioSignal.discoveredLetterText>研究员已完成了封存的神经接口调制协议解译。\n\n所有战术无人机光环现已扩展至对人类、动物及其他有机生物生效——减益作用于有机敌军，增益作用于有机友军。现在可以制作生物合成脑、认知干涉模块与认知干涉植入体。</DMS_EW_BioSignal.discoveredLetterText>
 
 	<!-- 2026-12-04 用户定稿：协同式识别去括号注记，由封存 II 移入管制。 -->
 	<DMS_EW_CooperativeIFF.label>协同式识别</DMS_EW_CooperativeIFF.label>
