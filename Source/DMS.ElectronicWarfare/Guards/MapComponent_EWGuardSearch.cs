@@ -106,7 +106,8 @@ public sealed class EWGuardSearchZone : IExposable
     {
         // A perimeter search in progress takes priority. A camera reports a
         // fixed stretch of its lane, never a pawn or its actual location.
-        if (center.IsValid) return;
+        var alarm = MapComponent_EWAlarm.For(owner.map);
+        if (alarm == null && center.IsValid) return;
         var device = scanner.parent;
         var props = scanner.Props;
         center = device.Position;
@@ -121,6 +122,12 @@ public sealed class EWGuardSearchZone : IExposable
                 if (!next.InBounds(owner.map) || !next.CanBeSeenOverFast(owner.map)) break;
                 if (next.Walkable(owner.map)) center = next;
             }
+        }
+        if (alarm != null)
+        {
+            alarm.Sighting(center, camera: true);
+            center = IntVec3.Invalid;
+            return;
         }
         releaseAt = now + Rand.RangeInclusive(900, 1500);
         Dispatch(owner, device, now);
@@ -150,6 +157,8 @@ public sealed class EWGuardSearchZone : IExposable
         devices.RemoveAll(d => d?.Map != map || !d.Spawned || d.Faction == null || d.Faction.IsPlayer);
         responders.RemoveAll(p => !Eligible(p, map, now));
 
+        var alarm = MapComponent_EWAlarm.For(map);
+        if (alarm != null && responders.Count > 0) responders.Clear();
         int current = devices.FindIndex(d => d.thingIDNumber == lastScanner);
         int start = current < 0 ? 0 : now < rotateAt ? current : current + 1;
         for (int i = 0; i < devices.Count; i++)
@@ -158,7 +167,7 @@ public sealed class EWGuardSearchZone : IExposable
             var comp = scanner.TryGetComp<CompPerimeterScanner>();
             if (comp == null || !(bool)Triggered.GetValue(comp) || comp.PowerTraderComp?.PowerOn == false) continue;
             // 连续触发时轮换检查，不能让同一盏灯永久垄断调查队。
-            if (scanner.thingIDNumber != lastScanner || now >= rotateAt)
+            if (!center.IsValid || scanner.thingIDNumber != lastScanner || now >= rotateAt)
             {
                 if (scanner.thingIDNumber != lastScanner)
                     foreach (var pawn in responders) EWGuardAI.InterruptMovement(pawn);
@@ -166,6 +175,11 @@ public sealed class EWGuardSearchZone : IExposable
                 center = scanner.Position;
                 radius = comp.Props.range;
                 rotateAt = now + SweepTicks;
+            }
+            if (alarm != null)
+            {
+                alarm.Scan(scanner.Position);
+                return;
             }
             releaseAt = 0;
             if (!dispatched && now >= nextAttempt)

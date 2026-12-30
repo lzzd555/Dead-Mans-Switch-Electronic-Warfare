@@ -101,13 +101,16 @@ public sealed class EWGuardState : IExposable
         sharingSince = -1;
     }
 
+    internal bool HoldingPost(Pawn pawn, LordJob_EWGuard squad) =>
+        squad.stationary && MapComponent_EWAlarm.For(pawn.Map)?.Assigned(pawn) != true;
+
     internal bool CanSee(Pawn pawn, Thing target, LordJob_EWGuard squad, int now)
     {
         if (target == null || !target.Spawned || target.Map != pawn.Map || target.Destroyed) return false;
         if (target is Pawn victim && (victim.Dead || victim.Downed || victim.IsPsychologicallyInvisible())) return false;
         if (target is not EWDecoyBeacon && !pawn.HostileTo(target)) return false;
         var limit = squad.stationary ? Leash(pawn) : 38;
-        var origin = squad.stationary ? post : Engaged(now) ? pursuitOrigin : pawn.Position;
+        var origin = HoldingPost(pawn, squad) ? post : Engaged(now) ? pursuitOrigin : pawn.Position;
         if (!pawn.Position.InHorDistOf(origin, limit)
             || !target.Position.InHorDistOf(origin, limit)
             || !pawn.Position.InHorDistOf(target.Position, Engaged(now) ? limit : limit - 10)) return false;
@@ -118,6 +121,8 @@ public sealed class EWGuardState : IExposable
     {
         if (!Engaged(now)) pursuitOrigin = pawn.Position;
         lastSeen = target.Position;
+        if (target is Pawn or EWDecoyBeacon or Building_Turret)
+            MapComponent_EWAlarm.For(pawn.Map)?.Sighting(lastSeen);
         pursueUntil = now + (squad.stationary && Ultra(pawn) ? 900 : 600);
         watchCell = IntVec3.Invalid;
         watchUntil = 0;
@@ -149,12 +154,16 @@ public sealed class EWGuardState : IExposable
     {
         if (Engaged(now))
         {
-            IntVec3 origin = squad.stationary ? post : pursuitOrigin;
+            IntVec3 origin = HoldingPost(pawn, squad) ? post : pursuitOrigin;
             int limit = squad.stationary ? Leash(pawn) : 38;
             if (pawn.Position.InHorDistOf(origin, limit))
                 return Search(pawn, lastSeen, 4, now, origin, limit);
         }
         lastSeen = IntVec3.Invalid;
+
+        var alarm = MapComponent_EWAlarm.For(pawn.Map);
+        if (alarm != null && alarm.TryGetArea(pawn, out var incident, out int extent))
+            return Search(pawn, incident, extent, now, IntVec3.Invalid, 0);
 
         if (squad.stationary)
             return WatchPost(pawn, now);
@@ -306,7 +315,7 @@ public sealed class JobGiver_EWGuard : JobGiver_AIDefendPoint
             || pawn.Faction == null || pawn.Faction.IsPlayer || pawn.Downed || pawn.InMentalState) return null;
         var state = squad.StateFor(pawn);
         int now = GenTicks.TicksGame;
-        pawn.mindState.duty.focus = squad.stationary ? state.post : pawn.Position;
+        pawn.mindState.duty.focus = state.HoldingPost(pawn, squad) ? state.post : pawn.Position;
         var job = base.TryGiveJob(pawn);
         var target = pawn.mindState.enemyTarget;
         if (job != null && state.CanSee(pawn, target, squad, now))

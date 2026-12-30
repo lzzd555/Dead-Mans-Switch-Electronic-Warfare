@@ -26,7 +26,11 @@ public sealed class QuestNode_Root_EWInstallation : QuestNode
 
         quest.challengeRating = challengeRating;
         if (faction != null)
-            QuestGen_Misc.AddInvolvedFaction(quest, faction);
+        {
+            // 1.7.5041 AddInvolvedFaction calls First() on the new quest's
+            // empty parts list. Register the initial faction part directly.
+            quest.AddPart(new QuestPart_InvolvedFactions { factions = { faction } });
+        }
 
         string siteTag = QuestGen.GenerateNewTargetQuestTag("ewSite");
         QuestUtility.AddQuestTag(site, siteTag);

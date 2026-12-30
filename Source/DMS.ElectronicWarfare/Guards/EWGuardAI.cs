@@ -89,6 +89,7 @@ public sealed partial class LordJob_EWGuard : LordJob
 
     public override void Notify_PawnLost(Pawn pawn, PawnLostCondition condition)
     {
+        EWAlarmEvents.Lost(pawn, condition);
         members.RemoveAll(s => s.id == pawn.thingIDNumber);
         plannedAt = -1;
     }

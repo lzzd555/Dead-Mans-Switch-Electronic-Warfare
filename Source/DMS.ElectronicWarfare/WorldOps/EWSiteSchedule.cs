@@ -25,6 +25,11 @@ public sealed class EWSiteSchedule : GameComponent
         new[] { "refit" }, new[] { "array" }, new[] { "range" },
         new[] { "compute", "blueprint" }, new[] { "vault" }
     };
+    private static int Tier(string key) => Array.FindIndex(Groups, keys => Array.IndexOf(keys, key) >= 0);
+    internal static int ChallengeRating(string key) => Rating(Tier(key));
+    private static int Rating(int tier) => tier <= 1 ? 1 : tier <= 4 ? 2 : 3;
+
+
     private static readonly int[] Points = { 2000, 4000, 7000, 11000, 15000, 20000, 20000 };
     private static readonly int[] Breakpoints = { 500, 1500, 3000, 4500, 6000, 8000, 10000 };
     private static readonly int[,] Curve =
@@ -165,7 +170,7 @@ public sealed class EWSiteSchedule : GameComponent
             if (def == null || worldDef == null)
                 return false;
 
-            int tier = Array.FindIndex(Groups, keys => Array.IndexOf(keys, key) >= 0);
+            int tier = Tier(key);
             var installation = (EWInstallationSite)SiteMaker.MakeSite(def, tile, faction,
                 ifHostileThenMustRemainHostile: false, threatPoints: Points[tier], worldObjectDef: worldDef);
 
@@ -186,7 +191,7 @@ public sealed class EWSiteSchedule : GameComponent
                 slate.Set("site", installation);
                 slate.Set("siteFaction", faction);
                 slate.Set("timeoutTicks", days * GenDate.TicksPerDay);
-                slate.Set("challengeRating", tier <= 1 ? 1 : tier <= 4 ? 2 : 3);
+                slate.Set("challengeRating", Rating(tier));
                 slate.Set("expiredLabel", (string)"DMS.EW.Site.ExpiredLabel".Translate(def.LabelCap));
                 slate.Set("expiredText", (string)"DMS.EW.Site.ExpiredText".Translate(def.LabelCap));
                 Quest quest = QuestGen.Generate(questDef, slate);
@@ -250,6 +255,8 @@ public sealed class EWSiteSchedule : GameComponent
             "DMS.EW.Site.RulesHeader".Translate(),
             "- " + "DMS.EW.Site.RulesBase".Translate()
         };
+        if (ChallengeRating(def.defName.Substring(SitePrefix.Length)) >= 2)
+            rules.Add("- " + "DMS.EW.Site.RulesAlarm".Translate());
         if (!plan.scanners.NullOrEmpty())
             rules.Add("- " + "DMS.EW.Site.RulesScanner".Translate());
         int terminals = EWLayoutDef.Parse(plan.terminals).Count();

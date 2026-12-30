@@ -125,6 +125,14 @@ public sealed class EWVault : MapComponent
             historical: opened);
     }
 
+    internal IEnumerable<IntVec3> DefensePoints()
+    {
+        if (gate.IsValid) yield return gate;
+        if (terminals == null) yield break;
+        foreach (var cell in terminals)
+            if (cell.GetEdifice(map) is Building_EWVaultTerminal) yield return cell;
+    }
+
     internal bool BlocksJump(IntVec3 cell) => gate.IsValid && !opened && bounds.Contains(cell);
 
     internal int TerminalCoveredBy(CompRealityAnchor anchor) => terminals?.FindIndex(anchor.Covers) ?? -1;
@@ -158,6 +166,12 @@ public sealed class Building_EWVaultGate : Building
         map.mapDrawer.MapMeshDirty(Position, MapMeshFlagDefOf.Things, regenAdjacentCells: true, regenAdjacentSections: false);
     }
 
+    public override void PreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
+    {
+        base.PreApplyDamage(ref dinfo, out absorbed);
+        EWAlarmEvents.GateHit(this, dinfo);
+    }
+
     public override void SpawnSetup(Map map, bool respawningAfterLoad)
     {
         base.SpawnSetup(map, respawningAfterLoad);
@@ -181,9 +195,12 @@ public sealed class Building_EWVaultTerminal : Building, IHackable
 
     public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
     {
+        var alarm = EWAlarmEvents.Active(this);
         var vault = Map?.GetComponent<EWVault>();
         var cell = Position;
         base.Destroy(mode);
+        if (Destroyed && mode is DestroyMode.KillFinalize or DestroyMode.KillFinalizeLeavingsOnly or DestroyMode.Deconstruct)
+            alarm?.Vault(cell);
         if (Destroyed) vault?.NotifyTerminal(cell, false);
     }
 

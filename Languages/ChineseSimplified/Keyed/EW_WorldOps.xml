@@ -9,7 +9,8 @@
 	<DMS.EW.Site.NoLocation>无法生成据点。请检查地面家园、敌对先锋残余派系、可达地点和奖励候选。</DMS.EW.Site.NoLocation>
 	<DMS.EW.Site.QuestName>渗透据点 · {0}</DMS.EW.Site.QuestName>
 	<DMS.EW.Site.RulesHeader>据点机制：</DMS.EW.Site.RulesHeader>
-	<DMS.EW.Site.RulesBase>穿戴战术隐身斗篷并配备认知干涉模块/植入体，可在据点内静默开箱并拾取物资；重型机兵发现敌人前留守哨位。</DMS.EW.Site.RulesBase>
+	<DMS.EW.Site.RulesBase>穿戴战术隐身斗篷并配备认知干涉模块/植入体，可在据点内静默开箱并拾取物资；重型机兵平时留守哨位。</DMS.EW.Site.RulesBase>
+	<DMS.EW.Site.RulesAlarm>枪声和残骸会引来搜查。暴露后守军会增援，持续交火、攻击库门或摧毁终端会引发全面警戒。脱离接触后，警戒逐级消退，可在右侧查看倒计时。</DMS.EW.Site.RulesAlarm>
 	<DMS.EW.Site.RulesScanner>场内布有周界扫描器，触发后会引来巡逻队搜查。</DMS.EW.Site.RulesScanner>
 	<DMS.EW.Site.ExpiredLabel>情报失效 · {0}</DMS.EW.Site.ExpiredLabel>
 	<DMS.EW.Site.ExpiredText>{0} 的坐标情报已过期，设施位置已失去追踪。</DMS.EW.Site.ExpiredText>

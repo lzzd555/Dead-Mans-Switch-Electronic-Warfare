@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <DMS.EW.Alarm.Level1>可疑</DMS.EW.Alarm.Level1>
+  <DMS.EW.Alarm.Level2>警戒</DMS.EW.Alarm.Level2>
+  <DMS.EW.Alarm.Level3>全面警戒</DMS.EW.Alarm.Level3>
+  <DMS.EW.Alarm.Countdown>{0} ({1}秒)</DMS.EW.Alarm.Countdown>
+  <DMS.EW.Alarm.Fighting>{0} · 交战中</DMS.EW.Alarm.Fighting>
+  <DMS.EW.Alarm.Scanning>{0} · 扫描中</DMS.EW.Alarm.Scanning>
+  <DMS.EW.Alarm.Reason.Scanner>周界扫描器检测到异常信号。</DMS.EW.Alarm.Reason.Scanner>
+  <DMS.EW.Alarm.Reason.Noise>守军听到了枪声或爆炸声。</DMS.EW.Alarm.Reason.Noise>
+  <DMS.EW.Alarm.Reason.Wreck>守军发现了友军残骸。</DMS.EW.Alarm.Reason.Wreck>
+  <DMS.EW.Alarm.Reason.Sabotage>据点设施遭到破坏。</DMS.EW.Alarm.Reason.Sabotage>
+  <DMS.EW.Alarm.Reason.Sighted>守军或监控设备发现了入侵者。</DMS.EW.Alarm.Reason.Sighted>
+  <DMS.EW.Alarm.Reason.Attack>守军遭到攻击。</DMS.EW.Alarm.Reason.Attack>
+  <DMS.EW.Alarm.Reason.Multiple>短时间内接连发生多起异常。</DMS.EW.Alarm.Reason.Multiple>
+  <DMS.EW.Alarm.Reason.Losses>守军在短时间内损失了多台机兵。</DMS.EW.Alarm.Reason.Losses>
+  <DMS.EW.Alarm.Reason.Battle>据点内爆发激烈战斗。</DMS.EW.Alarm.Reason.Battle>
+  <DMS.EW.Alarm.Reason.Vault>核心库门遭到攻击或授权终端已被摧毁。</DMS.EW.Alarm.Reason.Vault>
+  <DMS.EW.Alarm.Response1>附近的巡逻兵正在搜查异常区域。</DMS.EW.Alarm.Response1>
+  <DMS.EW.Alarm.Response2>附近守军向事发地点增援，部分机兵回防要地。</DMS.EW.Alarm.Response2>
+  <DMS.EW.Alarm.Response3>全据点停止常规巡逻。守军分头支援交战区域，保护核心设施。</DMS.EW.Alarm.Response3>
+  <DMS.EW.Alarm.End.Combat>脱离交战并避开守军视线，警戒才会开始消退。</DMS.EW.Alarm.End.Combat>
+  <DMS.EW.Alarm.End.Scanner>周界扫描器仍在报警。离开扫描范围或切断设备电源，等待搜查结束。</DMS.EW.Alarm.End.Scanner>
+  <DMS.EW.Alarm.End.Decay>保持隐蔽。倒计时归零时，警戒将降低一级。</DMS.EW.Alarm.End.Decay>
+</LanguageData>

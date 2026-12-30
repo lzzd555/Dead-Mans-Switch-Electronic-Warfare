@@ -37,7 +37,7 @@ public sealed partial class LordJob_EWGuard
 
     private bool OnPatrol(Pawn pawn, int now) =>
         pawn.Spawned && !pawn.Downed && !pawn.InMentalState && pawn.Faction == lord.faction &&
-        !StateFor(pawn).Engaged(now) &&
+        !StateFor(pawn).Engaged(now) && MapComponent_EWAlarm.For(pawn.Map)?.Assigned(pawn) != true &&
         !pawn.Map.GetComponent<MapComponent_EWGuardSearch>().TryGetArea(pawn, out _, out _);
 
     private void TickPatrol(int now)

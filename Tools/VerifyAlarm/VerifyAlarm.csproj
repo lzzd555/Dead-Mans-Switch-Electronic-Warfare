@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <GameDir Condition="'$(GameDir)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Source/DMS.ElectronicWarfare/Guards/EWAlarmState.cs" Link="EWAlarmState.cs"/>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)/Assembly-CSharp.dll" />
+    <Reference Include="UnityStubs" HintPath="$(GameDir)/UnityStubs.dll" />
+  </ItemGroup>
+</Project>

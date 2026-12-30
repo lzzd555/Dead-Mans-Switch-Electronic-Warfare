@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <DMS.EW.Alarm.Level1>Suspicious</DMS.EW.Alarm.Level1>
+  <DMS.EW.Alarm.Level2>Alert</DMS.EW.Alarm.Level2>
+  <DMS.EW.Alarm.Level3>Full alert</DMS.EW.Alarm.Level3>
+  <DMS.EW.Alarm.Countdown>{0} ({1}s)</DMS.EW.Alarm.Countdown>
+  <DMS.EW.Alarm.Fighting>{0} · In combat</DMS.EW.Alarm.Fighting>
+  <DMS.EW.Alarm.Scanning>{0} · Scan</DMS.EW.Alarm.Scanning>
+  <DMS.EW.Alarm.Reason.Scanner>A perimeter scanner detected an unusual signal.</DMS.EW.Alarm.Reason.Scanner>
+  <DMS.EW.Alarm.Reason.Noise>Guards heard gunfire or an explosion.</DMS.EW.Alarm.Reason.Noise>
+  <DMS.EW.Alarm.Reason.Wreck>Guards found the wreck of an allied mech.</DMS.EW.Alarm.Reason.Wreck>
+  <DMS.EW.Alarm.Reason.Sabotage>Someone damaged the installation.</DMS.EW.Alarm.Reason.Sabotage>
+  <DMS.EW.Alarm.Reason.Sighted>A guard or a security device spotted an intruder.</DMS.EW.Alarm.Reason.Sighted>
+  <DMS.EW.Alarm.Reason.Attack>Guards came under attack.</DMS.EW.Alarm.Reason.Attack>
+  <DMS.EW.Alarm.Reason.Multiple>Several disturbances occurred in quick succession.</DMS.EW.Alarm.Reason.Multiple>
+  <DMS.EW.Alarm.Reason.Losses>The garrison lost several mechs in quick succession.</DMS.EW.Alarm.Reason.Losses>
+  <DMS.EW.Alarm.Reason.Battle>Heavy fighting broke out at the installation.</DMS.EW.Alarm.Reason.Battle>
+  <DMS.EW.Alarm.Reason.Vault>Someone attacked the vault door or destroyed an authorization terminal.</DMS.EW.Alarm.Reason.Vault>
+  <DMS.EW.Alarm.Response1>Nearby patrols are searching the area.</DMS.EW.Alarm.Response1>
+  <DMS.EW.Alarm.Response2>Nearby guards are moving to assist. Some mechs are securing key positions.</DMS.EW.Alarm.Response2>
+  <DMS.EW.Alarm.Response3>All regular patrols have stopped. Guards are reinforcing the combat zone and protecting critical facilities.</DMS.EW.Alarm.Response3>
+  <DMS.EW.Alarm.End.Combat>Break contact and stay out of sight to start the countdown.</DMS.EW.Alarm.End.Combat>
+  <DMS.EW.Alarm.End.Scanner>A perimeter scanner is still detecting an anomaly. Leave its range or cut its power, then wait for the search to end.</DMS.EW.Alarm.End.Scanner>
+  <DMS.EW.Alarm.End.Decay>Stay hidden. The alert drops one level when the countdown ends.</DMS.EW.Alarm.End.Decay>
+</LanguageData>

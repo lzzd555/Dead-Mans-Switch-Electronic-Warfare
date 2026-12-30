@@ -10,6 +10,7 @@
 	<DMS.EW.Site.QuestName>Infiltration — {0}</DMS.EW.Site.QuestName>
 	<DMS.EW.Site.RulesHeader>Site mechanics:</DMS.EW.Site.RulesHeader>
 	<DMS.EW.Site.RulesBase>With a tactical stealth cloak and a cognitive interference module or implant, you can open crates and pick up items without breaking stealth; heavy sentries hold post until alerted.</DMS.EW.Site.RulesBase>
+	<DMS.EW.Site.RulesAlarm>Gunfire and wrecks draw patrols. Sightings bring reinforcements. Sustained fighting, hitting the vault gate or destroying a terminal puts the entire site on alert. Break contact and wait for the alert on the right to subside in stages.</DMS.EW.Site.RulesAlarm>
 	<DMS.EW.Site.RulesScanner>Perimeter scanners draw nearby patrols to search the area when tripped.</DMS.EW.Site.RulesScanner>
 	<DMS.EW.Site.ExpiredLabel>Intel expired — {0}</DMS.EW.Site.ExpiredLabel>
 	<DMS.EW.Site.ExpiredText>The coordinates for {0} have expired and the installation can no longer be tracked.</DMS.EW.Site.ExpiredText>

@@ -7,11 +7,12 @@
 | `Defs/WorldOps/`、`Source/DMS.ElectronicWarfare/WorldOps/` | 叙述者、世界计时器、十种站点及地图移除逻辑。立绘见 `Textures/UI/Storytellers/`，六阶段原稿见 [MG-KM-Ghost](../artwork/MG-KM-Ghost/) |
 | `Defs/Installations/EW_Layouts.xml`、源码 `Installations/` | 图纸、地形处理、地图布置、兵力换算、核心物资和发现通知 |
 | `Installations/EWInstallationFurnishing.cs`、`EWInteriorSuites.cs`、`GenStep_EWInstallation.cs` | `perimeterLines`、`aprons` 定义施工范围，`passages` 标记内门，`serviceRoads` 保留作业道路。六类室内标记派生 22 种用途，从 53 组成套陈设中选用 |
-| `Installations/EWInstallationYards.cs`、`Guards/EWWatchtower.cs` | `loadingBays`、`wreckSites`、`yards` 和三种停放位控制露天布置。大小哨塔与壁挂摄像头按普通视线侦测，登记过的敌方设备只触发局部调查 |
+| `Installations/EWInstallationYards.cs`、`Guards/EWWatchtower.cs` | `loadingBays`、`wreckSites`、`yards` 和三种停放位控制露天布置。大小哨塔与壁挂摄像头按普通视线侦测，登记过的敌方设备按任务难度触发局部调查或警戒 |
 | `Installations/EWInstallationLoot.cs`、`EWSupplyLoot.cs`、`EWStock.cs` | 世界地标保存主奖励和各批外围实物，外围按 `supplyRoles` 和 `armaments` 分配市价预算。详见[据点配置](../design/infiltration.md#53-各图场地与外围收益) |
 | `Defs/Installations/EW_Stock.xml`、`Installations/Building_EWCache.cs`、`EWInstallationStock.cs` | 使用 DMS 图形，按用途预装物资箱、武器储藏格、军械柜、核心库柜子和货架。认知干涉允许在本模组据点静默开启补给箱和新柜子 |
 | `Installations/EWInstallationDefenses.cs`、`EWInstallationPower.cs` | 每个重炮防区分配一座，区内比较射界。`cameras` 使用地格和支撑墙配对挂载 DMS 摄像头。DMS 原生 `DMS_SubstationCabinet` 在室内供电，原版隐藏线缆连接至各设备 |
 | `Guards/EWGuardFormation.cs`、`EWGuardState.cs` | 共享路点、独立站位、过门与同向让行，重型守军以哨位为中心短距离巡看 |
+| `Guards/MapComponent_EWAlarm.cs`、`Guards/EWAlarm*.cs`、`Languages/*/Keyed/EW_Alarm.xml` | 中高级据点的事件、调动、警报栏及消退。离线验证见 `Tools/VerifyAlarm` |
 | `Defs/Guards/EW_Guards.xml`、源码 `Guards/` | 守军行为、独立巡逻队、周界设备调查及持久化 |
 | `Installations/EWPatrolPlan.cs`、`Guards/EWPatrol.cs` | 按路线长度和图纸权重分派兵力，区分空中及地面编组。小队共享巡逻进度、停留与归队时间，个体独立响应交战和扫描器 |
 | `Defs/InfiltrationGear/`、源码 `InfiltrationGear/` | 认知干涉模块与植入体、定向档案、联锁库。入口还有斗篷与重构组件 |
