@@ -6,6 +6,7 @@ using Verse;
 
 namespace DMS.ElectronicWarfare.Patches;
 
+[StaticConstructorOnStartup]
 [HarmonyPatch(typeof(HumanlikeMechUtility), nameof(HumanlikeMechUtility.GetHeadGraphic))]
 public static class Patch_NARTexGhostHead
 {
@@ -14,7 +15,8 @@ public static class Patch_NARTexGhostHead
     private const string SynFAPackageId = "DanielLBY.DeadManSwitch.Syn.FA";
     private const string SynFAMarkerDefName = "SynFA_Alias_DMS_Mech_Ghost";
     private const string SynFARenderTreeDefName = "SynFA_DMS_Mech_GhostTree";
-    private const string EmptyHeadPath = "Things/Pawn/Maiden/HeadEmpty/Empty";
+    private const string EmptyHeadPath = "Things/Pawn/Synthroid/HeadEmpty/Empty";
+    private const string LegacyEmptyHeadPath = "Things/Pawn/Maiden/HeadEmpty/Empty";
     private const string CompatHeadPath = "Things/Synthroid/Ghost/NARTex/head";
     private static Type synFaMarkerType;
     private static Graphic transparentGraphic;
@@ -29,10 +31,11 @@ public static class Patch_NARTexGhostHead
 
         var drawSize = pawn.def.GetModExtension<HumanlikeMechExtension>()?.headGraphic.drawSize
             ?? Vector2.one;
-        if (ModsConfig.IsActive(SynFAPackageId) && SynFAAliasReady())
+        if (ModsConfig.IsActive(SynFAPackageId) && SynFAAliasReady(pawn))
         {
             __result = transparentGraphic ??= GraphicDatabase.Get<Graphic_Multi>(
-                EmptyHeadPath,
+                ContentFinder<Texture2D>.Get(EmptyHeadPath + "_south", false) != null
+                    ? EmptyHeadPath : LegacyEmptyHeadPath,
                 ShaderDatabase.Cutout,
                 drawSize,
                 Color.white,
@@ -54,11 +57,11 @@ public static class Patch_NARTexGhostHead
             null);
     }
 
-    private static bool SynFAAliasReady()
+    private static bool SynFAAliasReady(Pawn pawn)
     {
         synFaMarkerType ??= AccessTools.TypeByName("DMS_SynFA_Compat.SynFaDetectedRaceDef");
         return synFaMarkerType != null
             && GenDefDatabase.GetDefSilentFail(synFaMarkerType, SynFAMarkerDefName) != null
-            && DefDatabase<PawnRenderTreeDef>.GetNamedSilentFail(SynFARenderTreeDefName) != null;
+            && pawn.def.race.renderTree?.defName == SynFARenderTreeDefName;
     }
 }

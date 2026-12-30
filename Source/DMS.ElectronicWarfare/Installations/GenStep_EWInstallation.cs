@@ -20,7 +20,12 @@ public sealed class EWLayoutDef : Def
     [NoTranslate] public string supplyRoles, armaments;
     [NoTranslate] public string controlRooms, dataRooms, workshops, stores, crewRooms, powerRooms;
 
-    internal static readonly string[] Kinds = { "Tarbosaurus", "Gravekeeper", "Iguana", "Dogge", "Soldat", "Falcon" };
+    // Roster order: fixed posts, ground patrols, then separate Falcon flights.
+    internal static readonly (string name, int power)[] Kinds =
+    {
+        ("Tarbosaurus", 500), ("Gravekeeper", 400), ("Iguana", 300),
+        ("Dogge", 100), ("Soldat", 40), ("Hyrax", 20), ("Falcon", 20)
+    };
     internal int[] Counts => roster.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
     internal int[] Priorities => patrolPriority.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
     internal List<string> InventoryRoles => (supplyRoles + " " + armaments)
@@ -388,17 +393,16 @@ internal sealed partial class EWInstallationBuilder
     private int[] AdjustRoster(PawnKindDef[] kinds)
     {
         var counts = plan.Counts;
-        int[] vanilla = { 500, 400, 300, 100, 40, 20 };
         float allocated = 0;
         for (int i = 0; i < counts.Length; i++)
         {
             if (counts[i] == 0) continue;
             float cost = Math.Max(1f, kinds[i].combatPower);
-            int n = Math.Max(1, (int)Math.Round(counts[i] * vanilla[i] / cost));
+            int n = Math.Max(1, (int)Math.Round(counts[i] * EWLayoutDef.Kinds[i].power / cost));
             counts[i] = i < 3 ? Math.Min(counts[i], n) : n;
             allocated += cost * counts[i];
         }
-        var patrol = Enumerable.Range(3,3).Where(i => counts[i] > 0)
+        var patrol = Enumerable.Range(3, counts.Length - 3).Where(i => counts[i] > 0)
             .OrderBy(i => kinds[i].combatPower).ToList();
         foreach (int i in patrol)
         {
@@ -421,7 +425,7 @@ internal sealed partial class EWInstallationBuilder
         var priorities = plan.Priorities;
         var routes = plan.patrols.Select((line, i) => PatrolPath(line, priorities[i]))
             .Where(r => r.points.Count >= 2).ToList();
-        var kindsByRole = EWLayoutDef.Kinds.Select(k => PawnKindDef.Named("DMS_Mech_" + k)).ToArray();
+        var kindsByRole = EWLayoutDef.Kinds.Select(k => PawnKindDef.Named("DMS_Mech_" + k.name)).ToArray();
         var counts = AdjustRoster(kindsByRole);
         List<PawnKindDef> Roster(int start, int end)
         {
@@ -458,7 +462,7 @@ internal sealed partial class EWInstallationBuilder
             var guard = Spawn(heavy[i],posts[i]);
             EWGuardAI.Assign(map,faction,new List<Pawn> {guard},null,true,Zone(guard.Position));
         }
-        EWPatrolPlan.Distribute(routes, Roster(3, 5), Roster(5, 6));
+        EWPatrolPlan.Distribute(routes, Roster(3, 6), Roster(6, 7));
         foreach (var route in routes)
         {
             for (int i = 0; i < route.teams.Count; i++)

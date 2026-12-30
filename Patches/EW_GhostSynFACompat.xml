@@ -6,31 +6,71 @@
 		</mods>
 		<match Class="PatchOperationSequence">
 			<operations>
+				<!-- Ghost's four sprites include their own controller. Don't draw a second
+				     controller from the wearer's alternate-style layers on top of it. -->
 				<li Class="PatchOperationConditional">
-					<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']</xpath>
+					<xpath>Defs/PawnRenderTreeDef//li[starts-with(texPath,'Things/Pawn/Synthroid/Hair/') and not(subworkerClasses) and (contains(texPath,'/hair-back') or contains(texPath,'/hair-up'))]</xpath>
+					<match Class="PatchOperationAdd">
+						<xpath>Defs/PawnRenderTreeDef//li[starts-with(texPath,'Things/Pawn/Synthroid/Hair/') and not(subworkerClasses) and (contains(texPath,'/hair-back') or contains(texPath,'/hair-up'))]</xpath>
+						<value>
+							<subworkerClasses>
+								<li>DMS.ElectronicWarfare.Rendering.EWGhostControllerVisibility</li>
+							</subworkerClasses>
+						</value>
+					</match>
+				</li>
+				<!-- Keep Lady as the animation base, but give Ghost her own selectable default. -->
+				<li Class="PatchOperationConditional">
+					<xpath>Defs/DMS_SynFA_Compat.SynFaRaceDef[raceDefName='DMS_Mech_Ghost' and initialHairDefName and correspondingHairDefName]</xpath>
 					<match Class="PatchOperationSequence">
 						<operations>
 							<li Class="PatchOperationReplace">
-								<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']//texPath[.='Things/Pawn/Lady/Hair/Default']</xpath>
-								<value>
-									<texPath>Things/Pawn/Ghost/Hair/Default</texPath>
-								</value>
+								<xpath>Defs/DMS_SynFA_Compat.SynFaRaceDef[raceDefName='DMS_Mech_Ghost']/initialHairDefName</xpath>
+								<value><initialHairDefName>DMS_Hair_Ghost_Universal</initialHairDefName></value>
 							</li>
 							<li Class="PatchOperationReplace">
-								<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']//texPath[.='Things/Pawn/Lady/Hair/hair-back']</xpath>
-								<value>
-									<texPath>Things/Pawn/Ghost/Hair/hair-back</texPath>
-								</value>
-							</li>
-							<li Class="PatchOperationReplace">
-								<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']//texPath[.='Things/Pawn/Lady/Hair/hair-up']</xpath>
-								<value>
-									<texPath>Things/Pawn/Ghost/Hair/hair-up</texPath>
-								</value>
+								<xpath>Defs/DMS_SynFA_Compat.SynFaRaceDef[raceDefName='DMS_Mech_Ghost']/correspondingHairDefName</xpath>
+								<value><correspondingHairDefName>DMS_Hair_Ghost_Universal</correspondingHairDefName></value>
 							</li>
 						</operations>
 					</match>
 				</li>
+				<!-- DMS_HumanlikeMech has no vanilla dye job. Run after drafted orders and recharge. -->
+				<li Class="PatchOperationConditional">
+					<xpath>Defs/ThinkTreeDef[defName='DMS_HumanlikeMech']//li[@Class='JobGiver_OptimizeApparel']</xpath>
+					<match Class="PatchOperationInsert">
+						<xpath>Defs/ThinkTreeDef[defName='DMS_HumanlikeMech']//li[@Class='JobGiver_OptimizeApparel']</xpath>
+						<value><li Class="DMS.ElectronicWarfare.Rendering.JobGiver_EWGhostHairDye" /></value>
+					</match>
+				</li>
+				<!-- SynFA keys visibility and injection by texPath. Redirect the graphic, not the registry key. -->
+				<li Class="PatchOperationConditional">
+					<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']</xpath>
+					<match Class="PatchOperationAdd">
+						<xpath>Defs/PawnRenderTreeDef[defName='SynFA_DMS_Mech_GhostTree']//li[not(nodeClass) and (starts-with(texPath,'Things/Pawn/Synthroid/Hair/Lady/') or starts-with(texPath,'Things/Pawn/Lady/Hair/'))]</xpath>
+						<value>
+							<nodeClass>DMS.ElectronicWarfare.Rendering.EWGhostHeadLayer</nodeClass>
+						</value>
+					</match>
+				</li>
+				<!-- Add after alias detection. A face def present before cloning disables auto-detection. -->
+				<li Class="PatchOperationConditional">
+					<xpath>Defs[PawnRenderTreeDef/defName='SynFA_DMS_Mech_GhostTree' and FacialAnimation.BrowTypeDef/defName='Synthetic_BrowNormal']</xpath>
+					<match Class="PatchOperationAdd">
+						<xpath>Defs</xpath>
+						<value>
+							<FacialAnimation.BrowTypeDef>
+								<defName>DMS_EW_Ghost_BrowNormal</defName>
+								<texPath>Things/Pawn/Ghost/Brows/Normal</texPath>
+								<raceName>DMS_Mech_Ghost</raceName>
+								<shader>Map/Transparent</shader>
+								<enableUnisexTexPath>true</enableUnisexTexPath>
+								<colorMode>whiteColor</colorMode>
+							</FacialAnimation.BrowTypeDef>
+						</value>
+					</match>
+				</li>
+				<!-- Older SynFA releases generated a separate brow for each alias. -->
 				<li Class="PatchOperationConditional">
 					<xpath>Defs/FacialAnimation.BrowTypeDef[defName='Ghost_BrowNormal']</xpath>
 					<match Class="PatchOperationSequence">
@@ -59,7 +99,7 @@
 						</operations>
 					</match>
 				</li>
-				</operations>
+			</operations>
 		</match>
 	</Operation>
 </Patch>

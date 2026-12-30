@@ -60,10 +60,19 @@ public sealed class GhostReports : GameComponent
         return body + "\n\n" + "DMS.EW.Report.Signature".Translate() + "\n" + (stem + variant).Translate();
     }
 
+    private static bool IsDiscoveryLetter(ChoiceLetter note, Quest quest)
+    {
+        if (note is NewQuestLetter) return true;
+        // EW uses NeutralEvent (StandardLetter) for both discovery and expiry.
+        // SendLetterQuestAvailable sets the discovery letter's title to the quest name.
+        return quest.root?.defName == EWSiteSchedule.QuestScriptName &&
+            note.def == quest.root.questAvailableLetterDef && note.title == quest.name;
+    }
+
     internal static void AnnotateDiscovery(Letter letter)
     {
         if (!Active || letter is not ChoiceLetter note) return;
-        if (letter is NewQuestLetter && note.quest is { hidden: false } quest)
+        if (note.quest is { hidden: false } quest && IsDiscoveryLetter(note, quest))
         {
             var root = quest.root?.defName;
             if (root == null || !(root.StartsWith("DMS_", StringComparison.Ordinal) ||

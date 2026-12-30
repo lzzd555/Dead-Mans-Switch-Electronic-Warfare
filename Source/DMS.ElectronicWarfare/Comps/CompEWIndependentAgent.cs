@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DMS.ElectronicWarfare.Gizmos;
+using DMS.ElectronicWarfare.Rendering;
 using Fortified;
 using RimWorld;
 using UnityEngine;
@@ -58,6 +59,7 @@ public class CompEWIndependentAgent : ThingComp
     public CompProperties_EWIndependentAgent Props => (CompProperties_EWIndependentAgent)props;
 
     private MechWorkModeDef selfWorkMode;
+    private bool ghostHairInitialized;
     private FloatRange rechargeThresholds = MechanitorControlGroup.DefaultMechRechargeThresholds;
 
     /// <summary>无监管（独立）状态下的自身工作模式，默认 Work；持久化在存档中。</summary>
@@ -103,11 +105,30 @@ public class CompEWIndependentAgent : ThingComp
     {
         base.PostExposeData();
         Scribe_Defs.Look(ref selfWorkMode, "ewSelfWorkMode");
+        Scribe_Values.Look(ref ghostHairInitialized, "ewGhostHairInitialized");
         Scribe_Values.Look(ref rechargeThresholds, "ewRechargeThresholds", MechanitorControlGroup.DefaultMechRechargeThresholds);
         // 包括读档时仍在远行队或容器内、没有走 SpawnSetup 的旧幽灵。
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
+            InitializeGhostHair();
             SyncAwakening();
+        }
+    }
+
+    // Bald and Lady were both aliases for the baked-in purple Ghost style.
+    // Migrate only once so deliberately choosing Lady or white dye survives saves.
+    private void InitializeGhostHair()
+    {
+        if (ghostHairInitialized || parent is not Pawn pawn || pawn.story == null || !EWGhostHair.IsGhost(pawn))
+            return;
+        var hair = DefDatabase<HairDef>.GetNamedSilentFail(EWGhostHair.Name);
+        if (hair == null) return;
+        ghostHairInitialized = true;
+        if (pawn.story.hairDef?.defName is null or "Bald" or "DMS_Hair_Lady_Universal" or
+            "DMS_Hair_Ghost_Default" or EWGhostHair.Name)
+        {
+            pawn.story.hairDef = hair;
+            if (pawn.story.HairColor == Color.white) pawn.story.HairColor = EWGhostHair.DefaultColor;
         }
     }
 
@@ -115,6 +136,7 @@ public class CompEWIndependentAgent : ThingComp
     {
         base.PostSpawnSetup(respawningAfterLoad);
 
+        InitializeGhostHair();
         EnsureRelations();
 
         // 登场即补一次信仰（幂等）：原版驾驶台的起航任务读操作者的信仰，此前由已删除的

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="618" viewBox="0 0 840 618" role="img" aria-label="双仓转运站   /   基础">
 <title>双仓转运站   /   基础</title>
-<desc>112 × 76 格　机兵 32 台 · 2,000 点　士兵 × 12　游隼 × 6　獒犬 × 14　哨戒机枪 × 3。蓝圆  士兵　青三角  游隼　橙菱形  獒犬　红方形  哨戒机枪　紫色  资料　绿菱形  补给</desc>
+<desc>112 × 76 格　机兵 32 台 · 2,000 点　士兵 × 12　蹄兔 × 6　獒犬 × 14　哨戒机枪 × 3。蓝圆  士兵　青三角  蹄兔　橙菱形  獒犬　红方形  哨戒机枪　紫色  资料　绿菱形  补给</desc>
 <style>text{fill:#203646;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-anchor:middle;dominant-baseline:central;font-weight:500;font-size:16px}</style>
 <rect x="0" y="0" width="840" height="618" fill="#fbfcf8" />
 <rect x="0" y="0" width="6" height="78" fill="#1977af" />
 <text style="font-size:23px;fill:#203646;font-weight:650;text-anchor:start" x="24" y="26">双仓转运站   /   基础</text>
-<text style="font-size:15px;fill:#52636b;font-weight:500;text-anchor:start" x="24" y="58">112 × 76 格　机兵 32 台 · 2,000 点　士兵 × 12　游隼 × 6　獒犬 × 14　哨戒机枪 × 3</text>
+<text style="font-size:15px;fill:#52636b;font-weight:500;text-anchor:start" x="24" y="58">112 × 76 格　机兵 32 台 · 2,000 点　士兵 × 12　蹄兔 × 6　獒犬 × 14　哨戒机枪 × 3</text>
 <g transform="translate(0 84)">
 <rect x="0" y="0" width="840" height="480" fill="#f1f4f1" />
 <defs>
@@ -90,7 +90,7 @@
 <circle cx="576" cy="125" r="17" fill="#fbfcf8" stroke="#52636b" stroke-width="1"/>
 <path d="M576 125l12.100000000000001 -12.100000000000001" stroke="#52636b" stroke-width="3" stroke-linejoin="round" fill="none" />
 <circle cx="576" cy="125" r="4" fill="#52636b" stroke="#fbfcf8" stroke-width="1.5"/>
-<path d="M85 269V310H129V362H324V407H624V360H775V221H756 M291 60V77H223V123H88V265H273V221H161V191 M431 176V273H490V340H455V405 M566 284V265H733V301H643V281H598V284Z" stroke="#1977af" stroke-width="2.5" stroke-linejoin="round" fill="none" stroke-dasharray="7 5"/>
+<path d="M85 269V310H129V362H324V407H624V360H775V221H756 M291 60V77H223V123H88V265H273V221H161V191 M431 176V273H490V340H455V405 M446 290H566V265H733V301H643V290H476V328H446Z" stroke="#1977af" stroke-width="2.5" stroke-linejoin="round" fill="none" stroke-dasharray="7 5"/>
 <text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="72" y="248">西口</text>
 <text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="291" y="24">北门</text>
 <text style="font-size:16px;fill:#203646;font-weight:500;text-anchor:middle" x="476" y="226">卸货场</text>
@@ -149,16 +149,16 @@
 <g data-unit="soldat" transform="translate(88 209)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
 <g data-unit="soldat" transform="translate(88 223)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
 <g data-unit="soldat" transform="translate(88 237)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
-<g data-unit="falcon" transform="translate(190 221)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
-<g data-unit="falcon" transform="translate(204 221)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="hyrax" transform="translate(190 221)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="hyrax" transform="translate(204 221)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
 <g data-unit="soldat" transform="translate(431 198)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
 <g data-unit="soldat" transform="translate(431 212)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
 <g data-unit="soldat" transform="translate(431 226)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
 <g data-unit="soldat" transform="translate(431 240)" stroke="#fbfcf8" stroke-width="1.35"><circle r="5.6" fill="#1977af"/></g>
-<g data-unit="falcon" transform="translate(455 351)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
-<g data-unit="falcon" transform="translate(455 365)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
-<g data-unit="falcon" transform="translate(455 379)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
-<g data-unit="falcon" transform="translate(455 393)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="hyrax" transform="translate(455 351)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="hyrax" transform="translate(455 365)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="hyrax" transform="translate(455 379)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
+<g data-unit="hyrax" transform="translate(455 393)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -6.8L6.5 5.6H-6.5Z" fill="#047a78"/></g>
 <g data-unit="dogge" transform="translate(437 315)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
 <g data-unit="dogge" transform="translate(451 315)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
 <g data-unit="dogge" transform="translate(465 315)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
@@ -178,5 +178,5 @@
 <g data-unit="dogge" transform="translate(775 300)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
 <g data-unit="dogge" transform="translate(775 314)" stroke="#fbfcf8" stroke-width="1.35"><path d="M0 -7L6.8 0L0 7L-6.8 0Z" fill="#ae6004"/></g>
 </g>
-<text style="font-size:15px;fill:#203646;font-weight:500;text-anchor:start" x="20" y="590">蓝圆  士兵　青三角  游隼　橙菱形  獒犬　红方形  哨戒机枪　紫色  资料　绿菱形  补给</text>
+<text style="font-size:15px;fill:#203646;font-weight:500;text-anchor:start" x="20" y="590">蓝圆  士兵　青三角  蹄兔　橙菱形  獒犬　红方形  哨戒机枪　紫色  资料　绿菱形  补给</text>
 </svg>

@@ -5,4 +5,26 @@
 		<race>DMS_Mech_Ghost</race>
 		<baseRace>DMS_Mech_Lady</baseRace>
 	</DMS_SynFA_Compat.SynFaRaceAliasDef>
+
+	<!-- SynFA's public, selectable hairstyles are distinct from its hidden *_Default defs. -->
+	<HairDef MayRequire="DanielLBY.DeadManSwitch.Syn.FA">
+		<defName>DMS_Hair_Ghost_Universal</defName>
+		<label>Ghost</label>
+		<texPath>Things/Pawn/Ghost/Hair/Default</texPath>
+		<styleGender>Any</styleGender>
+		<overrideShaderTypeDef>DMS_EW_GhostHair</overrideShaderTypeDef>
+	</HairDef>
+	<ShaderTypeDef MayRequire="DanielLBY.DeadManSwitch.Syn.FA">
+		<defName>DMS_EW_GhostHair</defName>
+		<shaderPath>Map/DMS_EW_GhostHair</shaderPath>
+	</ShaderTypeDef>
+	<ShaderDef MayRequire="DanielLBY.DeadManSwitch.Syn.FA">
+		<defName>DMS_EW_GhostHair</defName>
+		<shaderProgram>
+			<fragmentShaderFileName>EW_GhostHair.frag.glsl</fragmentShaderFileName>
+			<transparent>true</transparent>
+			<depthWrite>true</depthWrite>
+			<renderQueue>2900</renderQueue>
+		</shaderProgram>
+	</ShaderDef>
 </Defs>

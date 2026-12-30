@@ -15,7 +15,9 @@ FILE = "EW_InfiltrationGear.xml"
 DEFS = ET.parse(ROOT / "Defs/InfiltrationGear" / FILE)
 MODULE = "DMS_EW_InterferenceModule"
 IMPLANT = "DMS_EW_InterferenceImplant"
-PROJECT = "DMS_EW_GhostProject"
+ARCHIVE_PROJECT = "DMS_EW_GhostProject"
+INTERFERENCE_PROJECT = "DMS_EW_BioSignal"
+RESEARCH = ET.parse(ROOT / "Defs/ResearchProjectDefs/EW_Research.xml")
 
 
 def definition(kind, name):
@@ -74,9 +76,14 @@ class InfiltrationGearTests(unittest.TestCase):
                 self.assertTrue(messages.findtext(key), key)
 
     def test_two_installation_and_recovery_paths(self):
+        project = RESEARCH.find(f"./ResearchProjectDef[defName='{INTERFERENCE_PROJECT}']")
+        self.assertIsNotNone(project)
+        self.assertIn(ARCHIVE_PROJECT, [p.text for p in project.findall("prerequisites/li")])
+        unlocks = {link.text for link in project.findall("descriptionHyperlinks/ThingDef")}
         for name in (MODULE, IMPLANT):
             item = definition("ThingDef", name)
-            self.assertEqual(item.findtext("recipeMaker/researchPrerequisite"), PROJECT)
+            self.assertEqual(item.findtext("recipeMaker/researchPrerequisite"), INTERFERENCE_PROJECT, name)
+            self.assertIn(name, unlocks)
             self.assertEqual(definition("HediffDef", name).findtext("spawnThingOnRemoved"), name)
             self.assertIn("Neurocomputer", [cost.tag for cost in item.find("costList")])
         module = definition("ThingDef", MODULE)
@@ -110,8 +117,8 @@ class InfiltrationGearTests(unittest.TestCase):
         self.assertRegex(progress, r"EWInterference\.Installed\(Pawn\)\s*\? 360\b")
 
     def test_archive_amounts_and_research_target(self):
-        project = ET.parse(ROOT / "Defs/ResearchProjectDefs/EW_Research.xml").find(
-            f"./ResearchProjectDef[defName='{PROJECT}']")
+        project = RESEARCH.find(f"./ResearchProjectDef[defName='{ARCHIVE_PROJECT}']")
+        self.assertIsNotNone(project)
         for amount in (100, 250):
             item = definition("ThingDef", "DMS_EW_ArchiveMain" if amount == 250 else "DMS_EW_ArchiveCopy")
             effect = item.find("comps/li[@Class='DMS.ElectronicWarfare.CompProperties_EWArchive']")

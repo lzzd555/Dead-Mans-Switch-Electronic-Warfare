@@ -55,23 +55,32 @@ class RuntimeContractTests(unittest.TestCase):
             any("HumanlikeMechExtension" in xpath for xpath in replacements),
             "Static XML must not hide the head unless the runtime alias marker exists",
         )
-        self.assertIn(
-            "SynFA_DMS_Mech_GhostTree",
-            "".join(replacements),
-        )
-        for suffix, expected in (
-            ("/Default", "Things/Pawn/Ghost/Hair/Default"),
-            ("/hair-back", "Things/Pawn/Ghost/Hair/hair-back"),
-            ("/hair-up", "Things/Pawn/Ghost/Hair/hair-up"),
-        ):
-            self.assertIn(expected, replacements.values())
-            self.assertTrue(
-                any(
-                    xpath.endswith(suffix.replace("/", "\\/"))
-                    or suffix in xpath
-                    for xpath in replacements
-                )
-            )
+        # New SynFA injects missing layers at startup based on their original
+        # texPath. Replacing the registry key would draw both hair styles.
+        node_op = next(op for op in patch.findall(".//match[@Class='PatchOperationAdd']")
+                       if op.find("value/nodeClass") is not None)
+        self.assertIn("SynFA_DMS_Mech_GhostTree", node_op.findtext("xpath"))
+        for path in ("Things/Pawn/Synthroid/Hair/Lady/", "Things/Pawn/Lady/Hair/"):
+            self.assertIn(path, node_op.findtext("xpath"))
+        self.assertEqual(node_op.findtext("value/nodeClass"), "DMS.ElectronicWarfare.Rendering.EWGhostHeadLayer")
+        self.assertFalse(any("PawnRenderTreeDef" in xpath for xpath in replacements))
+        src = ROOT / "Source/DMS.ElectronicWarfare"
+        layer = (src / "Rendering/EWGhostHeadLayer.cs").read_text()
+        for name in ("Default", "hair-back", "hair-up"):
+            self.assertIn(f'"{name}" => "Things/Pawn/Ghost/Hair/{name}"', layer)
+        self.assertIn("Color.white", layer)
+        brow = patch.find(".//value/FacialAnimation.BrowTypeDef")
+        self.assertEqual(brow.findtext("raceName"), "DMS_Mech_Ghost")
+        self.assertEqual(brow.findtext("texPath"), "Things/Pawn/Ghost/Brows/Normal")
+        self.assertEqual(brow.findtext("colorMode"), "whiteColor")
+        self.assertEqual(brow.findtext("enableUnisexTexPath"), "true")
+        self.assertFalse(any("Synthetic_BrowNormal" in xpath for xpath in replacements))
+        hook = (src / "Patches/Patch_EWGhostBrows.cs").read_text()
+        self.assertIn(brow.findtext("defName"), hook)
+        self.assertIn("Synthetic_BrowNormal", hook)
+        self.assertIn("DMS_Mech_Ghost", hook)
+        self.assertIn("Finalizer", hook)
+        self.assertIn("faceType.SetValue(__state.controller, __state.original)", hook)
         self.assertEqual(
             "Things/Pawn/Ghost/Brows/Normal",
             replacements.get(
@@ -102,10 +111,47 @@ class RuntimeContractTests(unittest.TestCase):
 
         source = source_path.read_text()
         self.assertIn('"DanielLBY.DeadManSwitch.Syn.FA"', source)
+        self.assertIn("Things/Pawn/Synthroid/HeadEmpty/Empty", source)
         self.assertIn("Things/Pawn/Maiden/HeadEmpty/Empty", source)
         self.assertIn("SynFA_Alias_DMS_Mech_Ghost", source)
         self.assertIn("SynFA_DMS_Mech_GhostTree", source)
         self.assertIn("GenDefDatabase.GetDefSilentFail", source)
+
+    def test_ghost_hair_is_a_selectable_synfa_style_with_its_own_dye(self):
+        defs = ET.parse(ROOT / "Defs/Compatibility/EW_GhostSynFACompat.xml")
+        patch = ET.parse(ROOT / "Patches/EW_GhostSynFACompat.xml")
+        hair = defs.find("HairDef[defName='DMS_Hair_Ghost_Universal']")
+        self.assertEqual(hair.get("MayRequire"), "DanielLBY.DeadManSwitch.Syn.FA")
+        self.assertEqual(hair.findtext("styleGender"), "Any")
+        self.assertIsNone(hair.find("modExtensions/li[@Class='DMS_SynFA_Compat.SynFaDefaultHairExtension']"))
+        self.assertEqual(hair.findtext("texPath"), "Things/Pawn/Ghost/Hair/Default")
+        for field in ("initialHairDefName", "correspondingHairDefName"):
+            op = next(op for op in patch.findall(".//li[@Class='PatchOperationReplace']")
+                      if op.find(f"value/{field}") is not None)
+            self.assertIn("raceDefName='DMS_Mech_Ghost'", op.findtext("xpath"))
+            self.assertEqual(op.findtext(f"value/{field}"), hair.findtext("defName"))
+        shader = hair.findtext("overrideShaderTypeDef")
+        for kind in ("ShaderTypeDef", "ShaderDef"):
+            self.assertEqual(defs.find(f"{kind}[defName='{shader}']").get("MayRequire"), hair.get("MayRequire"))
+        fragment = defs.findtext(f"ShaderDef[defName='{shader}']/shaderProgram/fragmentShaderFileName")
+        self.assertTrue((ROOT / "Shaders" / fragment).is_file())
+        self.assertIsNotNone(patch.find(".//li[@Class='DMS.ElectronicWarfare.Rendering.JobGiver_EWGhostHairDye']"))
+
+    def test_ghost_style_exception_changes_only_the_ideology_check(self):
+        src = ROOT / "Source/DMS.ElectronicWarfare"
+        rules = (src / "Rendering/EWGhostHair.cs").read_text()
+        self.assertIn("nameof(PawnStyleItemChooser.WantsToUseStyle)", rules)
+        self.assertIn("nameof(IdeoStyleTracker.GetFrequency)", rules)
+        self.assertIn("frequency != StyleItemFrequency.Never", rules)
+        self.assertIn("item is not HairDef", rules)
+        self.assertIn("EWGhostHair.IsGhost(pawn) && EWGhostHair.IsUniversal(hair)", rules)
+        self.assertIn("hair.defName == EWGhostHair.Name && EWGhostHair.IsSynthroid(pawn)", rules)
+        self.assertNotIn("SetFrequency(", rules)
+        self.assertIn("return base.TryGiveJob(pawn)", rules)
+        agent = (src / "Comps/CompEWIndependentAgent.cs").read_text()
+        self.assertIn('Scribe_Values.Look(ref ghostHairInitialized, "ewGhostHairInitialized")', agent)
+        self.assertIn("if (ghostHairInitialized ||", agent)
+        self.assertIn("ghostHairInitialized = true", agent)
 
     def test_ce_compat_adjusts_cloak_armor_and_release_ranges(self):
         # 2026-12-11: soft CE compatibility. Cloak armor is derived from its recipe
@@ -2735,6 +2781,33 @@ class RuntimeContractTests(unittest.TestCase):
 
         csproj = (src_root / "DMS.ElectronicWarfare.csproj").read_text(encoding="utf-8").lower()
         self.assertNotIn("steamworks", csproj)
+
+    def test_ghost_home_pickup_uses_the_vanilla_menu_only_without_ce(self):
+        source = (ROOT / "Source/DMS.ElectronicWarfare/Patches/Patch_EWGhostItems.cs").read_text()
+        pickup = source.split("[HarmonyPatch(typeof(CompUsable)", 1)[0]
+        for method in ("CanPickUp", "GetMaxAllowedToPickUp"):
+            self.assertIn(f"nameof(PawnUtility.{method}), new[] {{ typeof(Pawn), typeof(ThingDef) }}", pickup)
+        self.assertIn("CompEWIndependentAgent.IsPlayerGhost(pawn)", pickup)
+        self.assertIn("pawn.Map?.IsPlayerHome == true", pickup)
+        self.assertIn("orderedTakeGroup: null", pickup)
+        self.assertIn('GetActiveModWithIdentifier("ceteam.combatextended", ignorePostfix: true) == null', pickup)
+        self.assertNotIn("new FloatMenuOption", pickup)
+
+    def test_ghost_item_use_preserves_vanilla_and_fortified_conditions(self):
+        source = (ROOT / "Source/DMS.ElectronicWarfare/Patches/Patch_EWGhostItems.cs").read_text()
+        use = source.split("internal static class Patch_EWGhostItemUse", 1)[1].split(
+            "[HarmonyPatch(typeof(Fortified.JobDriver_ApplyModification)", 1)[0]
+        self.assertIn("nameof(RaceProperties.IsFlesh)", use)
+        self.assertIn("IsFleshOrDeployableUser", use)
+        self.assertIn("allowed ||", use)
+        self.assertIn("ThingCategory.Item", use)
+        self.assertIn("CompEWIndependentAgent.IsPlayerGhost(pawn)", use)
+        self.assertNotIn("__result", use)
+        self.assertNotIn("DMS_DataCache", source)
+        self.assertNotIn("DMSSR_CascadeDock", source)
+        self.assertIn("__instance.job.targetA.Thing == pawn", source)
+        self.assertIn("nameof(Toils_General.WaitWith)", source)
+        self.assertNotIn("defaultDuration =", source)
 
     def test_parity_ghost_deduplicates_fortified_and_custom_float_menus(self):
         patch_path = (

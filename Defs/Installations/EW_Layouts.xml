@@ -8,14 +8,14 @@
        Each camera pairs a floor cell with its adjacent supporting wall. It looks away from that wall.
        Each cannon anchor owns one sector. Nearby firing positions stay in the same quadrant.
        supplyRoles follows supplies in order. Repeated berth marks share a loading area.
-       Guard counts: tarbosaurus, gravekeeper, iguana, dogge, soldat, falcon.
+       Guard counts: tarbosaurus, gravekeeper, iguana, dogge, soldat, hyrax, falcon.
        Patrol priority (%) by route: 100 normal, higher near objectives, lower on outer approaches. -->
   <DMS.ElectronicWarfare.EWLayoutDef>
     <defName>DMS_EW_Plan_dispatch</defName>
     <width>126</width>
     <height>84</height>
     <points>4000</points>
-    <roster>0 0 0 24 30 20</roster>
+    <roster>0 0 0 24 30 0 20</roster>
     <perimeterLines>2</perimeterLines>
     <walls>
       <li>6,40 6,23 15,23 15,9 47,9 47,4 86,4 86,11 109,11 109,34 119,34 119,59 110,59 110,71 83,71 83,78 61,78</li>
@@ -114,7 +114,7 @@
     <width>148</width>
     <height>104</height>
     <points>7000</points>
-    <roster>0 0 14 18 20 10</roster>
+    <roster>0 0 14 18 20 0 10</roster>
     <perimeterLines>2</perimeterLines>
     <walls>
       <li>10,38 10,17 25,17 25,6 84,6 84,13 102,13 102,21 134,21 134,35 142,35 142,75 124,75 124,88 92,88 92,97 76,97</li>
@@ -235,7 +235,7 @@
     <width>164</width>
     <height>124</height>
     <points>11000</points>
-    <roster>0 6 14 28 32 16</roster>
+    <roster>0 6 14 28 32 0 16</roster>
     <perimeterLines>2</perimeterLines>
     <walls>
       <li>8,37 8,17 19,17 19,8 69,8 69,17 107,17 107,11 135,11 135,19 153,19 153,53 159,53 159,89 145,89 145,107 103,107 103,117 86,117</li>
@@ -376,7 +376,7 @@
     <width>184</width>
     <height>142</height>
     <points>15000</points>
-    <roster>4 12 16 22 24 12</roster>
+    <roster>4 12 16 22 24 0 12</roster>
     <perimeterLines>2</perimeterLines>
     <walls>
       <li>7,44 7,24 24,24 24,10 80,10 80,15 109,15 109,7 152,7 152,16 175,16 175,39 164,39 164,51 176,51 176,93 170,93 170,118 142,118 142,131 106,131</li>
@@ -523,7 +523,7 @@
     <width>96</width>
     <height>64</height>
     <points>2000</points>
-    <roster>0 0 0 12 16 8</roster>
+    <roster>0 0 0 12 16 8 0</roster>
     <perimeterLines>2</perimeterLines>
     <walls>
       <li>9,22 9,15 23,15 23,6 54,6 54,11 72,11 72,25 85,25 85,49 64,49 64,56 52,56</li>
@@ -556,22 +556,17 @@
       <li>68,42 65,42</li>
     </frames>
     <passages>14,31 20,24 20,37 24,27 34,24 36,19 43,24 55,23 62,28 21,46 28,51 43,40 46,47</passages>
-    <cameras>
-      <li>76,41 77,41</li>
-      <li>25,7 25,6</li>
-    </cameras>
     <doors>27,20 40,31 66,42</doors>
     <archives>40,20</archives>
     <supplies>19,47 64,38 67,27</supplies>
     <sentries>34,51 54,51</sentries>
-    <patrolPriority>90 110 95 110 160 75</patrolPriority>
+    <patrolPriority>90 110 95 110 115</patrolPriority>
     <patrols>
       <li>17,21 25,21 25,9 51,9 51,33 40,33 40,40 20,40 20,21</li>
       <li>54,15 70,15 70,26 74,26</li>
       <li>55,32 73,32</li>
       <li>83,37 83,46 58,46 58,52 35,52 35,42</li>
-      <li>29,21 34,21 34,19 43,19 43,27 36,27</li>
-      <li>29,21 29,23</li>
+      <li>25,20 32,20 32,19 43,19 43,27 40,27 40,38 25,38 25,20</li>
     </patrols>
     <serviceRoads>
       <li>9,26 17,26</li>
@@ -596,7 +591,7 @@
     <width>112</width>
     <height>76</height>
     <points>2000</points>
-    <roster>0 0 0 14 12 6</roster>
+    <roster>0 0 0 14 12 6 0</roster>
     <perimeterLines>3</perimeterLines>
     <walls>
       <li>5,38 5,14 21,14 21,8 35,8</li>
@@ -639,21 +634,16 @@
       <li>71,43 71,48</li>
     </frames>
     <passages>20,49 22,29 27,35 31,25 35,21 36,29 38,44 43,50 48,38 54,29 75,43 81,41 88,47 90,34 90,41 97,43 64,20 76,26 72,22 68,36 63,40 25,59 34,62</passages>
-    <cameras>
-      <li>89,30 89,29</li>
-      <li>15,28 14,28</li>
-      <li>55,24 55,23</li>
-    </cameras>
     <doors>36,39 71,45</doors>
     <archives>29,25 88,40</archives>
     <supplies>37,18 25,48 77,32 86,53</supplies>
     <sentries>50,60 75,62 68,48</sentries>
-    <patrolPriority>90 110 105 155 85</patrolPriority>
+    <patrolPriority>90 110 105 95 85</patrolPriority>
     <patrols>
       <li>11,42 11,48 17,48 17,57 43,57 43,64 82,64 82,56 102,56 102,35 100,35</li>
       <li>38,9 38,12 29,12 29,19 12,19 12,41 36,41 36,35 21,35 21,30</li>
       <li>57,27 57,43 65,43 65,53 60,53 60,63</li>
-      <li>75,44 75,41 97,41 97,47 85,47 85,44 79,44 75,44</li>
+      <li>59,45 75,45 75,41 97,41 97,47 85,47 85,45 63,45 63,51 59,51 59,45</li>
       <li>57,43 57,49 64,49</li>
     </patrols>
     <serviceRoads>
@@ -682,7 +672,7 @@
     <width>196</width>
     <height>164</height>
     <points>20000</points>
-    <roster>8 14 18 28 40 30</roster>
+    <roster>8 14 18 28 40 0 30</roster>
     <perimeterLines>3</perimeterLines>
     <walls>
       <li>7,44 7,27 30,27 30,11 119,11 119,19 176,19 176,39 189,39 189,82 179,82 179,118 187,118 187,136 158,136 158,151 123,151</li>
@@ -853,7 +843,7 @@
     <width>200</width>
     <height>160</height>
     <points>20000</points>
-    <roster>14 14 14 18 30 10</roster>
+    <roster>14 14 14 18 30 0 10</roster>
     <perimeterLines>2</perimeterLines>
     <walls>
       <li>5,66 5,33 15,33 15,17 72,17 72,8 150,8 150,28 183,28 183,42 193,42 193,112 179,112 179,140 143,140 143,153 118,153</li>
@@ -1027,7 +1017,7 @@
     <width>200</width>
     <height>160</height>
     <points>20000</points>
-    <roster>12 12 16 24 40 20</roster>
+    <roster>12 12 16 24 40 0 20</roster>
     <perimeterLines>7</perimeterLines>
     <!-- Paved approaches outside the inner wall of the strategic vault. -->
     <aprons>
@@ -1245,7 +1235,7 @@
     <width>104</width>
     <height>58</height>
     <points>2000</points>
-    <roster>0 0 0 10 20 10</roster>
+    <roster>0 0 0 10 20 10 0</roster>
     <perimeterLines>2</perimeterLines>
     <walls>
       <li>7,17 7,5 96,5 96,51 64,51</li>
@@ -1278,19 +1268,14 @@
       <li>54,35 49,35</li>
     </frames>
     <passages>16,29 21,23 21,36 27,20 35,25 40,31 43,18 52,25 59,18 63,31 68,25 76,30 79,24 81,36 86,20 84,44 81,47 46,43 49,46</passages>
-    <cameras>
-      <li>44,24 43,24</li>
-      <li>62,33 63,33</li>
-      <li>8,50 7,50</li>
-    </cameras>
     <doors>30,21 52,35</doors>
     <archives>52,23</archives>
     <supplies>31,15 83,28 17,35</supplies>
     <sentries>39,44 64,44</sentries>
-    <patrolPriority>95 155 80 80</patrolPriority>
+    <patrolPriority>95 115 80 80</patrolPriority>
     <patrols>
       <li>14,10 89,10 89,40 14,40 14,10</li>
-      <li>35,18 35,31 68,31 68,18 35,18</li>
+      <li>28,21 35,21 35,18 68,18 68,31 52,31 52,38 28,38 28,21</li>
       <li>26,40 26,48 36,48</li>
       <li>77,40 77,48 67,48</li>
     </patrols>

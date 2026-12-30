@@ -145,11 +145,15 @@ class InstallationContracts(unittest.TestCase):
         self.assertNotIn("if (debugPlacement) return true;", schedule)
         self.assertIn("installation.debugPlaced = debugPlacement", schedule)
         self.assertIn("EWInstallationSite { debugPlaced: false }", schedule)
-        placed = schedule.split("Find.WorldObjects.Add(installation);", 1)[1].split("return true;", 1)[0]
-        self.assertLess(placed.index("if (forced == null)"), placed.index("discoveries++"))
-        self.assertLess(placed.index("nextTick = now + Interval();"), placed.index("DiscoveryReport("))
-        self.assertIn("GhostReports.Annotate(body, key)", placed)
-        self.assertEqual(placed.count("ReceiveLetter(label, body, LetterDefOf.NeutralEvent, installation)"), 1)
+        discovery = schedule.split("var body = DiscoveryReport(", 1)[1].split("return true;", 1)[0]
+        automatic, fallback = discovery.split("else", 1)
+        for branch, send in ((automatic, "QuestUtility.SendLetterQuestAvailable(quest)"),
+                             (fallback, "ReceiveLetter(label, body, LetterDefOf.NeutralEvent, installation)")):
+            self.assertLess(branch.index("if (forced == null)"), branch.index("discoveries++"))
+            self.assertLess(branch.index("nextTick = now + Interval();"), branch.index(send))
+            self.assertEqual(branch.count(send), 1)
+        self.assertIn("Find.WorldObjects.Add(installation);", fallback)
+        self.assertIn("GhostReports.Annotate(body, key)", fallback)
         self.assertIn('Scribe_Values.Look(ref debugPlaced, "ewDebugPreview")', site)
         for text in (schedule, site):
             self.assertNotIn("GetOrGenerateMap", text)
@@ -161,23 +165,49 @@ class InstallationContracts(unittest.TestCase):
             self.assertIn("{0}", label)
             self.assertIn("{1}", label)
 
-    def test_discovery_warns_about_actual_anchors_then_explains_vault_access(self):
+    def test_ghost_comment_is_only_on_the_discovery_letter(self):
+        quest = SITES.find("QuestScriptDef[defName='DMS_EW_InstallationQuest']")
+        self.assertEqual(quest.findtext("questAvailableLetterDef"), "NeutralEvent")
+        self.assertEqual(quest.findtext("questAvailableLetterTextIsDescription"), "true")
         schedule = (SOURCE / "WorldOps/EWSiteSchedule.cs").read_text()
-        report = schedule.split("private static TaggedString DiscoveryReport", 1)[1].split("private static string Manifest", 1)[0]
-        self.assertIn("if (!plan.realityAnchors.NullOrEmpty())", report)
-        self.assertIn("EWLayoutDef.Parse(plan.terminals).Count()", report)
-        self.assertIn("if (terminals > 0)", report)
-        self.assertLess(report.index("Site.AnchorWarning"), report.index("Site.Lock"))
-        self.assertLess(report.index("Site.Lock"), report.index("Site.Manifest"))
-        for language, keywords in (("ChineseSimplified", ("现实稳定锚", "破除隐身", "配电柜")),
-                                   ("English", ("reality anchor", "breaks invisibility", "substation cabinet"))):
+        automatic = schedule.split("var body = DiscoveryReport(", 1)[1].split("QuestUtility.SendLetterQuestAvailable(quest)", 1)[0]
+        self.assertIn("quest.description = body;", automatic)
+        self.assertNotIn("GhostReports.Annotate", automatic)
+        reports = (SOURCE / "Installations/GhostReports.cs").read_text()
+        self.assertIn("note is NewQuestLetter", reports)
+        self.assertIn("quest.root?.defName == EWSiteSchedule.QuestScriptName", reports)
+        self.assertIn("note.def == quest.root.questAvailableLetterDef", reports)
+        self.assertIn("note.title == quest.name", reports)
+        self.assertIn("note.Text = Annotate(note.Text, key)", reports)
+        self.assertNotIn("quest.description =", reports)
+
+    def test_discovery_selects_vault_instructions_by_terminals_and_anchors(self):
+        schedule = (SOURCE / "WorldOps/EWSiteSchedule.cs").read_text()
+        report = schedule.split("private static TaggedString DiscoveryReport", 1)[1].split("\n    }", 1)[0]
+        self.assertIn('"DMS.EW.Site.Report".Translate(origin, distance, days, plan.points)', report)
+        self.assertIn("terminals = EWLayoutDef.Parse(plan.terminals).Count()", report)
+        # The proving ground also has three terminals, but no reality anchors.
+        vault = re.search(r"if\s*\(terminals\s*>\s*0\)\s*\{([^}]+)\}", report)
+        self.assertIsNotNone(vault, "Vault instructions require at least one terminal")
+        self.assertRegex(vault[1], r'!plan\.realityAnchors\.NullOrEmpty\(\)\s*'
+                         r'\?\s*"DMS\.EW\.Site\.LockAnchored"\s*:\s*"DMS\.EW\.Site\.Lock"')
+        self.assertIn(".Translate(terminals)", vault[1])
+        for language, lock_terms, anchor_terms in (
+            ("ChineseSimplified", ("授权终端", "永久锁闭"), ("现实稳定锚", "反隐", "配电柜", "断电")),
+            ("English", ("authorization terminals", "permanently"),
+             ("reality anchor", "anti-stealth", "substation cabinet", "power it down")),
+        ):
             strings = ET.parse(ROOT / "Languages" / language / "Keyed/EW_WorldOps.xml")
-            for key, args in (("Report", 4), ("AnchorWarning", 0), ("Lock", 1), ("Manifest", 1)):
-                line = strings.findtext("DMS.EW.Site." + key)
-                self.assertEqual(sorted(re.findall(r"\{(\d+)\}", line)), list(map(str, range(args))))
-            warning = strings.findtext("DMS.EW.Site.AnchorWarning")
-            for keyword in keywords:
-                self.assertIn(keyword, warning)
+            for key, args in (("Report", 4), ("Lock", 1), ("LockAnchored", 1)):
+                with self.subTest(language=language, key=key):
+                    line = strings.findtext("DMS.EW.Site." + key)
+                    self.assertTrue(line)
+                    self.assertEqual(sorted(re.findall(r"\{(\d+)\}", line)), list(map(str, range(args))))
+                    if key != "Report":
+                        for term in lock_terms:
+                            self.assertIn(term, line)
+                    for term in anchor_terms:
+                        self.assertEqual(term in line, key == "LockAnchored", term)
 
     def test_crates_preserve_original_rewards_and_skip_random_rolls(self):
         supply = (SOURCE / "Installations/EWInstallationStock.cs").read_text()
@@ -194,6 +224,25 @@ class InstallationContracts(unittest.TestCase):
         spawn = supply.index("GenSpawn.Spawn(crate")
         self.assertLess(supply.index("surplus.initialized = true"), spawn)
         self.assertLess(supply.index("holder.TryAddOrTransfer(item, canMergeWithExistingStacks: false)"), spawn)
+
+    def test_basic_patrols_have_outdoor_stops_and_pass_through_doors(self):
+        for key in ("relay", "transfer", "archives"):
+            plan = LAYOUTS.find(f"*[defName='DMS_EW_Plan_{key}']")
+            area = {(x, y) for x in range(int(plan.findtext("width")))
+                    for y in range(int(plan.findtext("height")))}
+            walls = trace_lines(v.text for tag in ("walls", "frames") for v in plan.findall(f"{tag}/li"))
+            doors = set(cells(plan.findtext("doors")) + cells(plan.findtext("passages")))
+            outside = next(c for c in components(area - walls) if (0, 0) in c)
+            obstacles = {c for tag in ("archives", "supplies", "sentries") for c in cells(plan.findtext(tag))}
+            for i, line in enumerate(plan.findall("patrols/li"), 1):
+                with self.subTest(site=key, route=i):
+                    stops = set(cells(line.text))
+                    path = trace_lines([line.text])
+                    self.assertFalse(path & ((walls - doors) | obstacles))
+                    self.assertFalse(stops & walls)
+                    # Only explicit stops cause a squad to pause. Count distinct
+                    # outdoor stops, not door tiles or the repeated loop origin.
+                    self.assertGreaterEqual(len(stops & outside), 2)
 
     def test_roof_spans_room_access_and_compound_footprint(self):
         for p in LAYOUTS.getroot():
@@ -252,8 +301,11 @@ class InstallationContracts(unittest.TestCase):
                     cameras.add((x, y))
                     ray = {(x + n*dx, y + n*dy) for n in range(8)}
                     self.assertTrue(ray <= footprint - walls - reserve(5), (mount.text, ray - walkable))
-                self.assertTrue(cameras & inside)
-                self.assertTrue(cameras & exterior)
+                if int(p.findtext("points")) == 2000:
+                    self.assertFalse(cameras)
+                else:
+                    self.assertTrue(cameras & inside)
+                    self.assertTrue(cameras & exterior)
                 for tag, dx, dy in (("loadingBays", 4, 2), ("largeTowers", 1, 1), ("smallTowers", 0, 0)):
                     for x, y in at(tag):
                         plot = {(i, j) for i in range(x-dx, x+dx+1) for j in range(y-dy, y+dy+1)}
@@ -294,12 +346,18 @@ class InstallationContracts(unittest.TestCase):
                 at = lambda tag: cells(plan.findtext(tag, ""))
                 n, gates, sentry, heavy, scan, supplies = BUDGET[k]
                 counts = list(map(int, plan.findtext("roster").split()))
-                self.assertEqual(len(counts), 6)
+                self.assertEqual(len(counts), 7)
                 self.assertEqual(n, int(plan.findtext("points")))
-                self.assertEqual(sum(v*w for v,w in zip(counts, (500,400,300,100,40,20))), n)
+                self.assertEqual(sum(v*w for v,w in zip(counts, (500,400,300,100,40,20,20))), n)
                 self.assertEqual(sum(counts[:3]), len(at("posts")))
                 if n <= 4000:
                     self.assertEqual(counts[:3], [0, 0, 0])
+                if n == 2000:
+                    self.assertTrue(all(counts[3:6]))  # Dogge, Soldat, Hyrax
+                    self.assertEqual(counts[6], 0)  # no Falcons
+                else:
+                    self.assertEqual(counts[5], 0)
+                    self.assertGreater(counts[6], 0)
                 points = ("terminals", "sentries", "cannons", "scanners", "supplies")
                 self.assertEqual(tuple(len(at(t)) for t in points), (gates, sentry, heavy, scan, supplies))
                 self.assertEqual(len(at("vault")), int(gates > 0))
